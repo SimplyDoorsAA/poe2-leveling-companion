@@ -604,6 +604,108 @@ html[data-ts="l"] .toprow,html[data-ts="xl"] .toprow{flex-wrap:wrap!important}
   .gems{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.prog i::after{animation:none}}
+/* ===== v3.1 flash pass ===== */
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+#fxLayer .spark{position:fixed;border-radius:50%;will-change:transform,opacity}
+#fxLayer .confetto{position:fixed;top:0;border-radius:2px;will-change:transform}
+#fxLayer .lvfloat{position:fixed;font-family:var(--serif);font-weight:800;font-size:1.25rem;color:#bdf0c8;text-shadow:0 0 10px rgba(120,220,140,.8),0 2px 0 #000}
+.fanfare{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);min-width:min(86vw,360px);padding:22px 26px 20px;text-align:center;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(246,220,164,.28),rgba(0,0,0,0) 70%),linear-gradient(180deg,#2a1c10,#140d08);
+  border:1px solid #e0b35d;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 60px rgba(224,179,93,.45),0 24px 60px rgba(0,0,0,.7)}
+.fanfare::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#fff3d0,transparent)}
+.fanfare .ff-num{font-family:var(--serif);font-size:3.25rem;line-height:1;color:#f6dca4;text-shadow:0 0 24px rgba(241,201,122,.8),0 3px 0 #000}
+.fanfare .ff-title{font-family:var(--serif);font-size:1.375rem;color:#fff3dc;margin-top:6px}
+.fanfare .ff-sub{color:#e9d6b2;font-variant-numeric:tabular-nums;margin-top:6px;font-size:.9375rem}
+.fanfare.pb{border-color:#f6dca4;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 90px rgba(246,220,164,.7),0 24px 60px rgba(0,0,0,.7)}
+.fanfare.pb .ff-title{color:#f6dca4}
+
+/* collapsing header (sticky sizes only) */
+.top{transition:box-shadow .25s}
+.top .proglabel,.top .focus .stage{transition:opacity .2s}
+@media (min-width:421px) and (max-width:900px){
+  body.scrolled .top:not(:has(:focus-visible)){box-shadow:0 10px 28px rgba(0,0,0,.6);padding-bottom:6px}
+  body.scrolled .top:not(:has(:focus-visible)) .proglabel:not(:focus-within),body.scrolled .top:not(:has(:focus-visible)) .focus .stage{display:none}
+  body.scrolled .top:not(:has(:focus-visible)) .prog{margin-top:6px;height:6px}
+  body.scrolled .top:not(:has(:focus-visible)) .focus{margin-top:6px;padding-top:4px;padding-bottom:4px}
+  body.scrolled .top:not(:has(:focus-visible)) #focusDone{min-height:44px}
+}
+@media (min-width:351px) and (max-width:420px){
+  html:not([data-ts="l"]):not([data-ts="xl"]) body.scrolled .top:not(:has(:focus-visible)){box-shadow:0 10px 28px rgba(0,0,0,.6);padding-bottom:6px}
+  html:not([data-ts="l"]):not([data-ts="xl"]) body.scrolled .top:not(:has(:focus-visible)) .proglabel:not(:focus-within),
+  html:not([data-ts="l"]):not([data-ts="xl"]) body.scrolled .top:not(:has(:focus-visible)) .focus .stage{display:none}
+  html:not([data-ts="l"]):not([data-ts="xl"]) body.scrolled .top:not(:has(:focus-visible)) .prog{margin-top:6px;height:6px}
+  html:not([data-ts="l"]):not([data-ts="xl"]) body.scrolled .top:not(:has(:focus-visible)) .focus{margin-top:6px;padding-top:4px;padding-bottom:4px}
+  html:not([data-ts="l"]):not([data-ts="xl"]) body.scrolled .top:not(:has(:focus-visible)) #focusDone{min-height:44px}
+}
+
+/* Done button shine */
+#focusDone,#hudDone{position:relative;overflow:hidden}
+#focusDone::after,#hudDone::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);opacity:0;pointer-events:none}
+#focusDone.shining::after,#hudDone.shining::after{animation:doneshine .65s ease-out}
+@keyframes doneshine{0%{left:-60%;opacity:1}100%{left:130%;opacity:0}}
+#focusDone:active,#hudDone:active{transform:scale(.96)}
+
+/* rotation chips keep their arrow */
+.callout.rot .seq{gap:6px 6px}
+.seq .mvg{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+.seq .mvg .mv{min-width:0;overflow-wrap:anywhere}
+
+/* faceted gem art */
+.gemcard .gemico.gemart{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--gc) 30%,transparent),rgba(0,0,0,0) 70%),#120d0a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 16px color-mix(in srgb,var(--gc) 35%,transparent)}
+.gemcard .gemico.gemart svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.gemcard.got .gemico.gemart svg{animation:gemglint 4s ease-in-out infinite}
+@keyframes gemglint{0%,85%,100%{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}92%{filter:drop-shadow(0 0 8px rgba(255,255,255,.8))}}
+
+/* reward medallions */
+.stat.medal{--tc:#e0b35d;border-color:color-mix(in srgb,var(--tc) 35%,var(--line))}
+.stat.medal::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 45%,transparent),transparent 70%);pointer-events:none}
+.stat.medal[data-ic]::before{color:var(--tc);opacity:1;z-index:1;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--tc) 70%,transparent))}
+.stat.medal b{color:color-mix(in srgb,var(--tc) 55%,#fff3dc)}
+.stat.medal .meter i{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 60%,#000),var(--tc));box-shadow:0 0 8px color-mix(in srgb,var(--tc) 60%,transparent)}
+.stat.medal.full{border-color:var(--tc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 40%,transparent),0 0 18px color-mix(in srgb,var(--tc) 25%,transparent)}
+.stat.medal.full b{color:#fff3dc}
+.stat.t-fire{--tc:#e2614a}.stat.t-cold{--tc:#6fa8f0}.stat.t-light{--tc:#f0d34a}.stat.t-spirit{--tc:#b98cf0}
+.stat.t-gold{--tc:#e0b35d}.stat.t-life{--tc:#e0485e}.stat.t-mana{--tc:#5a7ff0}
+
+/* living act banners */
+.actbanner svg.art .fogd{animation:fogdrift 18s ease-in-out infinite alternate}
+.actbanner svg.art .ember{animation:emberrise 7s linear infinite;transform-box:fill-box}
+@keyframes fogdrift{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+@keyframes emberrise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(14px,-110px);opacity:0}}
+.hud .hudart .ember{animation:emberrise 7s linear infinite;transform-box:fill-box}
+.hud .hudart .fogd{animation:fogdrift 18s ease-in-out infinite alternate}
+
+/* run hero */
+.runhero{display:flex;gap:18px;align-items:center;margin-bottom:14px;background:radial-gradient(ellipse at 15% 50%,rgba(224,179,93,.16),rgba(0,0,0,0) 60%),linear-gradient(180deg,#1f1712,#15100c);border-color:var(--line2)}
+.runhero .rh-art{flex:0 0 auto;width:96px}
+.runhero .hgart{width:96px;height:112px;display:block}
+.runhero .hgart .sand-fall{animation:sandfall 1.2s linear infinite}
+@keyframes sandfall{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+.runhero .rh-text{flex:1;min-width:0}
+.runhero h2{font-family:var(--serif);font-size:1.5rem;color:#fff3dc;margin:0 0 6px}
+.runhero h2::before{display:none}
+.runhero p{margin:0 0 12px;color:#e2d3b8;max-width:60ch}
+.runhero .big-cta{min-height:52px;padding:0 22px;font-size:1.0625rem;border-radius:14px}
+@media (max-width:520px){.runhero{flex-direction:column;text-align:center;gap:8px}.runhero .row{justify-content:center}}
+@media (max-width:400px){.runhero .rh-art,.runhero .hgart{width:60px;height:70px}.runhero h2{font-size:1.3125rem}.runhero p{margin-bottom:10px}}
+
+/* bottom bar: active indicator */
+@media (max-width:900px){
+  .tabs button{position:relative;transition:color .2s}
+  .tabs button::after{content:"";position:absolute;left:50%;top:0;width:32px;height:3px;margin-left:-16px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#b07f2c,#f6dca4,#b07f2c);box-shadow:0 0 10px rgba(241,201,122,.8);transform:scaleX(0);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+  .tabs button[aria-selected=true]::after{transform:scaleX(1)}
+  .tabs button[aria-selected=true]::before{animation:tabpop .35s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes tabpop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+
+
+@media (prefers-reduced-motion:reduce){
+  #fxLayer{display:none}
+  .actbanner svg.art .fogd,.actbanner svg.art .ember,.hud .hudart .ember,.hud .hudart .fogd,.gemcard.got .gemico.gemart svg,.runhero .hgart .sand-fall,
+  .tabs button[aria-selected=true]::before,#focusDone.shining::after,#hudDone.shining::after{animation:none!important}
+  .tabs button::after{transition:none}
+  .actbanner svg.art .ember,.hud .hudart .ember{opacity:0}
+}
 
 </style>
 </head>
@@ -981,7 +1083,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.0.0';
+var APP_VERSION = '3.1.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1256,10 +1358,13 @@ var MAPS = { step: 'checkedSteps', skill: 'checkedSkills', passive: 'checkedPass
 function setChecked(kind, id, on, label, quiet) {
   var map = state[MAPS[kind]], token = quiet ? 0 : pushUndo((on ? 'tick ' : 'untick ') + label), extra = '';
   if (on) map[id] = true; else delete map[id];
+  fxNext = null;
   if (kind === 'step') extra = onStepChange(id, on);
+  if (quiet) fxNext = null;
   save(); renderAll();
   if (!on && !quiet) hideToast();
   if (on && !quiet) {
+    fxAfterTick(kind, id);
     haptic();
     showToast('Checked: ' + label + extra, function () {
       var top = undoStack[undoStack.length - 1];
@@ -1271,6 +1376,17 @@ function setChecked(kind, id, on, label, quiet) {
   }
 }
 
+function fxAfterTick(kind, id) {
+  var pre = { step: 's:', skill: 'k:', passive: 'p:' }[kind], node = document.querySelector('[data-cid="' + pre + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  var hudOpen = $('hud') && !$('hud').classList.contains('hidden');
+  if (hudOpen) node = $('hudDone'); else if (!node || node.offsetParent === null) node = $('focusDone');
+  var r = node && node.getBoundingClientRect ? node.getBoundingClientRect() : null;
+  if (r && (r.bottom < 0 || r.top > innerHeight)) node = $('focusDone');
+  burst(fxFrom(node), { count: kind === 'step' ? 14 : 20, colors: kind === 'skill' ? ['#ffd0c4', '#e2705f', '#f6dca4'] : kind === 'passive' ? ['#fff3d0', '#e0b35d', '#bdf0c8'] : null });
+  if (kind === 'step') shine(hudOpen ? $('hudDone') : $('focusDone'));
+  if (!reduceMotion && node && node.tagName === 'INPUT' && node.animate) node.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.15)', offset: .6 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+  if (fxNext) { var f = fxNext; fxNext = null; if (kind === 'step' && f.act.steps.some(function (x) { return x.id === id; })) setTimeout(function () { actFanfare(f.act, f.sub, f.pb); }, 180); }
+}
 /* ============================ RENDER ============================ */
 function renderAll() {
   var ae = document.activeElement, key = ae && ae.dataset && ae.dataset.cid, sel = null;
@@ -1330,7 +1446,7 @@ var TAG_LABEL = { reward: 'Permanent', warn: 'Warning', boss: 'Boss', gem: 'Gem'
 var TAG_ICON = { reward: 'star', warn: 'warn', boss: 'skull', gem: 'gem', asc: 'crown' };
 function rotationCallout(st) {
   var parts = String(st.rotation || '').replace(/[.\s]+$/, '').split(/\s*->\s*/), seq = el('div', { class: 'seq' });
-  parts.forEach(function (p, i) { if (i) seq.appendChild(el('span', { class: 'ar', 'aria-hidden': 'true', text: '\u2192' })); seq.appendChild(el('span', { class: 'mv', text: p })); });
+  parts.forEach(function (p, i) { seq.appendChild(el('span', { class: 'mvg' }, i ? el('span', { class: 'ar', 'aria-hidden': 'true', text: '\u2192' }) : null, el('span', { class: 'mv', text: p }))); });
   return el('div', { class: 'callout rot' }, el('b', { class: 'serif', text: st.title }), parts.length > 1 ? seq : el('div', { text: st.rotation }));
 }
 function renderActPanel() {
@@ -1388,9 +1504,9 @@ function renderSkills() {
     var got = !!state.checkedSkills[s.id], avail = s.level <= state.level;
     var cb = el('input', { type: 'checkbox', 'data-cid': 'k:' + s.id, checked: got, 'aria-label': 'Acquired ' + s.name, onchange: function () { setChecked('skill', s.id, cb.checked, s.name); } });
     var sup = String(s.supports || '').replace(/\.$/, '').replace(/\s*->\s*/g, ', ');
-    var supChips = sup && sup !== '-' && sup.length < 60 && !/\./.test(sup) ? el('div', { class: 'gsup' }, sup.split(/\s*[,+]\s*/).filter(Boolean).map(function (x) { return el('span', { text: x }); })) : (sup && sup !== '-' ? el('div', { class: 'gnote' }, String(s.supports).split(/\.\s+/).filter(Boolean).map(function (line) { return el('span', { style: 'display:block', text: pretty(line.replace(/\.$/, '')) }); })) : null);
+    var supChips = sup && sup !== '-' && sup.length < 60 && !/\./.test(sup) ? el('div', { class: 'gsup' }, sup.split(/\s*[,+]\s*/).filter(Boolean).map(function (x) { return el('span', { text: x }); })) : (sup && sup !== '-' ? el('div', { class: 'gnote' }, String(s.supports).split(/\.\s+/).filter(Boolean).map(function (line) { return el('span', { style: 'display:block', text: pretty(line.replace(/\.?$/, '.')) }); })) : null);
     gems.appendChild(el('label', { class: 'gemcard ' + (got ? 'got' : (avail ? 'now' : 'later')) },
-      el('span', { class: 'gemico', 'data-ic': 'gem', 'aria-hidden': 'true', style: '--gc:' + gemColor(s.name) }),
+      (function () { var gi = el('span', { class: 'gemico gemart', 'aria-hidden': 'true', style: '--gc:' + gemColor(s.name) }); gi.innerHTML = gemSvg(gemKind(s.name)); return gi; })(),
       el('span', null,
         el('span', { class: 'gname', style: 'display:block', text: s.name }),
         el('span', { class: 'gwhen', style: 'display:block', text: (s.when || ('Lv ' + s.level)) + (got ? ' \u2022 acquired' : avail ? ' \u2022 available now' : '') }),
@@ -1439,6 +1555,7 @@ function showTab(name) {
   var ui = (loadJson(UI_KEY, null) || {}); ui.tab = name; saveJson(UI_KEY, ui);
   var sel = $('tabs').querySelector('[aria-selected=true]'); if (sel) $('tabs').scrollLeft = Math.max(0, sel.offsetLeft - 12);
   if (name === 'campaign') scrollActPill();
+  if (name === 'run') renderRun();
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
 $('tabs').addEventListener('keydown', function (e) {
@@ -1449,7 +1566,7 @@ $('tabs').addEventListener('keydown', function (e) {
   if (n === null) return;
   e.preventDefault(); showTab(list[n].dataset.tab); list[n].focus();
 });
-function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } pushUndo('level change', 'level'); state.level = v; save(); renderAll(); }
+function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } var delta = v - state.level; pushUndo('level change', 'level'); state.level = v; save(); renderAll(); levelFx(delta); }
 $('lvDown').addEventListener('click', function () { setLevel(state.level - 1); });
 $('lvUp').addEventListener('click', function () { setLevel(state.level + 1); });
 $('lvInput').addEventListener('change', function () {
@@ -1871,6 +1988,7 @@ function renderZoneReview(o) {
     var token = pushUndo('scan changes');
     applyExtra = '';
     chosen.forEach(function (p) { p.apply(); });
+    if (fxNext) { var fxq = fxNext; fxNext = null; setTimeout(function () { actFanfare(fxq.act, fxq.sub, fxq.pb); }, 250); }
     save(); renderAll(); closeScan();
     showToast('Applied ' + chosen.length + ' change' + (chosen.length > 1 ? 's' : '') + applyExtra, function () {
       var top = undoStack[undoStack.length - 1];
@@ -2156,6 +2274,9 @@ function actArt(i, idPrefix) {
   out.push(m);
   out.push('<path d="' + ridge(r, 102, 14, 40, true) + '" fill="' + t.hills[2] + '"/>');
   out.push('<rect width="400" height="120" fill="url(#' + id + 'f)"/>');
+  out.push('<g class="fogd"><ellipse cx="120" cy="96" rx="150" ry="14" fill="' + t.fog + '" opacity=".22"/><ellipse cx="340" cy="104" rx="120" ry="10" fill="' + t.fog + '" opacity=".18"/></g>');
+  var em = '<g class="embers">'; for (k = 0; k < 12; k++) em += '<circle class="ember" cx="' + Math.round(r() * 400) + '" cy="' + Math.round(100 + r() * 18) + '" r="' + (0.8 + r() * 1.4).toFixed(1) + '" fill="' + t.glow + '" style="animation-delay:-' + (r() * 7).toFixed(2) + 's;animation-duration:' + (5 + r() * 5).toFixed(2) + 's"/>';
+  out.push(em + '</g>');
   out.push('</svg>');
   return out.join('');
 }
@@ -2181,6 +2302,120 @@ function slotIcon(slot) {
   if (/flask/.test(s)) return 'flask';
   return 'gem';
 }
+
+/* ============================ FX: celebrations, collapsing header, count-ups ============================ */
+var reduceMotion = false;
+(function () { if (!window.matchMedia) return; var mq = window.matchMedia('(prefers-reduced-motion: reduce)'); reduceMotion = mq.matches; var f = function (e) { reduceMotion = e.matches; }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); })();
+var fxNext = null;   // set by onStepChange: { act: <act>, pb: bool, finished: bool, split: ms }
+function fxLayer() { var l = $('fxLayer'); if (!l) { l = el('div', { id: 'fxLayer', 'aria-hidden': 'true' }); document.body.appendChild(l); } return l; }
+function fxFrom(node) {
+  if (node && node.getBoundingClientRect) { var r = node.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  return { x: innerWidth / 2, y: innerHeight * 0.4 };
+}
+function burst(pt, opts) {
+  if (reduceMotion || !document.body.animate) return;
+  opts = opts || {};
+  var layer = fxLayer(), n = opts.count || 16, colors = opts.colors || ['#f6dca4', '#e0b35d', '#fff3d0', '#d0803a'], i;
+  for (i = 0; i < n; i++) {
+    var p = document.createElement('span'), ang = Math.random() * Math.PI * 2, dist = (opts.spread || 60) * (0.45 + Math.random() * 0.75), size = 3 + Math.random() * (opts.big ? 7 : 4);
+    p.className = 'spark'; p.style.left = pt.x + 'px'; p.style.top = pt.y + 'px'; p.style.width = p.style.height = size + 'px';
+    p.style.background = colors[i % colors.length]; p.style.boxShadow = '0 0 ' + (size * 2) + 'px ' + colors[i % colors.length];
+    layer.appendChild(p);
+    var a = p.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+      { transform: 'translate(calc(-50% + ' + Math.cos(ang) * dist + 'px), calc(-50% + ' + (Math.sin(ang) * dist + (opts.gravity || 18)) + 'px)) scale(0.2)', opacity: 0 }],
+      { duration: 520 + Math.random() * 380, easing: 'cubic-bezier(.15,.7,.3,1)' });
+    a.onfinish = (function (node) { return function () { node.remove(); }; })(p);
+  }
+}
+function confetti() {
+  if (reduceMotion || !document.body.animate) return;
+  var layer = fxLayer(), colors = ['#f6dca4', '#e0b35d', '#d65a4a', '#6fbf5f', '#5f8fe0', '#d0803a', '#fff3d0'], i;
+  for (i = 0; i < 90; i++) {
+    var c = document.createElement('span'), x = Math.random() * innerWidth, w = 6 + Math.random() * 6;
+    c.className = 'confetto'; c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = (w * 0.45) + 'px'; c.style.background = colors[i % colors.length];
+    layer.appendChild(c);
+    var a = c.animate([{ transform: 'translate3d(0,-20px,0) rotate(0deg)', opacity: 1 },
+      { transform: 'translate3d(' + ((Math.random() - 0.5) * 160) + 'px,' + (innerHeight + 40) + 'px,0) rotate(' + (Math.random() * 900 - 450) + 'deg)', opacity: 0.9 }],
+      { duration: 1800 + Math.random() * 1600, delay: Math.random() * 500, easing: 'cubic-bezier(.25,.6,.4,1)' });
+    a.onfinish = (function (node) { return function () { node.remove(); }; })(c);
+  }
+}
+/* A big centred moment for finishing an act. Purely visual: the toast/live line already announces it. */
+function actFanfare(act, sub, isPb) {
+  if (reduceMotion || !document.body.animate) return;
+  var idx = state.guide.acts.indexOf(act), layer = fxLayer(), old = layer.querySelector('.fanfare');
+  if (old) { if (old.classList.contains('pb') && !isPb) return; old.remove(); }
+  var card = el('div', { class: 'fanfare' + (isPb ? ' pb' : '') },
+    el('div', { class: 'ff-num', text: roman(idx) }),
+    el('div', { class: 'ff-title', text: isPb ? 'New personal best' : act.name + ' complete' }),
+    sub ? el('div', { class: 'ff-sub', text: sub }) : null);
+  layer.appendChild(card);
+  var a = card.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.04)', offset: 0.18 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.3 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.82 }, { opacity: 0, transform: 'translate(-50%,-56%) scale(.98)' }], { duration: 2600, easing: 'ease-out' });
+  a.onfinish = function () { card.remove(); };
+  burst({ x: innerWidth / 2, y: innerHeight * 0.45 }, { count: 40, spread: 160, big: true });
+  if (isPb) confetti();
+}
+function levelFx(delta) {
+  var up = delta > 0;
+  if (reduceMotion || !document.body.animate) return;
+  var inp = $('lvInput'), pt = fxFrom(inp);
+  inp.animate([{ transform: 'scale(1)', textShadow: '0 0 0 rgba(241,201,122,0)' }, { transform: 'scale(1.35)', textShadow: '0 0 18px rgba(241,201,122,.95)' }, { transform: 'scale(1)', textShadow: '0 0 0 rgba(241,201,122,0)' }], { duration: 550, easing: 'ease-out' });
+  if (up) {
+    var f = el('span', { class: 'lvfloat', text: '+' + delta }), down = pt.y < 70; f.style.left = pt.x + 'px'; f.style.top = (down ? pt.y + 22 : pt.y) + 'px'; fxLayer().appendChild(f);
+    f.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: down ? 'translate(-50%,160%)' : 'translate(-50%,-260%)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = function () { f.remove(); };
+    burst(pt, { count: 10, spread: 36, colors: ['#bdf0c8', '#f6dca4'] });
+  }
+}
+function shine(btn) {
+  if (reduceMotion || !btn) return;
+  btn.classList.remove('shining'); void btn.offsetWidth; btn.classList.add('shining');
+  setTimeout(function () { btn.classList.remove('shining'); }, 700);
+}
+/* Counters that roll up to their new value. */
+var countPrev = Object.create(null);
+function countUp(node, key, to, suffix) {
+  var from = countPrev[key], panel = $('tab-run');
+  if (panel && panel.classList.contains('hidden')) { if (from == null) countPrev[key] = to; return; }
+  countPrev[key] = to;
+  if (reduceMotion || from == null || from === to || !window.requestAnimationFrame) return;
+  var t0 = 0, dur = 700, finalText = node.textContent;
+  node.textContent = from + suffix;
+  requestAnimationFrame(function step(now) {
+    if (!document.contains(node)) return;
+    if (!t0) t0 = now;
+    var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = k >= 1 ? finalText : Math.round(from + (to - from) * e) + suffix;
+    if (k < 1) requestAnimationFrame(step);
+  });
+}
+/* Faceted gem art for skill cards. Colours come from a fixed list, never from guide text. */
+var gemSeq = 0;
+var GEM_HEX = { r: ['#e2705f', '#9e2b20'], g: ['#86d474', '#2f7a2a'], b: ['#79a6ee', '#2a4f99'] };
+function gemSvg(kind) {
+  var c = GEM_HEX[kind] || GEM_HEX.r, id = 'gem' + kind + (++gemSeq);
+  return '<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
+    '<path d="M12 5h16l8 10-16 21L4 15z" fill="url(#' + id + ')" stroke="rgba(255,255,255,.55)" stroke-width="1"/>' +
+    '<path d="M4 15h32M12 5l8 10 8-10M20 15v21" stroke="rgba(255,255,255,.35)" stroke-width="1" fill="none"/>' +
+    '<path d="M12 5h8l-8 10H4z" fill="rgba(255,255,255,.35)"/><path d="M20 15h16L20 36z" fill="rgba(0,0,0,.22)"/></svg>';
+}
+function gemKind(name) {
+  var n = String(name || '').toLowerCase();
+  if (/herald|berserk|intimidate|rage|warcry|aura/.test(n)) return 'b';
+  if (/dash|parry|perforate|skewer/.test(n)) return 'g';
+  return 'r';
+}
+var HOURGLASS_SVG = '<svg viewBox="0 0 120 140" class="hgart" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca4"/><stop offset="1" stop-color="#b07f2c"/></linearGradient><radialGradient id="hgg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e0b35d" stop-opacity=".45"/><stop offset="1" stop-color="#e0b35d" stop-opacity="0"/></radialGradient></defs>' +
+  '<circle cx="60" cy="70" r="62" fill="url(#hgg)"/><rect x="24" y="10" width="72" height="9" rx="3" fill="url(#hgf)"/><rect x="24" y="121" width="72" height="9" rx="3" fill="url(#hgf)"/>' +
+  '<path d="M33 19c0 26 22 34 22 51S33 95 33 121h54c0-26-22-34-22-51s22-25 22-51z" fill="rgba(255,240,210,.06)" stroke="#d6a24e" stroke-width="3"/>' +
+  '<path class="sand-top" d="M41 34h38c-3 12-14 19-19 26-5-7-16-14-19-26z" fill="#e0b35d"/><path class="sand-bot" d="M38 118c4-14 16-18 22-26 6 8 18 12 22 26z" fill="#e0b35d"/><rect class="sand-fall" x="59" y="64" width="2" height="40" fill="#f6dca4"/></svg>';
+
+/* Collapsing header: once you scroll down on a phone, the bar slims to the essentials. */
+var hdrCollapsed = false;
+function updateHeaderCollapse() {
+  var y = window.scrollY || 0, want = hdrCollapsed ? y > 40 : y > 140;
+  if (want !== hdrCollapsed) { hdrCollapsed = want; document.body.classList.toggle('scrolled', want); }
+}
+window.addEventListener('scroll', function () { if (window.requestAnimationFrame) requestAnimationFrame(updateHeaderCollapse); else updateHeaderCollapse(); }, { passive: true });
 
 /* ============================ PREFERENCES ============================ */
 function prefs() {
@@ -2231,18 +2466,21 @@ function prevSplit(act) {
 /* Called after a step's checkbox changes. Returns extra toast text. */
 function onStepChange(id, on) {
   var g = state.guide, act = null, extra = '';
+  fxNext = null;
   g.acts.forEach(function (a) { if (a.steps.some(function (s) { return s.id === id; })) act = a; });
   if (!act) return '';
   var t = state.timer;
   if (on && prefs().autoTimer && !t.running && !t.finished && t.accum === 0) { var topU = undoStack[undoStack.length - 1]; if (topU) topU.autoStarted = true; t.running = true; t.startedAt = Date.now(); extra += ' — run timer started'; }
+  var fxSub = '', fxPb = false;
   if (splitStepFor(act).id === id) {
     if (on && (t.running || t.accum > 0) && !t.finished) {
       var now = elapsed(); t.splits[act.id] = now;
       var seg = now - prevSplit(act);
       if (seg > 0 && (state.gold[act.id] == null || seg < state.gold[act.id])) state.gold[act.id] = seg;
       extra += ' — ' + act.name + ' split ' + fmtTime(now);
-      if (state.pb && state.pb.splits[act.id] != null) extra += ' (' + fmtDelta(secDelta(now, state.pb.splits[act.id])) + ' vs PB)';
-      if (act === g.acts[g.acts.length - 1]) extra += finishRun();
+      fxSub = 'Split ' + fmtTime(now);
+      if (state.pb && state.pb.splits[act.id] != null) { extra += ' (' + fmtDelta(secDelta(now, state.pb.splits[act.id])) + ' vs PB)'; fxSub += '  ' + fmtDelta(secDelta(now, state.pb.splits[act.id])) + ' vs PB'; }
+      if (act === g.acts[g.acts.length - 1]) { var fin = finishRun(); extra += fin; fxPb = /PERSONAL BEST/.test(fin); if (fxPb) fxSub = 'Run ' + fmtTime(state.pb.total); }
     } else if (!on) {
       delete t.splits[act.id];
       if (t.finished && act === g.acts[g.acts.length - 1]) {
@@ -2255,7 +2493,8 @@ function onStepChange(id, on) {
       }
     }
   }
-  if (on && actDone(act) === act.steps.length) { extra += ' — ' + act.name + ' complete!'; haptic([30, 60, 30]); }
+  if (on && actDone(act) === act.steps.length) { extra += ' — ' + act.name + ' complete!'; haptic([30, 60, 30]); if (!fxSub && t.splits[act.id] != null) { fxSub = 'Split ' + fmtTime(t.splits[act.id]); if (!fxPb && state.pb && state.pb.splits[act.id] != null && !(t.finished && state.pb.at === t.runAt)) fxSub += '  ' + fmtDelta(secDelta(t.splits[act.id], state.pb.splits[act.id])) + ' vs PB'; } fxNext = { act: act, sub: fxSub, pb: fxPb }; }
+  else if (fxPb) fxNext = { act: act, sub: fxSub, pb: true };
   return extra;
 }
 function finishRun() {
@@ -2331,6 +2570,16 @@ function renderRun() {
     if (mine != null) prevMine = mine; if (pb != null) prevPb = pb;
   });
   var status = t.finished ? 'Run finished' : t.running ? 'Running' : (t.accum ? 'Paused' : 'Not started');
+  var fresh = !t.running && !t.finished && !t.accum && !state.pb;
+  if (fresh) {
+    var art = el('div', { class: 'rh-art' }); art.innerHTML = HOURGLASS_SVG;
+    sec.appendChild(el('div', { class: 'card runhero' }, art,
+      el('div', { class: 'rh-text' },
+        el('h2', { class: 'serif', text: 'Start your run' }),
+        el('p', { text: 'Start the clock when you load into Act 1. Each act boss you tick becomes a split, and your first full run sets your personal best.' }),
+        el('div', { class: 'row' }, el('button', { class: 'gold big-cta', 'data-ic': 'play', text: 'Start the timer', onclick: function () { toggleTimer(); var b = document.querySelector('#tab-run [data-ic="pause"]'); if (b) b.focus(); } }),
+          el('span', { class: 'dim sm', text: prefs().autoTimer ? 'Or just tick your first step: the timer starts on its own.' : '' })))));
+  }
   sec.appendChild(el('div', { class: 'grid2' },
     el('div', { class: 'card' },
       el('h2', { 'data-ic': 'timer', text: 'Run Timer' }),
@@ -2374,10 +2623,13 @@ function renderRun() {
       statTile('Steps per hour', e > 60000 ? (done / (e / 3600000)).toFixed(1) : '-', null, false, 'timer')));
   sec.appendChild(el('div', { class: 'grid2' }, hist, stats));
 }
-function statTile(label, value, frac, full, ic) {
-  return el('div', { class: 'stat' + (full ? ' full' : ''), 'data-ic': ic || null }, el('b', { text: value }), el('span', { text: label }),
+function statTile(label, value, frac, full, ic, tone, count) {
+  var b = el('b', { text: value });
+  if (count) countUp(b, count.key, count.n, count.suffix);
+  return el('div', { class: 'stat' + (full ? ' full' : '') + (tone ? ' medal t-' + tone : ''), 'data-ic': ic || null }, b, el('span', { text: label }),
     frac != null ? el('div', { class: 'meter' }, el('i', { style: 'width:' + Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%' })) : null);
 }
+var GAIN_TONE = { passives: 'gold', spirit: 'spirit', fireRes: 'fire', coldRes: 'cold', lightningRes: 'light', life: 'life', lifePct: 'life', manaPct: 'mana', charmSlots: 'gold' };
 var GAIN_ICON = { passives: 'tree', spirit: 'sun', fireRes: 'shield', coldRes: 'shield', lightningRes: 'shield', life: 'flask', lifePct: 'flask', manaPct: 'flask', charmSlots: 'amulet' };
 function renderRewardsCard(rt) {
   var card = el('div', { class: 'card' }, el('h2', { 'data-ic': 'star', text: 'Permanent Rewards' }),
@@ -2386,7 +2638,7 @@ function renderRewardsCard(rt) {
   Object.keys(GAIN_LABELS).forEach(function (k) {
     if (!rt.tot[k]) return;
     var l = GAIN_LABELS[k], got = rt.got[k] || 0;
-    tiles.appendChild(statTile(l[0] + (l[1] ? ' (' + l[1] + ')' : ''), got + ' / ' + rt.tot[k], got / rt.tot[k], got >= rt.tot[k], GAIN_ICON[k]));
+    tiles.appendChild(statTile(l[0] + (l[1] ? ' (' + l[1] + ')' : ''), got + ' / ' + rt.tot[k], got / rt.tot[k], got >= rt.tot[k], GAIN_ICON[k], GAIN_TONE[k], { key: 'rw:' + k, n: got, suffix: ' / ' + rt.tot[k] }));
   });
   card.appendChild(tiles);
   if (rt.missed.length) {
