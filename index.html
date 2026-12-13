@@ -627,6 +627,7 @@ body.touring .toast{display:none}
 
 
 /* ===== v3.6 import ===== */
+.sites{margin:0 0 10px}.sites summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.sites summary::before{content:'\25B8';margin-right:8px}.sites[open] summary::before{content:'\25BE'}.sites a{color:var(--gold,#e0b45a);font-weight:600}.sites li{margin:6px 0}
 .impreview{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .impreview h3{margin:0 0 6px;outline:none}
 #impText{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:.8125rem}
@@ -1176,7 +1177,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.6.0';
+var APP_VERSION = '3.6.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -2932,6 +2933,7 @@ function prefs() {
     onboarded: u.onboarded === true
   };
 }
+function getPref(k) { var u = loadJson(UI_KEY, null) || {}; return u[k]; }
 function setPref(k, v) { var u = loadJson(UI_KEY, null) || {}; u[k] = v; saveJson(UI_KEY, u); }
 function applyTextSize() { document.documentElement.setAttribute('data-ts', prefs().ts); renderHeader(); }
 
@@ -3788,12 +3790,29 @@ function cleanAIBuild(o) {
   return b;
 }
 
+/* ---------- where to find builds ---------- */
+var BUILD_SITES = [
+  { name: 'Maxroll', url: 'https://maxroll.gg/poe2/build-guides', pob: 'Open a guide and look for its Path of Building (PoB) code or planner export.', ai: 'Open a guide and copy the leveling and skill gem sections.' },
+  { name: 'Mobalytics', url: 'https://mobalytics.gg/poe-2/builds', pob: 'Open a build and scroll to the Path of Building Code section.', ai: 'Open a build and copy its leveling and skills text.' },
+  { name: 'poe.ninja', url: 'https://poe.ninja/poe2/builds', pob: 'Real players\u2019 characters. Open one and use its Path of Building export.', ai: null },
+  { name: 'PoB Archives', url: 'https://pobarchives.com/builds/poe2', pob: 'Builds from YouTube and Reddit, filtered by class and skill, each with a PoB code.', ai: null }
+];
+function buildSitesBox(mode) {
+  var list = BUILD_SITES.filter(function (x) { return mode === 'pob' ? x.pob : x.ai; });
+  return el('details', { class: 'sites', open: !getPref('impSitesSeen') || null, ontoggle: function () { setPref('impSitesSeen', true); } },
+    el('summary', { text: mode === 'pob' ? 'Where to get a code' : 'Where to find guide text' }),
+    el('ul', { class: 'plain sm' }, list.map(function (x) {
+      return el('li', null, el('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer', text: x.name + ' \u2197' }), ' \u2014 ' + (mode === 'pob' ? x.pob : x.ai));
+    })),
+    el('p', { class: 'dim sm', text: 'Links open in a new tab. Copy the code or text there, then come back here and paste it.' }));
+}
+
 /* ---------- dialog ---------- */
 function openImport() {
   var mode = 'pob', ctrl = null, built = null;
   var segPob = el('button', { 'aria-pressed': 'true', text: 'Path of Building code' }), segAi = el('button', { 'aria-pressed': 'false', text: 'Guide text (AI)' });
   var help = el('p', { class: 'dim sm', id: 'impHelp' }), ta = el('textarea', { id: 'impText', rows: window.innerHeight <= 500 ? '3' : '6', 'aria-label': 'Paste here', 'aria-describedby': 'impHelp' });
-  var go = el('button', { class: 'gold', 'data-ic': 'download' }), msg = el('div', { id: 'impMsg', role: 'status' }), review = el('div', { class: 'impreview' });
+  var sitesWrap = el('div'), go = el('button', { class: 'gold', 'data-ic': 'download' }), msg = el('div', { id: 'impMsg', role: 'status' }), review = el('div', { class: 'impreview' });
   function setMode(m) {
     mode = m; segPob.setAttribute('aria-pressed', m === 'pob' ? 'true' : 'false'); segAi.setAttribute('aria-pressed', m === 'ai' ? 'true' : 'false');
     help.textContent = m === 'pob' ? 'On the build’s page, find the Path of Building (PoB) code and copy it. It’s one long jumble of letters. Paste it below. Free, no AI.' :
@@ -3801,6 +3820,7 @@ function openImport() {
     ta.setAttribute('aria-label', m === 'pob' ? 'Path of Building code' : 'Guide text'); ta.removeAttribute('aria-invalid');
     ta.placeholder = m === 'pob' ? 'Paste the Path of Building code here' : 'Paste the guide’s text here';
     go.textContent = m === 'pob' ? 'Read the code' : 'Convert with AI';
+    var was = sitesWrap.firstChild ? sitesWrap.firstChild.open : null; clear(sitesWrap); var bx = buildSitesBox(m); if (was !== null) bx.open = was; sitesWrap.appendChild(bx);
     clear(msg); clear(review); built = null;
   }
   segPob.onclick = function () { setMode('pob'); }; segAi.onclick = function () { setMode('ai'); };
@@ -3840,7 +3860,7 @@ function openImport() {
     }
   };
   openDialog('Import a build', [
-    el('div', { class: 'modes', role: 'group', 'aria-label': 'How to import' }, segPob, segAi), help,
+    el('div', { class: 'modes', role: 'group', 'aria-label': 'How to import' }, segPob, segAi), help, sitesWrap,
     el('div', { class: 'field' }, ta), el('div', { class: 'row' }, go), msg, review]);
   setMode('pob'); ta.focus();
   dlgAbort = function () { if (ctrl) ctrl.abort(); };
