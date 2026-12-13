@@ -627,6 +627,8 @@ body.touring .toast{display:none}
 
 
 /* ===== v3.6 import ===== */
+.impstep{font-size:1rem;margin:14px 0 6px}.sitegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.sitecard{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:44px}.sitecard b{color:var(--gold,#e0b45a)}.sitecard span{font-size:.8125rem;opacity:.8}.sitecard:focus-visible{outline:2px solid var(--gold,#e0b45a);outline-offset:2px}
+.impcta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.impcta p{margin:0}
 .sites{margin:0 0 10px}.sites summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.sites summary::before{content:'\25B8';margin-right:8px}.sites[open] summary::before{content:'\25BE'}.sites a{color:var(--gold,#e0b45a);font-weight:600}.sites li{margin:6px 0}
 .impreview{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .impreview h3{margin:0 0 6px;outline:none}
@@ -836,6 +838,7 @@ body.touring .toast{display:none}
   <section role="tabpanel" aria-labelledby="tabbtn-run" id="tab-run" class="hidden"></section>
 
   <section role="tabpanel" aria-labelledby="tabbtn-backup" id="tab-backup" class="hidden">
+    <div class="card impcta"><div><h2 data-ic="download" style="margin:0 0 4px">Follow someone else's build</h2><p class="dim sm">Copy a build's code from Maxroll, Mobalytics or poe.ninja and the app turns it into a guide.</p></div><button id="impBtnTop" class="gold" data-ic="download">Import a build</button></div>
     <div class="grid2">
       <div>
         <div class="card">
@@ -1177,7 +1180,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.6.1';
+var APP_VERSION = '3.7.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1982,6 +1985,7 @@ function updateSkillBadge() {
 function renderSkills() {
   updateSkillBadge();
   var g = state.guide, sec = clear($('tab-skills'));
+  sec.appendChild(el('div', { class: 'card impcta' }, el('p', { class: 'sm', text: isImported() ? 'Following an imported build: ' + g.meta.title + '.' : 'Want to follow a build someone else made?' }), el('button', { class: 'small', 'data-ic': 'download', text: 'Import a build', onclick: function () { openImport(); } })));
   var sets = el('div', { class: 'card' }, el('h2', { 'data-ic': 'sword', text: 'Weapon Sets' }));
   g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: pretty(i) }); }))); });
   var rot = el('div', { class: 'card' }, el('h2', { 'data-ic': 'skull', text: 'Combat Rotations' }));
@@ -3425,6 +3429,7 @@ function switchBuild(buildId) {
 }
 $('buildApply').addEventListener('click', function () { switchBuild($('buildSel').value); });
 $('impBtn').addEventListener('click', function () { openImport(); });
+$('impBtnTop').addEventListener('click', function () { openImport(); });
 $('profNew').addEventListener('click', function () {
   var nm = $('profName').value.trim();
   var id = createProfile(nm || null, freshStateFor($('profBuild').value)); if (!id) return;
@@ -3808,32 +3813,37 @@ function buildSitesBox(mode) {
 }
 
 /* ---------- dialog ---------- */
+function looksLikePobCode(v) { v = String(v || '').trim(); return /^https?:/i.test(v) || (v.length >= 40 && !/[ \t]/.test(v.replace(/\s+$/, '')) && /^[A-Za-z0-9+/=_\s-]+$/.test(v)); }
 function openImport() {
-  var mode = 'pob', ctrl = null, built = null;
-  var segPob = el('button', { 'aria-pressed': 'true', text: 'Path of Building code' }), segAi = el('button', { 'aria-pressed': 'false', text: 'Guide text (AI)' });
-  var help = el('p', { class: 'dim sm', id: 'impHelp' }), ta = el('textarea', { id: 'impText', rows: window.innerHeight <= 500 ? '3' : '6', 'aria-label': 'Paste here', 'aria-describedby': 'impHelp' });
-  var sitesWrap = el('div'), go = el('button', { class: 'gold', 'data-ic': 'download' }), msg = el('div', { id: 'impMsg', role: 'status' }), review = el('div', { class: 'impreview' });
-  function setMode(m) {
-    mode = m; segPob.setAttribute('aria-pressed', m === 'pob' ? 'true' : 'false'); segAi.setAttribute('aria-pressed', m === 'ai' ? 'true' : 'false');
-    help.textContent = m === 'pob' ? 'On the build’s page, find the Path of Building (PoB) code and copy it. It’s one long jumble of letters. Paste it below. Free, no AI.' :
-      'Copy the text of a build guide page (the skills, levels and passives part is enough) and paste it below. AI turns it into a guide using your OpenRouter key: usually about a cent. You review it before it’s used.';
-    ta.setAttribute('aria-label', m === 'pob' ? 'Path of Building code' : 'Guide text'); ta.removeAttribute('aria-invalid');
-    ta.placeholder = m === 'pob' ? 'Paste the Path of Building code here' : 'Paste the guide’s text here';
-    go.textContent = m === 'pob' ? 'Read the code' : 'Convert with AI';
-    var was = sitesWrap.firstChild ? sitesWrap.firstChild.open : null; clear(sitesWrap); var bx = buildSitesBox(m); if (was !== null) bx.open = was; sitesWrap.appendChild(bx);
-    clear(msg); clear(review); built = null;
+  var ctrl = null, built = null, lastMode = 'pob';
+  var ta = el('textarea', { id: 'impText', rows: window.innerHeight <= 500 ? '3' : '5', 'aria-label': 'Build code or guide text', 'aria-describedby': 'impStep2', placeholder: 'Paste the code here' });
+  var go = el('button', { class: 'gold', 'data-ic': 'download', text: 'Import' }), msg = el('div', { id: 'impMsg', role: 'status' }), review = el('div', { class: 'impreview' });
+  var kind = el('p', { class: 'dim sm', id: 'impKind' });
+  function updateKind() {
+    var v = ta.value.trim();
+    if (!v) { kind.textContent = ''; go.textContent = 'Import'; return; }
+    if (looksLikePobCode(v)) { kind.textContent = 'Looks like a Path of Building code. Free to import.'; go.textContent = 'Import this code'; }
+    else { kind.textContent = 'This looks like guide text, not a code. AI can turn it into steps using your OpenRouter key (about 1 cent).'; go.textContent = 'Convert with AI'; }
   }
-  segPob.onclick = function () { setMode('pob'); }; segAi.onclick = function () { setMode('ai'); };
-  function showReview(b) {
+  ta.addEventListener('input', function () { ta.removeAttribute('aria-invalid'); updateKind(); });
+  var pasteBtn = null;
+  if (navigator.clipboard && navigator.clipboard.readText) pasteBtn = el('button', { 'data-ic': 'copy', text: 'Paste', onclick: function () {
+    navigator.clipboard.readText().then(function (t) { ta.value = String(t || '').slice(0, 400000); updateKind(); if (ta.value.trim()) go.focus(); else setMsg(msg, 'err', 'Nothing copied yet. Copy the code on the build’s page first.'); },
+      function () { setMsg(msg, 'err', 'The app wasn’t allowed to read what you copied. Press and hold in the box, then tap Paste.'); ta.focus(); });
+  } });
+  var sites = el('div', { class: 'sitegrid' }, BUILD_SITES.map(function (x) {
+    return el('a', { class: 'sitecard', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, el('b', { text: x.name + ' ↗' }), el('span', { text: x.pob }));
+  }));
+  function showReview(b, mode) {
     var g = guideFromBuild(b), errs = validateGuide(g);
     if (errs.length) { setMsg(msg, 'err', 'The build couldn’t be turned into a guide: ' + errs.slice(0, 3).join('; ')); return; }
     built = g; clear(review); clear(msg);
     var name = el('input', { type: 'text', id: 'impName', maxlength: '40', value: (b.ascendancy || b.className || 'Imported').slice(0, 40) });
-    review.appendChild(el('h3', { text: 'Check it before you use it' }));
+    review.appendChild(el('h3', { text: 'Step 4: check it, then create the character' }));
     review.appendChild(el('p', { text: g.meta.title + (b.className ? ' • ' + b.className : '') + (b.ascendancy ? ' / ' + b.ascendancy : '') }));
     review.appendChild(el('ul', { class: 'plain sm' }, g.skills.slice(0, 12).map(function (s) { return el('li', null, el('b', { text: s.name }), ' — ' + s.when + (s.supports && s.supports !== '-' ? ' • ' + s.supports : '')); })));
     if (g.skills.length > 12) review.appendChild(el('p', { class: 'dim sm', text: 'And ' + (g.skills.length - 12) + ' more skills.' }));
-    review.appendChild(el('p', { class: 'dim sm', text: plural(g.passives.length, 'passive entry', 'passive entries') + ', ' + plural(g.ascendancy.length, 'ascendancy point', 'ascendancy points') + ', ' + plural(g.rotations.length, 'rotation', 'rotations') + '. Campaign steps, boss tips and the endgame checklist come from the app.' + (mode === 'ai' ? ' AI can make mistakes: compare it with the guide.' : '') }));
+    review.appendChild(el('p', { class: 'dim sm', text: plural(g.passives.length, 'passive entry', 'passive entries') + ', ' + plural(g.ascendancy.length, 'ascendancy point', 'ascendancy points') + ', ' + plural(g.rotations.length, 'rotation', 'rotations') + '. Campaign steps, boss tips and the endgame checklist come from the app. Your current character isn’t changed.' + (mode === 'ai' ? ' AI can make mistakes: compare it with the guide.' : '') }));
     review.appendChild(el('div', { class: 'field' }, el('label', { for: 'impName', text: 'New character name' }), name));
     review.appendChild(el('div', { class: 'row' }, el('button', { class: 'gold', text: 'Create character with this build', onclick: function () {
       if (!built) return;
@@ -3845,24 +3855,30 @@ function openImport() {
   }
   go.onclick = function () {
     var v = ta.value.trim(); clear(review); built = null; ta.removeAttribute('aria-invalid');
-    if (!v) { ta.setAttribute('aria-invalid', 'true'); setMsg(msg, 'err', mode === 'pob' ? 'Paste a Path of Building code first.' : 'Paste the guide’s text first.'); ta.focus(); return; }
-    if (mode === 'pob') {
-      setMsg(msg, '', 'Reading the code…');
-      parsePob(v).then(showReview, function (e) { setMsg(msg, 'err', e.message || 'That code couldn’t be read.'); });
-    } else {
-      if (v.length < 200) { setMsg(msg, 'err', 'That’s very short. Paste more of the guide (at least the skills section).'); return; }
-      if (ctrl) ctrl.abort(); ctrl = new AbortController();
-      var timer = setTimeout(function () { ctrl.abort(); }, 90000);
-      go.disabled = true; setMsg(msg, '', 'Converting with AI… this can take up to a minute.');
-      callImportAI(v.slice(0, 40000), ctrl.signal).then(function (o) { return cleanAIBuild(o); }).then(showReview, function (e) {
-        setMsg(msg, 'err', e && e.name === 'AbortError' ? 'The AI took too long. Try again, or paste less text.' : e instanceof TypeError ? 'Couldn\u2019t reach OpenRouter. Check your connection and try again.' : (e && e.message) || 'The conversion failed. Try again.');
-      }).then(function () { clearTimeout(timer); go.disabled = false; var dm = review.closest('[role=dialog]') || document.body; if (document.activeElement === document.body || !dm.contains(document.activeElement)) (review.firstChild ? review.querySelector('h3') : go).focus(); });
+    if (!v) { ta.setAttribute('aria-invalid', 'true'); setMsg(msg, 'err', 'Paste a code first: open one of the sites above, copy a build’s Path of Building code, then come back and tap Paste.'); ta.focus(); return; }
+    if (looksLikePobCode(v)) {
+      lastMode = 'pob'; setMsg(msg, '', 'Reading the code…');
+      parsePob(v).then(function (b) { showReview(b, 'pob'); }, function (e) { setMsg(msg, 'err', e.message || 'That code couldn’t be read.'); });
+      return;
     }
+    lastMode = 'ai';
+    if (!visionCfg().key) { setMsg(msg, 'err', 'That’s guide text, not a code. Turning text into steps needs an OpenRouter key (Settings → Camera Scan Settings). Easier: on the build’s page, copy the Path of Building code instead. It’s free.'); return; }
+    if (v.length < 200) { setMsg(msg, 'err', 'That’s very short for guide text. Copy the build’s Path of Building code instead, or more of the guide.'); return; }
+    if (ctrl) ctrl.abort(); ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 90000);
+    go.disabled = true; setMsg(msg, '', 'Converting with AI… this can take up to a minute.');
+    callImportAI(v.slice(0, 40000), ctrl.signal).then(function (o) { return cleanAIBuild(o); }).then(function (b) { showReview(b, 'ai'); }, function (e) {
+      setMsg(msg, 'err', e && e.name === 'AbortError' ? 'The AI took too long. Try again, or paste less text.' : e instanceof TypeError ? 'Couldn’t reach OpenRouter. Check your connection and try again.' : (e && e.message) || 'The conversion failed. Try again.');
+    }).then(function () { clearTimeout(timer); go.disabled = false; var dm = review.closest('[role=dialog]') || document.body; if (document.activeElement === document.body || !dm.contains(document.activeElement)) (review.firstChild ? review.querySelector('h3') : go).focus(); });
   };
   openDialog('Import a build', [
-    el('div', { class: 'modes', role: 'group', 'aria-label': 'How to import' }, segPob, segAi), help, sitesWrap,
-    el('div', { class: 'field' }, ta), el('div', { class: 'row' }, go), msg, review]);
-  setMode('pob'); ta.focus();
+    el('p', { class: 'sm', text: 'Follow a build someone else made. It goes on a new character, with your campaign steps added.' }),
+    el('h3', { class: 'impstep', text: 'Step 1: pick a site and open a build' }), sites,
+    el('h3', { class: 'impstep', id: 'impStep2', text: 'Step 2: copy its Path of Building code' }),
+    el('p', { class: 'dim sm', text: 'It’s labeled Path of Building or PoB, usually with a Copy button. The code is one long jumble of letters and numbers, like eNrtWVtz2j… Copy the code, not a link.' }),
+    el('h3', { class: 'impstep', text: 'Step 3: come back and paste it' }),
+    el('div', { class: 'field' }, ta), kind, el('div', { class: 'row' }, pasteBtn, go), msg, review]);
+  ta.focus();
   dlgAbort = function () { if (ctrl) ctrl.abort(); };
 }
 
