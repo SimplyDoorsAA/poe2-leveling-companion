@@ -624,6 +624,27 @@ body.touring .toast{display:none}
 @media (max-width:400px){html[data-ts="xl"] .runhero .rh-art{display:none}}
 @media (prefers-reduced-motion:reduce){#tourLayer .tour-spot{transition:none}}
 
+
+/* ===== v3.4 pacing, resistance check, badge ===== */
+.callout.pace{display:flex;flex-direction:column;gap:6px}
+.callout.pace .linkish{align-self:flex-start;margin-top:4px}
+.resgrid{display:grid;gap:10px;margin:10px 0}
+.resrow{display:grid;grid-template-columns:5.5rem 9rem 1fr;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#1f1712,#15100c)}
+.resrow.needed{border-color:var(--tc);box-shadow:inset 3px 0 0 var(--tc)}
+.resrow label{font-weight:700;color:color-mix(in srgb,var(--tc) 60%,#fff3dc)}
+.resrow .resin{display:flex;align-items:center;gap:4px}
+.resrow input{width:4.25rem;min-height:44px;text-align:right}
+.resrow .sign{min-width:44px;min-height:44px;padding:0;font-size:1.125rem}
+.resrow .meter{margin:0}
+.resrow .meter i{background:var(--tc)}
+.resrow .resst{grid-column:1/-1;font-size:.8125rem;color:var(--dim)}
+.resrow .resst.cap{color:#bfe8b0}.resrow .resst.ok{color:#f1d9a6}.resrow .resst.low{color:#ffb4a6;font-weight:700}
+.resrow.t-fire{--tc:#e2614a}.resrow.t-cold{--tc:#6fa8f0}.resrow.t-lightning{--tc:#f0d34a}.resrow.t-chaos{--tc:#b98cf0}
+.tabs button{position:relative}
+.tabs .badge{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:linear-gradient(180deg,#f6dca4,#d6a24e);color:#20150a;font-size:.6875rem;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 8px rgba(241,201,122,.6)}
+.tabs .badge.hidden{display:none}
+@media (min-width:901px){.tabs .badge{position:static;margin-left:6px}}
+@media (max-width:380px){.resrow{grid-template-columns:4.5rem 8.5rem 1fr;gap:6px}}
 /* ===== v3.3 boss tips + build picker ===== */
 .bosstip{margin:-2px 0 8px 46px;border:1px solid rgba(214,90,74,.45);border-radius:12px;background:linear-gradient(180deg,rgba(80,20,14,.45),rgba(30,12,9,.6))}
 .bosstip summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;color:#f0b8a8;font-weight:700;font-size:.875rem}
@@ -1132,7 +1153,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.3.0';
+var APP_VERSION = '3.4.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1201,6 +1222,10 @@ function withTips(g) {
 }
 DEFAULT_GUIDE.meta.buildId = 'bleed-maa';
 withTips(DEFAULT_GUIDE);
+/* Act boss area levels and the elements that hurt most there (community 1.0 guides). */
+var ACT_INFO = { act1: { bossLevel: 15, bossRes: ['cold'] }, act2: { bossLevel: 31, bossRes: ['lightning'] }, act3: { bossLevel: 45, bossRes: ['lightning', 'fire'] },
+  act4: { bossLevel: 53, bossRes: ['fire', 'cold', 'lightning'] }, act5: { bossLevel: 60, bossRes: ['lightning', 'fire'] }, act6: { bossLevel: 64, bossRes: ['fire', 'cold', 'lightning'] } };
+DEFAULT_GUIDE.acts.forEach(function (a) { var i = ACT_INFO[a.id]; if (i) { a.bossLevel = i.bossLevel; a.bossRes = i.bossRes.slice(); } });
 
 /* ============================ SECOND BUILD: LIGHTNING ARROW DEADEYE ============================ */
 var DEADEYE_GUIDE = (function () {
@@ -1288,18 +1313,109 @@ var DEADEYE_GUIDE = (function () {
   return g;
 })();
 
+/* ============================ THIRD BUILD: STORM SORCERESS (caster) ============================ */
+var SORC_GUIDE = (function () {
+  var g = clone(DEFAULT_GUIDE);
+  function stepOf(id) { var f = null; g.acts.forEach(function (a) { a.steps.forEach(function (s) { if (s.id === id) f = s; }); }); return f; }
+  function setStep(id, v) { var s = stepOf(id); Object.keys(s).forEach(function (k) { if (k !== 'id' && k !== 'tip') delete s[k]; }); Object.keys(v).forEach(function (k) { s[k] = v[k]; }); }
+  function insertBefore(id, step) { g.acts.forEach(function (a) { var i = a.steps.map(function (s) { return s.id; }).indexOf(id); if (i >= 0) a.steps.splice(i, 0, step); }); }
+  g.meta = { title: 'Storm Sorceress', className: 'Sorceress', patch: 'PoE 2 1.0', buildId: 'storm-sorc', note: 'Caster: Essence Drain and Contagion carry you to level 14, then Orb of Storms with Arc and Ember Fusillade. A lighter guide: 1.0 sources disagree on some Sorceress details.' };
+  g.stages = [
+    { id: 'st1', min: 1, max: 13, title: 'Lv 1-13 - Act 1', rotation: 'Essence Drain on one monster -> Contagion spreads it through the pack -> Spark for the rest -> Frost Bomb on bosses.' },
+    { id: 'st2', min: 14, max: 31, title: 'Lv 14-31 - Late Act 1 to Act 2', rotation: 'Drop Orb of Storms -> Arc through it for packs. Bosses: Frost Bomb -> Elemental Weakness -> two Orbs of Storms -> hold Ember Fusillade.' },
+    { id: 'st3', min: 32, max: 52, title: 'Lv 32-52 - Acts 3 and 4', rotation: 'Frost Bomb + Elemental Weakness -> Sigil of Power -> two Orbs of Storms -> about seven casts of Ember Fusillade inside the orbs, then let the salvo go.' },
+    { id: 'st4', min: 53, max: 100, title: 'Lv 53-100 - Acts 5 and 6', rotation: 'Same boss opener, plus Firestorm and Mana Tempest. Arc and Orb of Storms still clear packs.' }
+  ];
+  setStep('a1-01', { title: 'Start with Spark for packs and Chaos Bolt for single targets', detail: 'Staff or wand. Flame Wall is a low-priority extra button.', tag: 'gem' });
+  setStep('a1-02', { title: 'Clearfell: make Frost Bomb your second gem', detail: 'The chest in the small waypoint camp always has a skill gem. Frost Bomb lowers enemy elemental resistances (Exposure).', tag: 'gem' });
+  setStep('a1-07', { title: 'Level 6: add Contagion, then Essence Drain', detail: 'Cast Essence Drain on one monster and Contagion spreads it through the pack. This carries you safely to level 14: don’t wait for Orb of Storms.', tag: 'gem' });
+  setStep('a1-08', { title: 'Upgrade your flasks at levels 10, 16 and 23', detail: 'Life flask with instant recovery; mana flask with increased recovery.' });
+  stepOf('a1-10').detail = 'Activate the Ritual Altars, then use the Gembloom Skull. The Spirit goes on your first buff (Mana Remnants in one guide).';
+  setStep('a1-13', { title: 'Level 14: Orb of Storms with Arc (or Ember Fusillade)', detail: 'Orb of Storms is a tier 5 gem in 1.0. Place it first so Arc picks up its infusions. On bosses: two orbs, then Ember Fusillade.', tag: 'gem' });
+  setStep('a1-14', { title: 'Carry a Thawing Charm for Count Geonor', detail: 'His cold attacks freeze you.', tag: 'warn' });
+  setStep('a2-03', { title: 'Ascend Stormweaver', detail: 'Guides differ on the first node: Constant Gale (Arcane Surge: more mana and cast speed) or Tempest Caller. Either works for leveling.', tag: 'asc' });
+  setStep('a2-07', { title: 'Add Elemental Weakness for bosses', detail: 'Keep Frost Bomb levelled so its Exposure keeps up.', tag: 'gem' });
+  setStep('a2-08', { title: 'Level 22: add Mana Tempest for big packs', tag: 'gem' });
+  insertBefore('a2-09', { id: 'a2-10', title: 'Level 25: add Sigil of Power for bosses', tag: 'gem' });
+  setStep('a3-07', { title: 'Weapon set II: a Chiming Staff for Sigil of Power', detail: 'Damage skills on set I. Frost Bomb, Elemental Weakness, Sigil of Power and Mana Tempest on set II.' });
+  setStep('a3-08', { title: 'Add Arctic Armour as your second buff', tag: 'gem' });
+  setStep('a3-09', { title: 'Trial of Chaos: second ascendancy point', detail: 'One guide takes Storm’s Recollection (Remnants collect from 50% further away); another takes Multiplying Squalls.', tag: 'asc' });
+  setStep('a3-10', { title: 'From about level 38: start adding Energy Shield gear', detail: 'Keep life on every piece and keep elemental resistances up.' });
+  setStep('a3-11', { title: 'Passives: Exposure notables, then infusion notables', detail: 'Stripped Defences and Overexposure make Frost Bomb hit harder.' });
+  stepOf('a4-04').detail = 'Tawhoa: +5% Lightning Res or Dexterity. Tasalio: +5% Cold Res or Intelligence. Ngamahu: +5% Fire Res or Strength. For this build: take the resistances.';
+  setStep('a4-07', { title: 'Add Overabundance II to Orb of Storms', detail: 'More orbs out at once.', tag: 'gem' });
+  setStep('a5-05', { title: 'Third ascendancy (Strike Twice) needs an area level 60+ trial', detail: 'That means the end of Act 5, Act 6 or early maps. Enemies can carry two of your shocks at once (each 25% weaker).', tag: 'asc' });
+  setStep('a5-06', { title: 'Add Firestorm for the Act 5 bosses', tag: 'gem' });
+  setStep('a6-01', { title: 'Before The Beast: cap all three resistances', detail: 'Swap in rings with the resistances you’re missing.', tag: 'warn' });
+  insertBefore('a6-02', { id: 'a6-07', title: 'Swap Arctic Armour for Siphon Elements', tag: 'gem' });
+  delete stepOf('a6-04').detail;
+  g.weaponSets = [
+    { title: 'Weapon Set I: damage', items: ['Spark', 'Arc', 'Orb of Storms', 'Ember Fusillade'] },
+    { title: 'Weapon Set II: setup (Chiming Staff)', items: ['Frost Bomb', 'Elemental Weakness', 'Sigil of Power', 'Mana Tempest'] }
+  ];
+  g.rotations = [
+    { title: 'Clearing, levels 1-13', text: 'Essence Drain on one monster -> Contagion spreads it -> Spark for the rest.' },
+    { title: 'Clearing, level 14+', text: 'Drop Orb of Storms -> Arc through it.' },
+    { title: 'Campaign bosses', text: 'Frost Bomb -> Elemental Weakness -> two Orbs of Storms -> stand close -> hold Ember Fusillade about seven casts -> release.' },
+    { title: 'Late campaign bosses', text: 'Frost Bomb -> Elemental Weakness -> Sigil of Power -> Firestorm -> Mana Tempest -> Ember Fusillade inside your orbs.' }
+  ];
+  g.controllerTip = 'Xbox controller: Orb of Storms and Frost Bomb on face buttons, and hold Arc or Ember Fusillade on the right trigger.';
+  g.skills = [
+    { id: 'so-spark', level: 1, when: 'Lv 1', name: 'Spark', supports: '-', note: 'Pack clear early.' },
+    { id: 'so-cbolt', level: 1, when: 'Lv 1 (optional)', name: 'Chaos Bolt', supports: '-', note: 'Early single target, if you have it.' },
+    { id: 'so-fb', level: 1, when: 'Act 1 - Clearfell', name: 'Frost Bomb', supports: '-', note: 'Exposure lowers enemy elemental resistances. Keep it levelled.' },
+    { id: 'so-fw', level: 2, when: 'Act 1', name: 'Flame Wall', supports: '-', note: 'Low priority extra.' },
+    { id: 'so-cont', level: 6, when: 'Lv 6', name: 'Contagion', supports: '-', note: 'Spreads Essence Drain through a pack.' },
+    { id: 'so-ed', level: 6, when: 'Lv 6', name: 'Essence Drain', supports: '-', note: 'Cast it on one monster, then Contagion.' },
+    { id: 'so-oos', level: 14, when: 'Lv 14 (tier 5)', name: 'Orb of Storms', supports: 'Unleash; Overabundance II from Act 4. Not Controlled Destruction.', note: 'Place it first; Arc picks up its infusions.' },
+    { id: 'so-arc', level: 14, when: 'Lv 14', name: 'Arc', supports: '-', note: 'Main pack clear from level 14.' },
+    { id: 'so-ef', level: 14, when: 'Lv 14 - Act 2', name: 'Ember Fusillade', supports: '-', note: 'Boss damage: cast it inside your orbs.' },
+    { id: 'so-ew', level: 18, when: 'Act 2', name: 'Elemental Weakness', supports: '-', note: 'Boss curse.' },
+    { id: 'so-mt', level: 22, when: 'Lv 22', name: 'Mana Tempest', supports: '-', note: 'For big packs and bosses.' },
+    { id: 'so-sop', level: 25, when: 'Lv 25', name: 'Sigil of Power', supports: '-', note: 'Boss buff on weapon set II.' },
+    { id: 'so-aa', level: 33, when: 'Act 3', name: 'Arctic Armour', supports: '-', note: 'Second buff.' },
+    { id: 'so-fs', level: 55, when: 'Act 5', name: 'Firestorm', supports: '-', note: 'Extra boss damage.' },
+    { id: 'so-se', level: 61, when: 'Act 6', name: 'Siphon Elements', supports: '-', note: 'Replaces Arctic Armour.' }
+  ];
+  g.skipGems = ['Controlled Destruction on Orb of Storms (its crits spawn Mana Remnants on bosses)'];
+  g.passives = [
+    ['Raw Power', 'Acts 1-2'], ['Elemental Force', 'Acts 1-2'], ['Potent Incantation', 'Acts 1-2'], ['Practiced Signs', 'Acts 1-2'],
+    ['Stripped Defences', 'Act 2: Exposure'], ['Overexposure', 'Act 2: Exposure'], ['Critical Overload', 'Act 2'],
+    ['Efficient Casting', 'Act 3'], ['Everlasting Infusions', 'Act 3'], ['Volcanic Skin', 'Act 3'], ['Zone of Control', 'Act 3'],
+    ['Echoing Thunder', 'Act 4'], ['Melding', 'Act 4'], ['Insightfulness', 'Act 4'], ['Empowering Infusions', 'Act 4'],
+    ['Elemental Equilibrium', 'Late campaign'], ['Stormbreaker', 'Weapon Set I']
+  ].map(function (p, i) { return { id: 'sp-' + (i < 9 ? '0' : '') + (i + 1), term: p[0], note: p[1] }; });
+  g.passiveWarning = 'Sources disagree on several Sorceress details in 1.0, so this guide is lighter than the other two. Gem levels for Elemental Weakness, Arctic Armour and Firestorm are estimates.';
+  g.ascendancy = [
+    { id: 'sa-01', name: 'Constant Gale (or Tempest Caller)', when: 'Act 2 - Trial of the Sekhemas', note: 'Arcane Surge: more mana and cast speed.' },
+    { id: 'sa-02', name: 'Storm’s Recollection (or Multiplying Squalls)', when: 'Act 3 - Trial of Chaos', note: 'Remnants collect from 50% further away.' },
+    { id: 'sa-03', name: 'Strike Twice', when: 'Third trial (area level 60+)', note: 'Enemies can carry two of your shocks, each with 25% less shock magnitude.' },
+    { id: 'sa-04', name: 'Shaper of Storms', when: 'Fourth trial (endgame)', note: 'All hit damage counts toward shock chance.' }
+  ];
+  g.gear = [
+    { slot: 'Staff', targets: 'Spell and elemental damage, cast speed and + levels to spell skills. A Chiming Staff on weapon set II for Sigil of Power, then a Gelid Staff. Arastas in Act 4 sells staves, wands, foci and sceptres.' },
+    { slot: 'Body, Helmet, Gloves', targets: 'Life on every piece, then resistances. Add Energy Shield from about level 38.' },
+    { slot: 'Boots', targets: 'Movement speed is a must, then life and resistances.' },
+    { slot: 'Rings and Amulet', targets: 'Life, resistances, attributes, cast speed. Keep spare rings with different resistances for bosses.' },
+    { slot: 'Charms', targets: 'Thawing (against freeze), Stone (against stun), Grounding (against shock).' },
+    { slot: 'Flasks', targets: 'Upgrade at levels 10, 16, 23, 30, 40, 50 and 60. Life flask with instant recovery; mana flask with increased recovery.' }
+  ];
+  return g;
+})();
+
 var BUILTIN_GUIDES = [
   { id: 'bleed-maa', label: 'Duelist (melee)', guide: DEFAULT_GUIDE },
-  { id: 'la-deadeye', label: 'Ranger (bow)', guide: DEADEYE_GUIDE }
+  { id: 'la-deadeye', label: 'Ranger (bow)', guide: DEADEYE_GUIDE },
+  { id: 'storm-sorc', label: 'Sorceress (caster)', guide: SORC_GUIDE }
 ];
 var BUILTIN_STABLE = Object.create(null);
 BUILTIN_GUIDES.forEach(function (b) { BUILTIN_STABLE[b.id] = stableStringify(b.guide); });
 /* Guides saved by earlier versions of this app (the old built-in bleed guide). They upgrade to today's built-in. */
-var LEGACY_GUIDE_HASHES = ['uw6u4m.15147', 'mu5170.14664'];
+var LEGACY_GUIDE_HASHES = { 'uw6u4m.15147': 'bleed-maa', 'mu5170.14664': 'bleed-maa', 'bdewye.18872': 'bleed-maa', 'r87gou.21280': 'la-deadeye' };
 function strHash(str) { var x = 5381, i; for (i = 0; i < str.length; i++) x = ((x << 5) + x + str.charCodeAt(i)) | 0; return (x >>> 0).toString(36) + '.' + str.length; }
 function builtinById(id) { return BUILTIN_GUIDES.filter(function (b) { return b.id === id; })[0] || null; }
 function builtinIdOf(g) { var s = stableStringify(g), k; for (k in BUILTIN_STABLE) if (BUILTIN_STABLE[k] === s) return k; return null; }
-function upgradeGuide(g) { return LEGACY_GUIDE_HASHES.indexOf(strHash(stableStringify(g))) >= 0 ? clone(DEFAULT_GUIDE) : g; }
+function upgradeGuide(g) { var h = strHash(stableStringify(g)), id = Object.prototype.hasOwnProperty.call(LEGACY_GUIDE_HASHES, h) ? LEGACY_GUIDE_HASHES[h] : null; return id && builtinById(id) ? clone(builtinById(id).guide) : g; }
 function currentBuildId() { return (state.guide.meta && state.guide.meta.buildId && builtinById(state.guide.meta.buildId)) ? state.guide.meta.buildId : 'bleed-maa'; }
 
 var DEFAULT_STABLE = stableStringify(DEFAULT_GUIDE);
@@ -1327,6 +1443,7 @@ function legacyCopy(text) {
 }
 
 /* ============================ GUIDE VALIDATION ============================ */
+var RES_KEYS = ['fire', 'cold', 'lightning', 'chaos'];
 function validateGuide(g) {
   var errs = [], ids = Object.create(null);
   function need(cond, msg) { if (!cond) errs.push(msg); }
@@ -1354,6 +1471,8 @@ function validateGuide(g) {
     need(isStr(a.name) && a.name.trim().length > 0, w + ': name required');
     if (a.subtitle != null) need(isStr(a.subtitle), w + ': subtitle must be text');
     strList(a.rewards || [], w + '.rewards');
+    if (a.bossLevel != null) need(Number.isInteger(a.bossLevel) && a.bossLevel >= 1 && a.bossLevel <= 100, w + ': bossLevel must be a whole level 1-100');
+    if (a.bossRes != null) need(Array.isArray(a.bossRes) && a.bossRes.length <= 4 && a.bossRes.every(function (r, i) { return RES_KEYS.indexOf(r) >= 0 && a.bossRes.indexOf(r) === i; }), w + ': bossRes must list fire, cold, lightning or chaos, each once');
     need(Array.isArray(a.steps) && a.steps.length > 0, w + ': steps must be a non-empty list');
     (Array.isArray(a.steps) ? a.steps : []).forEach(function (s, j) {
       var ws = w + '.steps[' + j + ']';
@@ -1387,7 +1506,7 @@ function validateGuide(g) {
 var state = freshState();
 var storageOk = true, guideRejectedNotice = false, damagedNotice = false;
 function freshState() {
-  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: Object.create(null), checkedSkills: Object.create(null), checkedPassives: Object.create(null), actNotes: Object.create(null), cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE), timer: freshTimer(), runs: [], pb: null, gold: Object.create(null) };
+  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: Object.create(null), checkedSkills: Object.create(null), checkedPassives: Object.create(null), actNotes: Object.create(null), cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE), timer: freshTimer(), runs: [], pb: null, gold: Object.create(null), res: Object.create(null) };
 }
 function freshTimer() { return { running: false, startedAt: 0, accum: 0, splits: Object.create(null), finished: false, runAt: 0 }; }
 function numOk(x, max) { return typeof x === 'number' && isFinite(x) && x >= 0 && x <= (max || 1e12); }
@@ -1425,6 +1544,7 @@ function normalize(raw) {
   });
   if (isObj(raw.pb) && numOk(raw.pb.total)) s.pb = { total: raw.pb.total, splits: normSplits(raw.pb.splits, actIds), at: numOk(raw.pb.at, 1e15) ? raw.pb.at : 0 };
   s.gold = normSplits(raw.gold, actIds);
+  if (isObj(raw.res)) RES_KEYS.forEach(function (k) { var v = raw.res[k]; if (typeof v === 'number' && isFinite(v) && Math.round(v) === v && v >= -200 && v <= 100) s.res[k] = v; });
   return s;
 }
 /* ---------- characters (profiles) ---------- */
@@ -1548,7 +1668,7 @@ function setChecked(kind, id, on, label, quiet) {
   if (on && !quiet) {
     fxAfterTick(kind, id);
     haptic();
-    showToast('Checked: ' + label + extra, function () {
+    showToast('Checked: ' + pretty(label) + extra, function () {
       var top = undoStack[undoStack.length - 1];
       if (top && top.token === token) undoLast(true); else setChecked(kind, id, false, label, true);
       var f = document.querySelector('[data-cid="' + { step: 's:', skill: 'k:', passive: 'p:' }[kind] + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
@@ -1627,6 +1747,23 @@ function scrollActPill() {
 }
 var TAG_LABEL = { reward: 'Permanent', warn: 'Warning', boss: 'Boss', gem: 'Gem', asc: 'Ascendancy' };
 var TAG_ICON = { reward: 'star', warn: 'warn', boss: 'skull', gem: 'gem', asc: 'crown' };
+var RES_NAME = { fire: 'Fire', cold: 'Cold', lightning: 'Lightning', chaos: 'Chaos' };
+function actBossStep(act) { var b = act.steps.filter(function (s) { return s.tag === 'boss'; }); return b[b.length - 1] || null; }
+function paceCallout(act) {
+  var boss = actBossStep(act);
+  if (!act.bossLevel || !boss || state.checkedSteps[boss.id]) return null;
+  var left = act.steps.slice(0, act.steps.indexOf(boss)).filter(function (x) { return !state.checkedSteps[x.id]; }).length;
+  if (left > 3) return null;   // only once the boss is close
+  var diff = act.bossLevel - state.level, lines = [], warn = false;
+  if (diff >= 3) { warn = true; lines.push('You\u2019re ' + diff + ' levels under this act\u2019s boss (area level ' + act.bossLevel + '). Clear an optional area or two first.'); }
+  else lines.push(diff > 0 ? 'Boss area level ' + act.bossLevel + ': you\u2019re ' + diff + ' under, which is fine.' : 'Boss area level ' + act.bossLevel + ': you\u2019re on pace.');
+  var need = act.bossRes || [], known = need.filter(function (k) { return state.res[k] != null; });
+  var low = known.filter(function (k) { return state.res[k] < 30; });
+  if (low.length) { warn = true; lines.push('Low resistance for this boss: ' + low.map(function (k) { return RES_NAME[k] + ' ' + state.res[k] + '%'; }).join(', ') + '. Aim for 30% or more.'); }
+  var box = el('div', { class: 'callout pace ' + (warn ? 'warn' : 'tip'), 'data-ic': warn ? 'warn' : 'timer' }, lines.map(function (t) { return el('div', { text: t }); }));
+  if (need.length && known.length < need.length) box.appendChild(el('button', { class: 'small linkish', 'data-cid': 'pace:' + act.id, text: 'Check my ' + need.map(function (k) { return RES_NAME[k].toLowerCase(); }).join(' and ') + ' resistance', onclick: function () { showTab('run'); var f = $('res-' + need.filter(function (k) { return state.res[k] == null; })[0]); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } } }));
+  return box;
+}
 function rotationCallout(st) {
   var parts = String(st.rotation || '').replace(/[.\s]+$/, '').split(/\s*->\s*/), seq = el('div', { class: 'seq' });
   parts.forEach(function (p, i) { seq.appendChild(el('span', { class: 'mvg' }, i ? el('span', { class: 'ar', 'aria-hidden': 'true', text: '\u2192' }) : null, el('span', { class: 'mv', text: p }))); });
@@ -1646,6 +1783,7 @@ function renderActPanel() {
   var card = el('div', { class: 'card' },
     banner,
     el('div', { class: 'rewards' }, (act.rewards || []).map(function (r) { return el('span', { class: 'chip', text: r }); })),
+    paceCallout(act),
     rotationCallout(st),
     el('div', { class: 'fchips', role: 'group', 'aria-label': 'Show steps' }, FILTERS.map(function (f) {
       return el('button', { 'aria-pressed': f[0] === filt ? 'true' : 'false', 'data-cid': 'f:' + f[0], text: f[1], onclick: function () { setPref('filter', f[0]); renderAll(); } });
@@ -1675,7 +1813,14 @@ function renderActPanel() {
   } });
   panel.appendChild(el('div', { class: 'card' }, el('h2', { text: act.name + ' notes' }), ta));
 }
+function updateSkillBadge() {
+  var n = state.guide.skills.filter(function (x) { return x.level <= state.level && !state.checkedSkills[x.id]; }).length, b = $('tabbtn-skills');
+  var bd = b.querySelector('.badge'); if (!bd) { bd = el('span', { class: 'badge', 'aria-hidden': 'true' }); b.appendChild(bd); }
+  var vh = b.querySelector('.full .vh'); if (!vh) { vh = el('span', { class: 'vh' }); b.querySelector('.full').appendChild(vh); }
+  bd.textContent = n ? String(n) : ''; bd.classList.toggle('hidden', !n); vh.textContent = n ? ' (' + n + ' ready to socket)' : '';
+}
 function renderSkills() {
+  updateSkillBadge();
   var g = state.guide, sec = clear($('tab-skills'));
   var sets = el('div', { class: 'card' }, el('h2', { 'data-ic': 'sword', text: 'Weapon Sets' }));
   g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: pretty(i) }); }))); });
@@ -1750,7 +1895,10 @@ $('tabs').addEventListener('keydown', function (e) {
   if (n === null) return;
   e.preventDefault(); showTab(list[n].dataset.tab); list[n].focus();
 });
-function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } var delta = v - state.level; pushUndo('level change', 'level'); state.level = v; save(); renderAll(); levelFx(delta); }
+function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } var delta = v - state.level, old = state.level; pushUndo('level change', 'level'); state.level = v; save(); renderAll(); levelFx(delta);
+  if (delta > 0) { var fresh = state.guide.skills.filter(function (x) { return x.level > old && x.level <= v && !state.checkedSkills[x.id]; });
+    if (fresh.length) { var msg = 'Level ' + v + ': ' + fresh.map(function (x) { return x.name; }).join(', ') + (fresh.length > 1 ? ' are' : ' is') + ' ready.';
+      if (hudOpen()) $('hudHeard').textContent = msg; else showToast(msg, function () { showTab('skills'); var c = document.querySelector('[data-cid="k:' + fresh[0].id + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); var card = c.closest('.gemcard'); if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); } } }, 'Show gems'); } } }
 $('lvDown').addEventListener('click', function () { setLevel(state.level - 1); });
 $('lvUp').addEventListener('click', function () { setLevel(state.level + 1); });
 $('lvInput').addEventListener('change', function () {
@@ -1824,6 +1972,7 @@ function progressPayload() {
   if (t.accum || t.running || Object.keys(t.splits).length) p.t = { accum: elapsed(), running: false, splits: t.splits, finished: t.finished };   // sent paused; resume on the other device
   if (state.runs.length) p.r = state.runs;
   if (state.pb) p.b = state.pb;
+  if (Object.keys(state.res).length) p.x = state.res;
   if (Object.keys(state.gold).length) p.o = state.gold;
   return p;
 }
@@ -1831,7 +1980,7 @@ function payloadToState(p) {
   if (!isObj(p) || (p.v !== 1 && p.v !== 2)) throw new Error('That code is from a different version of this app.');
   if (p.gb != null && !(isStr(p.gb) && builtinById(p.gb))) throw new Error('That code uses a build this version of the app does not know. Update the app and try again.');
   if (p.g && validateGuide(p.g).length) throw new Error('The guide inside that code is not valid.');
-  return normalize({ level: p.l, activeActId: p.a, checkedSteps: listToMap(p.s), checkedSkills: listToMap(p.k), checkedPassives: listToMap(p.p), actNotes: p.n, cloudLinks: p.c, guide: p.g || (isStr(p.gb) && builtinById(p.gb) ? builtinById(p.gb).guide : DEFAULT_GUIDE), timer: p.t, runs: p.r, pb: p.b, gold: p.o });
+  return normalize({ level: p.l, activeActId: p.a, checkedSteps: listToMap(p.s), checkedSkills: listToMap(p.k), checkedPassives: listToMap(p.p), actNotes: p.n, cloudLinks: p.c, guide: p.g || (isStr(p.gb) && builtinById(p.gb) ? builtinById(p.gb).guide : DEFAULT_GUIDE), timer: p.t, runs: p.r, pb: p.b, gold: p.o, res: p.x });
 }
 function encodeSync(plain) {
   var bytes = new TextEncoder().encode(JSON.stringify(progressPayload()));
@@ -1876,7 +2025,7 @@ $('syncRestore').addEventListener('click', function () {
 $('bkDown').addEventListener('click', function () {
   var data = { app: 'poe2-leveling-companion', version: 1, exportedAt: new Date().toISOString(),
     progress: { level: state.level, activeActId: state.activeActId, checkedSteps: state.checkedSteps, checkedSkills: state.checkedSkills, checkedPassives: state.checkedPassives, actNotes: state.actNotes, cloudLinks: state.cloudLinks,
-      timer: { accum: elapsed(), running: false, splits: state.timer.splits, finished: state.timer.finished }, runs: state.runs, pb: state.pb, gold: state.gold, characterName: profileName() },
+      timer: { accum: elapsed(), running: false, splits: state.timer.splits, finished: state.timer.finished }, runs: state.runs, pb: state.pb, gold: state.gold, res: state.res, characterName: profileName() },
     guide: state.guide };   // vision key is deliberately absent
   var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   var a = el('a', { href: url, download: 'poe2-companion-backup.json' });
@@ -1901,7 +2050,7 @@ $('bkFile').addEventListener('change', function () {
     if (errs.length) { setMsg($('bkMsg'), 'err', 'Guide check failed: ' + errs.join('; ')); return; }
     if (!confirm(isFull ? 'Restore this full backup? Progress on this device will be replaced.' : 'Load this guide? Your checkmarks are kept where step IDs match.')) return;
     var src = isFull ? obj.progress : state;
-    state = normalize({ level: src.level, activeActId: src.activeActId, checkedSteps: src.checkedSteps, checkedSkills: src.checkedSkills, checkedPassives: src.checkedPassives, actNotes: src.actNotes, cloudLinks: src.cloudLinks, guide: guide, timer: src.timer, runs: src.runs, pb: src.pb, gold: src.gold });
+    state = normalize({ level: src.level, activeActId: src.activeActId, checkedSteps: src.checkedSteps, checkedSkills: src.checkedSkills, checkedPassives: src.checkedPassives, actNotes: src.actNotes, cloudLinks: src.cloudLinks, guide: guide, timer: src.timer, runs: src.runs, pb: src.pb, gold: src.gold, res: src.res });
     save(); renderAll(); fillSettings();
     setMsg($('bkMsg'), 'ok', isFull ? 'Backup restored.' : 'Guide loaded. Matching checkmarks kept.');
   };
@@ -2779,7 +2928,7 @@ function renderRun() {
         el('button', { 'data-ic': 'copy', text: 'Copy run summary', onclick: function (e) { var b = e.currentTarget; copyText(runSummary()).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy run summary'; }, 1400); }); } })),
       el('table', { class: 'splits' }, el('thead', null, el('tr', null, el('th', { text: 'Act' }), el('th', { class: 'num', text: 'vs PB' }), el('th', { class: 'num', text: 'Time' }))), tb),
       el('p', { class: 'dim sm', text: 'Time shows your split, or your PB split in grey until you get there.' })),
-    renderRewardsCard(rt)));
+    el('div', null, renderRewardsCard(rt), renderResCard())));
   // history + stats
   var hist = el('div', { class: 'card' }, el('h2', { 'data-ic': 'hourglass', text: 'Run History' }));
   if (!state.runs.length) hist.appendChild(el('p', { class: 'dim', text: 'Finished runs show up here. Beat The Beast with the timer running to log one.' }));
@@ -2819,6 +2968,44 @@ function statTile(label, value, frac, full, ic, tone, count) {
 }
 var GAIN_TONE = { passives: 'gold', spirit: 'spirit', fireRes: 'fire', coldRes: 'cold', lightningRes: 'light', life: 'life', lifePct: 'life', manaPct: 'mana', charmSlots: 'gold' };
 var GAIN_ICON = { passives: 'tree', spirit: 'sun', fireRes: 'shield', coldRes: 'shield', lightningRes: 'shield', life: 'flask', lifePct: 'flask', manaPct: 'flask', charmSlots: 'amulet' };
+function renderResCard() {
+  var act = activeAct(), boss = actBossStep(act), need = act.bossRes || [];
+  var card = el('div', { class: 'card rescard' }, el('h2', { 'data-ic': 'shield', text: 'Resistance Check' }),
+    el('p', { class: 'dim sm', text: 'Type the numbers your character sheet shows right now. They already include the act penalty: every act you finish lowers all elemental resistances by 10%, down to \u221260% after Act 6. 75% is the cap.' }));
+  var grid = el('div', { class: 'resgrid' });
+  function resStatus(k) { var v = state.res[k]; return v == null ? ['', 'Not entered'] : v >= 75 ? ['cap', 'Capped'] : v >= 30 ? ['ok', 'OK for the campaign'] : ['low', 'Low' + (k === 'chaos' ? ' (normal early on)' : '')]; }
+  function paint(k, row) {
+    var v = state.res[k], st = resStatus(k), sEl = row.querySelector('.resst');
+    sEl.className = 'resst ' + st[0]; sEl.textContent = st[1];
+    row.querySelector('.meter i').style.width = (v != null ? Math.round(Math.max(0, Math.min(75, v)) / 75 * 100) : 0) + '%';
+    row.querySelector('.sign').setAttribute('aria-label', 'Make ' + RES_NAME[k] + ' ' + (v != null && v < 0 ? 'positive' : 'negative'));
+  }
+  function commit(k, inp, row) {
+    var t = inp.value.trim().replace(/[\u2212\u2013]/g, '-'), n = Math.round(Number(t));
+    if (t === '' || t === '-' || !isFinite(n)) delete state.res[k]; else state.res[k] = Math.max(-200, Math.min(100, n));
+    if (state.res[k] != null) inp.value = String(state.res[k]);
+    save(); paint(k, row); renderActPanel();   // update in place so focus and the next tap survive
+  }
+  RES_KEYS.forEach(function (k) {
+    var v = state.res[k], has = v != null, row;
+    var inp = el('input', { type: 'text', inputmode: 'numeric', pattern: '-?[0-9]*', maxlength: '4', autocomplete: 'off', id: 'res-' + k, 'data-cid': 'res:' + k, value: has ? String(v) : '', placeholder: '?', 'aria-describedby': 'resst-' + k,
+      onchange: function () { commit(k, inp, row); },
+      oninput: function () { clearTimeout(inp._t); inp._t = setTimeout(function () { var t = inp.value.trim().replace(/[\u2212\u2013]/g, '-'), n = Math.round(Number(t)); if (t !== '' && t !== '-' && isFinite(n)) { state.res[k] = Math.max(-200, Math.min(100, n)); save(); paint(k, row); } }, 400); } });
+    var sign = el('button', { type: 'button', class: 'small sign', 'data-cid': 'ress:' + k, text: '\u00B1', onclick: function () {
+      var cur = state.res[k]; if (cur == null) { inp.value = '-'; inp.focus(); return; }
+      inp.value = String(-cur); commit(k, inp, row); } });
+    row = el('div', { class: 'resrow t-' + k + (need.indexOf(k) >= 0 ? ' needed' : '') },
+      el('label', { for: 'res-' + k, text: RES_NAME[k] }),
+      el('div', { class: 'resin' }, sign, inp, el('span', { 'aria-hidden': 'true', text: '%' })),
+      el('div', { class: 'meter' }, el('i')),
+      el('span', { class: 'resst', id: 'resst-' + k }));
+    paint(k, row);
+    grid.appendChild(row);
+  });
+  card.appendChild(grid);
+  if (boss && need.length) card.appendChild(el('div', { class: 'callout tip', text: 'Next act boss: ' + pretty(boss.title).replace(/^Defeat /, '').replace(/ and .*$/, '') + '. It hits hardest with ' + need.map(function (k) { return RES_NAME[k].toLowerCase(); }).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' }));
+  return card;
+}
 function renderRewardsCard(rt) {
   var card = el('div', { class: 'card' }, el('h2', { 'data-ic': 'star', text: 'Permanent Rewards' }),
     el('p', { class: 'dim sm', text: 'Counted from the reward steps you have ticked.' }));
@@ -2836,7 +3023,6 @@ function renderRewardsCard(rt) {
         el('b', { text: m.act.name + ': ' }), m.step.title));
     });
   } else card.appendChild(el('div', { class: 'callout tip', text: 'Nothing missed so far. Rewards in earlier acts that you have not ticked show up here.' }));
-  card.appendChild(el('p', { class: 'dim sm', text: 'Resistance reminder: the game lowers your elemental resistances as you finish acts (about −10% per act, −60% after Act 6, per community guides; not confirmed for 1.0). Check your resistances in the character sheet at each act boss.' }));
   return card;
 }
 function runSummary() {
@@ -2976,7 +3162,7 @@ function openHud() {
   hudLast = document.activeElement;
   hideToast();
   $('hudHeard').textContent = '';
-  $('hud').classList.remove('hidden'); document.body.classList.add('hudOn'); document.body.style.overflow = 'hidden'; setInert(true); renderHud(); $('hudDone').focus();
+  $('hud').classList.remove('hidden'); document.body.classList.add('hudOn'); document.body.style.overflow = 'hidden'; setInert(true); renderHud(); $('hud').scrollTop = 0; $('hudDone').focus({ preventScroll: true });
   if (prefs().hudWake && !wakeWanted && 'wakeLock' in navigator) { hudWakeTaken = true; wakeWanted = true; acquireWake(); }
   try { if (document.documentElement.requestFullscreen && window.matchMedia('(max-width:900px)').matches) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
 }
@@ -3013,7 +3199,7 @@ function renderHud() {
 }
 $('hudBtn').addEventListener('click', openHud);
 $('hudClose').addEventListener('click', closeHud);
-$('hudDone').addEventListener('click', function () { doneNext(); $('hudDone').focus(); });
+$('hudDone').addEventListener('click', function () { doneNext(); $('hud').scrollTop = 0; $('hudDone').focus({ preventScroll: true }); });
 $('hudTipMore').addEventListener('click', function () { $('hudTip').classList.toggle('full'); renderHud(); $('hudTipMore').focus(); });
 $('hudUndo').addEventListener('click', function () { undoLast(); });
 $('hudRead').addEventListener('click', function () { if (!synth) { $('hudHeard').textContent = 'This browser cannot read aloud.'; return; } speakNext(); });
@@ -3294,7 +3480,7 @@ var TOUR = [
   { sel: '#tabbtn-skills', t: 'Skills & Sets', x: 'Weapon sets, your combat rotation for your level, and which gem to socket next.' },
   { sel: '#tabbtn-passives', t: 'Passives & Gear', x: 'Passive and ascendancy points in the order to take them, plus gear worth keeping.' },
   { sel: '#tabbtn-run', t: 'Run & Rewards', x: 'Your split times and personal best, and every permanent reward you’ve collected or missed.' },
-  { sel: '#tabbtn-backup', t: 'Settings & Sync', x: 'Characters and their build (melee Duelist or bow Ranger), text size and voice, syncing between PC and phone, backups and the camera key.' },
+  { sel: '#tabbtn-backup', t: 'Settings & Sync', x: 'Characters and their build (melee Duelist, bow Ranger or caster Sorceress), text size and voice, syncing between PC and phone, backups and the camera key.' },
   { sel: null, t: 'You’re all set', x: 'Replay this tour any time from Settings, under Help & About. Good luck in Wraeclast.' }
 ];
 var tourIdx = -1, tourSteps = [], tourLast = null;
