@@ -604,6 +604,25 @@ html[data-ts="l"] .toprow,html[data-ts="xl"] .toprow{flex-wrap:wrap!important}
   .gems{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.prog i::after{animation:none}}
+/* ===== guided tour ===== */
+#tourLayer{position:fixed;inset:0;z-index:95}
+#tourLayer .tour-spot{position:fixed;border-radius:14px;pointer-events:none;box-shadow:0 0 0 9999px rgba(8,6,5,.8),0 0 0 2px #f1c97a,0 0 28px 4px rgba(241,201,122,.55);transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease}
+#tourLayer .tour-card{position:fixed;padding:16px 16px 14px;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(246,220,164,.16),rgba(0,0,0,0) 70%),linear-gradient(180deg,#24190f,#140d08);border:1px solid #e0b35d;box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 40px rgba(224,179,93,.25);color:#f4e6cd}
+#tourLayer .tour-count{font-size:.8125rem;color:#e0c48d;margin-bottom:4px}
+#tourLayer h2{font-family:var(--serif);font-size:1.375rem;color:#fff3dc;margin:0 0 6px;outline:none}
+#tourLayer h2::before{display:none}
+#tourLayer p{margin:0 0 12px;color:#eadbc0;line-height:1.45}
+#tourLayer .tour-dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+#tourLayer .tour-dots i{width:7px;height:7px;border-radius:50%;background:#4a3a28}
+#tourLayer .tour-dots i.past{background:#9c7a40}
+#tourLayer .tour-dots i.on{background:#f6dca4;box-shadow:0 0 8px rgba(246,220,164,.9)}
+#tourLayer .tour-btns{align-items:center;gap:8px;flex-wrap:nowrap}
+#tourLayer .tour-btns button{min-height:44px}
+#tourLayer #tourSkip{background:none;border-color:transparent;color:#d9c7a6;padding:0 6px}
+body.touring .toast{display:none}
+@media (max-height:500px){#tourLayer .tour-card{padding:10px 12px}#tourLayer .tour-dots{display:none}#tourLayer p{font-size:.875rem;margin-bottom:8px}#tourLayer h2{font-size:1.125rem;margin-bottom:2px}#tourLayer .tour-count{margin-bottom:0}#tourLayer .tour-btns button{min-height:40px}}
+@media (max-width:400px){html[data-ts="xl"] .runhero .rh-art{display:none}}
+@media (prefers-reduced-motion:reduce){#tourLayer .tour-spot{transition:none}}
 /* ===== v3.1 flash pass ===== */
 #fxLayer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
 #fxLayer .spark{position:fixed;border-radius:50%;will-change:transform,opacity}
@@ -844,6 +863,7 @@ html[data-ts="l"] .toprow,html[data-ts="xl"] .toprow{flex-wrap:wrap!important}
         </div>
         <div class="card" id="helpCard">
           <h2 data-ic="info">Help &amp; About</h2>
+          <div class="row" style="margin-bottom:12px"><button id="tourBtn" class="gold" data-ic="star">Take the guided tour</button></div>
           <h3>Keyboard shortcuts (PC)</h3>
           <div class="kbdgrid">
             <kbd>D</kbd><span>Done: tick the next step</span>
@@ -1083,7 +1103,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.1.0';
+var APP_VERSION = '3.2.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1319,11 +1339,13 @@ function showToast(msg, undoFn, btnLabel) {
   $('toastUndo').textContent = btnLabel || 'Undo';
   $('toastUndo').classList.toggle('hidden', !undoFn);
   $('toast').classList.remove('hidden');
+  var tr = $('toast').getBoundingClientRect(); if (tr.height) document.documentElement.style.scrollPaddingBottom = Math.round(innerHeight - tr.top + 12) + 'px';
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, btnLabel ? 15000 : (msg.length > 60 ? 6000 : 4000));
 }
-function hideToast() { var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); toastUndo = null; clearTimeout(toastTimer); if (had) $('focusDone').focus(); }
+function hideToast() { var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); document.documentElement.style.scrollPaddingBottom = ''; toastUndo = null; clearTimeout(toastTimer); if (had) $('focusDone').focus(); }
 var undoFocusFromToast = false;
+$('tourBtn') && $('tourBtn').addEventListener('click', function () { startTour(); });
 $('toastUndo').addEventListener('click', function () { var f = toastUndo; undoFocusFromToast = $('toast').contains(document.activeElement); hideToast(); if (f) f(); undoFocusFromToast = false; });
 
 /* ---------- undo history (progress only: notes and links are not undone) ---------- */
@@ -3063,13 +3085,155 @@ function openWelcome(force) {
         state.level = clampLevel(lvl.value); state.activeActId = actSel.value;
         if (mark.checked) { var idx = g.acts.map(function (a) { return a.id; }).indexOf(actSel.value); g.acts.slice(0, Math.max(0, idx)).forEach(function (a) { a.steps.forEach(function (s) { state.checkedSteps[s.id] = true; }); }); }
         setPref('onboarded', true); save(); closeDialog(); renderAll(); fillSettings(); renderProfiles();
-        showToast('All set. Tap Done as you go.');
+        if (!(loadJson(UI_KEY, null) || {}).toured) setTimeout(startTour, 350); else showToast('All set. Tap Done as you go.');
       } }),
-      el('button', { text: force ? 'Close' : 'Skip', onclick: function () { setPref('onboarded', true); closeDialog(); } }))]);
+      el('button', { text: force ? 'Close' : 'Skip', onclick: function () { setPref('onboarded', true); closeDialog(); if (!force && !(loadJson(UI_KEY, null) || {}).toured) setTimeout(startTour, 350); } }))]);
+}
+
+/* ============================ GUIDED TOUR ============================ */
+var TOUR = [
+  { sel: '#focus', alt: '#focusDone', t: 'Your next step', x: 'This bar always shows the next thing to do. Tap Done when you finish it. Every tick can be undone.' },
+  { sel: '.stepper', t: 'Your level', x: 'Set your character level with + and −. It decides which combat rotation and gems the app shows you.' },
+  { sel: '#acts', alt: '#acts button[aria-current=true]', tab: 'campaign', t: 'Acts', x: 'Switch acts here. The ring shows how much of each act is done.' },
+  { sel: '.fchips', alt: '.fchips button', tab: 'campaign', t: 'Filters', x: 'Show every step, only what’s left, permanent rewards (the gold stars: don’t skip those), or warnings and bosses.' },
+  { sel: '#searchBtn', t: 'Search', x: 'Find any boss, zone, gem or passive and jump straight to it.' },
+  { sel: '#timerChip', t: 'Run timer', x: 'Tap to start or pause. Ticking each act’s final boss records a split for you.' },
+  { sel: '#hudBtn', t: 'Couch mode', x: 'Huge text, one big Done button and voice commands, for a phone propped next to the TV.' },
+  { sel: '#wakeBtn', t: 'Keep the screen awake', x: 'Stops your phone going dark while you play.' },
+  { sel: '#scanBtn', t: 'Camera scan', x: 'Snap the TV and AI reads your zone, quest and level, or grades an item. It needs your own OpenRouter key (Settings), and nothing changes until you approve it.' },
+  { sel: '#tabbtn-skills', t: 'Skills & Sets', x: 'Weapon sets, your combat rotation for your level, and which gem to socket next.' },
+  { sel: '#tabbtn-passives', t: 'Passives & Gear', x: 'Passive and ascendancy points in the order to take them, plus gear worth keeping.' },
+  { sel: '#tabbtn-run', t: 'Run & Rewards', x: 'Your split times and personal best, and every permanent reward you’ve collected or missed.' },
+  { sel: '#tabbtn-backup', t: 'Settings & Sync', x: 'Text size and voice, characters, syncing between PC and phone, backups, the camera key and other builds.' },
+  { sel: null, t: 'You’re all set', x: 'Replay this tour any time from Settings, under Help & About. Good luck in Wraeclast.' }
+];
+var tourIdx = -1, tourSteps = [], tourLast = null;
+function tourOpen() { return tourIdx >= 0; }
+function tourTarget(st) {
+  if (!st.sel) return null;
+  var n = document.querySelector(st.sel);
+  if (!n) return null;
+  var r = n.getBoundingClientRect();
+  return (r.width && r.height && getComputedStyle(n).visibility !== 'hidden') ? n : null;
+}
+function startTour() {
+  if (tourOpen()) return;
+  if (hudOpen()) closeHud();
+  if (!$('dlgModal').classList.contains('hidden')) closeDialog();
+  if (!$('searchModal').classList.contains('hidden')) closeSearch();
+  if (!$('scanModal').classList.contains('hidden')) closeScan();
+  hideToast();
+  tourLast = document.activeElement;
+  showTab('campaign'); window.scrollTo(0, 0); updateHeaderCollapse();
+  tourSteps = TOUR.filter(function (st) { return !st.sel || tourTarget(st); });
+  var layer = el('div', { id: 'tourLayer' },
+    el('div', { class: 'tour-spot', 'aria-hidden': 'true' }),
+    el('div', { class: 'tour-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tourTitle', 'aria-describedby': 'tourText' },
+      el('div', { class: 'tour-count', id: 'tourCount' }),
+      el('h2', { id: 'tourTitle', class: 'serif', tabindex: '-1', 'aria-describedby': 'tourCount tourText' }),
+      el('p', { id: 'tourText' }),
+      el('div', { class: 'tour-dots', 'aria-hidden': 'true' }, tourSteps.map(function () { return el('i'); })),
+      el('div', { class: 'row tour-btns' },
+        el('button', { id: 'tourSkip', class: 'small', text: 'Skip tour', onclick: function () { endTour(); } }),
+        el('span', { style: 'flex:1' }),
+        el('button', { id: 'tourBack', text: 'Back', onclick: function () { tourGo(tourIdx - 1); } }),
+        el('button', { id: 'tourNext', class: 'gold', text: 'Next', onclick: function () { if (tourIdx >= tourSteps.length - 1) endTour(); else tourGo(tourIdx + 1); } }))));
+  layer.addEventListener('keydown', tourKeys);
+  document.body.appendChild(layer);
+  setInert(true); document.body.classList.add('touring');
+  tourIdx = 0; tourGo(0, true);
+  if (window.requestAnimationFrame) requestAnimationFrame(tourPlace);
+  window.addEventListener('resize', tourPlace); window.addEventListener('scroll', tourPlace, { passive: true });
+}
+function tourGo(i, first) {
+  if (i < 0 || i >= tourSteps.length) return;
+  tourIdx = i;
+  var st = tourSteps[i], tg = tourTarget(st);
+  if (st.tab) showTab(st.tab);
+  if (st.sel && $('top').contains(document.querySelector(st.sel)) && window.scrollY > 0) { window.scrollTo(0, 0); updateHeaderCollapse(); tg = tourTarget(st); }
+  if (tg) {
+    var r = tg.getBoundingClientRect(), top = $('top').getBoundingClientRect(), navR = document.querySelector('nav[aria-label="Sections"]').getBoundingClientRect();
+    var fixedNav = getComputedStyle(document.querySelector('nav[aria-label="Sections"]')).position === 'fixed';
+    var minY = getComputedStyle($('top')).position === 'sticky' ? top.bottom : 0, maxY = fixedNav ? navR.top : innerHeight;
+    if (!$('top').contains(tg) && !document.querySelector('nav[aria-label="Sections"]').contains(tg) && (r.top < minY + 8 || r.bottom > maxY - 8)) {
+      window.scrollBy(0, r.top - minY - 24);
+    }
+  }
+  $('tourCount').textContent = 'Step ' + (i + 1) + ' of ' + tourSteps.length;
+  $('tourTitle').textContent = st.t;
+  $('tourText').textContent = st.x;
+  $('tourBack').disabled = i === 0;
+  $('tourNext').textContent = i === tourSteps.length - 1 ? 'Finish' : 'Next';
+  Array.prototype.forEach.call(document.querySelectorAll('#tourLayer .tour-dots i'), function (d, k) { d.className = k === i ? 'on' : (k < i ? 'past' : ''); });
+  tourPlace();
+  if (first) $('tourNext').focus(); else $('tourTitle').focus();
+}
+function tourPlace() {
+  if (!tourOpen()) return;
+  var st = tourSteps[tourIdx], tg = tourTarget(st), spot = document.querySelector('#tourLayer .tour-spot'), card = document.querySelector('#tourLayer .tour-card');
+  var vw = document.documentElement.clientWidth, vh = innerHeight, pad = 6, cw = Math.min(360, vw - 24);
+  card.style.width = cw + 'px';
+  if (!tg) {
+    spot.style.cssText = 'left:50%;top:50%;width:0;height:0';
+    card.style.left = Math.round((vw - cw) / 2) + 'px'; card.style.top = Math.max(12, Math.round((vh - card.offsetHeight) / 2)) + 'px';
+    return;
+  }
+  var r = tg.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > vh) { tg = null; spot.style.cssText = 'left:50%;top:50%;width:0;height:0'; card.style.left = Math.round((vw - cw) / 2) + 'px'; card.style.top = Math.max(12, Math.round((vh - card.offsetHeight) / 2)) + 'px'; return; }
+  var L = Math.max(4, r.left - pad), T = Math.max(4, r.top - pad), W = Math.min(vw - 8, r.right + pad) - L, H = Math.min(vh - 4, r.bottom + pad) - T;
+  spot.style.cssText = 'left:' + L + 'px;top:' + T + 'px;width:' + W + 'px;height:' + H + 'px';
+  var ch = card.offsetHeight, below = vh - (T + H), above = T, y;
+  var x = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), vw - cw - 12);
+  if (below >= ch + 16) y = T + H + 12; else if (above >= ch + 16) y = T - ch - 12;
+  else if (st.alt && !tourPlace.alt) {
+    var an = document.querySelector(st.alt);
+    if (an && an.getBoundingClientRect().width) { tourPlace.alt = an; tourPlaceOn(an, spot, card, vw, vh, cw, ch); tourPlace.alt = null; return; }
+    y = Math.max(12, vh - ch - 12);
+  }
+  else {
+    var rightRoom = vw - (L + W), leftRoom = L;
+    y = Math.min(Math.max(12, T + H / 2 - ch / 2), Math.max(12, vh - ch - 12));
+    if (rightRoom >= cw + 24) x = L + W + 12;
+    else if (leftRoom >= cw + 24) x = L - cw - 12;
+    else y = (T + H / 2 > vh / 2) ? 12 : Math.max(12, vh - ch - 12);
+  }
+  card.style.left = Math.round(x) + 'px'; card.style.top = Math.round(y) + 'px';
+}
+function tourPlaceOn(n, spot, card, vw, vh, cw, ch) {
+  var r = n.getBoundingClientRect(), pad = 6;
+  var L = Math.max(4, r.left - pad), T = Math.max(4, r.top - pad), W = Math.min(vw - 8, r.right + pad) - L, H = Math.min(vh - 4, r.bottom + pad) - T;
+  spot.style.cssText = 'left:' + L + 'px;top:' + T + 'px;width:' + W + 'px;height:' + H + 'px';
+  var x, y = Math.min(Math.max(12, T + H / 2 - ch / 2), Math.max(12, vh - ch - 12));
+  if (vw - (L + W) >= cw + 24) x = L + W + 12; else if (L >= cw + 24) x = L - cw - 12;
+  else { x = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), vw - cw - 12); y = (T + H / 2 > vh / 2) ? 12 : Math.max(12, vh - ch - 12); }
+  card.style.left = Math.round(x) + 'px'; card.style.top = Math.round(y) + 'px';
+}
+function tourKeys(e) {
+  if (e.key === 'Escape') { e.preventDefault(); endTour(); return; }
+  if (e.key === 'ArrowRight' && e.target.tagName !== 'INPUT') { e.preventDefault(); if (tourIdx < tourSteps.length - 1) tourGo(tourIdx + 1); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo(tourIdx - 1); return; }
+  if (e.key === 'Tab') {
+    var f = Array.prototype.filter.call(document.querySelectorAll('#tourLayer button'), function (b) { return !b.disabled; });
+    var i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+}
+function endTour() {
+  if (!tourOpen()) return;
+  tourIdx = -1; setPref('toured', true);
+  window.removeEventListener('resize', tourPlace); window.removeEventListener('scroll', tourPlace);
+  var l = $('tourLayer'); if (l) l.remove();
+  document.body.classList.remove('touring'); setInert(false);
+  var back = tourLast && document.contains(tourLast) ? tourLast : null, panel = back && back.closest('[role=tabpanel]');
+  showTab(panel ? panel.id.replace('tab-', '') : 'campaign');
+  if (back && back.offsetParent !== null) { back.focus({ preventScroll: true }); back.scrollIntoView({ block: 'center' }); }
+  else { window.scrollTo(0, 0); $('focusDone').focus(); }
 }
 
 /* ============================ KEYBOARD SHORTCUTS ============================ */
 document.addEventListener('keydown', function (e) {
+  if (tourOpen()) return;
   if (e.key === 'Escape') { if (!$('searchModal').classList.contains('hidden')) closeSearch(); else if (!$('dlgModal').classList.contains('hidden')) closeDialog(); else if (hudOpen() && $('scanModal').classList.contains('hidden')) closeHud(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var tag = (e.target && e.target.tagName) || '';
@@ -3140,6 +3304,7 @@ loadState();
   if (location.hash === '#hud') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} openHud(); fromLink = true; }
   var fresh = !Object.keys(state.checkedSteps).length && state.level === 1;
   if (!fromLink && !prefs().onboarded && fresh) openWelcome(false);
+  else if (!fromLink) { var uiT = loadJson(UI_KEY, null) || {}; if (!uiT.toured && !uiT.tourOffered) { setTimeout(function () { if (!tourOpen() && $('dlgModal').classList.contains('hidden') && !hudOpen()) { setPref('tourOffered', true); showToast('New: a one-minute tour of every feature.', startTour, 'Take the tour'); } }, 900); } }
   registerSW();
 })();
 </script>
