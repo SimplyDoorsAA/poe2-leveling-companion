@@ -273,6 +273,338 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
 .row > input{min-width:0}
 .tchip{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[data-ic="search"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%226.5%22/%3E%3Cpath d=%22M16 16l5 5%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="sun"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224%22/%3E%3Cpath d=%22M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="tv"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Crect x=%223%22 y=%224.5%22 width=%2218%22 height=%2212.5%22 rx=%222%22/%3E%3Cpath d=%22M8 21h8M12 17v4%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="camera"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M3.5 8.5h3.5l2-3h6l2 3h3.5v11h-17z%22/%3E%3Ccircle cx=%2212%22 cy=%2213.5%22 r=%223.5%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="check"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M5 12.5l4.5 4.5L19 7.5%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="undo"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M9 14L4 9l5-5%22/%3E%3Cpath d=%22M4 9h10.5a5.5 5.5 0 0 1 0 11H11%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="speaker"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M4 9.5h3.5L12 5.5v13l-4.5-4H4z%22/%3E%3Cpath d=%22M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="mic"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Crect x=%229%22 y=%223%22 width=%226%22 height=%2211%22 rx=%223%22/%3E%3Cpath d=%22M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="timer"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%2212%22 cy=%2213.5%22 r=%227.5%22/%3E%3Cpath d=%22M12 13.5V9.5M9.5 2.5h5M18.5 6.5l1.5-1.5%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="close"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M6 6l12 12M18 6L6 18%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="book"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z%22/%3E%3Cpath d=%22M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3%22/%3E%3Cpath d=%22M9 7.5h6%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="gem"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M7 3.5h10l4 5.5-9 12-9-12z%22/%3E%3Cpath d=%22M3 9h18M12 21l-3.5-12L12 3.5 15.5 9z%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="tree"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%2212%22 cy=%225%22 r=%222.3%22/%3E%3Ccircle cx=%225.5%22 cy=%2218.5%22 r=%222.3%22/%3E%3Ccircle cx=%2218.5%22 cy=%2218.5%22 r=%222.3%22/%3E%3Ccircle cx=%2212%22 cy=%2213%22 r=%222%22/%3E%3Cpath d=%22M12 7.3V11M10.5 14.4l-3.4 2.4M13.5 14.4l3.4 2.4%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="hourglass"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M6.5 3h11M6.5 21h11M7.5 3v2.5c0 3 4.5 4.5 4.5 6.5s-4.5 3.5-4.5 6.5V21M16.5 3v2.5c0 3-4.5 4.5-4.5 6.5s4.5 3.5 4.5 6.5V21%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="sliders"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M4 6.5h16M4 12h16M4 17.5h16%22/%3E%3Ccircle cx=%229%22 cy=%226.5%22 r=%222%22 fill=%22white%22/%3E%3Ccircle cx=%2215.5%22 cy=%2212%22 r=%222%22 fill=%22white%22/%3E%3Ccircle cx=%227.5%22 cy=%2217.5%22 r=%222%22 fill=%22white%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="skull"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.8 1.5 4.5 3 5.5v3.5h9V16c1.5-1 3-2.7 3-5.5A7.5 7.5 0 0 0 12 3z%22/%3E%3Ccircle cx=%229.3%22 cy=%2211%22 r=%221.4%22/%3E%3Ccircle cx=%2214.7%22 cy=%2211%22 r=%221.4%22/%3E%3Cpath d=%22M10.5 19.5v-2M13.5 19.5v-2%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="warn"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M12 3.5L2.5 20h19z%22/%3E%3Cpath d=%22M12 10v4.5M12 17.3v.2%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="star"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="crown"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M3.5 8l4.5 4 4-7 4 7 4.5-4-2 11h-13z%22/%3E%3Cpath d=%22M5.5 22h13%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="copy"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Crect x=%229%22 y=%229%22 width=%2211.5%22 height=%2211.5%22 rx=%222%22/%3E%3Cpath d=%22M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="sword"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M20 4l-10 10M20 4h-4.5M20 4v4.5M7 12.5l4.5 4.5M5 19l3-3M3.5 20.5l1.5-1.5%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="shield"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M12 3L4.5 6v5.5c0 4.7 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.8 7.5-9.5V6z%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="helmet"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M4 15a8 8 0 0 1 16 0v4.5H4z%22/%3E%3Cpath d=%22M12 7v12.5M8 15h8%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="glove"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M7.5 21v-6.5L5 11V7.5a1.4 1.4 0 0 1 2.8 0V11M7.8 10V4.5a1.4 1.4 0 0 1 2.8 0V10M10.6 10V3.5a1.4 1.4 0 0 1 2.8 0V10M13.4 10V5a1.4 1.4 0 0 1 2.8 0v8l-1.5 8z%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="boot"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M7 3h5.5v9l6.5 2.5a2 2 0 0 1 1.3 1.9V20H5V3z%22/%3E%3Cpath d=%22M5 17h15%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="ring"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%2212%22 cy=%2214.5%22 r=%226%22/%3E%3Cpath d=%22M9.5 6.5L12 3.5l2.5 3L12 8.5z%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="amulet"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M5 3c0 5.5 3 8.5 7 10.5 4-2 7-5 7-10.5%22/%3E%3Cpath d=%22M12 15l2.5 3-2.5 3-2.5-3z%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="belt"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Crect x=%222.5%22 y=%229%22 width=%2219%22 height=%226%22 rx=%221%22/%3E%3Crect x=%229%22 y=%227.5%22 width=%226%22 height=%229%22 rx=%221%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="sync"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M19.5 8A8 8 0 0 0 5 8.5M4.5 16a8 8 0 0 0 14.5-.5%22/%3E%3Cpath d=%22M20 3.5V8h-4.5M4 20.5V16h4.5%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="user"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4.5 21a7.5 7.5 0 0 1 15 0%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="key"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%228%22 cy=%2215.5%22 r=%224%22/%3E%3Cpath d=%22M11 12.5l9-9M16.5 7l3 3%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="download"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M12 3.5v12M7 10.5l5 5 5-5M4.5 20.5h15%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="upload"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M12 15.5v-12M7 8.5l5-5 5 5M4.5 20.5h15%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="qr"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Crect x=%223.5%22 y=%223.5%22 width=%226.5%22 height=%226.5%22 rx=%221%22/%3E%3Crect x=%2214%22 y=%223.5%22 width=%226.5%22 height=%226.5%22 rx=%221%22/%3E%3Crect x=%223.5%22 y=%2214%22 width=%226.5%22 height=%226.5%22 rx=%221%22/%3E%3Cpath d=%22M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19.5v1M20.5 14v1.5%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="play"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22black%22 d=%22M8 5v14l11-7z%22/%3E%3C/svg%3E")}
+[data-ic="pause"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg fill=%22black%22%3E%3Crect x=%226.5%22 y=%225%22 width=%224%22 height=%2214%22 rx=%221%22/%3E%3Crect x=%2213.5%22 y=%225%22 width=%224%22 height=%2214%22 rx=%221%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="reset"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M4 4.5V9h4.5%22/%3E%3Cpath d=%22M4.5 9A8 8 0 1 1 4 14%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="diamond"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22black%22 d=%22M12 2.5l9.5 9.5-9.5 9.5L2.5 12z%22/%3E%3C/svg%3E")}
+[data-ic="plus"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="minus"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M5 12h14%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="chev"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M9 5l7 7-7 7%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="link"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="info"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 11v5.5M12 7.5v.2%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-ic="flask"]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cg stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M9.5 3h5M10 3v6L5 18.5A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.5L14 9V3%22/%3E%3Cpath d=%22M7.5 15h9%22/%3E%3C/g%3E%3C/svg%3E")}
+/* ================= v3 skin: "Wraeclast field journal" ================= */
+:root{
+  --bg:#0f0c0a; --panel:#18120e; --panel2:#201812; --line:#3b2c1e; --line2:#5a4226;
+  --text:#ece1cc; --dim:#a8987f; --gold:#d6a24e; --gold2:#f1c97a; --bronze:#8a6a3d;
+  --blood:#a3231b; --blood2:#e0574d; --ok:#7dbb62; --warn:#e0a030; --info:#7f8cff;
+  --unique:#d0803a; --magic:#8a96ff; --rare:#e8d36a; --gemR:#d65a4a; --gemG:#6fbf5f; --gemB:#5f8fe0;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --r:12px; --r2:18px;
+}
+body{background:
+  radial-gradient(120% 60% at 50% -10%,#3a1a10 0%,rgba(58,26,16,0) 60%),
+  radial-gradient(80% 50% at 100% 100%,#1d120c 0%,rgba(29,18,12,0) 70%),var(--bg);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,nav,#banner{position:relative;z-index:1}
+.top{position:sticky;top:0;z-index:20}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:700;letter-spacing:.2px}
+h2{font-size:1.25rem;color:var(--gold2)}
+h3{font-size:1.0625rem;color:var(--gold)}
+::selection{background:#6b4a1d}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+/* icons (CSS masks, so JS can change button text without losing them) */
+[data-ic]::before{content:"";display:inline-block;width:1.2em;height:1.2em;flex:0 0 auto;background:currentColor;
+  -webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;vertical-align:-.22em}
+.ico{display:inline-flex;align-items:center;justify-content:center}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* buttons */
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,#2a2018,#1c1510);border:1px solid var(--line2);border-radius:var(--r);
+  box-shadow:inset 0 1px 0 rgba(255,220,160,.08),0 1px 0 rgba(0,0,0,.4);color:var(--text);transition:transform .08s,border-color .15s,background .15s}
+button:hover{border-color:var(--gold)}
+button:active{transform:translateY(1px)}
+button.gold{background:linear-gradient(180deg,#e0b35d,#b07f2c);color:#20150a;border-color:#f3cf86;font-weight:800;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 18px rgba(214,162,78,.25)}
+button.gold:hover{border-color:#fff0c8}
+button.primary{background:linear-gradient(180deg,#b8342a,#7d1913);border-color:#e46a5f;color:#fff3ee;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px rgba(179,38,30,.25)}
+button.danger{border-color:#8a332c;color:#ffb8b0;background:linear-gradient(180deg,#2a1513,#1c0f0d)}
+button:disabled{opacity:.45;transform:none}
+.iconbtn,#searchBtn,#wakeBtn,#hudBtn,#lvDown,#lvUp{padding:0 12px}
+
+/* inputs */
+input[type=text],input[type=password],input[type=number],input[type=url],input[type=search],textarea,select{
+  background:#0c0907;border:1px solid var(--line2);border-radius:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5);color:var(--text)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.5),0 0 0 3px rgba(214,162,78,.25)}
+
+/* custom checkboxes: a socketed diamond that fills with gold */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:28px;height:28px;flex:0 0 28px;margin:0;cursor:pointer;position:relative;
+  border:0;background:none}
+input[type=checkbox]::before{content:"";position:absolute;inset:4px;transform:rotate(45deg);border:2px solid var(--bronze);border-radius:4px;
+  background:#0c0907;box-shadow:inset 0 0 6px rgba(0,0,0,.7);transition:background .15s,border-color .15s,box-shadow .15s}
+input[type=checkbox]::after{content:"";position:absolute;inset:0;background:#1e1308;opacity:0;transform:scale(.4);transition:opacity .12s,transform .15s;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.8 3.8L17.5 8.5' stroke='black' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.8 3.8L17.5 8.5' stroke='black' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+input[type=checkbox]:checked::before{background:linear-gradient(135deg,#f3cf86,#b9832f);border-color:#f6dca4;box-shadow:0 0 12px rgba(214,162,78,.55)}
+input[type=checkbox]:checked::after{opacity:1;transform:scale(1)}
+input[type=checkbox]:focus-visible{outline:none}
+input[type=checkbox]:focus-visible::before{box-shadow:0 0 0 3px rgba(241,201,122,.55)}
+.switch input[type=checkbox]{width:28px;height:28px;flex:0 0 28px}
+
+/* app bar */
+.top{background:linear-gradient(180deg,#1a120d 0%,#130e0b 100%);border-bottom:1px solid var(--line2);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);-webkit-backdrop-filter:none;backdrop-filter:none}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 50%,transparent);opacity:.45}
+.logo{width:34px;height:34px;flex:0 0 34px;filter:drop-shadow(0 0 6px rgba(179,38,30,.5))}
+.brand{font-family:var(--serif);font-size:1.0625rem;color:var(--gold2)}
+.brand small{font-family:system-ui,-apple-system,sans-serif;font-weight:500}
+.stepper{gap:0;background:#0c0907;border:1px solid var(--line2);border-radius:14px;padding:3px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.stepper span{padding:0 4px 0 8px;font-family:var(--serif);color:var(--gold)}
+.stepper button{border-radius:10px;width:44px;min-height:42px;background:linear-gradient(180deg,#2a2018,#1c1510)}
+.stepper input{background:none!important;border:0!important;box-shadow:none!important;font-family:var(--serif);font-size:1.375rem!important;color:var(--gold2);min-height:42px}
+.prog{height:10px;border-radius:6px;background:#0c0907;border:1px solid var(--line);margin-top:10px;overflow:hidden}
+.prog i{background:linear-gradient(90deg,#7d1913,#d6a24e 70%,#f6dca4);box-shadow:0 0 12px rgba(214,162,78,.6);position:relative}
+.prog i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:shimmer 3.5s ease-in-out infinite}
+@keyframes shimmer{60%,100%{transform:translateX(100%)}}
+.tchip{border-color:var(--line2);background:#0c0907;color:var(--gold2);font-weight:700}
+.tchip.run{border-color:var(--ok);color:#c8f0b4;box-shadow:0 0 10px rgba(125,187,98,.3)}
+
+/* Next objective: styled like the in-game quest tracker */
+.focus{margin-top:10px;border:1px solid var(--line2);border-left:0;border-radius:14px;padding:10px 10px 10px 14px;
+  background:linear-gradient(90deg,rgba(163,35,27,.22),rgba(24,18,14,.95) 35%);position:relative;overflow:hidden}
+.focus::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--blood2),var(--gold))}
+.focus .ft{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:start}
+.focus .ft::before{content:"";grid-row:1/3;width:14px;height:14px;margin-top:3px;background:var(--gold2);transform:rotate(45deg);border-radius:2px;box-shadow:0 0 10px rgba(241,201,122,.7)}
+.focus .stage{font-family:var(--serif);font-size:.8125rem;color:var(--gold)}
+.focus .next{font-size:.9375rem;color:var(--text)}
+#focusDone{min-width:96px;min-height:52px;border-radius:14px;font-size:1.0625rem}
+
+/* tabs */
+.tabs{border-bottom:1px solid var(--line)}
+.tabs button{border-radius:12px;gap:8px}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#e0b35d,#b07f2c);color:#20150a;border-color:#f3cf86}
+
+/* cards */
+.card{background:linear-gradient(180deg,rgba(34,25,18,.96),rgba(22,16,12,.96));border:1px solid var(--line);border-radius:var(--r2);
+  box-shadow:inset 0 1px 0 rgba(255,220,160,.06),0 10px 30px rgba(0,0,0,.35)}
+.card > h2{display:flex;align-items:center;gap:10px}
+.card > h2[data-ic]::before{color:var(--gold);width:1.1em;height:1.1em}
+
+/* act banner (the memorable piece) */
+.actbanner{position:relative;border-radius:var(--r2);overflow:hidden;border:1px solid var(--line2);margin:-14px -14px 14px;min-height:150px;
+  display:flex;align-items:flex-end;box-shadow:inset 0 -60px 60px -20px rgba(15,12,10,.95)}
+.actbanner svg.art{position:absolute;inset:0;width:100%;height:100%}
+.actbanner .ab-text{position:relative;padding:14px 16px;display:flex;align-items:flex-end;gap:14px;width:100%;
+  background:linear-gradient(0deg,rgba(15,12,10,.92),rgba(15,12,10,0))}
+.actbanner .numeral{font-family:var(--serif);font-size:3rem;line-height:.9;color:var(--gold2);text-shadow:0 2px 0 #000,0 0 20px rgba(214,162,78,.45)}
+.actbanner .ab-title{flex:1;min-width:0}
+.actbanner .ab-title b{display:block;font-family:var(--serif);font-size:1.375rem;color:#fff3dc;text-shadow:0 2px 6px #000}
+.actbanner .ab-title span{color:#e2d3b8;font-size:.875rem;text-shadow:0 1px 3px #000}
+.ring{--p:0;width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--gold2) calc(var(--p)*1%),rgba(255,255,255,.12) 0);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
+.ringwrap{position:relative;width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center}
+.ringwrap .ring{position:absolute;inset:0}
+.ringwrap b{font-size:.75rem;color:#fff3dc;font-variant-numeric:tabular-nums}
+.ringwrap.full .ring{background:conic-gradient(var(--ok) 100%,transparent 0)}
+
+/* act strip */
+.acts button{background:linear-gradient(180deg,#221912,#17110d);gap:10px;justify-content:flex-start}
+.acts button .num{font-family:var(--serif);font-size:1.25rem;color:var(--gold);width:1.6em;text-align:center}
+.acts button .nm{flex:1;text-align:left;display:flex;flex-direction:column;line-height:1.2}
+.acts button .nm small{color:var(--dim);font-size:.75rem}
+.acts button .mini{--p:0;width:26px;height:26px;border-radius:50%;flex:0 0 26px;background:conic-gradient(var(--gold2) calc(var(--p)*1%),rgba(255,255,255,.12) 0);
+  -webkit-mask:radial-gradient(circle,transparent 52%,#000 55%);mask:radial-gradient(circle,transparent 52%,#000 55%)}
+.acts button.done .mini{background:var(--ok)}
+.acts button[aria-current=true]{border-color:var(--gold);background:linear-gradient(180deg,#3a2a17,#22180f);box-shadow:inset 3px 0 0 var(--gold),0 0 14px rgba(214,162,78,.18)}
+
+/* reward chips */
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(208,128,58,.45);background:rgba(208,128,58,.1);color:#f2b47c;font-weight:600}
+.chip::before{content:"";width:7px;height:7px;background:var(--unique);transform:rotate(45deg);border-radius:1px}
+
+/* steps */
+.step{background:linear-gradient(180deg,#1f1712,#18120e);border:1px solid var(--line);border-radius:14px;padding:12px;gap:12px;transition:border-color .15s,background .15s}
+.step:hover{border-color:var(--line2)}
+.step .t{font-size:1rem;line-height:1.35}
+.step.reward{border-left:3px solid var(--unique);background:linear-gradient(90deg,rgba(208,128,58,.09),#18120e 40%)}
+.step.warn{border-color:#7a2a22;background:linear-gradient(90deg,rgba(163,35,27,.22),#1a0f0c 50%)}
+.step.next{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(214,162,78,.18)}
+.step.done{background:#14100d;border-color:#2a2018}
+.step.done .t{text-decoration-color:rgba(214,162,78,.6)}
+.tag{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:.2px;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 8px 2px 6px;vertical-align:2px;border:1px solid transparent}
+.tag::before{width:1em;height:1em}
+.tag.reward{background:rgba(208,128,58,.14);color:#f2b47c;border-color:rgba(208,128,58,.4)}
+.tag.warn{background:rgba(224,87,77,.16);color:#ffb3ab;border-color:rgba(224,87,77,.45)}
+.tag.boss{background:rgba(232,211,106,.12);color:var(--rare);border-color:rgba(232,211,106,.35)}
+.tag.gem{background:rgba(138,150,255,.14);color:#c1c8ff;border-color:rgba(138,150,255,.4)}
+.tag.asc{background:rgba(125,187,98,.14);color:#c4ebb2;border-color:rgba(125,187,98,.4)}
+.gainline{display:inline-flex;align-items:center;gap:6px;margin-top:6px;color:#f2b47c!important;font-weight:600}
+.gainline::before{color:var(--unique)}
+
+/* callouts */
+.callout{border-radius:14px;border:1px solid var(--line);border-left-width:4px;background:linear-gradient(90deg,rgba(95,143,224,.12),rgba(24,18,14,.6))}
+.callout.warn{background:linear-gradient(90deg,rgba(163,35,27,.25),rgba(26,15,12,.7));border-color:#6e2a22;border-left-color:var(--blood2)}
+.callout.tip{background:linear-gradient(90deg,rgba(125,187,98,.14),rgba(18,22,14,.6));border-left-color:var(--ok)}
+.callout.rot{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(214,162,78,.12),rgba(24,18,14,.6))}
+.callout.rot .seq{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin-top:8px}
+.seq .mv{background:#0f0b08;border:1px solid var(--line2);border-radius:8px;padding:4px 9px;font-size:.875rem;color:#f4e6cd}
+.seq .ar{color:var(--gold);font-weight:800}
+
+/* filter chips */
+.fchips button{border-radius:999px;background:#140f0b}
+.fchips button[aria-pressed=true]{background:linear-gradient(180deg,#e0b35d,#b07f2c);color:#20150a}
+
+/* gem cards (Skills) */
+.gems{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.gemcard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#1f1712,#17110d);cursor:pointer}
+.gemcard.now{border-color:rgba(214,162,78,.6);box-shadow:0 0 16px rgba(214,162,78,.12)}
+.gemcard.later{opacity:.7}
+.gemcard.got{background:#14100d}
+.gemcard .gemico{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.25),rgba(0,0,0,0) 60%),var(--gc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 14px color-mix(in srgb,var(--gc) 45%,transparent);color:#fff}
+.gemcard .gemico::before{width:24px;height:24px}
+.gemcard .gname{font-family:var(--serif);font-size:1.0625rem;color:#fff1d8;font-weight:700}
+.gemcard .gwhen{font-size:.75rem;color:var(--gold);margin-top:2px}
+.gemcard .gsup{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.gemcard .gsup span{font-size:.75rem;padding:2px 8px;border-radius:999px;background:rgba(138,150,255,.12);border:1px solid rgba(138,150,255,.35);color:#cdd2ff}
+.gemcard .gnote{font-size:.8125rem;color:var(--dim);margin-top:6px}
+.gemcard .cbwrap{display:inline-flex;min-width:48px;min-height:48px;align-items:center;justify-content:center}
+
+/* gear + passives */
+.gearlist{display:grid;gap:8px}
+.gearrow{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:#17110d}
+.gearrow .slotico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#2a2018,#120d0a);border:1px solid var(--line2);color:var(--rare)}
+.gearrow .slotico::before{width:24px;height:24px}
+.gearrow b{font-family:var(--serif);color:#fff1d8}
+.gearrow p{margin:2px 0 0;font-size:.875rem;color:#d9ccb4}
+.prow{border-bottom:1px solid rgba(90,66,38,.45);padding:10px 0}
+.prow .term{font-family:var(--serif);font-size:1.0625rem;color:#fff1d8}
+.prow .pnum{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;margin-right:8px;font-size:.75rem;font-weight:800;color:#20150a;background:radial-gradient(circle at 35% 30%,#ffe7b0,#b9832f);vertical-align:1px}
+
+/* stats */
+.stat{background:linear-gradient(180deg,#1f1712,#15100c);border-radius:14px;position:relative;overflow:hidden}
+.stat b{font-family:var(--serif);font-size:1.5rem}
+.stat[data-ic]::before{position:absolute;right:10px;top:10px;width:20px;height:20px;color:var(--bronze);opacity:.9}
+.big{font-family:var(--serif);font-size:3.25rem;background:linear-gradient(180deg,#fff0c8,#d6a24e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+
+/* settings list feel */
+#tab-backup .card > h2 .tgl{gap:10px;justify-content:flex-start}
+#tab-backup .card > h2 .tgl::after{margin-left:auto}
+
+/* toast */
+.toast{background:linear-gradient(180deg,rgba(42,32,24,.97),rgba(26,19,14,.97));border:1px solid var(--line2);border-left:4px solid var(--gold);border-radius:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* modals */
+.modal{background:rgba(5,3,2,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{background:linear-gradient(180deg,#221912,#150f0b);border:1px solid var(--line2);box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+.sheethead h2{font-family:var(--serif)}
+.welcomeart{margin:-14px -14px 12px;height:120px;border-radius:16px 16px 0 0;overflow:hidden;position:relative}
+.welcomeart svg{width:100%;height:100%;display:block}
+
+/* couch mode */
+.hud{background:#0b0807}
+.hud .hudart{position:absolute;left:0;right:0;top:0;height:70vh;opacity:.5;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000 0%,#000 35%,transparent 100%);mask:linear-gradient(180deg,#000 0%,#000 35%,transparent 100%)}
+.hud .hudart svg{width:100%;height:100%;display:block}
+.hud > *:not(.hudart):not(.hfoot){position:relative}
+.hud > .hfoot{position:sticky;bottom:0;z-index:1}
+.hud .hact{font-family:var(--serif);text-transform:none;letter-spacing:.3px;font-size:1rem;color:var(--gold2)}
+.hud .hnext{font-family:var(--serif);color:#fff3dc;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.hud .hfoot{background:linear-gradient(0deg,#0b0807 70%,rgba(11,8,7,0))}
+.hud .hbtns button{border-radius:16px}
+
+.acts .cnt{font-size:.75rem;color:var(--dim)}
+.acts button[aria-current=true],.acts button[aria-current=true] .nm{color:var(--text)!important}
+.acts button[aria-current=true] .cnt{color:var(--gold2)!important}
+.callout.warn.missed{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.callout.warn.missed button{flex:0 0 auto}
+table.splits{border-collapse:separate;border-spacing:0 6px;margin-top:6px}
+table.splits th{font-size:.75rem;color:var(--dim);text-transform:none;letter-spacing:0;border:0;padding:2px 10px}
+table.splits td{background:#15100c;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px;vertical-align:middle}
+table.splits td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px}
+table.splits td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}
+table.splits td b{font-family:var(--serif);color:#fff1d8}
+table.splits .snum{font-family:var(--serif);color:var(--gold);display:inline-block;width:2.2em}
+table.splits small.sseg{display:block;margin-left:2.2em;color:var(--dim);font-size:.75rem}
+table.splits small.sseg.gold{color:var(--rare)}
+table.splits td.tm{font-family:var(--serif);font-size:1.0625rem;color:var(--text)}
+table.splits tr.cur td{border-color:var(--gold);background:#2a1f12}
+table.splits td.tm.ghost{color:var(--dim);font-size:.9375rem}
+table.splits td.ahead{color:#9fe08a} table.splits td.behind{color:#ff9c94}
+#tab-backup .card.collapsed{padding-top:8px;padding-bottom:8px}
+#tab-backup .card.collapsed > h2{margin:0}
+.gemcard .gwhen{color:#e2b264}
+.gemcard.later{opacity:1}.gemcard.later .gname{color:#cdbb9c}.gemcard.later .gemico{filter:saturate(.45) brightness(.8)}
+#hudProg{color:#d8c9ae}
+@media (max-width:900px){ html{scroll-padding-bottom:100px;scroll-padding-top:var(--headh,170px)} }
+.acts{scroll-snap-type:none!important}
+.hud .hbtns{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.hud .hbtns button{min-width:0;padding:0 8px;overflow:hidden}
+.hud .hfoot .hbtns:last-child{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stepper button,.stepper input{min-height:46px!important}
+@media (max-width:420px){
+  .hud .hbtns button{font-size:1.0625rem}
+  #hudUndo,#hudRead{font-size:0!important;gap:0}
+  #hudUndo::before,#hudRead::before{width:28px;height:28px}
+  .proglabel{font-size:.6875rem;white-space:nowrap}
+  .proglabel #progText,.proglabel #actText{overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+html[data-ts="l"] .toprow,html[data-ts="xl"] .toprow{flex-wrap:wrap!important}
+@media (max-width:420px){ html[data-ts="l"] .stepper input,html[data-ts="xl"] .stepper input{width:44px} }
+@media (max-width:420px){ html[data-ts="l"] .top,html[data-ts="xl"] .top{position:relative} }
+@media (max-width:350px){ .top{position:relative} }
+/* bottom tab bar on phones/tablets */
+@media (max-width:900px){
+  nav[aria-label="Sections"]{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(180deg,rgba(26,18,13,.98),#120d0a);border-top:1px solid var(--line2);
+    box-shadow:0 -8px 24px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
+  nav[aria-label="Sections"]::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.4}
+  .tabs{display:grid!important;grid-template-columns:repeat(5,1fr);gap:0;padding:4px 2px;overflow:visible;border:0}
+  .tabs button{flex-direction:column;gap:3px;min-height:58px;padding:6px 2px;border:0;background:none;box-shadow:none;border-radius:12px;font-size:.6875rem;color:var(--dim);white-space:nowrap}
+  .tabs button::before{width:24px;height:24px}
+  .tabs button[aria-selected=true]{background:none;color:var(--gold2);box-shadow:none}
+  .tabs button[aria-selected=true]::before{filter:drop-shadow(0 0 6px rgba(241,201,122,.7))}
+  .tabs button .full{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .actbanner{min-height:132px}
+}
+@media (min-width:901px){ .tabs button .short{display:none} }
+@media (max-width:680px){
+  .focus{padding:8px 8px 8px 12px}
+  #focusDone{min-width:84px}
+  .actbanner .numeral{font-size:2.5rem}
+  .actbanner .ab-title b{font-size:1.1875rem}
+  .gems{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.prog i::after{animation:none}}
+
 </style>
 </head>
 <body>
@@ -282,30 +614,30 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
     <div class="brandwrap"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2019"/><stop offset="1" stop-color="#3d0c09"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M32 6 L37 14 L37 40 L27 40 L27 14 Z" fill="#f0c56a"/><rect x="18" y="40" width="28" height="5" rx="2" fill="#d9a441"/><rect x="29" y="45" width="6" height="9" fill="#d9a441"/><circle cx="32" cy="57" r="3.5" fill="#d9a441"/><path d="M32 18 C35 23 36 26 36 28.5 A4 4 0 0 1 28 28.5 C28 26 29 23 32 18 Z" fill="#b3261e"/></svg><h1 class="brand">PoE 2 Leveling Companion<small id="brandSub"></small></h1></div>
     <div class="stepper" role="group" aria-label="Character level">
       <span>LVL</span>
-      <button id="lvDown" aria-label="Level down">&minus;</button>
+      <button id="lvDown" aria-label="Level down" data-ic="minus"></button>
       <input id="lvInput" type="number" inputmode="numeric" min="1" max="100" aria-label="Level">
-      <button id="lvUp" aria-label="Level up">+</button>
+      <button id="lvUp" aria-label="Level up" data-ic="plus"></button>
     </div>
-    <button id="searchBtn" class="small" aria-label="Search the guide" title="Search (/)">&#128269; <span class="lbl">Search</span></button>
-    <button id="wakeBtn" class="small" aria-pressed="false" aria-label="Keep screen awake: off" title="Keep the screen awake">&#9728; <span class="lbl2" id="wakeLbl">Awake: off</span></button>
-    <button id="hudBtn" class="small" aria-label="Open couch mode" title="Couch mode: big text, voice, one-tap Done (H)">&#9974; <span class="lbl">Couch mode</span></button>
-    <button id="scanBtn" class="primary" aria-label="Scan Screen" title="Scan the game screen with your camera">&#128247; <span class="lbl">Scan Screen</span></button>
+    <button id="searchBtn" class="small" aria-label="Search the guide" title="Search (/)" data-ic="search"><span class="lbl">Search</span></button>
+    <button id="wakeBtn" class="small" aria-pressed="false" aria-label="Keep screen awake: off" title="Keep the screen awake" data-ic="sun"><span class="lbl2" id="wakeLbl">Awake: off</span></button>
+    <button id="hudBtn" class="small" aria-label="Open couch mode" title="Couch mode: big text, voice, one-tap Done (H)" data-ic="tv"><span class="lbl">Couch mode</span></button>
+    <button id="scanBtn" class="primary" aria-label="Scan Screen" title="Scan the game screen with your camera" data-ic="camera"><span class="lbl">Scan Screen</span></button>
   </div>
   <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
-  <div class="proglabel"><span id="progText"></span><button id="timerChip" class="tchip" aria-label="Run timer" title="Run timer: tap to start or pause">&#9201; <span id="timerText">0:00</span></button><span id="actText"></span></div>
+  <div class="proglabel"><span id="progText"></span><button id="timerChip" class="tchip" aria-label="Run timer" title="Run timer: tap to start or pause" data-ic="timer"><span id="timerText">0:00</span></button><span id="actText"></span></div>
   <div class="focus" id="focus">
     <div class="ft"><div class="stage" id="focusStage"></div><div class="next" id="focusNext"></div></div>
-    <button id="focusDone" class="gold">Done</button>
+    <button id="focusDone" class="gold" data-ic="check">Done</button>
   </div>
 </header>
 <div id="banner" class="banner hidden" role="status"></div>
 
 <nav aria-label="Sections"><div class="tabs" id="tabs" role="tablist">
-  <button role="tab" id="tabbtn-campaign" aria-controls="tab-campaign" data-tab="campaign">Campaign</button>
-  <button role="tab" id="tabbtn-skills" aria-controls="tab-skills" data-tab="skills">Skills &amp; Sets</button>
-  <button role="tab" id="tabbtn-passives" aria-controls="tab-passives" data-tab="passives">Passives &amp; Gear</button>
-  <button role="tab" id="tabbtn-run" aria-controls="tab-run" data-tab="run">Run &amp; Rewards</button>
-  <button role="tab" id="tabbtn-backup" aria-controls="tab-backup" data-tab="backup">Settings &amp; Sync</button>
+  <button role="tab" id="tabbtn-campaign" aria-controls="tab-campaign" data-tab="campaign" data-ic="book"><span class="full">Campaign</span><span class="short" aria-hidden="true">Campaign</span></button>
+  <button role="tab" id="tabbtn-skills" aria-controls="tab-skills" data-tab="skills" data-ic="gem"><span class="full">Skills &amp; Sets</span><span class="short" aria-hidden="true">Skills</span></button>
+  <button role="tab" id="tabbtn-passives" aria-controls="tab-passives" data-tab="passives" data-ic="tree"><span class="full">Passives &amp; Gear</span><span class="short" aria-hidden="true">Passives</span></button>
+  <button role="tab" id="tabbtn-run" aria-controls="tab-run" data-tab="run" data-ic="hourglass"><span class="full">Run &amp; Rewards</span><span class="short" aria-hidden="true">Run</span></button>
+  <button role="tab" id="tabbtn-backup" aria-controls="tab-backup" data-tab="backup" data-ic="sliders"><span class="full">Settings &amp; Sync</span><span class="short" aria-hidden="true">Settings</span></button>
 </div></nav>
 
 <main>
@@ -319,14 +651,14 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
     <div class="grid2">
       <div>
         <div class="card">
-          <h2>Characters</h2>
+          <h2 data-ic="user">Characters</h2>
           <p class="dim sm">Each character keeps its own level, checkmarks, notes, timer and guide. Switch any time.</p>
           <div id="profList" class="plist"></div>
           <div class="row"><input id="profName" type="text" maxlength="40" placeholder="New character name" aria-label="New character name" style="flex:1 1 140px;min-width:0;width:auto"><button id="profNew" class="gold">Add</button></div>
           <div id="profMsg"></div>
         </div>
         <div class="card">
-          <h2>Preferences</h2>
+          <h2 data-ic="sliders">Preferences</h2>
           <div class="field"><label id="tsLbl">Text size</label><div class="seg" id="tsSeg" role="group" aria-labelledby="tsLbl">
             <button data-ts="s">Small</button><button data-ts="m">Normal</button><button data-ts="l">Large</button><button data-ts="xl">Huge</button></div></div>
           <label class="switch"><input type="checkbox" id="prefHaptics"> Vibrate when I tick something</label>
@@ -336,37 +668,37 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
           <label class="switch"><input type="checkbox" id="prefAutoRead"> Read the next step aloud after each tick</label>
           <div class="field"><label for="voiceSel">Voice</label><select id="voiceSel"></select></div>
           <div class="field"><label for="voiceRate">Speed <span id="voiceRateVal" class="dim"></span></label><input id="voiceRate" type="range" min="0.7" max="1.5" step="0.05" style="width:100%;min-height:48px;accent-color:var(--gold)"></div>
-          <div class="row"><button id="voiceTest">Test voice</button></div>
+          <div class="row"><button data-ic="speaker" id="voiceTest">Test voice</button></div>
           <p class="dim sm" id="voiceNote"></p>
         </div>
         <div class="card">
-          <h2>Sync Code (PC &harr; phone)</h2>
+          <h2 data-ic="sync">Sync Code (PC &harr; phone)</h2>
           <p class="dim sm">Carries this character's level, checkmarks, notes, cloud links and run times. Your OpenRouter key is never included.</p>
           <div class="row">
-            <button id="syncGen" class="gold">Generate &amp; Copy</button>
+            <button data-ic="copy" id="syncGen" class="gold">Generate &amp; Copy</button>
             <label class="sm dim" style="display:inline-flex;gap:8px;align-items:center;min-height:48px;cursor:pointer"><input type="checkbox" id="syncPlain" style="width:24px;height:24px;accent-color:var(--gold)"> Compatibility mode (no compression)</label>
           </div>
           <textarea id="syncOut" aria-label="Generated sync code" readonly placeholder="Your code appears here" rows="3"></textarea>
           <div class="field"><label for="syncIn">Paste a code from your other device</label><textarea id="syncIn" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div>
-          <button id="syncRestore">Restore from Code</button>
+          <button data-ic="sync" id="syncRestore">Restore from Code</button>
           <div id="syncMsg"></div>
           <h3>Fastest way: scan a QR code</h3>
           <p class="dim sm">On your PC, tap Make QR. Point your phone's normal camera at it and open the link. The app opens and asks before loading anything.</p>
-          <div class="row"><button id="qrMake" class="gold">Make QR &amp; link</button><button id="linkCopy" class="hidden">Copy link</button><button id="linkShare" class="hidden">Share&hellip;</button></div>
+          <div class="row"><button data-ic="qr" id="qrMake" class="gold">Make QR &amp; link</button><button id="linkCopy" class="hidden">Copy link</button><button id="linkShare" class="hidden">Share&hellip;</button></div>
           <div id="qrBox"></div>
         </div>
         <div class="card">
-          <h2>Backup File</h2>
+          <h2 data-ic="download">Backup File</h2>
           <div class="row">
-            <button id="bkDown">Download .json Backup</button>
-            <button id="bkImportBtn">Import .json</button>
+            <button data-ic="download" id="bkDown">Download .json Backup</button>
+            <button data-ic="upload" id="bkImportBtn">Import .json</button>
             <input type="file" id="bkFile" accept="application/json,.json" class="hidden">
           </div>
           <p class="dim sm">Import accepts a full backup or a guide-only file. A guide-only file keeps your checkmarks wherever the step IDs still match.</p>
           <div id="bkMsg"></div>
         </div>
         <div class="card">
-          <h2>Cloud Sync Links</h2>
+          <h2 data-ic="link">Cloud Sync Links</h2>
           <p class="dim sm">Cloud gaming cannot load local build or filter files, so subscribe on the web instead and the game picks them up from your account.</p>
           <div class="field"><label for="linkBuild">GGG .build subscription page (pathofexile2.com)</label><input id="linkBuild" type="url" inputmode="url" placeholder="https://www.pathofexile2.com/..." autocapitalize="off"></div>
           <div class="field"><label for="linkFilter">FilterBlade filter page</label><input id="linkFilter" type="url" inputmode="url" placeholder="https://www.filterblade.xyz/..." autocapitalize="off"></div>
@@ -375,22 +707,22 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
       </div>
       <div>
         <div class="card">
-          <h2>Camera Scan Settings (OpenRouter)</h2>
+          <h2 data-ic="camera">Camera Scan Settings (OpenRouter)</h2>
           <div class="callout warn"><b>Set a low monthly credit cap on this key</b> at openrouter.ai &rarr; Keys. The key lives only in this browser, in its own storage slot, and is left out of sync codes and backups.</div>
           <div class="field"><label for="vKey">OpenRouter API key</label>
             <div class="row" style="margin:0"><input id="vKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-..." style="flex:1;width:auto"><button id="vShow" class="small">Show</button></div></div>
           <div class="field"><label for="vModel">Vision model ID</label><input id="vModel" type="text" autocapitalize="off" spellcheck="false">
             <div class="row" id="vPresets"></div></div>
-          <div class="row"><button id="vSave" class="gold">Save</button><button id="vCheck">Check key &amp; credit</button><button id="vForget" class="danger">Forget Key</button></div>
+          <div class="row"><button id="vSave" class="gold">Save</button><button data-ic="key" id="vCheck">Check key &amp; credit</button><button id="vForget" class="danger">Forget Key</button></div>
           <div id="vMsg"></div>
           <h3>Pick a model</h3>
-          <div class="row"><button id="vModels">Load vision models</button></div>
+          <div class="row"><button data-ic="gem" id="vModels">Load vision models</button></div>
           <div id="vModelPick"></div>
           <h3>Scan history</h3>
           <div id="scanLog"></div>
         </div>
         <div class="card">
-          <h2>Guide JSON Editor</h2>
+          <h2 data-ic="book">Guide JSON Editor</h2>
           <p class="dim sm">Best done on a PC. Nothing changes until the guide passes the check.</p>
           <textarea id="gJson" aria-label="Guide JSON" class="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
           <div class="row">
@@ -409,7 +741,7 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
           </div>
         </div>
         <div class="card" id="helpCard">
-          <h2>Help &amp; About</h2>
+          <h2 data-ic="info">Help &amp; About</h2>
           <h3>Keyboard shortcuts (PC)</h3>
           <div class="kbdgrid">
             <kbd>D</kbd><span>Done: tick the next step</span>
@@ -443,29 +775,30 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
 <div id="toast" class="toast hidden" role="status"><span id="toastMsg"></span><button id="toastUndo" class="gold small">Undo</button></div>
 
 <div id="hud" class="hud hidden" role="dialog" aria-modal="true" aria-label="Couch mode">
+  <div class="hudart" id="hudArt" aria-hidden="true"></div>
   <div class="hudtop">
     <div class="grow"><div class="hact" id="hudAct"></div><div class="hstage" id="hudStage"></div></div>
-    <button id="hudTimer" class="tchip" style="min-height:44px;font-size:1rem" aria-label="Run timer"></button>
-    <button id="hudClose" class="small" aria-label="Close couch mode">&#10005; Close</button>
+    <button id="hudTimer" class="tchip" data-ic="timer" style="min-height:44px;font-size:1rem" aria-label="Run timer"></button>
+    <button id="hudClose" class="small" aria-label="Close couch mode" data-ic="close">Close</button>
   </div>
   <div class="hnext" id="hudNext" aria-live="polite"></div>
   <div class="hdet" id="hudDet"></div>
   <div class="hdet" id="hudThen" style="margin-top:10px;font-size:clamp(.9rem,2.6vw,1.15rem)"></div>
   <div class="hrot" id="hudRot"></div>
   <div class="hstat">
-    <div class="stepper" role="group" aria-label="Character level (couch mode)"><span>LVL</span><button id="hudLvDown" aria-label="Level down">&minus;</button><b id="hudLv" style="min-width:48px;text-align:center;font-size:1.375rem"></b><button id="hudLvUp" aria-label="Level up">+</button></div>
+    <div class="stepper" role="group" aria-label="Character level (couch mode)"><span>LVL</span><button id="hudLvDown" aria-label="Level down" data-ic="minus"></button><b id="hudLv" style="min-width:48px;text-align:center;font-size:1.375rem"></b><button id="hudLvUp" aria-label="Level up" data-ic="plus"></button></div>
     <span class="dim sm" id="hudProg"></span>
   </div>
   <div class="heard" id="hudHeard" aria-live="polite"></div>
   <div class="hfoot">
   <div class="hbtns">
-    <button id="hudDone" class="gold">Done</button>
-    <button id="hudUndo" aria-label="Undo">&#8630; Undo</button>
-    <button id="hudRead" aria-label="Read aloud">&#128266; Read</button>
+    <button id="hudDone" class="gold" data-ic="check">Done</button>
+    <button id="hudUndo" aria-label="Undo" data-ic="undo">Undo</button>
+    <button id="hudRead" aria-label="Read aloud" data-ic="speaker">Read</button>
   </div>
   <div class="hbtns" style="grid-template-columns:1fr 1fr;padding-top:10px">
-    <button id="hudMic" class="mic" aria-pressed="false" aria-label="Voice command">&#127908; Voice</button>
-    <button id="hudScan" aria-label="Scan screen">&#128247; Scan</button>
+    <button id="hudMic" class="mic" aria-pressed="false" aria-label="Voice command" data-ic="mic">Voice</button>
+    <button id="hudScan" aria-label="Scan screen" data-ic="camera">Scan</button>
   </div>
   </div>
 </div>
@@ -494,7 +827,7 @@ body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
     </div>
     <p class="dim sm" id="modeHelp"></p>
     <div class="row">
-      <button id="snapCam" class="gold">&#128247; Take Photo</button>
+      <button id="snapCam" class="gold" data-ic="camera">Take Photo</button>
       <button id="snapPick">Choose Screenshot</button>
       <input type="file" id="fileCam" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="filePick" accept="image/*" class="hidden">
@@ -648,7 +981,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '2.0.0';
+var APP_VERSION = '3.0.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -961,7 +1294,7 @@ function renderHeader() {
   $('actText').textContent = act.name + ': ' + actDone(act) + '/' + act.steps.length;
   $('focusStage').textContent = st.title;
   var fd = $('focusDone');
-  if (n) { $('focusNext').textContent = 'Next: ' + n.title; fd.textContent = 'Done'; fd.disabled = false; }
+  if (n) { $('focusNext').textContent = pretty(n.title); fd.textContent = 'Done'; fd.disabled = false; }
   else {
     var nx = nextOpenAct(act);
     $('focusNext').textContent = act.name + ' complete.' + (nx ? ' ' + nx.name + ' still has steps left.' : ' Campaign finished!');
@@ -978,31 +1311,48 @@ $('focusDone').addEventListener('click', function () {
 function doneNext() { $('focusDone').click(); }
 function renderActs() {
   var box = clear($('acts'));
-  state.guide.acts.forEach(function (a) {
-    var d = actDone(a), full = d === a.steps.length;
+  state.guide.acts.forEach(function (a, i) {
+    var d = actDone(a), full = d === a.steps.length, pct = a.steps.length ? Math.round(d / a.steps.length * 100) : 0;
     box.appendChild(el('button', { 'data-cid': 'a:' + a.id, 'aria-current': a.id === state.activeActId ? 'true' : 'false', class: full ? 'done' : '', onclick: function () { state.activeActId = a.id; save(); renderAll(); } },
-      el('span', null, a.name, a.subtitle ? el('span', { class: 'sub dim sm', text: '  ' + a.subtitle }) : null),
-      el('span', { class: 'cnt', text: (full ? '✓ ' : '') + d + '/' + a.steps.length })));
+      el('span', { class: 'num', 'aria-hidden': 'true', text: roman(i) }),
+      el('span', { class: 'nm' }, a.name, a.subtitle ? el('small', { class: 'sub', text: a.subtitle }) : null),
+      el('span', { class: 'cnt', text: (full ? '\u2713 ' : '') + d + '/' + a.steps.length }),
+      el('span', { class: 'mini', 'aria-hidden': 'true', style: '--p:' + pct })));
   });
   scrollActPill();
 }
+$('acts').addEventListener('focusin', function (e) { var b = e.target.closest('button'); if (b && b.scrollIntoView) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
 function scrollActPill() {
   var box = $('acts'), cur = box.querySelector('[aria-current=true]');
   if (cur && window.matchMedia('(max-width:900px)').matches) box.scrollLeft = Math.max(0, cur.offsetLeft - box.offsetLeft - 12);
 }
-var TAG_LABEL = { reward: 'Permanent', warn: 'Warning', boss: 'Boss', gem: 'Gem', asc: 'Ascend' };
+var TAG_LABEL = { reward: 'Permanent', warn: 'Warning', boss: 'Boss', gem: 'Gem', asc: 'Ascendancy' };
+var TAG_ICON = { reward: 'star', warn: 'warn', boss: 'skull', gem: 'gem', asc: 'crown' };
+function rotationCallout(st) {
+  var parts = String(st.rotation || '').replace(/[.\s]+$/, '').split(/\s*->\s*/), seq = el('div', { class: 'seq' });
+  parts.forEach(function (p, i) { if (i) seq.appendChild(el('span', { class: 'ar', 'aria-hidden': 'true', text: '\u2192' })); seq.appendChild(el('span', { class: 'mv', text: p })); });
+  return el('div', { class: 'callout rot' }, el('b', { class: 'serif', text: st.title }), parts.length > 1 ? seq : el('div', { text: st.rotation }));
+}
 function renderActPanel() {
   var act = activeAct(), panel = clear($('actPanel')), st = stageFor(state.level), n = nextStep(act), filt = prefs().filter;
   var FILTERS = [['all', 'All'], ['todo', 'To do'], ['reward', 'Permanent rewards'], ['warn', 'Warnings & bosses']];
+  var ai = state.guide.acts.indexOf(act), dn = actDone(act), pctA = act.steps.length ? Math.round(dn / act.steps.length * 100) : 0;
+  var banner = el('div', { class: 'actbanner' });
+  banner.innerHTML = actArt(ai, 'b');   // generated SVG from fixed numbers only, no user text
+  banner.appendChild(el('div', { class: 'ab-text' },
+    el('span', { class: 'numeral', 'aria-hidden': 'true', text: roman(ai) }),
+    el('div', { class: 'ab-title' }, el('h2', { style: 'margin:0;display:block;font-size:inherit;color:inherit' }, el('b', { text: act.name })), act.subtitle ? el('span', { text: act.subtitle }) : null),
+    el('div', { class: 'ringwrap' + (dn === act.steps.length ? ' full' : ''), role: 'img', 'aria-label': dn + ' of ' + act.steps.length + ' steps done' },
+      el('div', { class: 'ring', style: '--p:' + pctA }), el('b', { text: dn + '/' + act.steps.length }))));
   var card = el('div', { class: 'card' },
-    el('h2', { text: act.name + (act.subtitle ? ' - ' + act.subtitle : '') }),
+    banner,
     el('div', { class: 'rewards' }, (act.rewards || []).map(function (r) { return el('span', { class: 'chip', text: r }); })),
-    el('div', { class: 'callout' }, el('b', { text: st.title + ': ' }), st.rotation),
+    rotationCallout(st),
     el('div', { class: 'fchips', role: 'group', 'aria-label': 'Show steps' }, FILTERS.map(function (f) {
       return el('button', { 'aria-pressed': f[0] === filt ? 'true' : 'false', 'data-cid': 'f:' + f[0], text: f[1], onclick: function () { setPref('filter', f[0]); renderAll(); } });
     })));
   var missed = rewardTotals().missed;
-  if (missed.length) card.insertBefore(el('div', { class: 'callout warn' }, el('b', { text: missed.length + ' permanent reward' + (missed.length > 1 ? 's' : '') + ' possibly missed in earlier acts. ' }),
+  if (missed.length) card.insertBefore(el('div', { class: 'callout warn missed' }, el('b', { text: missed.length + ' permanent reward' + (missed.length > 1 ? 's' : '') + ' possibly missed in earlier acts. ' }),
     el('button', { class: 'small', text: 'Review', onclick: function () { showTab('run'); var t = $('tabbtn-run'); if (t) t.focus(); } })), card.querySelector('.fchips'));
   var shown = 0;
   act.steps.forEach(function (s) {
@@ -1014,9 +1364,9 @@ function renderActPanel() {
     var cb = el('input', { type: 'checkbox', 'data-cid': 's:' + s.id, checked: on, onchange: function () { setChecked('step', s.id, cb.checked, s.title); } });
     card.appendChild(el('label', { 'data-sid': s.id, class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') + (s.tag === 'reward' ? ' reward' : '') + (n && n.id === s.id ? ' next' : '') }, cb,
       el('div', { class: 'st' },
-        el('div', { class: 't' }, s.title, s.tag ? el('span', { class: 'tag ' + s.tag, text: TAG_LABEL[s.tag] }) : null),
-        s.detail ? el('div', { class: 'd', text: s.detail }) : null,
-        s.gain ? el('div', { class: 'd', style: 'color:var(--gold2)', text: gainText(s.gain) }) : null)));
+        el('div', { class: 't' }, pretty(s.title), ' ', s.tag ? el('span', { class: 'tag ' + s.tag, 'data-ic': TAG_ICON[s.tag], text: TAG_LABEL[s.tag] }) : null),
+        s.detail ? el('div', { class: 'd', text: pretty(s.detail) }) : null,
+        s.gain ? el('div', { class: 'd gainline', 'data-ic': 'star', text: gainText(s.gain) }) : null)));
   });
   if (!shown) card.appendChild(el('p', { class: 'dim', text: filt === 'todo' ? 'Everything in ' + act.name + ' is ticked. Nice.' : 'No steps of this kind in ' + act.name + '.' }));
   panel.appendChild(card);
@@ -1027,54 +1377,58 @@ function renderActPanel() {
 }
 function renderSkills() {
   var g = state.guide, sec = clear($('tab-skills'));
-  var sets = el('div', { class: 'card' }, el('h2', { text: 'Weapon Sets' }));
-  g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: i }); }))); });
-  var rot = el('div', { class: 'card' }, el('h2', { text: 'Combat Rotations' }));
-  g.rotations.forEach(function (r) { rot.appendChild(el('p', null, el('b', { text: r.title + ': ' }), r.text)); });
+  var sets = el('div', { class: 'card' }, el('h2', { 'data-ic': 'sword', text: 'Weapon Sets' }));
+  g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: pretty(i) }); }))); });
+  var rot = el('div', { class: 'card' }, el('h2', { 'data-ic': 'skull', text: 'Combat Rotations' }));
+  g.rotations.forEach(function (r) { rot.appendChild(rotationCallout({ title: r.title, rotation: r.text })); });
   if (g.controllerTip) rot.appendChild(el('div', { class: 'callout tip', text: g.controllerTip }));
   sec.appendChild(el('div', { class: 'grid2' }, sets, rot));
-  var tb = el('tbody');
+  var gems = el('div', { class: 'gems' });
   g.skills.forEach(function (s) {
     var got = !!state.checkedSkills[s.id], avail = s.level <= state.level;
     var cb = el('input', { type: 'checkbox', 'data-cid': 'k:' + s.id, checked: got, 'aria-label': 'Acquired ' + s.name, onchange: function () { setChecked('skill', s.id, cb.checked, s.name); } });
-    tb.appendChild(el('tr', { class: got ? 'got' : (avail ? 'now' : 'later') },
-      el('td', { 'data-label': 'Got it' }, el('label', { class: 'cbwrap' }, cb)),
-      el('td', { 'data-label': 'When', text: s.when || ('Lv ' + s.level) }),
-      el('td', { 'data-label': 'Skill' }, el('b', { text: s.name })),
-      el('td', { 'data-label': 'Supports', text: s.supports || '-' }),
-      el('td', { 'data-label': 'Note', text: s.note || '-' })));
+    var sup = String(s.supports || '').replace(/\.$/, '').replace(/\s*->\s*/g, ', ');
+    var supChips = sup && sup !== '-' && sup.length < 60 && !/\./.test(sup) ? el('div', { class: 'gsup' }, sup.split(/\s*[,+]\s*/).filter(Boolean).map(function (x) { return el('span', { text: x }); })) : (sup && sup !== '-' ? el('div', { class: 'gnote' }, String(s.supports).split(/\.\s+/).filter(Boolean).map(function (line) { return el('span', { style: 'display:block', text: pretty(line.replace(/\.$/, '')) }); })) : null);
+    gems.appendChild(el('label', { class: 'gemcard ' + (got ? 'got' : (avail ? 'now' : 'later')) },
+      el('span', { class: 'gemico', 'data-ic': 'gem', 'aria-hidden': 'true', style: '--gc:' + gemColor(s.name) }),
+      el('span', null,
+        el('span', { class: 'gname', style: 'display:block', text: s.name }),
+        el('span', { class: 'gwhen', style: 'display:block', text: (s.when || ('Lv ' + s.level)) + (got ? ' \u2022 acquired' : avail ? ' \u2022 available now' : '') }),
+        supChips,
+        s.note ? el('span', { class: 'gnote', style: 'display:block', text: pretty(s.note) }) : null),
+      el('span', { class: 'cbwrap' }, cb)));
   });
   sec.appendChild(el('div', { class: 'card' },
-    el('h2', { text: 'Skill & Support Equip Order' }),
-    el('p', { class: 'dim sm', text: 'Gold rows are available at your level (' + state.level + ') and not ticked yet.' }),
-    el('table', { class: 'stack' }, el('thead', null, el('tr', null, ['Got it', 'When', 'Skill', 'Supports', 'Note'].map(function (h) { return el('th', { text: h }); }))), tb),
+    el('h2', { 'data-ic': 'gem', text: 'Skill & Support Equip Order' }),
+    el('p', { class: 'dim sm', text: 'Glowing gems are available at your level (' + state.level + '). Tick a gem once you have it socketed.' }),
+    gems,
     g.skipGems.length ? el('div', { class: 'callout warn' }, el('b', { text: 'Skip these gems: ' }), g.skipGems.join(', ')) : null));
 }
 function renderPassives() {
   var g = state.guide, sec = clear($('tab-passives'));
-  var pc = el('div', { class: 'card' }, el('h2', { text: 'Passive Search Order' }), el('p', { class: 'dim sm', text: 'Tap Copy, then paste into the passive tree search box. Work top to bottom.' }));
+  var pc = el('div', { class: 'card' }, el('h2', { 'data-ic': 'tree', text: 'Passive Search Order' }), el('p', { class: 'dim sm', text: 'Tap Copy, then paste into the passive tree search box. Work top to bottom.' }));
   g.passives.forEach(function (p, i) {
     var on = !!state.checkedPassives[p.id];
     var cb = el('input', { type: 'checkbox', 'data-cid': 'p:' + p.id, checked: on, 'aria-label': 'Allocated ' + p.term, onchange: function () { setChecked('passive', p.id, cb.checked, p.term); } });
-    var btn = el('button', { class: 'small', text: 'Copy', onclick: function (e) {
+    var btn = el('button', { class: 'small', 'data-ic': 'copy', text: 'Copy', onclick: function (e) {
       e.preventDefault(); e.stopPropagation();
       copyText(p.term).then(function (ok) { btn.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { btn.textContent = 'Copy'; }, 1200); });
     } });
     pc.appendChild(el('label', { class: 'prow' + (on ? ' done' : '') }, cb,
-      el('div', { class: 'pt' }, el('div', { class: 'term', text: (i + 1) + '. ' + p.term }), p.note ? el('div', { class: 'dim sm', text: p.note }) : null), btn));
+      el('div', { class: 'pt' }, el('div', { class: 'term' }, el('span', { class: 'pnum', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'sr', text: (i + 1) + '. ' }), p.term), p.note ? el('div', { class: 'dim sm', text: pretty(p.note) }) : null), btn));
   });
   if (g.passiveWarning) pc.appendChild(el('div', { class: 'callout warn' }, el('b', { text: 'Act 6 warning: ' }), g.passiveWarning));
-  var ac = el('div', { class: 'card' }, el('h2', { text: 'Ascendancy Order' }));
+  var ac = el('div', { class: 'card' }, el('h2', { 'data-ic': 'crown', text: 'Ascendancy Order' }));
   g.ascendancy.forEach(function (a, i) {
     var on = !!state.checkedPassives[a.id];
     var cb = el('input', { type: 'checkbox', 'data-cid': 'p:' + a.id, checked: on, 'aria-label': 'Taken ' + a.name, onchange: function () { setChecked('passive', a.id, cb.checked, a.name); } });
     ac.appendChild(el('label', { class: 'prow' + (on ? ' done' : '') }, cb, el('div', { class: 'pt' },
-      el('div', { class: 'term', text: (i + 1) + '. ' + a.name }), el('div', { class: 'dim sm', text: [a.when, a.note].filter(Boolean).join(' - ') }))));
+      el('div', { class: 'term' }, el('span', { class: 'pnum', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'sr', text: (i + 1) + '. ' }), a.name), el('div', { class: 'dim sm', text: pretty([a.when, a.note].filter(Boolean).join(' - ')) }))));
   });
-  var gc = el('div', { class: 'card' }, el('h2', { text: 'Buy / Keep on Sight' }));
-  var gt = el('tbody');
-  g.gear.forEach(function (x) { gt.appendChild(el('tr', null, el('td', { 'data-label': 'Slot' }, el('b', { text: x.slot })), el('td', { 'data-label': 'Look for', text: x.targets }))); });
-  gc.appendChild(el('table', { class: 'stack' }, el('thead', null, el('tr', null, el('th', { text: 'Slot' }), el('th', { text: 'Look for' }))), gt));
+  var gc = el('div', { class: 'card' }, el('h2', { 'data-ic': 'shield', text: 'Buy / Keep on Sight' }));
+  var gl = el('div', { class: 'gearlist' });
+  g.gear.forEach(function (x) { gl.appendChild(el('div', { class: 'gearrow' }, el('span', { class: 'slotico', 'data-ic': slotIcon(x.slot), 'aria-hidden': 'true' }), el('div', null, el('b', { text: x.slot }), el('p', { text: pretty(x.targets) })))); });
+  gc.appendChild(gl);
   sec.appendChild(el('div', { class: 'grid2' }, pc, el('div', null, ac, gc)));
 }
 
@@ -1765,6 +2119,69 @@ function qrToSvg(qr, scalePx, quietModules) {
     '<rect width="100%" height="100%" fill="#ffffff"/><path d="' + path.join('') + '" fill="#000000"/></svg>';
 }
 
+/* ============================ ACT ARTWORK (procedural SVG, no user text) ============================ */
+var ACT_THEMES = [
+  { sky: ['#2b3a33', '#59695c'], glow: '#c9d6b8', hills: ['#22302a', '#18221d', '#0f1512'], motif: 'trees', fog: '#b8c7ad' },      // Ogham: misty forest
+  { sky: ['#6a2f12', '#d9893e'], glow: '#ffd58a', hills: ['#8a4a1d', '#5c2f12', '#331a0b'], motif: 'dunes', fog: '#f0b066' },      // Vastiri: desert
+  { sky: ['#0f3a35', '#2f7a63'], glow: '#bdf0c8', hills: ['#0f3a2c', '#0a2a1f', '#061a13'], motif: 'ziggurat', fog: '#8fd1a8' },  // Vaal jungle
+  { sky: ['#0d2a48', '#3d7fa8'], glow: '#d6f0ff', hills: ['#123552', '#0b2438', '#061624'], motif: 'sea', fog: '#9fd0ee' },        // Karui isles
+  { sky: ['#1a1433', '#4c3a7a'], glow: '#e7dcff', hills: ['#231a40', '#17112c', '#0c0919'], motif: 'city', fog: '#b9a8e8' },       // Oriath
+  { sky: ['#2a0707', '#7a1410'], glow: '#ffb08a', hills: ['#3a0b09', '#250706', '#120303'], motif: 'ruins', fog: '#e06a4f' }       // All That Remains
+];
+function seeded(n) { var s = (n * 9301 + 49297) % 233280; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function ridge(rnd, base, amp, step, smooth) {
+  var d = 'M0 120 L0 ' + base, x, y;
+  for (x = 0; x <= 400; x += step) { y = base - rnd() * amp; d += smooth ? ' Q' + (x - step / 2) + ' ' + (y - amp * 0.3) + ' ' + x + ' ' + y : ' L' + x + ' ' + y; }
+  return d + ' L400 120 Z';
+}
+function actArt(i, idPrefix) {
+  var t = ACT_THEMES[i % ACT_THEMES.length], r = seeded(i * 7 + 3), id = (idPrefix || 'a') + i, out = [];
+  out.push('<svg class="art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">');
+  out.push('<defs><linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient>');
+  out.push('<radialGradient id="' + id + 'g" cx=".72" cy=".38" r=".35"><stop offset="0" stop-color="' + t.glow + '" stop-opacity=".9"/><stop offset="1" stop-color="' + t.glow + '" stop-opacity="0"/></radialGradient>');
+  out.push('<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.fog + '" stop-opacity="0"/><stop offset="1" stop-color="' + t.fog + '" stop-opacity=".35"/></linearGradient></defs>');
+  out.push('<rect width="400" height="120" fill="url(#' + id + 's)"/><rect width="400" height="120" fill="url(#' + id + 'g)"/>');
+  if (t.motif === 'sea' || t.motif === 'city' || t.motif === 'ruins') out.push('<circle cx="290" cy="40" r="' + (t.motif === 'ruins' ? 26 : 14) + '" fill="' + t.glow + '" opacity=".85"/>');
+  else out.push('<circle cx="290" cy="46" r="16" fill="' + t.glow + '" opacity=".7"/>');
+  // far layer
+  out.push('<path d="' + ridge(r, 72, 26, 25, true) + '" fill="' + t.hills[0] + '"/>');
+  // motif
+  var m = '', k, x, h;
+  if (t.motif === 'trees') { for (k = 0; k < 14; k++) { x = 10 + k * 29 + r() * 10; h = 30 + r() * 26; m += '<path d="M' + x + ' 104 L' + (x + 2) + ' ' + (104 - h) + ' M' + (x + 2) + ' ' + (104 - h * 0.6) + ' l' + (6 + r() * 5) + ' -' + (6 + r() * 6) + ' M' + (x + 1) + ' ' + (104 - h * 0.4) + ' l-' + (5 + r() * 5) + ' -' + (5 + r() * 6) + '" stroke="' + t.hills[1] + '" stroke-width="2.4" stroke-linecap="round" fill="none"/>'; } }
+  if (t.motif === 'dunes') { m += '<path d="M0 92 Q80 66 160 88 T320 84 T400 80 L400 120 L0 120Z" fill="' + t.hills[1] + '"/><path d="M60 70 l10 -26 l10 26z M85 70 l6 -14 l6 14z" fill="' + t.hills[2] + '" opacity=".8"/>'; }
+  if (t.motif === 'ziggurat') { var zx = 210, zy = 92; for (k = 0; k < 5; k++) m += '<rect x="' + (zx - 50 + k * 9) + '" y="' + (zy - k * 9) + '" width="' + (100 - k * 18) + '" height="9" fill="' + t.hills[1] + '"/>'; m += '<rect x="' + (zx - 4) + '" y="' + (zy - 54) + '" width="8" height="10" fill="' + t.hills[1] + '"/>'; for (k = 0; k < 9; k++) { x = r() * 400; m += '<path d="M' + x + ' 110 q-12 -30 -22 -34 M' + x + ' 110 q10 -28 24 -30" stroke="' + t.hills[1] + '" stroke-width="3" fill="none"/>'; } }
+  if (t.motif === 'sea') { m += '<rect y="80" width="400" height="40" fill="' + t.hills[1] + '"/><path d="M70 82 q30 -34 70 0z M250 84 q22 -22 50 0z" fill="' + t.hills[2] + '"/>'; for (k = 0; k < 7; k++) m += '<path d="M' + (r() * 380) + ' ' + (90 + r() * 22) + ' h' + (14 + r() * 24) + '" stroke="' + t.glow + '" stroke-opacity=".35" stroke-width="1.5"/>'; }
+  if (t.motif === 'city') { x = 20; while (x < 390) { var w = 10 + r() * 16; h = 20 + r() * 46; m += '<rect x="' + x + '" y="' + (100 - h) + '" width="' + w + '" height="' + h + '" fill="' + t.hills[1] + '"/>'; if (r() > .55) m += '<path d="M' + x + ' ' + (100 - h) + ' l' + w / 2 + ' -' + (10 + r() * 16) + ' l' + w / 2 + ' ' + (10 + r() * 16) + 'z" fill="' + t.hills[1] + '"/>'; if (r() > .5) m += '<rect x="' + (x + w / 2 - 1.5) + '" y="' + (100 - h + 8) + '" width="3" height="4" fill="' + t.glow + '" opacity=".6"/>'; x += w + 4 + r() * 8; } }
+  if (t.motif === 'ruins') { for (k = 0; k < 9; k++) { x = 14 + k * 44 + r() * 10; h = 18 + r() * 44; m += '<rect x="' + x + '" y="' + (100 - h) + '" width="9" height="' + h + '" fill="' + t.hills[1] + '"/><rect x="' + (x - 3) + '" y="' + (100 - h) + '" width="15" height="4" fill="' + t.hills[1] + '"/>'; } m += '<path d="M150 100 l30 -46 l8 10 l14 -18 l26 54z" fill="' + t.hills[2] + '" opacity=".9"/>'; }
+  out.push(m);
+  out.push('<path d="' + ridge(r, 102, 14, 40, true) + '" fill="' + t.hills[2] + '"/>');
+  out.push('<rect width="400" height="120" fill="url(#' + id + 'f)"/>');
+  out.push('</svg>');
+  return out.join('');
+}
+var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+function roman(i) { return ROMAN[i] || String(i + 1); }
+function pretty(s) { return String(s == null ? '' : s).replace(/\s*->\s*/g, ' → '); }
+function gemColor(name) {
+  var n = String(name || '').toLowerCase();
+  if (/herald|berserk|intimidate|rage|warcry|aura/.test(n)) return 'var(--gemB)';
+  if (/dash|parry|perforate|skewer/.test(n)) return 'var(--gemG)';
+  return 'var(--gemR)';
+}
+function slotIcon(slot) {
+  var s = String(slot || '').toLowerCase();
+  if (/sword|weapon|axe|mace|spear|bow|staff/.test(s)) return 'sword';
+  if (/body|chest|armour|armor/.test(s)) return 'shield';
+  if (/helm/.test(s)) return 'helmet';
+  if (/glove|gaunt/.test(s)) return 'glove';
+  if (/boot/.test(s)) return 'boot';
+  if (/ring/.test(s)) return 'ring';
+  if (/amulet|neck/.test(s)) return 'amulet';
+  if (/belt|charm/.test(s)) return 'belt';
+  if (/flask/.test(s)) return 'flask';
+  return 'gem';
+}
+
 /* ============================ PREFERENCES ============================ */
 function prefs() {
   var u = loadJson(UI_KEY, null) || {};
@@ -1866,7 +2283,7 @@ function updateTimerViews() {
   $('timerText').textContent = txt;
   $('timerChip').classList.toggle('run', t.running);
   $('timerChip').setAttribute('aria-label', 'Run timer ' + txt + (t.running ? ', running. Tap to pause.' : t.finished ? ', finished.' : ', paused. Tap to start.'));
-  $('hudTimer').textContent = '⏱ ' + txt;
+  $('hudTimer').textContent = txt;
   $('hudTimer').classList.toggle('run', t.running);
   $('hudTimer').setAttribute('aria-label', $('timerChip').getAttribute('aria-label'));
   var big = $('runBig'); if (big) big.textContent = txt;
@@ -1905,29 +2322,29 @@ function renderRun() {
     var seg = mine != null ? mine - prevMine : null, d = (mine != null && pb != null) ? secDelta(mine, pb) : null;
     var segPb = pb != null ? pb - prevPb : null;
     var isGold = seg != null && gold != null && seg <= gold;
-    tb.appendChild(el('tr', null,
-      el('td', { 'data-label': 'Act' }, el('b', { text: a.name })),
-      el('td', { 'data-label': 'Split', class: 'num', text: mine != null ? fmtTime(mine) : '-' }),
-      el('td', { 'data-label': 'Segment', class: 'num' + (isGold ? ' gold' : ''), text: seg != null ? fmtTime(seg) + (isGold ? ' ★' : '') : '-' }),
-      el('td', { 'data-label': 'PB split', class: 'num', text: pb != null ? fmtTime(pb) : '-' }),
-      el('td', { 'data-label': 'vs PB', class: 'num ' + (d == null || Math.abs(d) < 1000 ? '' : d < 0 ? 'ahead' : 'behind'), text: d != null ? fmtDelta(d) : '-' }),
-      el('td', { 'data-label': 'Best segment', class: 'num', text: gold != null ? fmtTime(gold) : '-' })));
+    var ai2 = g.acts.indexOf(a), cur = !t.finished && mine == null && (ai2 === 0 || t.splits[g.acts[ai2 - 1].id] != null);
+    tb.appendChild(el('tr', { class: cur ? 'cur' : '' },
+      el('td', null, el('span', { class: 'snum', 'aria-hidden': 'true', text: roman(ai2) }), el('b', { text: a.name }),
+        el('small', { class: 'sseg' + (isGold ? ' gold' : '') }, seg != null ? 'segment ' + fmtTime(seg) + (isGold ? ' \u2605 best' : '') : (gold != null ? 'best segment ' + fmtTime(gold) : (pb != null ? 'PB ' + fmtTime(pb) : '')))),
+      el('td', { class: 'num ' + (d == null || Math.abs(d) < 1000 ? '' : d < 0 ? 'ahead' : 'behind'), text: d != null ? fmtDelta(d) : '\u2013' }),
+      el('td', { class: 'num tm' + (mine != null ? '' : ' ghost'), text: mine != null ? fmtTime(mine) : (pb != null ? fmtTime(pb) : '-') })));
     if (mine != null) prevMine = mine; if (pb != null) prevPb = pb;
   });
   var status = t.finished ? 'Run finished' : t.running ? 'Running' : (t.accum ? 'Paused' : 'Not started');
   sec.appendChild(el('div', { class: 'grid2' },
     el('div', { class: 'card' },
-      el('h2', { text: 'Run Timer' }),
+      el('h2', { 'data-ic': 'timer', text: 'Run Timer' }),
       el('div', { class: 'big', id: 'runBig', text: fmtTime(elapsed()) }),
       el('p', { class: 'dim sm', text: status + '. Splits are taken automatically when you tick each act’s final boss.' + (state.pb ? ' Personal best: ' + fmtTime(state.pb.total) + '.' : '') + (sob != null ? ' Sum of best segments: ' + fmtTime(sob) + '.' : '') }),
       el('div', { class: 'row' },
-        el('button', { class: t.running ? '' : 'gold', text: t.running ? 'Pause' : (t.accum ? 'Resume' : 'Start'), disabled: t.finished, onclick: toggleTimer }),
-        el('button', { class: 'danger', text: 'Reset timer', onclick: resetTimer }),
-        el('button', { text: 'Copy run summary', onclick: function (e) { var b = e.currentTarget; copyText(runSummary()).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy run summary'; }, 1400); }); } })),
-      el('table', { class: 'stack' }, el('thead', null, el('tr', null, ['Act', 'Split', 'Segment', 'PB split', 'vs PB', 'Best segment'].map(function (h) { return el('th', { text: h }); }))), tb)),
+        el('button', { class: t.running ? '' : 'gold', 'data-ic': t.running ? 'pause' : 'play', text: t.running ? 'Pause' : (t.accum ? 'Resume' : 'Start'), disabled: t.finished, onclick: toggleTimer }),
+        el('button', { class: 'danger', 'data-ic': 'reset', text: 'Reset timer', onclick: resetTimer }),
+        el('button', { 'data-ic': 'copy', text: 'Copy run summary', onclick: function (e) { var b = e.currentTarget; copyText(runSummary()).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy run summary'; }, 1400); }); } })),
+      el('table', { class: 'splits' }, el('thead', null, el('tr', null, el('th', { text: 'Act' }), el('th', { class: 'num', text: 'vs PB' }), el('th', { class: 'num', text: 'Time' }))), tb),
+      el('p', { class: 'dim sm', text: 'Time shows your split, or your PB split in grey until you get there.' })),
     renderRewardsCard(rt)));
   // history + stats
-  var hist = el('div', { class: 'card' }, el('h2', { text: 'Run History' }));
+  var hist = el('div', { class: 'card' }, el('h2', { 'data-ic': 'hourglass', text: 'Run History' }));
   if (!state.runs.length) hist.appendChild(el('p', { class: 'dim', text: 'Finished runs show up here. Beat The Beast with the timer running to log one.' }));
   else {
     var ht = el('tbody');
@@ -1948,27 +2365,28 @@ function renderRun() {
   var total = 0, done = 0; g.acts.forEach(function (a) { total += a.steps.length; done += actDone(a); });
   var sk = g.skills.filter(function (x) { return state.checkedSkills[x.id]; }).length;
   var pa = g.passives.concat(g.ascendancy).filter(function (x) { return state.checkedPassives[x.id]; }).length;
-  var e = elapsed(), stats = el('div', { class: 'card' }, el('h2', { text: 'Progress' }),
+  var e = elapsed(), stats = el('div', { class: 'card' }, el('h2', { 'data-ic': 'book', text: 'Progress' }),
     el('div', { class: 'stats' },
-      statTile('Level', String(state.level), state.level / 100),
-      statTile('Campaign steps', done + '/' + total, total ? done / total : 0),
-      statTile('Skills acquired', sk + '/' + g.skills.length, g.skills.length ? sk / g.skills.length : 0),
+      statTile('Level', String(state.level), state.level / 100, false, 'user'),
+      statTile('Campaign steps', done + '/' + total, total ? done / total : 0, false, 'book'),
+      statTile('Skills acquired', sk + '/' + g.skills.length, g.skills.length ? sk / g.skills.length : 0, false, 'gem'),
       statTile('Passives & ascendancy', pa + '/' + (g.passives.length + g.ascendancy.length), (g.passives.length + g.ascendancy.length) ? pa / (g.passives.length + g.ascendancy.length) : 0),
-      statTile('Steps per hour', e > 60000 ? (done / (e / 3600000)).toFixed(1) : '-', null)));
+      statTile('Steps per hour', e > 60000 ? (done / (e / 3600000)).toFixed(1) : '-', null, false, 'timer')));
   sec.appendChild(el('div', { class: 'grid2' }, hist, stats));
 }
-function statTile(label, value, frac, full) {
-  return el('div', { class: 'stat' + (full ? ' full' : '') }, el('b', { text: value }), el('span', { text: label }),
+function statTile(label, value, frac, full, ic) {
+  return el('div', { class: 'stat' + (full ? ' full' : ''), 'data-ic': ic || null }, el('b', { text: value }), el('span', { text: label }),
     frac != null ? el('div', { class: 'meter' }, el('i', { style: 'width:' + Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%' })) : null);
 }
+var GAIN_ICON = { passives: 'tree', spirit: 'sun', fireRes: 'shield', coldRes: 'shield', lightningRes: 'shield', life: 'flask', lifePct: 'flask', manaPct: 'flask', charmSlots: 'amulet' };
 function renderRewardsCard(rt) {
-  var card = el('div', { class: 'card' }, el('h2', { text: 'Permanent Rewards' }),
+  var card = el('div', { class: 'card' }, el('h2', { 'data-ic': 'star', text: 'Permanent Rewards' }),
     el('p', { class: 'dim sm', text: 'Counted from the reward steps you have ticked.' }));
   var tiles = el('div', { class: 'stats' });
   Object.keys(GAIN_LABELS).forEach(function (k) {
     if (!rt.tot[k]) return;
     var l = GAIN_LABELS[k], got = rt.got[k] || 0;
-    tiles.appendChild(statTile(l[0] + (l[1] ? ' (' + l[1] + ')' : ''), got + ' / ' + rt.tot[k], got / rt.tot[k], got >= rt.tot[k]));
+    tiles.appendChild(statTile(l[0] + (l[1] ? ' (' + l[1] + ')' : ''), got + ' / ' + rt.tot[k], got / rt.tot[k], got >= rt.tot[k], GAIN_ICON[k]));
   });
   card.appendChild(tiles);
   if (rt.missed.length) {
@@ -2016,7 +2434,7 @@ function runSearch() {
   g.ascendancy.forEach(function (p) { if (hit(p.name + ' ' + (p.note || '') + ' ' + (p.when || ''))) res.push({ k: 'Ascendancy', t: p.name, go: function () { jumpToTab('passives', '[data-cid="p:' + p.id + '"]'); } }); });
   g.gear.forEach(function (x) { if (hit(x.slot + ' ' + x.targets)) res.push({ k: 'Gear • ' + x.slot, t: x.targets, go: function () { jumpToTab('passives'); } }); });
   if (!res.length) { box.appendChild(el('p', { class: 'dim', text: 'No matches for “' + q + '”.' })); return; }
-  res.slice(0, 40).forEach(function (r) { box.appendChild(el('button', { onclick: r.go }, el('span', { class: 'k', text: r.k }), r.t)); });
+  res.slice(0, 40).forEach(function (r) { box.appendChild(el('button', { onclick: r.go }, el('span', { class: 'k', text: r.k }), pretty(r.t))); });
   if (res.length > 40) box.appendChild(el('p', { class: 'dim sm', text: res.length - 40 + ' more - keep typing to narrow it down.' }));
 }
 $('searchBtn').addEventListener('click', openSearch);
@@ -2136,10 +2554,11 @@ function renderHud() {
   $('hudAct').textContent = act.name + (act.subtitle ? ' • ' + act.subtitle : '') + '  ' + actDone(act) + '/' + act.steps.length;
   $('hudStage').textContent = st.title;
   var rest = act.steps.filter(function (s) { return !state.checkedSteps[s.id]; });
-  $('hudThen').textContent = rest[1] ? 'After that: ' + rest[1].title : '';
-  if (n) { $('hudNext').textContent = n.title; $('hudDet').textContent = (n.detail || '') + (n.gain ? (n.detail ? '  \u2022  ' : '') + gainText(n.gain) : ''); $('hudDone').textContent = 'Done'; $('hudDone').disabled = false; }
+  $('hudThen').textContent = rest[1] ? 'After that: ' + pretty(rest[1].title) : '';
+  var hi = state.guide.acts.indexOf(act); if ($('hudArt').dataset.act !== String(hi)) { $('hudArt').innerHTML = actArt(hi, 'h'); $('hudArt').dataset.act = String(hi); }
+  if (n) { $('hudNext').textContent = pretty(n.title); $('hudDet').textContent = pretty(n.detail || '') + (n.gain ? (n.detail ? '  \u2022  ' : '') + gainText(n.gain) : ''); $('hudDone').textContent = 'Done'; $('hudDone').disabled = false; }
   else { var nx = nextOpenAct(act); $('hudNext').textContent = act.name + ' complete!'; $('hudDet').textContent = nx ? nx.name + ' still has steps left.' : 'Campaign finished. Well played, exile.'; $('hudDone').textContent = nx ? 'Go to ' + nx.name : 'All done ✓'; $('hudDone').disabled = !nx; }
-  $('hudRot').textContent = st.rotation;
+  $('hudRot').textContent = pretty(st.rotation);
   $('hudLv').textContent = state.level; $('hudLvDown').disabled = state.level <= 1; $('hudLvUp').disabled = state.level >= 100;
   $('hudProg').textContent = 'Campaign ' + (total ? Math.round(done / total * 100) : 0) + '%';
   $('hudUndo').disabled = !undoStack.length;
@@ -2374,7 +2793,8 @@ function openWelcome(force) {
   var mark = el('input', { type: 'checkbox', id: 'wMark', checked: true });
   var name = el('input', { type: 'text', maxlength: '40', value: profileName(), 'aria-label': 'Character name' });
   $('dlgModal').dataset.kind = 'welcome';
-  openDialog('Welcome, exile', [
+  var wart = el('div', { class: 'welcomeart', 'aria-hidden': 'true' }); wart.innerHTML = actArt(5, 'w');
+  openDialog('Welcome, exile', [wart,
     el('p', { text: 'A phone-first leveling companion for the ' + g.meta.title + ' (' + (g.meta.className || '') + ') guide. Prop your phone next to the TV and tap Done as you play.' }),
     el('div', { class: 'field' }, el('label', { text: 'Character name' }), name),
     el('div', { class: 'row' }, el('div', { class: 'field', style: 'flex:1;min-width:120px' }, el('label', { for: 'wLvl', text: 'Level' }), lvl),
@@ -2424,7 +2844,8 @@ function setupFolding() {
   if (!isObj(open)) open = null;
   Array.prototype.forEach.call(document.querySelectorAll('#tab-backup .card'), function (card, i) {
     var h = card.querySelector(':scope > h2'); if (!h) return;
-    var key = 'c' + i, title = h.textContent, btn = el('button', { class: 'tgl', type: 'button', text: title });
+    var key = 'c' + i, title = h.textContent, btn = el('button', { class: 'tgl', type: 'button', text: title, 'data-ic': h.getAttribute('data-ic') || null });
+    h.removeAttribute('data-ic');
     clear(h).appendChild(btn);
     var isOpen = open ? open[key] === true : (!phone || i === 0);
     card.classList.toggle('collapsed', !isOpen); btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
