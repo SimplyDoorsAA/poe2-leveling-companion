@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0b0a">
 <title>PoE 2 Leveling Companion</title>
+<meta name="description" content="Phone-first Path of Exile 2 campaign leveling companion for cloud gaming and controller players: act checklists, run timer with splits, permanent-reward tracker, hands-free couch mode and AI screen scan.">
+<meta name="application-name" content="PoE2 Companion">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PoE2 Companion">
+<meta property="og:title" content="PoE 2 Leveling Companion">
+<meta property="og:description" content="Act checklists, splits timer, reward tracker and couch mode for Path of Exile 2 leveling.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238a2019%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0c09%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M32%206%20L37%2014%20L37%2040%20L27%2040%20L27%2014%20Z%22%20fill%3D%22%23f0c56a%22/%3E%3Crect%20x%3D%2218%22%20y%3D%2240%22%20width%3D%2228%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%23d9a441%22/%3E%3Crect%20x%3D%2229%22%20y%3D%2245%22%20width%3D%226%22%20height%3D%229%22%20fill%3D%22%23d9a441%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2257%22%20r%3D%223.5%22%20fill%3D%22%23d9a441%22/%3E%3Cpath%20d%3D%22M32%2018%20C35%2023%2036%2026%2036%2028.5%20A4%204%200%200%201%2028%2028.5%20C28%2026%2029%2023%2032%2018%20Z%22%20fill%3D%22%23b3261e%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
   --bg:#0d0b0a; --panel:#17130f; --panel2:#1f1a14; --line:#3a2f22; --text:#e9dfcf; --dim:#a39681;
@@ -13,42 +24,42 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom)}
 button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;min-height:48px}
 button:hover{border-color:var(--gold)}
 button:disabled{opacity:.5;cursor:not-allowed}
 button.primary{background:linear-gradient(#8a2019,#6b1712);border-color:#c2483f;font-weight:700}
 button.gold{background:linear-gradient(#6b4f17,#4d390f);border-color:var(--gold);font-weight:700}
-button.small{min-height:40px;padding:6px 10px;font-size:14px}
+button.small{min-height:40px;padding:6px 10px;font-size:0.875rem}
 button.danger{border-color:var(--blood2);color:#ffb4ae}
-input[type=text],input[type=password],input[type=number],input[type=url],textarea{background:#0f0c09;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font-size:16px}
+input[type=text],input[type=password],input[type=number],input[type=url],input[type=search],textarea{-webkit-appearance:none;appearance:none;background:#0f0c09;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font-size:1rem}
 textarea{resize:vertical;min-height:80px}
-textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:320px;white-space:pre;overflow:auto}
-h2{margin:0 0 10px;font-size:18px;color:var(--gold2);letter-spacing:.3px}
-h3{margin:14px 0 6px;font-size:15px;color:var(--gold)}
+textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.8125rem;min-height:320px;white-space:pre;overflow:auto}
+h2{margin:0 0 10px;font-size:1.125rem;color:var(--gold2);letter-spacing:.3px}
+h3{margin:14px 0 6px;font-size:0.9375rem;color:var(--gold)}
 p{margin:6px 0}
 a{color:var(--gold2)}
-.dim{color:var(--dim)} .sm{font-size:13px}
+.dim{color:var(--dim)} .sm{font-size:0.8125rem}
 .hidden{display:none!important}
 
 /* Sticky header */
 .top{position:sticky;top:0;z-index:20;background:rgba(13,11,10,.97);border-bottom:1px solid var(--line);padding:8px 12px calc(8px);padding-top:calc(8px + env(safe-area-inset-top))}
 .toprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.brand{margin:0 auto 0 0;font-weight:800;color:var(--gold2);margin-right:auto;font-size:15px;line-height:1.1}
-.brand small{display:block;color:var(--dim);font-weight:500;font-size:11px}
+.brand{margin:0 auto 0 0;font-weight:800;color:var(--gold2);margin-right:auto;font-size:0.9375rem;line-height:1.1}
+.brand small{display:block;color:var(--dim);font-weight:500;font-size:0.6875rem}
 .stepper{display:flex;align-items:center;gap:4px}
-.stepper span{font-size:12px;color:var(--dim);margin-right:2px}
-.stepper button{width:48px;padding:0;font-size:22px;font-weight:700}
-.stepper input{width:64px;text-align:center;font-weight:800;font-size:18px;min-height:48px;padding:6px}
+.stepper span{font-size:0.75rem;color:var(--dim);margin-right:2px}
+.stepper button{width:48px;padding:0;font-size:1.375rem;font-weight:700}
+.stepper input{width:64px;text-align:center;font-weight:800;font-size:1.125rem;min-height:48px;padding:6px}
 .prog{height:8px;background:#241c14;border-radius:6px;overflow:hidden;margin-top:8px;position:relative}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blood),var(--gold));width:0;transition:width .25s}
-.proglabel{font-size:11px;color:var(--dim);margin-top:2px;display:flex;justify-content:space-between}
+.proglabel{font-size:0.6875rem;color:var(--dim);margin-top:2px;display:flex;justify-content:space-between}
 .focus{margin-top:8px;display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blood2);border-radius:var(--r);padding:8px 10px}
 .focus .ft{flex:1;min-width:0}
-.focus .stage{font-size:12px;color:var(--gold);font-weight:700}
-.focus .next{font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.banner{background:#4a2a10;border-bottom:1px solid var(--warn);color:#ffd9a0;padding:8px 12px;font-size:14px}
+.focus .stage{font-size:0.75rem;color:var(--gold);font-weight:700}
+.focus .next{font-size:0.875rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.banner{background:#4a2a10;border-bottom:1px solid var(--warn);color:#ffd9a0;padding:8px 12px;font-size:0.875rem}
 
 /* Tabs */
 .tabs{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
@@ -60,40 +71,40 @@ main{padding:12px 12px 96px;max-width:1400px;margin:0 auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .field{margin:10px 0}
-.field label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.field label{display:block;font-size:0.8125rem;color:var(--dim);margin-bottom:4px}
 
 /* Campaign */
 .camp{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:start}
 .acts{position:sticky;top:var(--headh,170px);display:flex;flex-direction:column;gap:6px}
 .acts button{text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .acts button[aria-current=true]{border-color:var(--gold);background:#2a2014;box-shadow:inset 3px 0 0 var(--gold)}
-.acts .cnt{font-size:12px;color:var(--dim)}
+.acts .cnt{font-size:0.75rem;color:var(--dim)}
 .acts .done .cnt{color:var(--ok)}
 .rewards{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-.chip{font-size:12px;border:1px solid var(--line);background:#231b12;border-radius:20px;padding:3px 10px;color:var(--gold2)}
+.chip{font-size:0.75rem;border:1px solid var(--line);background:#231b12;border-radius:20px;padding:3px 10px;color:var(--gold2)}
 .step{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:6px;min-height:48px;cursor:pointer;background:var(--panel2)}
 .step input{width:26px;height:26px;flex:0 0 26px;margin-top:2px;accent-color:var(--gold)}
 .step .st{flex:1;min-width:0}
-.step .d{font-size:13px;color:var(--dim);margin-top:2px}
+.step .d{font-size:0.8125rem;color:var(--dim);margin-top:2px}
 .step.done .t,.step.done .d{color:#9a8f7c}
 .step.done .t{text-decoration:line-through}
 .step.warn{border-color:var(--blood2);background:#2a1210}
 .step.reward{border-left:4px solid var(--gold)}
 .step.next{box-shadow:0 0 0 2px var(--blood2)}
-.tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-radius:4px;padding:2px 6px;margin-left:6px;white-space:nowrap}
+.tag{font-size:0.625rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-radius:4px;padding:2px 6px;margin-left:6px;white-space:nowrap}
 .tag.reward{background:#4d390f;color:var(--gold2)} .tag.warn{background:#6b1712;color:#ffd0cc}
 .tag.boss{background:#3a1d3d;color:#e6b3ea} .tag.gem{background:#143140;color:#a9d8f2} .tag.asc{background:#1f3a1a;color:#b9e6ab}
 
 /* Tables */
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
-th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:0.875rem}
+th{color:var(--dim);font-size:0.75rem;text-transform:uppercase;letter-spacing:.5px}
 tr.now td{background:#2a2014}
 tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 tr.later td{color:#a89c86}
 tr.got td{color:#9a8f7c}
 td input[type=checkbox]{width:26px;height:26px;accent-color:var(--gold)}
-.callout{border:1px solid var(--line);border-left:4px solid var(--info);background:#111a22;border-radius:var(--r);padding:10px 12px;margin:10px 0;font-size:14px}
+.callout{border:1px solid var(--line);border-left:4px solid var(--info);background:#111a22;border-radius:var(--r);padding:10px 12px;margin:10px 0;font-size:0.875rem}
 .callout.warn{border-left-color:var(--blood2);background:#2a1210}
 .callout.tip{border-left-color:var(--ok);background:#131d10}
 .prow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -108,8 +119,8 @@ ul.plain{margin:6px 0;padding-left:18px}
 ul.plain li{margin:4px 0}
 
 /* Toast */
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2014;border:1px solid var(--gold);border-radius:var(--r);padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;z-index:60;max-width:calc(100vw - 24px);box-shadow:0 6px 24px #000a}
-.toast span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(16px + env(safe-area-inset-bottom));background:#2a2014;border:1px solid var(--gold);border-radius:var(--r);padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;z-index:60;max-width:calc(100vw - 24px);box-shadow:0 6px 24px #000a}
+.toast span{flex:1 1 auto;min-width:0;font-size:0.875rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
 /* Modal */
 .modal{position:fixed;inset:0;background:#000c;z-index:50;display:flex;align-items:flex-end;justify-content:center}
@@ -119,12 +130,12 @@ ul.plain li{margin:4px 0}
 .modes button[aria-pressed=true]{background:#2a2014;border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 .preview{display:flex;gap:10px;align-items:center;margin:10px 0}
 .preview img{width:120px;height:68px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:#000}
-.msg{border-radius:var(--r);padding:10px 12px;margin:10px 0;font-size:14px;border:1px solid var(--line)}
+.msg{border-radius:var(--r);padding:10px 12px;margin:10px 0;font-size:0.875rem;border:1px solid var(--line)}
 .msg.err{border-color:var(--blood2);background:#2a1210;color:#ffd0cc}
 .msg.ok{border-color:var(--ok);background:#131d10}
 .review label{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;min-height:48px;cursor:pointer}
 .review input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--gold)}
-.verdict{font-size:22px;font-weight:900;letter-spacing:1px}
+.verdict{font-size:1.375rem;font-weight:900;letter-spacing:1px}
 .verdict.UPGRADE{color:var(--ok)} .verdict.SIDEGRADE{color:var(--warn)} .verdict.VENDOR{color:var(--blood2)}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--dim);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -147,7 +158,7 @@ ul.plain li{margin:4px 0}
   table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
   table.stack tr{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;padding:6px 10px;background:var(--panel2)}
   table.stack td{border:0;padding:5px 0;display:flex;gap:10px}
-  table.stack td::before{content:attr(data-label);flex:0 0 84px;color:var(--dim);font-size:12px;text-transform:uppercase;padding-top:2px}
+  table.stack td::before{content:attr(data-label);flex:0 0 84px;color:var(--dim);font-size:0.75rem;text-transform:uppercase;padding-top:2px}
   table.stack tr.now{border-color:var(--gold)} table.stack tr.now td{background:none;box-shadow:none}
 }
 @media (max-width:680px){
@@ -165,28 +176,123 @@ ul.plain li{margin:4px 0}
   table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
   table.stack tr{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;padding:6px 10px;background:var(--panel2)}
   table.stack td{border:0;padding:5px 0;display:flex;gap:10px}
-  table.stack td::before{content:attr(data-label);flex:0 0 84px;color:var(--dim);font-size:12px;text-transform:uppercase;padding-top:2px}
+  table.stack td::before{content:attr(data-label);flex:0 0 84px;color:var(--dim);font-size:0.75rem;text-transform:uppercase;padding-top:2px}
   table.stack tr.now{border-color:var(--gold)} table.stack tr.now td{background:none;box-shadow:none}
   #scanBtn .lbl{display:none}
 }
+/* ---------- v2 ---------- */
+html{font-size:16px}
+html[data-ts="s"]{font-size:14px} html[data-ts="l"]{font-size:18px} html[data-ts="xl"]{font-size:20px}
+.iconbtn{width:48px;padding:0;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center}
+.tchip{background:none;border:1px solid var(--line);border-radius:20px;min-height:44px;padding:2px 10px;font-size:.75rem;color:var(--gold2);font-variant-numeric:tabular-nums}
+.tchip.run{border-color:var(--ok);color:#bfe8b0}
+.proglabel{align-items:center;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.stat b{display:block;font-size:1.25rem;color:var(--gold2);font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--dim)}
+.stat.full{border-color:var(--ok)} .stat.full b{color:#bfe8b0}
+.meter{height:6px;background:#241c14;border-radius:4px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--gold)}
+.stat.full .meter i{background:var(--ok)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.fchips button{min-height:48px;border-radius:20px;padding:4px 14px;font-size:.875rem}
+.fchips button[aria-pressed=true]{background:var(--gold);color:#1a1206;border-color:var(--gold2);font-weight:800}
+.big{font-size:2.5rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold2);letter-spacing:1px}
+td.ahead{color:#9fe08a} td.behind{color:#ff9c94} td.gold{color:var(--gold2)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 3px var(--gold2)}100%{box-shadow:0 0 0 0 transparent}}
+.hud{position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse at top,#22170f,#0b0908 70%);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+.hudtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hudtop .grow{flex:1;min-width:0}
+.hud .hact{font-size:.875rem;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.hud .hstage{font-size:.9375rem;color:var(--dim)}
+.hud .hnext{font-size:clamp(1.25rem,5.5vw,3rem);font-weight:800;line-height:1.2;margin:18px 0 8px}
+.hud .hdet{font-size:clamp(1rem,3.4vw,1.5rem);color:var(--dim)}
+.hud .hrot{margin-top:12px;font-size:.9375rem;border-left:3px solid var(--blood2);padding-left:10px;color:#d8ccb8}
+.hud .hfoot{margin-top:auto;position:sticky;bottom:0;background:#0b0908;padding-bottom:4px}
+.hud .hbtns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;padding-top:16px}
+.hud .hbtns button{min-height:72px;font-size:1.25rem;font-weight:800}
+.hud .hstat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.mic.on{background:#6b1712;border-color:var(--blood2);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #e0524a44}}
+.heard{font-size:.8125rem;color:var(--dim);min-height:1.2em;margin-top:6px}
+.results button{display:block;width:100%;text-align:left;margin:6px 0}
+.results .k{font-size:.6875rem;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;display:block}
+.qrbox{background:#fff;padding:10px;border-radius:10px;display:inline-block;line-height:0}
+.qrbox svg{width:220px;height:220px}
+.plist .prow{cursor:default}
+kbd{background:#2a2014;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:.8125rem;font-family:ui-monospace,Menlo,monospace}
+.kbdgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.875rem;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1206;font-weight:800}
+.switch{display:flex;gap:10px;align-items:center;min-height:48px;cursor:pointer}
+.switch input{width:24px;height:24px;accent-color:var(--gold)}
+select{background:#0f0c09;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px;max-width:100%;color:var(--text);font-size:1rem}
+.logo{width:28px;height:28px;flex:0 0 28px;vertical-align:middle}
+.brandwrap{display:flex;gap:8px;align-items:center;margin-right:auto;min-width:0;flex:1 1 0;overflow:hidden}
+.brandwrap .brand,.brandwrap .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tchip{position:relative;min-height:32px!important}.tchip::after{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-9px}
+#hudTimer{min-height:48px!important}
+.brandwrap .brand{margin:0}
+.pname{font-size:.75rem;color:var(--dim);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:680px){
+  #searchBtn,#wakeBtn,#hudBtn{flex:0 0 44px;width:44px}
+  .stepper input{width:48px}
+  #wakeBtn .lbl2,#hudBtn .lbl,#searchBtn .lbl{display:none}
+  #wakeBtn,#hudBtn,#searchBtn{width:48px;padding:0}
+  .brandwrap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hud .hbtns button{min-height:64px}
+}
+#tab-backup .card > h2 .tgl{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;color:var(--gold2)}
+#tab-backup .card > h2 .tgl:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:6px}
+#tab-backup .card > h2 .tgl::after{content:'\25BE';color:var(--dim);font-size:1rem;transition:transform .15s}
+#tab-backup .card.collapsed > h2 .tgl::after{transform:rotate(-90deg)}
+#tab-backup .card.collapsed > :not(h2){display:none!important}
+#tab-backup .card.collapsed{padding-bottom:4px}
+#vModelPick select,#voiceSel{width:100%;max-width:100%;min-width:0}
+.grid2>*{min-width:0}
+body.hudOn .toast{bottom:calc(170px + env(safe-area-inset-bottom))}
+.switch input{flex:0 0 24px}
+@media (max-width:900px){
+  #wakeBtn .lbl2,#hudBtn .lbl,#searchBtn .lbl{display:none}
+  #wakeBtn,#hudBtn,#searchBtn{width:48px;padding:0}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .seg{display:flex;flex-wrap:wrap}.seg button{flex:1 1 auto;min-height:48px}
+  .tchip{min-height:48px}
+  #tab-backup .card > h2 .tgl{min-height:48px}
+}
+@media (max-width:400px){
+  .toprow{gap:5px}
+  .stepper button{width:44px}
+  .stepper input{width:46px;padding:4px}
+  #scanBtn{flex:0 0 48px;width:48px;padding:0}
+}
+@media (max-width:350px){ .toprow{flex-wrap:wrap!important;justify-content:flex-start} .proglabel{font-size:.6875rem} .top{background:#0d0b0a} }
+.row > input{min-width:0}
+.tchip{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <header class="top" id="top">
   <div class="toprow">
-    <h1 class="brand">PoE 2 Leveling Companion<small id="brandSub"></small></h1>
+    <div class="brandwrap"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2019"/><stop offset="1" stop-color="#3d0c09"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M32 6 L37 14 L37 40 L27 40 L27 14 Z" fill="#f0c56a"/><rect x="18" y="40" width="28" height="5" rx="2" fill="#d9a441"/><rect x="29" y="45" width="6" height="9" fill="#d9a441"/><circle cx="32" cy="57" r="3.5" fill="#d9a441"/><path d="M32 18 C35 23 36 26 36 28.5 A4 4 0 0 1 28 28.5 C28 26 29 23 32 18 Z" fill="#b3261e"/></svg><h1 class="brand">PoE 2 Leveling Companion<small id="brandSub"></small></h1></div>
     <div class="stepper" role="group" aria-label="Character level">
       <span>LVL</span>
       <button id="lvDown" aria-label="Level down">&minus;</button>
       <input id="lvInput" type="number" inputmode="numeric" min="1" max="100" aria-label="Level">
       <button id="lvUp" aria-label="Level up">+</button>
     </div>
-    <button id="wakeBtn" class="small" aria-pressed="false" title="Keep the screen awake">&#9728; <span id="wakeLbl">Awake: off</span></button>
+    <button id="searchBtn" class="small" aria-label="Search the guide" title="Search (/)">&#128269; <span class="lbl">Search</span></button>
+    <button id="wakeBtn" class="small" aria-pressed="false" aria-label="Keep screen awake: off" title="Keep the screen awake">&#9728; <span class="lbl2" id="wakeLbl">Awake: off</span></button>
+    <button id="hudBtn" class="small" aria-label="Open couch mode" title="Couch mode: big text, voice, one-tap Done (H)">&#9974; <span class="lbl">Couch mode</span></button>
     <button id="scanBtn" class="primary" aria-label="Scan Screen" title="Scan the game screen with your camera">&#128247; <span class="lbl">Scan Screen</span></button>
   </div>
   <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
-  <div class="proglabel"><span id="progText"></span><span id="actText"></span></div>
+  <div class="proglabel"><span id="progText"></span><button id="timerChip" class="tchip" aria-label="Run timer" title="Run timer: tap to start or pause">&#9201; <span id="timerText">0:00</span></button><span id="actText"></span></div>
   <div class="focus" id="focus">
     <div class="ft"><div class="stage" id="focusStage"></div><div class="next" id="focusNext"></div></div>
     <button id="focusDone" class="gold">Done</button>
@@ -198,7 +304,8 @@ ul.plain li{margin:4px 0}
   <button role="tab" id="tabbtn-campaign" aria-controls="tab-campaign" data-tab="campaign">Campaign</button>
   <button role="tab" id="tabbtn-skills" aria-controls="tab-skills" data-tab="skills">Skills &amp; Sets</button>
   <button role="tab" id="tabbtn-passives" aria-controls="tab-passives" data-tab="passives">Passives &amp; Gear</button>
-  <button role="tab" id="tabbtn-backup" aria-controls="tab-backup" data-tab="backup">Backup &amp; Settings</button>
+  <button role="tab" id="tabbtn-run" aria-controls="tab-run" data-tab="run">Run &amp; Rewards</button>
+  <button role="tab" id="tabbtn-backup" aria-controls="tab-backup" data-tab="backup">Settings &amp; Sync</button>
 </div></nav>
 
 <main>
@@ -206,12 +313,35 @@ ul.plain li{margin:4px 0}
   <section role="tabpanel" aria-labelledby="tabbtn-skills" id="tab-skills" class="hidden"></section>
   <section role="tabpanel" aria-labelledby="tabbtn-passives" id="tab-passives" class="hidden"></section>
 
+  <section role="tabpanel" aria-labelledby="tabbtn-run" id="tab-run" class="hidden"></section>
+
   <section role="tabpanel" aria-labelledby="tabbtn-backup" id="tab-backup" class="hidden">
     <div class="grid2">
       <div>
         <div class="card">
+          <h2>Characters</h2>
+          <p class="dim sm">Each character keeps its own level, checkmarks, notes, timer and guide. Switch any time.</p>
+          <div id="profList" class="plist"></div>
+          <div class="row"><input id="profName" type="text" maxlength="40" placeholder="New character name" aria-label="New character name" style="flex:1 1 140px;min-width:0;width:auto"><button id="profNew" class="gold">Add</button></div>
+          <div id="profMsg"></div>
+        </div>
+        <div class="card">
+          <h2>Preferences</h2>
+          <div class="field"><label id="tsLbl">Text size</label><div class="seg" id="tsSeg" role="group" aria-labelledby="tsLbl">
+            <button data-ts="s">Small</button><button data-ts="m">Normal</button><button data-ts="l">Large</button><button data-ts="xl">Huge</button></div></div>
+          <label class="switch"><input type="checkbox" id="prefHaptics"> Vibrate when I tick something</label>
+          <label class="switch"><input type="checkbox" id="prefAutoTimer"> Start the run timer on my first tick</label>
+          <label class="switch"><input type="checkbox" id="prefHudWake"> Keep the screen awake in couch mode</label>
+          <h3>Voice</h3>
+          <label class="switch"><input type="checkbox" id="prefAutoRead"> Read the next step aloud after each tick</label>
+          <div class="field"><label for="voiceSel">Voice</label><select id="voiceSel"></select></div>
+          <div class="field"><label for="voiceRate">Speed <span id="voiceRateVal" class="dim"></span></label><input id="voiceRate" type="range" min="0.7" max="1.5" step="0.05" style="width:100%;min-height:48px;accent-color:var(--gold)"></div>
+          <div class="row"><button id="voiceTest">Test voice</button></div>
+          <p class="dim sm" id="voiceNote"></p>
+        </div>
+        <div class="card">
           <h2>Sync Code (PC &harr; phone)</h2>
-          <p class="dim sm">Carries your level, checkmarks, notes and cloud links. Your OpenRouter key is never included.</p>
+          <p class="dim sm">Carries this character's level, checkmarks, notes, cloud links and run times. Your OpenRouter key is never included.</p>
           <div class="row">
             <button id="syncGen" class="gold">Generate &amp; Copy</button>
             <label class="sm dim" style="display:inline-flex;gap:8px;align-items:center;min-height:48px;cursor:pointer"><input type="checkbox" id="syncPlain" style="width:24px;height:24px;accent-color:var(--gold)"> Compatibility mode (no compression)</label>
@@ -220,6 +350,10 @@ ul.plain li{margin:4px 0}
           <div class="field"><label for="syncIn">Paste a code from your other device</label><textarea id="syncIn" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div>
           <button id="syncRestore">Restore from Code</button>
           <div id="syncMsg"></div>
+          <h3>Fastest way: scan a QR code</h3>
+          <p class="dim sm">On your PC, tap Make QR. Point your phone's normal camera at it and open the link. The app opens and asks before loading anything.</p>
+          <div class="row"><button id="qrMake" class="gold">Make QR &amp; link</button><button id="linkCopy" class="hidden">Copy link</button><button id="linkShare" class="hidden">Share&hellip;</button></div>
+          <div id="qrBox"></div>
         </div>
         <div class="card">
           <h2>Backup File</h2>
@@ -247,8 +381,13 @@ ul.plain li{margin:4px 0}
             <div class="row" style="margin:0"><input id="vKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-..." style="flex:1;width:auto"><button id="vShow" class="small">Show</button></div></div>
           <div class="field"><label for="vModel">Vision model ID</label><input id="vModel" type="text" autocapitalize="off" spellcheck="false">
             <div class="row" id="vPresets"></div></div>
-          <div class="row"><button id="vSave" class="gold">Save</button><button id="vForget" class="danger">Forget Key</button></div>
+          <div class="row"><button id="vSave" class="gold">Save</button><button id="vCheck">Check key &amp; credit</button><button id="vForget" class="danger">Forget Key</button></div>
           <div id="vMsg"></div>
+          <h3>Pick a model</h3>
+          <div class="row"><button id="vModels">Load vision models</button></div>
+          <div id="vModelPick"></div>
+          <h3>Scan history</h3>
+          <div id="scanLog"></div>
         </div>
         <div class="card">
           <h2>Guide JSON Editor</h2>
@@ -260,11 +399,41 @@ ul.plain li{margin:4px 0}
             <button id="gReload">Reload Current</button>
           </div>
           <div id="gMsg"></div>
+          <h3>Load a guide from a link</h3>
+          <p class="dim sm">Paste a direct https link to a guide .json file (for example a raw GitHub link).</p>
+          <div class="row"><input id="gUrl" type="url" inputmode="url" autocapitalize="off" placeholder="https://raw.githubusercontent.com/..." aria-label="Guide JSON link" style="flex:1;width:auto"><button id="gUrlLoad">Load</button></div>
           <h3>Resets</h3>
           <div class="row">
             <button id="rProgress" class="danger">Reset Progress Only</button>
             <button id="rFactory" class="danger">Factory Reset Default Guide</button>
           </div>
+        </div>
+        <div class="card" id="helpCard">
+          <h2>Help &amp; About</h2>
+          <h3>Keyboard shortcuts (PC)</h3>
+          <div class="kbdgrid">
+            <kbd>D</kbd><span>Done: tick the next step</span>
+            <kbd>U</kbd><span>Undo the last change</span>
+            <kbd>+</kbd><span>Level up (<kbd>-</kbd> level down)</span>
+            <kbd>1</kbd><span>to <kbd>5</kbd> switch tabs</span>
+            <kbd>/</kbd><span>Search the guide</span>
+            <kbd>H</kbd><span>Couch mode</span>
+            <kbd>R</kbd><span>Read the next step aloud</span>
+            <kbd>T</kbd><span>Start or pause the run timer</span>
+            <kbd>S</kbd><span>Scan the screen</span>
+          </div>
+          <h3>Voice commands (couch mode mic)</h3>
+          <p class="sm">Say <b>&ldquo;done&rdquo;</b>, <b>&ldquo;undo&rdquo;</b>, <b>&ldquo;read&rdquo;</b>, <b>&ldquo;level up&rdquo;</b>, <b>&ldquo;level 34&rdquo;</b>, <b>&ldquo;next act&rdquo;</b>, <b>&ldquo;pause timer&rdquo;</b> or <b>&ldquo;start timer&rdquo;</b>.</p>
+          <h3>Tips</h3>
+          <ul class="plain sm">
+            <li>Add the app to your phone's home screen (browser menu &rarr; Add to Home Screen / Install). It then opens full screen and works offline.</li>
+            <li>Couch mode is built for a phone propped next to the TV: huge text, one big Done button, voice.</li>
+            <li>The Run &amp; Rewards tab warns you about permanent rewards you walked past.</li>
+          </ul>
+          <h3>Privacy</h3>
+          <p class="sm dim">Everything stays in this browser. Nothing is sent anywhere except the photos you choose to scan, which go straight from your device to OpenRouter using your own key.</p>
+          <p class="sm dim" id="aboutVer"></p>
+          <div class="row"><button id="replayIntro">Show the welcome guide again</button></div>
         </div>
       </div>
     </div>
@@ -272,6 +441,49 @@ ul.plain li{margin:4px 0}
 </main>
 
 <div id="toast" class="toast hidden" role="status"><span id="toastMsg"></span><button id="toastUndo" class="gold small">Undo</button></div>
+
+<div id="hud" class="hud hidden" role="dialog" aria-modal="true" aria-label="Couch mode">
+  <div class="hudtop">
+    <div class="grow"><div class="hact" id="hudAct"></div><div class="hstage" id="hudStage"></div></div>
+    <button id="hudTimer" class="tchip" style="min-height:44px;font-size:1rem" aria-label="Run timer"></button>
+    <button id="hudClose" class="small" aria-label="Close couch mode">&#10005; Close</button>
+  </div>
+  <div class="hnext" id="hudNext" aria-live="polite"></div>
+  <div class="hdet" id="hudDet"></div>
+  <div class="hdet" id="hudThen" style="margin-top:10px;font-size:clamp(.9rem,2.6vw,1.15rem)"></div>
+  <div class="hrot" id="hudRot"></div>
+  <div class="hstat">
+    <div class="stepper" role="group" aria-label="Character level (couch mode)"><span>LVL</span><button id="hudLvDown" aria-label="Level down">&minus;</button><b id="hudLv" style="min-width:48px;text-align:center;font-size:1.375rem"></b><button id="hudLvUp" aria-label="Level up">+</button></div>
+    <span class="dim sm" id="hudProg"></span>
+  </div>
+  <div class="heard" id="hudHeard" aria-live="polite"></div>
+  <div class="hfoot">
+  <div class="hbtns">
+    <button id="hudDone" class="gold">Done</button>
+    <button id="hudUndo" aria-label="Undo">&#8630; Undo</button>
+    <button id="hudRead" aria-label="Read aloud">&#128266; Read</button>
+  </div>
+  <div class="hbtns" style="grid-template-columns:1fr 1fr;padding-top:10px">
+    <button id="hudMic" class="mic" aria-pressed="false" aria-label="Voice command">&#127908; Voice</button>
+    <button id="hudScan" aria-label="Scan screen">&#128247; Scan</button>
+  </div>
+  </div>
+</div>
+
+<div id="searchModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+  <div class="sheet">
+    <div class="sheethead"><h2 id="searchTitle" style="margin:0">Search the guide</h2><button id="searchClose" class="small" aria-label="Close">&#10005; Close</button></div>
+    <input id="searchIn" type="search" placeholder="Zone, boss, gem, passive, item slot&hellip;" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="searchRes" class="results" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="dlgModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="sheet">
+    <div class="sheethead"><h2 id="dlgTitle" style="margin:0"></h2><button id="dlgClose" class="small" aria-label="Close">&#10005;</button></div>
+    <div id="dlgBody"></div>
+  </div>
+</div>
 
 <div id="scanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
   <div class="sheet">
@@ -309,37 +521,37 @@ var DEFAULT_GUIDE = {
     { id: "act1", name: "Act 1", subtitle: "Ogham", rewards: ["+4 Weapon Set Passives", "+30 Spirit", "+10% Cold Res", "+20 Max Life"], steps: [
       { id: "a1-01", title: "Weapon sets: dual 1H swords on Set I (Parry), 2H sword on Set II", detail: "Bloodied Blade and Engage live on the 2H sword set." },
       { id: "a1-02", title: "Grab Engage from Renly and link Magnified Area I", tag: "gem" },
-      { id: "a1-03", title: "Clearfell: kill Beira of the Rotten Pack -> +10% Cold Resistance", detail: "Use the Head of the Winter Wolf she drops.", tag: "reward" },
+      { id: "a1-03", title: "Clearfell: kill Beira of the Rotten Pack -> +10% Cold Resistance", detail: "Use the Head of the Winter Wolf she drops.", tag: "reward", gain: {coldRes: 10} },
       { id: "a1-04", title: "The Red Vale: collect 3 Runed Spikes AND kick over the weapon stands", detail: "The weapon stands are a free ~2x weapon upgrade." },
       { id: "a1-05", title: "Return to The Grelwood and pierce the Tree of Souls" },
       { id: "a1-06", title: "The Grim Tangle: follow the orange mushroom trail, touch the Waypoint, summon Una at the glowing orb", detail: "Una clears the roots." },
       { id: "a1-07", title: "Cemetery of the Eternals (Lachlann): Impaling Blade I + Open Wounds", detail: "Impaling Blade I on Engage (spare copy on Sword Slash). Open Wounds on Bloodied Blade.", tag: "gem" },
       { id: "a1-08", title: "Tier 3 gem: Intimidate with Tireless support", detail: "Skip Haemorrhage.", tag: "gem" },
-      { id: "a1-09", title: "The Hunting Grounds: kill Crowbell -> +2 Passives", detail: "Side area with a pit arena.", tag: "reward" },
-      { id: "a1-10", title: "Freythorn: kill the King in the Mists -> +30 Spirit", detail: "Activate the Ritual Altars, then use the Gembloom Skull. Spend the Spirit on Herald of Blood + Magnified Area I.", tag: "reward" },
-      { id: "a1-11", title: "Ogham Farmlands: bring Una's Lute to Una -> +2 Passives", detail: "The lute is in a village hut.", tag: "reward" },
-      { id: "a1-12", title: "Ogham Manor: kill Candlemass -> +20 Maximum Life", detail: "Read the Psalm of Madness first, then use Candlemass' Essence.", tag: "reward" },
+      { id: "a1-09", title: "The Hunting Grounds: kill Crowbell -> +2 Passives", detail: "Side area with a pit arena.", tag: "reward", gain: {passives: 2} },
+      { id: "a1-10", title: "Freythorn: kill the King in the Mists -> +30 Spirit", detail: "Activate the Ritual Altars, then use the Gembloom Skull. Spend the Spirit on Herald of Blood + Magnified Area I.", tag: "reward", gain: {spirit: 30} },
+      { id: "a1-11", title: "Ogham Farmlands: bring Una's Lute to Una -> +2 Passives", detail: "The lute is in a village hut.", tag: "reward", gain: {passives: 2} },
+      { id: "a1-12", title: "Ogham Manor: kill Candlemass -> +20 Maximum Life", detail: "Read the Psalm of Madness first, then use Candlemass' Essence.", tag: "reward", gain: {life: 20} },
       { id: "a1-13", title: "Level 14 (Tier 5), 1st gem: Perforate", detail: "Supports: Crescendo I + Rapid Attacks I.", tag: "gem" },
       { id: "a1-14", title: "Level 14 (Tier 5), 2nd gem: Rending Dash", detail: "Supports: Concentrated Area + Brutality I.", tag: "gem" },
       { id: "a1-15", title: "Defeat Count Geonor and enter Act 2", tag: "boss" }
     ]},
     { id: "act2", name: "Act 2", subtitle: "Vastiri", rewards: ["+4 Weapon Set Passives", "+10% Lightning Res", "+1 Charm Slot"], steps: [
-      { id: "a2-01", title: "Keth: kill Kabala, Constrictor Queen -> +2 Passives", detail: "Underground pit. Keep the Kabala Clan Relic she drops.", tag: "reward" },
+      { id: "a2-01", title: "Keth: kill Kabala, Constrictor Queen -> +2 Passives", detail: "Underground pit. Keep the Kabala Clan Relic she drops.", tag: "reward", gain: {passives: 2} },
       { id: "a2-02", title: "Traitor's Passage: beat Balbala to unlock the Trial of the Sekhemas" },
       { id: "a2-03", title: "Ascend Master-at-Arms: take Blood of the Arena", detail: "20% of physical hit damage becomes Blood Loss, plus leech when Blood Loss is consumed or the enemy dies.", tag: "asc" },
-      { id: "a2-04", title: "Deshar: deliver the Final Letter to Shambrin -> +2 Passives", detail: "Loot it from Fallen Dekhara's corpse.", tag: "reward" },
-      { id: "a2-05", title: "The Spires of Deshar: pray at the Sisters of Garukhan shrine -> +10% Lightning Resistance", tag: "reward" },
-      { id: "a2-06", title: "Valley of the Titans (Ancient Vows): +1 Charm Slot, pick 30% increased Charm Charges gained", detail: "Place the Sun Clan Relic and Kabala Clan Relic on the Relic Altar.", tag: "reward" },
+      { id: "a2-04", title: "Deshar: deliver the Final Letter to Shambrin -> +2 Passives", detail: "Loot it from Fallen Dekhara's corpse.", tag: "reward", gain: {passives: 2} },
+      { id: "a2-05", title: "The Spires of Deshar: pray at the Sisters of Garukhan shrine -> +10% Lightning Resistance", tag: "reward", gain: {lightningRes: 10} },
+      { id: "a2-06", title: "Valley of the Titans (Ancient Vows): +1 Charm Slot, pick 30% increased Charm Charges gained", detail: "Place the Sun Clan Relic and Kabala Clan Relic on the Relic Altar.", tag: "reward", gain: {charmSlots: 1} },
       { id: "a2-07", title: "Add Skewer as your boss opener", tag: "gem" },
       { id: "a2-08", title: "Swap Rage I off Bloodied Blade for Brutality I", detail: "Only after Rage on Melee Hit is allocated on the passive tree.", tag: "gem" },
       { id: "a2-09", title: "Defeat Jamanra and advance to Act 3", tag: "boss" }
     ]},
     { id: "act3", name: "Act 3", subtitle: "The Vaal jungle", rewards: ["+4 Weapon Set Passives", "+30 Spirit", "+10% Fire Res", "Venom Draught", "Reforging Bench"], steps: [
-      { id: "a3-01", title: "Jungle Ruins: kill Mighty Silverfist -> +2 Passives", tag: "reward" },
+      { id: "a3-01", title: "Jungle Ruins: kill Mighty Silverfist -> +2 Passives", tag: "reward", gain: {passives: 2} },
       { id: "a3-02", title: "Venom Crypts: Venom Draught, pick 25% increased Stun Threshold", detail: "Bring the Corpse-snake Venom to Servi.", tag: "reward" },
-      { id: "a3-03", title: "Azak Bog: kill Ignagduk, the Bog Witch -> +30 Spirit", detail: "Use the Gemrot Skull.", tag: "reward" },
-      { id: "a3-04", title: "Jiquani's Machinarium: kill Blackjaw -> +10% Fire Resistance", detail: "Open his room with a Small Soul Core, then use the Flame Core.", tag: "reward" },
-      { id: "a3-05", title: "Aggorat (in the past): Sacrificial Heart on the Blood Sacrifice altar -> +2 Passives", tag: "reward" },
+      { id: "a3-03", title: "Azak Bog: kill Ignagduk, the Bog Witch -> +30 Spirit", detail: "Use the Gemrot Skull.", tag: "reward", gain: {spirit: 30} },
+      { id: "a3-04", title: "Jiquani's Machinarium: kill Blackjaw -> +10% Fire Resistance", detail: "Open his room with a Small Soul Core, then use the Flame Core.", tag: "reward", gain: {fireRes: 10} },
+      { id: "a3-05", title: "Aggorat (in the past): Sacrificial Heart on the Blood Sacrifice altar -> +2 Passives", tag: "reward", gain: {passives: 2} },
       { id: "a3-06", title: "Unlock the Reforging Bench", tag: "reward" },
       { id: "a3-07", title: "Cut Blood Rage - it is under the SPEARS tab, not Swords", detail: "Supports: Charge Profusion I + Cooldown Recovery. It can be cut as early as Act 2.", tag: "warn" },
       { id: "a3-08", title: "Tier 9 gem: Echoing Strikes", detail: "Supports: Heightened Charges + Cooldown Recovery.", tag: "gem" },
@@ -349,20 +561,20 @@ var DEFAULT_GUIDE = {
       { id: "a3-12", title: "Defeat Doryani and advance to Act 4", tag: "boss" }
     ]},
     { id: "act4", name: "Act 4", subtitle: "Karui islands", rewards: ["+4 Weapon Set Passives", "+5% Max Mana", "Permanent Tattoos", "Kaom's Lesson", "Flask recovery choice"], steps: [
-      { id: "a4-01", title: "Journey's End: kill Omniphobia, Fear Manifest -> +2 Passives", detail: "Talk to Tujen afterwards.", tag: "reward" },
+      { id: "a4-01", title: "Journey's End: kill Omniphobia, Fear Manifest -> +2 Passives", detail: "Talk to Tujen afterwards.", tag: "reward", gain: {passives: 2} },
       { id: "a4-02", title: "Whakapanu Island: kill the Great White One, pick Kaom's Lesson", detail: "Bring the Shark Fin to Kaimana. Kaom's Lesson = +30% Armour, Evasion and Energy Shield.", tag: "reward" },
-      { id: "a4-03", title: "Halls of the Dead: kill Yama the White -> +2 Passives", detail: "Hand his Silver Coin to Navali in the Trial of the Ancestors and meet Hinekora.", tag: "reward" },
+      { id: "a4-03", title: "Halls of the Dead: kill Yama the White -> +2 Passives", detail: "Hand his Silver Coin to Navali in the Trial of the Ancestors and meet Hinekora.", tag: "reward", gain: {passives: 2} },
       { id: "a4-04", title: "Halls of the Dead: pass the three tests for permanent tattoos", detail: "Tawhoa: +5% Lightning Res (or Dex). Tasalio: +5% Cold Res (or Int). Ngamahu: +5% Fire Res or Str as needed. Prioritise Lightning and Cold.", tag: "reward" },
-      { id: "a4-05", title: "Eye of Hinekora: find the Silent Hall -> +5% Maximum Mana", detail: "Near the end of the zone.", tag: "reward" },
+      { id: "a4-05", title: "Eye of Hinekora: find the Silent Hall -> +5% Maximum Mana", detail: "Near the end of the zone.", tag: "reward", gain: {manaPct: 5} },
       { id: "a4-06", title: "Abandoned Prison: Goddess of Justice -> flask recovery choice", detail: "In the Chapel. 30% increased Life or Mana recovery from flasks; you can swap it later.", tag: "reward" },
       { id: "a4-07", title: "2H sword upgrade: Essence of Abrasion on a high % Physical magic base" },
       { id: "a4-08", title: "Defeat Tavakai and advance to Act 5", tag: "boss" }
     ]},
     { id: "act5", name: "Act 5", subtitle: "The Hideaway / Oriath", rewards: ["+4 Weapon Set Passives", "+40 Spirit", "+5% Max Life"], steps: [
-      { id: "a5-01", title: "The Cisterns: destroy the Roach Nests -> 5% increased Maximum Life", detail: "They are on the Waterwheel. Then drink the Mysterious Vial from Elwynian in the Hideaway.", tag: "reward" },
-      { id: "a5-02", title: "The Grand Arena: kill Thrax -> +2 Passives", detail: "Pick up Veronica, then take the Book of Specialisation from Cedrus or Elwynian.", tag: "reward" },
-      { id: "a5-03", title: "Blighted Crypt: destroy the Heart of the Blight -> +40 Spirit", detail: "Consume the Gemcrust Skull.", tag: "reward" },
-      { id: "a5-04", title: "Den of Pleasure: kill Armando, the Showman -> +2 Passives", detail: "Read the Book of Specialisation he leaves.", tag: "reward" },
+      { id: "a5-01", title: "The Cisterns: destroy the Roach Nests -> 5% increased Maximum Life", detail: "They are on the Waterwheel. Then drink the Mysterious Vial from Elwynian in the Hideaway.", tag: "reward", gain: {lifePct: 5} },
+      { id: "a5-02", title: "The Grand Arena: kill Thrax -> +2 Passives", detail: "Pick up Veronica, then take the Book of Specialisation from Cedrus or Elwynian.", tag: "reward", gain: {passives: 2} },
+      { id: "a5-03", title: "Blighted Crypt: destroy the Heart of the Blight -> +40 Spirit", detail: "Consume the Gemcrust Skull.", tag: "reward", gain: {spirit: 40} },
+      { id: "a5-04", title: "Den of Pleasure: kill Armando, the Showman -> +2 Passives", detail: "Read the Book of Specialisation he leaves.", tag: "reward", gain: {passives: 2} },
       { id: "a5-05", title: "Activate Berserk (Spirit skill)", detail: "Only once Spirit and Blood of the Arena leech can sustain its cost.", tag: "gem" },
       { id: "a5-06", title: "2H sword upgrade: Greater Essence of Abrasion", detail: "Also check Armour/Evasion and Elemental Resistances." },
       { id: "a5-07", title: "Defeat Lumerius and advance to Act 6", tag: "boss" }
@@ -370,9 +582,9 @@ var DEFAULT_GUIDE = {
     { id: "act6", name: "Act 6", subtitle: "All That Remains", rewards: ["+4 Weapon Set Passives", "Endgame Atlas"], steps: [
       { id: "a6-01", title: "CRITICAL: refund or skip Staggering Wounds before The Beast", detail: "50% Knockback on Bleeding enemies can push The Beast off its platform, out of melee reach.", tag: "warn" },
       { id: "a6-02", title: "Clear the three dreams (any order)" },
-      { id: "a6-03", title: "Oriana's Dream: kill Oriana, the Fractured -> +2 Passives", tag: "reward" },
+      { id: "a6-03", title: "Oriana's Dream: kill Oriana, the Fractured -> +2 Passives", tag: "reward", gain: {passives: 2} },
       { id: "a6-04", title: "Defeat The Beast", detail: "Double-check Staggering Wounds is NOT allocated.", tag: "boss" },
-      { id: "a6-05", title: "The Ziggurat Refuge: speak to Doryani -> +2 Passives, Endgame Atlas unlocked", tag: "reward" }
+      { id: "a6-05", title: "The Ziggurat Refuge: speak to Doryani -> +2 Passives, Endgame Atlas unlocked", tag: "reward", gain: {passives: 2} }
     ]}
   ],
   weaponSets: [
@@ -435,7 +647,12 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
-var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-3.7-flash'];
+var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
+var APP_VERSION = '2.0.0';
+var PROFILES_KEY = 'poe2_companion_profiles';
+var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
+var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
+var GAIN_LABELS = { passives: ['Weapon Set Passives', ''], spirit: ['Spirit', ''], fireRes: ['Fire Res', '%'], coldRes: ['Cold Res', '%'], lightningRes: ['Lightning Res', '%'], life: ['Max Life', ''], lifePct: ['Max Life', '%'], manaPct: ['Max Mana', '%'], charmSlots: ['Charm Slots', ''] };
 var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 function $(id) { return document.getElementById(id); }
@@ -531,6 +748,7 @@ function validateGuide(g) {
       need(isStr(s.title) && s.title.length > 0, ws + ': title required');
       if (s.detail != null) need(isStr(s.detail), ws + ': detail must be text');
       if (s.tag != null) need(['reward', 'warn', 'boss', 'gem', 'asc'].indexOf(s.tag) >= 0, ws + ': tag must be reward, warn, boss, gem or asc');
+      if (s.gain != null) need(isObj(s.gain) && Object.keys(s.gain).every(function (k) { return GAIN_LABELS[k] && typeof s.gain[k] === 'number' && isFinite(s.gain[k]) && s.gain[k] >= 0 && s.gain[k] <= 1000; }), ws + ': gain must map known bonus names (' + Object.keys(GAIN_LABELS).join(', ') + ') to numbers 0-1000');
     });
   });
   [['weaponSets', function (x, w) { need(isStr(x.title), w + ': title required'); strList(x.items, w + '.items'); }],
@@ -554,8 +772,11 @@ function validateGuide(g) {
 var state = freshState();
 var storageOk = true, guideRejectedNotice = false, damagedNotice = false;
 function freshState() {
-  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: Object.create(null), checkedSkills: Object.create(null), checkedPassives: Object.create(null), actNotes: Object.create(null), cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE) };
+  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: Object.create(null), checkedSkills: Object.create(null), checkedPassives: Object.create(null), actNotes: Object.create(null), cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE), timer: freshTimer(), runs: [], pb: null, gold: Object.create(null) };
 }
+function freshTimer() { return { running: false, startedAt: 0, accum: 0, splits: Object.create(null), finished: false, runAt: 0 }; }
+function numOk(x, max) { return typeof x === 'number' && isFinite(x) && x >= 0 && x <= (max || 1e12); }
+function normSplits(raw, actIds) { var o = Object.create(null); if (isObj(raw)) Object.keys(raw).forEach(function (k) { if (actIds[k] && numOk(raw[k])) o[k] = raw[k]; }); return o; }
 function allStepIds(g) { var o = Object.create(null); g.acts.forEach(function (a) { a.steps.forEach(function (s) { o[s.id] = true; }); }); return o; }
 function idSet(list) { var o = Object.create(null); list.forEach(function (x) { o[x.id] = true; }); return o; }
 function pruneMap(map, valid) { var o = Object.create(null); if (isObj(map)) Object.keys(map).forEach(function (k) { if (map[k] && valid[k]) o[k] = true; }); return o; }
@@ -574,15 +795,46 @@ function normalize(raw) {
   s.checkedPassives = pruneMap(raw.checkedPassives, passIds);
   if (isObj(raw.actNotes)) g.acts.forEach(function (a) { if (isStr(raw.actNotes[a.id]) && raw.actNotes[a.id]) s.actNotes[a.id] = raw.actNotes[a.id].slice(0, 4000); });
   if (isObj(raw.cloudLinks)) { s.cloudLinks.build = isStr(raw.cloudLinks.build) ? raw.cloudLinks.build.slice(0, 500) : ''; s.cloudLinks.filter = isStr(raw.cloudLinks.filter) ? raw.cloudLinks.filter.slice(0, 500) : ''; }
+  var actIds = idSet(g.acts);
+  if (isObj(raw.timer)) {
+    var t = raw.timer;
+    s.timer.accum = numOk(t.accum) ? t.accum : 0;
+    s.timer.running = t.running === true && numOk(t.startedAt, Date.now() + 60000) && t.startedAt > 1e12;
+    s.timer.startedAt = s.timer.running ? t.startedAt : 0;
+    s.timer.splits = normSplits(t.splits, actIds);
+    s.timer.finished = t.finished === true;
+    s.timer.runAt = numOk(t.runAt, 1e15) ? t.runAt : 0;
+  }
+  if (Array.isArray(raw.runs)) s.runs = raw.runs.filter(function (r) { return isObj(r) && numOk(r.total) && numOk(r.at, 1e15); }).slice(0, 25).map(function (r) {
+    return { at: r.at, total: r.total, splits: normSplits(r.splits, actIds), name: isStr(r.name) ? r.name.slice(0, 60) : '', complete: r.complete !== false };
+  });
+  if (isObj(raw.pb) && numOk(raw.pb.total)) s.pb = { total: raw.pb.total, splits: normSplits(raw.pb.splits, actIds), at: numOk(raw.pb.at, 1e15) ? raw.pb.at : 0 };
+  s.gold = normSplits(raw.gold, actIds);
   return s;
 }
+/* ---------- characters (profiles) ---------- */
+var profiles = { active: 'main', list: [{ id: 'main', name: 'Main character' }] };
+function storeKey(id) { id = id || profiles.active; return id === 'main' ? STORE_KEY : STORE_KEY + '__' + id; }
+function loadProfiles() {
+  var p = loadJson(PROFILES_KEY, null);
+  if (p && Array.isArray(p.list)) {
+    var seen = Object.create(null), list = p.list.filter(function (x) {
+      var ok = isObj(x) && isStr(x.id) && /^[a-z0-9]{1,24}$/.test(x.id) && !seen[x.id]; if (ok) seen[x.id] = true; return ok;
+    }).slice(0, seen.main ? 20 : 19).map(function (x) { return { id: x.id, name: (isStr(x.name) && x.name.trim() ? x.name.trim() : 'Character').slice(0, 40) }; });
+    if (!seen.main) list.unshift({ id: 'main', name: 'Main character' });
+    profiles = { active: (isStr(p.active) && list.some(function (x) { return x.id === p.active; })) ? p.active : 'main', list: list };
+  }
+}
+function saveProfiles() { saveJson(PROFILES_KEY, profiles); }
+function profileName(id) { var f = profiles.list.filter(function (x) { return x.id === (id || profiles.active); })[0]; return f ? f.name : 'Character'; }
 function loadState() {
   var t = null;
-  try { t = localStorage.getItem(STORE_KEY); } catch (e0) { storageOk = false; }
+  state = freshState(); guideRejectedNotice = false; damagedNotice = false;
+  try { t = localStorage.getItem(storeKey()); } catch (e0) { storageOk = false; }
   if (t) {
     try {
       var raw = JSON.parse(t); state = normalize(raw);
-      if (state.guideRejected) { try { localStorage.setItem(STORE_KEY + '_rejected_guide', JSON.stringify(raw.guide)); } catch (e1) {} guideRejectedNotice = true; }
+      if (state.guideRejected) { try { localStorage.setItem(storeKey() + '_rejected_guide', JSON.stringify(raw.guide)); } catch (e1) {} guideRejectedNotice = true; }
       delete state.guideRejected;
     } catch (eParse) { state = freshState(); damagedNotice = true; }   // corrupt JSON: start fresh, storage itself is fine
   }
@@ -590,15 +842,15 @@ function loadState() {
   showBanner();
 }
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); if (!storageOk) { storageOk = true; showBanner(); } }
+  try { localStorage.setItem(storeKey(), JSON.stringify(state)); if (!storageOk) { storageOk = true; showBanner(); } }
   catch (e) { if (storageOk) { storageOk = false; showBanner(); } }
 }
 function showBanner() {
   var b = $('banner');
-  if (storageOk && damagedNotice) { b.textContent = 'Your saved progress on this device was damaged and could not be read, so the app started fresh. If you have a sync code or backup, restore it under Backup & Settings.'; b.classList.remove('hidden'); return; }
-  if (storageOk && guideRejectedNotice) { b.textContent = 'Your saved custom guide failed the safety check, so the built-in guide is loaded. The old one was set aside (key ' + STORE_KEY + '_rejected_guide) and your checkmarks were kept where IDs match.'; b.classList.remove('hidden'); return; }
+  if (storageOk && damagedNotice) { b.textContent = 'Your saved progress on this device was damaged and could not be read, so the app started fresh. If you have a sync code or backup, restore it under Settings & Sync.'; b.classList.remove('hidden'); return; }
+  if (storageOk && guideRejectedNotice) { b.textContent = 'Your saved custom guide failed the safety check, so the built-in guide is loaded. The old one was set aside (key ' + storeKey() + '_rejected_guide) and your checkmarks were kept where IDs match.'; b.classList.remove('hidden'); return; }
   if (storageOk) { b.classList.add('hidden'); return; }
-  b.textContent = 'This browser is blocking storage (private mode or a full disk), so progress will be lost when the tab closes. Use Backup & Settings > Sync Code to carry it over.';
+  b.textContent = 'This browser is blocking storage (private mode or a full disk), so progress will be lost when the tab closes. Use Settings & Sync > Sync Code to carry it over.';
   b.classList.remove('hidden');
 }
 function loadJson(key, fallback) { try { var t = localStorage.getItem(key), v = t ? JSON.parse(t) : fallback; return isObj(v) ? v : fallback; } catch (e) { return fallback; } }
@@ -625,36 +877,72 @@ function actDone(act) { return act.steps.filter(function (s) { return state.chec
 
 /* ============================ UNDO TOAST ============================ */
 var toastTimer = null, toastUndo = null;
-function showToast(msg, undoFn) {
+function showToast(msg, undoFn, btnLabel) {
+  if (typeof hudOpen === 'function' && hudOpen() && !btnLabel) { $('hudHeard').textContent = msg; hideToast(); return; }   // couch mode has its own Undo; keep its buttons clear
   $('toastMsg').textContent = msg;
   toastUndo = undoFn || null;
+  $('toastUndo').textContent = btnLabel || 'Undo';
   $('toastUndo').classList.toggle('hidden', !undoFn);
   $('toast').classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, 4000);
+  toastTimer = setTimeout(hideToast, btnLabel ? 15000 : (msg.length > 60 ? 6000 : 4000));
 }
 function hideToast() { var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); toastUndo = null; clearTimeout(toastTimer); if (had) $('focusDone').focus(); }
 var undoFocusFromToast = false;
 $('toastUndo').addEventListener('click', function () { var f = toastUndo; undoFocusFromToast = $('toast').contains(document.activeElement); hideToast(); if (f) f(); undoFocusFromToast = false; });
 
+/* ---------- undo history (progress only: notes and links are not undone) ---------- */
+var undoStack = [], undoSeq = 0;
+var UNDO_FIELDS = ['level', 'activeActId', 'checkedSteps', 'checkedSkills', 'checkedPassives', 'timer', 'runs', 'pb', 'gold'];
+function pushUndo(label, mergeKey) {
+  var top = undoStack[undoStack.length - 1];
+  if (mergeKey && top && top.mergeKey === mergeKey && Date.now() - top.at < 4000) { top.at = Date.now(); return top.token; }
+  var snapObj = {}; UNDO_FIELDS.forEach(function (f) { snapObj[f] = state[f]; });
+  var entry = { token: ++undoSeq, label: label, at: Date.now(), mergeKey: mergeKey || '', data: JSON.stringify(snapObj) };
+  undoStack.push(entry); if (undoStack.length > 40) undoStack.shift();
+  return entry.token;
+}
+function undoLast(quietToast) {
+  var u = undoStack.pop();
+  if (!u) { if (!quietToast) showToast('Nothing left to undo.'); return null; }
+  var raw = JSON.parse(JSON.stringify(state)), d = JSON.parse(u.data), live = state.timer, st = d.timer;
+  UNDO_FIELDS.forEach(function (f) { raw[f] = d[f]; });
+  // Undo reverts what an action did to the timer (auto-start, split, finish, reset) but never throws away play time that built up since.
+  if (st && u.label !== 'timer reset' && !u.autoStarted) {
+    raw.timer = { running: live.running, startedAt: live.startedAt, accum: live.accum, splits: st.splits, finished: st.finished, runAt: st.runAt || 0 };
+    if (live.finished && !st.finished) { raw.timer.running = true; raw.timer.startedAt = (live.runAt && live.runAt <= Date.now() && Date.now() - live.runAt < 600000) ? live.runAt : Date.now(); }   // resume from the finish moment
+    if (st.finished && !live.finished) { raw.timer.accum = st.accum; raw.timer.running = false; raw.timer.startedAt = 0; }
+  }
+  state = normalize(raw); save(); renderAll();
+  if (!quietToast) showToast('Undone: ' + u.label);
+  return u;
+}
+function haptic(ms) { try { if (prefs().haptics && navigator.vibrate) navigator.vibrate(ms || 15); } catch (e) {} }
+
 var MAPS = { step: 'checkedSteps', skill: 'checkedSkills', passive: 'checkedPassives' };
 function setChecked(kind, id, on, label, quiet) {
-  var map = state[MAPS[kind]];
+  var map = state[MAPS[kind]], token = quiet ? 0 : pushUndo((on ? 'tick ' : 'untick ') + label), extra = '';
   if (on) map[id] = true; else delete map[id];
+  if (kind === 'step') extra = onStepChange(id, on);
   save(); renderAll();
   if (!on && !quiet) hideToast();
-  if (on && !quiet) showToast('Checked: ' + label, function () {
-    setChecked(kind, id, false, label, true);
-    var f = document.querySelector('[data-cid="' + { step: 's:', skill: 'k:', passive: 'p:' }[kind] + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
-    if (undoFocusFromToast && f && f.offsetParent !== null) f.focus({ preventScroll: true });
-  });
+  if (on && !quiet) {
+    haptic();
+    showToast('Checked: ' + label + extra, function () {
+      var top = undoStack[undoStack.length - 1];
+      if (top && top.token === token) undoLast(true); else setChecked(kind, id, false, label, true);
+      var f = document.querySelector('[data-cid="' + { step: 's:', skill: 'k:', passive: 'p:' }[kind] + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+      if (undoFocusFromToast && f && f.offsetParent !== null) f.focus({ preventScroll: true });
+    });
+    if (kind === 'step' && prefs().autoRead) speakNext();
+  }
 }
 
 /* ============================ RENDER ============================ */
 function renderAll() {
   var ae = document.activeElement, key = ae && ae.dataset && ae.dataset.cid, sel = null;
   if (key && ae.tagName === 'TEXTAREA') sel = [ae.selectionStart, ae.selectionEnd];
-  renderHeader(); renderActs(); renderActPanel(); renderSkills(); renderPassives();
+  renderHeader(); renderActs(); renderActPanel(); renderSkills(); renderPassives(); renderRun(); renderHud(); updateTimerViews();
   if (key) {
     var f = document.querySelector('[data-cid="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
     if (f && f !== ae) { f.focus({ preventScroll: true }); if (sel && f.setSelectionRange) f.setSelectionRange(sel[0], sel[1]); }
@@ -664,7 +952,7 @@ function renderHeader() {
   var g = state.guide, total = 0, done = 0;
   g.acts.forEach(function (a) { total += a.steps.length; done += actDone(a); });
   var pct = total ? Math.round(done / total * 100) : 0;
-  $('brandSub').textContent = g.meta.title + (g.meta.patch ? ' - ' + g.meta.patch : '');
+  $('brandSub').textContent = profileName() + ' \u2022 ' + g.meta.title + (g.meta.patch ? ' - ' + g.meta.patch : '');
   if (document.activeElement !== $('lvInput')) $('lvInput').value = state.level;
   $('lvDown').disabled = state.level <= 1; $('lvUp').disabled = state.level >= 100;
   $('progBar').style.width = pct + '%';
@@ -687,6 +975,7 @@ $('focusDone').addEventListener('click', function () {
   var nx = nextOpenAct(act);
   if (nx) { state.activeActId = nx.id; save(); renderAll(); }
 });
+function doneNext() { $('focusDone').click(); }
 function renderActs() {
   var box = clear($('acts'));
   state.guide.acts.forEach(function (a) {
@@ -703,19 +992,33 @@ function scrollActPill() {
 }
 var TAG_LABEL = { reward: 'Permanent', warn: 'Warning', boss: 'Boss', gem: 'Gem', asc: 'Ascend' };
 function renderActPanel() {
-  var act = activeAct(), panel = clear($('actPanel')), st = stageFor(state.level), n = nextStep(act);
+  var act = activeAct(), panel = clear($('actPanel')), st = stageFor(state.level), n = nextStep(act), filt = prefs().filter;
+  var FILTERS = [['all', 'All'], ['todo', 'To do'], ['reward', 'Permanent rewards'], ['warn', 'Warnings & bosses']];
   var card = el('div', { class: 'card' },
     el('h2', { text: act.name + (act.subtitle ? ' - ' + act.subtitle : '') }),
     el('div', { class: 'rewards' }, (act.rewards || []).map(function (r) { return el('span', { class: 'chip', text: r }); })),
-    el('div', { class: 'callout' }, el('b', { text: st.title + ': ' }), st.rotation));
+    el('div', { class: 'callout' }, el('b', { text: st.title + ': ' }), st.rotation),
+    el('div', { class: 'fchips', role: 'group', 'aria-label': 'Show steps' }, FILTERS.map(function (f) {
+      return el('button', { 'aria-pressed': f[0] === filt ? 'true' : 'false', 'data-cid': 'f:' + f[0], text: f[1], onclick: function () { setPref('filter', f[0]); renderAll(); } });
+    })));
+  var missed = rewardTotals().missed;
+  if (missed.length) card.insertBefore(el('div', { class: 'callout warn' }, el('b', { text: missed.length + ' permanent reward' + (missed.length > 1 ? 's' : '') + ' possibly missed in earlier acts. ' }),
+    el('button', { class: 'small', text: 'Review', onclick: function () { showTab('run'); var t = $('tabbtn-run'); if (t) t.focus(); } })), card.querySelector('.fchips'));
+  var shown = 0;
   act.steps.forEach(function (s) {
     var on = !!state.checkedSteps[s.id];
+    if (filt === 'todo' && on) return;
+    if (filt === 'reward' && s.tag !== 'reward') return;
+    if (filt === 'warn' && s.tag !== 'warn' && s.tag !== 'boss') return;
+    shown++;
     var cb = el('input', { type: 'checkbox', 'data-cid': 's:' + s.id, checked: on, onchange: function () { setChecked('step', s.id, cb.checked, s.title); } });
-    card.appendChild(el('label', { class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') + (s.tag === 'reward' ? ' reward' : '') + (n && n.id === s.id ? ' next' : '') }, cb,
+    card.appendChild(el('label', { 'data-sid': s.id, class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') + (s.tag === 'reward' ? ' reward' : '') + (n && n.id === s.id ? ' next' : '') }, cb,
       el('div', { class: 'st' },
         el('div', { class: 't' }, s.title, s.tag ? el('span', { class: 'tag ' + s.tag, text: TAG_LABEL[s.tag] }) : null),
-        s.detail ? el('div', { class: 'd', text: s.detail }) : null)));
+        s.detail ? el('div', { class: 'd', text: s.detail }) : null,
+        s.gain ? el('div', { class: 'd', style: 'color:var(--gold2)', text: gainText(s.gain) }) : null)));
   });
+  if (!shown) card.appendChild(el('p', { class: 'dim', text: filt === 'todo' ? 'Everything in ' + act.name + ' is ticked. Nice.' : 'No steps of this kind in ' + act.name + '.' }));
   panel.appendChild(card);
   var ta = el('textarea', { rows: '3', maxlength: '4000', 'data-cid': 'n:' + act.id, 'aria-label': act.name + ' notes', placeholder: 'Notes for ' + act.name + ' (saved automatically)', value: state.actNotes[act.id] || '', oninput: function () {
     if (ta.value) state.actNotes[act.id] = ta.value.slice(0, 4000); else delete state.actNotes[act.id]; save();
@@ -777,7 +1080,7 @@ function renderPassives() {
 
 /* ============================ TABS + LEVEL ============================ */
 function showTab(name) {
-  ['campaign', 'skills', 'passives', 'backup'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
+  ['campaign', 'skills', 'passives', 'run', 'backup'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
   Array.prototype.forEach.call($('tabs').children, function (b) { var on = b.dataset.tab === name; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
   var ui = (loadJson(UI_KEY, null) || {}); ui.tab = name; saveJson(UI_KEY, ui);
   var sel = $('tabs').querySelector('[aria-selected=true]'); if (sel) $('tabs').scrollLeft = Math.max(0, sel.offsetLeft - 12);
@@ -792,7 +1095,7 @@ $('tabs').addEventListener('keydown', function (e) {
   if (n === null) return;
   e.preventDefault(); showTab(list[n].dataset.tab); list[n].focus();
 });
-function setLevel(n) { state.level = clampLevel(n); save(); renderAll(); }
+function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } pushUndo('level change', 'level'); state.level = v; save(); renderAll(); }
 $('lvDown').addEventListener('click', function () { setLevel(state.level - 1); });
 $('lvUp').addEventListener('click', function () { setLevel(state.level + 1); });
 $('lvInput').addEventListener('change', function () {
@@ -803,7 +1106,7 @@ $('lvInput').addEventListener('focus', function () { this.select(); });
 
 /* ============================ WAKE LOCK ============================ */
 var wakeSentinel = null, wakeWanted = false;
-function wakeUi(text, on) { $('wakeLbl').textContent = text; $('wakeBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); $('wakeBtn').classList.toggle('gold', !!on); }
+function wakeUi(text, on) { $('wakeLbl').textContent = text; $('wakeBtn').setAttribute('aria-label', 'Keep screen awake: ' + text.replace(/^Awake: /, '')); $('wakeBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); $('wakeBtn').classList.toggle('gold', !!on); }
 var wakePending = null;
 function acquireWake() {
   if (!('wakeLock' in navigator)) { wakeUi('Awake: n/a', false); return Promise.resolve(false); }
@@ -860,12 +1163,17 @@ function progressPayload() {
   if (Object.keys(state.actNotes).length) p.n = state.actNotes;
   if (state.cloudLinks.build || state.cloudLinks.filter) p.c = state.cloudLinks;
   if (stableStringify(state.guide) !== DEFAULT_STABLE) p.g = state.guide;   // default guide is skipped to keep codes short
+  var t = state.timer;
+  if (t.accum || t.running || Object.keys(t.splits).length) p.t = { accum: elapsed(), running: false, splits: t.splits, finished: t.finished };   // sent paused; resume on the other device
+  if (state.runs.length) p.r = state.runs;
+  if (state.pb) p.b = state.pb;
+  if (Object.keys(state.gold).length) p.o = state.gold;
   return p;
 }
 function payloadToState(p) {
   if (!isObj(p) || p.v !== 1) throw new Error('That code is from a different version of this app.');
   if (p.g && validateGuide(p.g).length) throw new Error('The guide inside that code is not valid.');
-  return normalize({ level: p.l, activeActId: p.a, checkedSteps: listToMap(p.s), checkedSkills: listToMap(p.k), checkedPassives: listToMap(p.p), actNotes: p.n, cloudLinks: p.c, guide: p.g || DEFAULT_GUIDE });
+  return normalize({ level: p.l, activeActId: p.a, checkedSteps: listToMap(p.s), checkedSkills: listToMap(p.k), checkedPassives: listToMap(p.p), actNotes: p.n, cloudLinks: p.c, guide: p.g || DEFAULT_GUIDE, timer: p.t, runs: p.r, pb: p.b, gold: p.o });
 }
 function encodeSync(plain) {
   var bytes = new TextEncoder().encode(JSON.stringify(progressPayload()));
@@ -909,7 +1217,8 @@ $('syncRestore').addEventListener('click', function () {
 /* ============================ BACKUP FILE ============================ */
 $('bkDown').addEventListener('click', function () {
   var data = { app: 'poe2-leveling-companion', version: 1, exportedAt: new Date().toISOString(),
-    progress: { level: state.level, activeActId: state.activeActId, checkedSteps: state.checkedSteps, checkedSkills: state.checkedSkills, checkedPassives: state.checkedPassives, actNotes: state.actNotes, cloudLinks: state.cloudLinks },
+    progress: { level: state.level, activeActId: state.activeActId, checkedSteps: state.checkedSteps, checkedSkills: state.checkedSkills, checkedPassives: state.checkedPassives, actNotes: state.actNotes, cloudLinks: state.cloudLinks,
+      timer: { accum: elapsed(), running: false, splits: state.timer.splits, finished: state.timer.finished }, runs: state.runs, pb: state.pb, gold: state.gold, characterName: profileName() },
     guide: state.guide };   // vision key is deliberately absent
   var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   var a = el('a', { href: url, download: 'poe2-companion-backup.json' });
@@ -934,7 +1243,7 @@ $('bkFile').addEventListener('change', function () {
     if (errs.length) { setMsg($('bkMsg'), 'err', 'Guide check failed: ' + errs.join('; ')); return; }
     if (!confirm(isFull ? 'Restore this full backup? Progress on this device will be replaced.' : 'Load this guide? Your checkmarks are kept where step IDs match.')) return;
     var src = isFull ? obj.progress : state;
-    state = normalize({ level: src.level, activeActId: src.activeActId, checkedSteps: src.checkedSteps, checkedSkills: src.checkedSkills, checkedPassives: src.checkedPassives, actNotes: src.actNotes, cloudLinks: src.cloudLinks, guide: guide });
+    state = normalize({ level: src.level, activeActId: src.activeActId, checkedSteps: src.checkedSteps, checkedSkills: src.checkedSkills, checkedPassives: src.checkedPassives, actNotes: src.actNotes, cloudLinks: src.cloudLinks, guide: guide, timer: src.timer, runs: src.runs, pb: src.pb, gold: src.gold });
     save(); renderAll(); fillSettings();
     setMsg($('bkMsg'), 'ok', isFull ? 'Backup restored.' : 'Guide loaded. Matching checkmarks kept.');
   };
@@ -954,6 +1263,7 @@ function fillSettings() {
   $('linkBuild').value = state.cloudLinks.build; $('linkFilter').value = state.cloudLinks.filter; renderLinkBtns();
   var c = visionCfg(); $('vKey').value = c.key; $('vModel').value = c.model;
   $('gJson').value = JSON.stringify(state.guide, null, 2);
+  fillPrefs(); renderProfiles(); renderScanLog();
 }
 ['linkBuild', 'linkFilter'].forEach(function (id) {
   $(id).addEventListener('input', function () { state.cloudLinks[id === 'linkBuild' ? 'build' : 'filter'] = this.value.trim().slice(0, 500); save(); renderLinkBtns(); });
@@ -1010,7 +1320,7 @@ function setMode(m) {
 }
 var scanLastFocus = null;
 function setInert(on) { [$('top'), $('tabs'), document.querySelector('main'), $('banner')].forEach(function (n) { if (n) n.inert = on; }); }
-function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!visionCfg().key) setMsg($('scanMsg'), 'err', 'No OpenRouter key yet. Add it under Backup & Settings > Camera Scan Settings.'); }
+function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!visionCfg().key) setMsg($('scanMsg'), 'err', 'No OpenRouter key yet. Add it under Settings & Sync > Camera Scan Settings.'); }
 function closeScan() { if (scan.ctrl) scan.ctrl.abort(); $('scanModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (scanLastFocus && scanLastFocus.focus) scanLastFocus.focus(); }
 $('scanBtn').addEventListener('click', openScan);
 $('scanClose').addEventListener('click', closeScan);
@@ -1060,7 +1370,7 @@ function onPicked(input) {
     scan.dataUrl = r.dataUrl; $('prevImg').src = r.dataUrl;
     $('prevInfo').textContent = r.w + ' x ' + r.h + ' px, ' + r.kb + ' KB after compression';
     $('preview').classList.remove('hidden'); $('scanSend').disabled = false;
-    if (!visionCfg().key) setMsg($('scanMsg'), 'err', 'Photo ready, but there is no OpenRouter key yet. Add it under Backup & Settings > Camera Scan Settings.');
+    if (!visionCfg().key) setMsg($('scanMsg'), 'err', 'Photo ready, but there is no OpenRouter key yet. Add it under Settings & Sync > Camera Scan Settings.');
   }).catch(function (e) { scan.dataUrl = ''; $('preview').classList.add('hidden'); $('scanSend').disabled = true; setMsg($('scanMsg'), 'err', e.message); });
 }
 $('fileCam').addEventListener('change', function () { onPicked(this); });
@@ -1086,11 +1396,11 @@ function buildPrompt(mode) {
 function ScanError(msg) { this.message = msg; }
 function httpMessage(status, detail) {
   var d = detail ? ' (' + String(detail).slice(0, 160) + ')' : '';
-  if (status === 400) return 'The model rejected this request. Try another model under Backup & Settings > Vision model ID.' + d;
-  if (status === 401) return 'OpenRouter rejected the key. Re-paste it under Backup & Settings.';
+  if (status === 400) return 'The model rejected this request. Try another model under Settings & Sync > Vision model ID.' + d;
+  if (status === 401) return 'OpenRouter rejected the key. Re-paste it under Settings & Sync.';
   if (status === 402) return 'Your OpenRouter credit or key limit is used up. Add credit or raise the cap at openrouter.ai, then try again.';
   if (status === 403) return 'OpenRouter blocked this request. Check the key’s limits or pick another model.' + d;
-  if (status === 404) return 'That model ID was not found. Pick another under Backup & Settings > Vision model ID.' + d;
+  if (status === 404) return 'That model ID was not found. Pick another under Settings & Sync > Vision model ID.' + d;
   if (status === 408 || status === 504) return 'The AI took too long. Try again.';
   if (status === 413) return 'The picture is too large for this model. Take it again from a little further away.';
   if (status === 429) return 'Too many requests. Wait about a minute, then try again.';
@@ -1102,14 +1412,14 @@ function postVision(cfg, prompt, useJsonMode, signal) {
     messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: scan.dataUrl } }] }] };
   if (useJsonMode) body.response_format = { type: 'json_object' };
   return fetch(OPENROUTER_URL, { method: 'POST', signal: signal,
-    headers: { 'Authorization': 'Bearer ' + cfg.key, 'Content-Type': 'application/json', 'X-Title': 'PoE2 Leveling Companion' },
+    headers: (function () { var h = orHeaders(cfg.key); h['Content-Type'] = 'application/json'; return h; })(),
     body: JSON.stringify(body) });
 }
 function readJsonSafe(res) { return res.text().then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } }, function () { return null; }); }
 function callVision(mode) {
   var cfg = visionCfg();
-  if (!cfg.key) return Promise.reject(new ScanError('No OpenRouter key yet. Add it under Backup & Settings > Camera Scan Settings.'));
-  if (/[^\x21-\x7E]/.test(cfg.key)) return Promise.reject(new ScanError('Your OpenRouter key contains an odd character (often from copy-paste). Re-paste it under Backup & Settings and tap Save.'));
+  if (!cfg.key) return Promise.reject(new ScanError('No OpenRouter key yet. Add it under Settings & Sync > Camera Scan Settings.'));
+  if (/[^\x21-\x7E]/.test(cfg.key)) return Promise.reject(new ScanError('Your OpenRouter key contains an odd character (often from copy-paste). Re-paste it under Settings & Sync and tap Save.'));
   if (navigator.onLine === false) return Promise.reject(new ScanError('You are offline. Reconnect and try again.'));
   var prompt = buildPrompt(mode), ctrl = new AbortController(), timedOut = false;
   scan.ctrl = ctrl;
@@ -1124,8 +1434,11 @@ function callVision(mode) {
         if (data.error) throw new ScanError(httpMessage(Number(data.error.code) || 500, detail));
         var msg = data && data.choices && data.choices[0] && data.choices[0].message, content = msg && msg.content;
         if (Array.isArray(content)) content = content.map(function (p) { return p && isStr(p.text) ? p.text : ''; }).join('');
-        if (!isStr(content) || !content.trim()) throw new ScanError('The AI sent back an empty answer. Try again, or try a clearer photo.');
-        return parseModelJson(content);
+        var meta = { usage: isObj(data.usage) ? data.usage : null, model: isStr(data.model) ? data.model : cfg.model };
+        try {
+          if (!isStr(content) || !content.trim()) throw new ScanError('The AI sent back an empty answer. Try again, or try a clearer photo.');
+          return { o: parseModelJson(content), usage: meta.usage, model: meta.model };
+        } catch (pe) { if (pe instanceof ScanError) pe.meta = meta; throw pe; }   // the call was billed: keep usage for the log
       });
     });
   }
@@ -1158,14 +1471,22 @@ $('scanSend').addEventListener('click', function () {
   scan.busy = true; btn.disabled = true; clear($('scanResult'));
   locks.forEach(function (id) { $(id).disabled = true; });
   clear($('scanMsg')).appendChild(el('div', { class: 'msg' }, el('span', { class: 'spin' }), 'Reading the screen…'));
-  callVision(mode).then(function (o) {
+  function costOf(u) { var c = u && Number(u.cost); return isFinite(c) && c >= 0 ? c : null; }
+  callVision(mode).then(function (res) {
+    var o = res.o, u = res.usage || {};
+    logScan({ at: Date.now(), mode: mode, model: res.model, cost: costOf(u), tokens: typeof u.total_tokens === 'number' ? u.total_tokens : null,
+      summary: mode === 'gear' ? (String(o.verdict || '?').toUpperCase() + ' - ' + (isStr(o.itemName) ? o.itemName : 'item')) : ((isStr(o.detectedZone) && o.detectedZone) || 'unknown zone') + (typeof o.detectedLevel === 'number' ? ', level ' + o.detectedLevel : '') });
     if (scan.mode !== mode || scan.dataUrl !== sentUrl || $('scanModal').classList.contains('hidden')) return;   // stale reply
     setMsg($('scanMsg'));
     if (mode === 'zone') renderZoneReview(o); else renderGearVerdict(o);
-  }).catch(function (e) { setMsg($('scanMsg'), 'err', (e && e.message) || 'Something went wrong. Try again.'); })
+  }).catch(function (e) {
+    if (e && e.meta) logScan({ at: Date.now(), mode: mode, model: e.meta.model, cost: costOf(e.meta.usage), tokens: null, summary: 'unreadable answer' });
+    setMsg($('scanMsg'), 'err', (e && e.message) || 'Something went wrong. Try again.');
+  })
     .then(function () { scan.busy = false; btn.disabled = !scan.dataUrl; locks.forEach(function (id) { $(id).disabled = false; }); });
 });
 
+var applyExtra = '';
 function renderZoneReview(o) {
   var g = state.guide, box = clear($('scanResult')), confRaw = String(o.confidence || '').toLowerCase(), conf = ['high', 'medium', 'low'].indexOf(confRaw) >= 0 ? confRaw : 'low';
   var steps = Object.create(null), order = [];
@@ -1188,15 +1509,19 @@ function renderZoneReview(o) {
   if (conf === 'low') card.appendChild(el('div', { class: 'callout warn', text: 'The AI was not sure, so nothing is pre-ticked. Tick only what you know is right.' }));
   if (lvl !== null && lvl !== state.level) card.appendChild(row('Update level to ' + lvl + ' (now ' + state.level + ')', function () { state.level = lvl; }, pre));
   if (act && act.id !== state.activeActId) card.appendChild(row('Switch to ' + act.name, function () { state.activeActId = act.id; }, pre));
-  order.forEach(function (id) { card.appendChild(row('Mark done: ' + steps[id].a.name + ' - ' + steps[id].s.title, function () { state.checkedSteps[id] = true; }, pre)); });
+  order.forEach(function (id) { card.appendChild(row('Mark done: ' + steps[id].a.name + ' - ' + steps[id].s.title, function () { state.checkedSteps[id] = true; applyExtra += onStepChange(id, true) || ''; }, pre)); });
   if (!picks.length) { card.appendChild(el('p', { class: 'dim', text: (lvl === null && !act && !order.length) ? 'The AI did not find anything it could update. Try a clearer photo of the map or quest tracker.' : 'Nothing to change - your tracker already matches what the AI saw.' })); box.appendChild(card); return; }
   card.appendChild(el('button', { class: 'gold', style: 'width:100%;margin-top:8px', text: 'Apply ticked changes', onclick: function () {
     var chosen = picks.filter(function (p) { return p.cb.checked; });
     if (!chosen.length) { showToast('Nothing ticked.'); return; }
-    var before = clone(state);
+    var token = pushUndo('scan changes');
+    applyExtra = '';
     chosen.forEach(function (p) { p.apply(); });
     save(); renderAll(); closeScan();
-    showToast('Applied ' + chosen.length + ' change' + (chosen.length > 1 ? 's' : ''), function () { state = normalize(before); save(); renderAll(); });
+    showToast('Applied ' + chosen.length + ' change' + (chosen.length > 1 ? 's' : '') + applyExtra, function () {
+      var top = undoStack[undoStack.length - 1];
+      if (top && top.token === token) undoLast(true); else showToast('There are newer changes since that scan. Press U, or Undo in couch mode, to step back one at a time.');
+    });
   } }));
   box.appendChild(card);
 }
@@ -1213,15 +1538,936 @@ function renderGearVerdict(o) {
     el('p', { class: 'dim sm', text: 'AI opinion from a photo. It changes nothing in your tracker.' })));
 }
 
+/* ============================ QR ENCODER (byte mode, verified against qrcodegen + zxing) ============================ */
+// qrEncode(text, ecl) -> { size, modules[y][x] (true = dark) }  -- QR Model 2, byte mode, UTF-8.
+// qrToSvg(qr, scalePx, quietModules) -> SVG markup string.
+// Only these two globals are defined; all helpers and tables live inside qrEncode.
+function qrEncode(text, ecl) {
+  ecl = String(ecl || 'M').toUpperCase();
+  var E = { L: 0, M: 1, Q: 2, H: 3 }[ecl];
+  if (E === undefined) throw new Error('Bad error correction level: ' + ecl);
+  var FORMAT_ECL = [1, 0, 3, 2]; // L, M, Q, H as encoded in format bits
+  // ECC codewords per block and number of blocks, indexed [ecl][version] (index 0 unused).
+  var ECC_PER_BLOCK = [
+    [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    [0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]];
+  var NUM_BLOCKS = [
+    [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    [0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    [0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]];
+
+  // ---- UTF-8 bytes ----
+  var bytes = [], i, j, k;
+  text = String(text);
+  if (typeof TextEncoder !== 'undefined') {
+    var u8 = new TextEncoder().encode(text);
+    for (i = 0; i < u8.length; i++) bytes.push(u8[i]);
+  } else {
+    for (i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c >= 0xD800 && c < 0xDC00 && i + 1 < text.length) {
+        var lo = text.charCodeAt(i + 1);
+        if (lo >= 0xDC00 && lo < 0xE000) { c = 0x10000 + ((c - 0xD800) << 10) + (lo - 0xDC00); i++; }
+      }
+      if (c >= 0xD800 && c < 0xE000) c = 0xFFFD; // lone surrogate
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) bytes.push(0xC0 | c >> 6, 0x80 | c & 63);
+      else if (c < 0x10000) bytes.push(0xE0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+      else bytes.push(0xF0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+    }
+  }
+
+  function rawModules(v) { // data + ECC modules available in version v
+    var r = (16 * v + 128) * v + 64;
+    if (v >= 2) { var na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if (v >= 7) r -= 36; }
+    return r;
+  }
+  function dataCodewords(v) { return Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[E][v] * NUM_BLOCKS[E][v]; }
+
+  // ---- version selection ----
+  var ver, capBits;
+  for (ver = 1; ; ver++) {
+    if (ver > 40) throw new Error('Too much data for a QR code');
+    capBits = dataCodewords(ver) * 8;
+    if (4 + (ver <= 9 ? 8 : 16) + bytes.length * 8 <= capBits) break;
+  }
+
+  // ---- bit stream: mode, count, data, terminator, padding ----
+  var bits = [];
+  function put(val, len) { for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1); }
+  put(4, 4); put(bytes.length, ver <= 9 ? 8 : 16);
+  for (i = 0; i < bytes.length; i++) put(bytes[i], 8);
+  put(0, Math.min(4, capBits - bits.length));
+  put(0, (8 - bits.length % 8) % 8);
+  for (var pad = 0xEC; bits.length < capBits; pad ^= 0xEC ^ 0x11) put(pad, 8);
+  var data = [];
+  for (i = 0; i < bits.length; i += 8) { var by = 0; for (j = 0; j < 8; j++) by = by << 1 | bits[i + j]; data.push(by); }
+
+  // ---- Reed-Solomon over GF(256), poly 0x11D ----
+  function gfMul(x, y) { var z = 0; for (var b = 7; b >= 0; b--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> b) & 1) * x; } return z; }
+  var eccLen = ECC_PER_BLOCK[E][ver], numBlocks = NUM_BLOCKS[E][ver];
+  var gen = [], root = 1;
+  for (i = 0; i < eccLen - 1; i++) gen.push(0);
+  gen.push(1);
+  for (i = 0; i < eccLen; i++) { // multiply by (x - 2^i)
+    for (j = 0; j < eccLen; j++) { gen[j] = gfMul(gen[j], root); if (j + 1 < eccLen) gen[j] ^= gen[j + 1]; }
+    root = gfMul(root, 2);
+  }
+  function rsRemainder(msg) {
+    var rem = []; for (var a = 0; a < eccLen; a++) rem.push(0);
+    for (a = 0; a < msg.length; a++) {
+      var f = msg[a] ^ rem.shift(); rem.push(0);
+      for (var b = 0; b < eccLen; b++) rem[b] ^= gfMul(gen[b], f);
+    }
+    return rem;
+  }
+
+  // ---- split into blocks, append ECC, interleave ----
+  var rawCw = Math.floor(rawModules(ver) / 8);
+  var numShort = numBlocks - rawCw % numBlocks, shortLen = Math.floor(rawCw / numBlocks);
+  var blocks = [], dBlocks = [];
+  for (i = 0, k = 0; i < numBlocks; i++) {
+    var dat = data.slice(k, k + shortLen - eccLen + (i < numShort ? 0 : 1));
+    k += dat.length;
+    dBlocks.push(dat.length);
+    blocks.push(dat.concat(rsRemainder(dat)));
+  }
+  var cw = [];
+  var maxData = shortLen - eccLen + 1;
+  for (j = 0; j < maxData; j++) for (i = 0; i < numBlocks; i++) if (j < dBlocks[i]) cw.push(blocks[i][j]);
+  for (j = 0; j < eccLen; j++) for (i = 0; i < numBlocks; i++) cw.push(blocks[i][dBlocks[i] + j]);
+
+  // ---- function patterns ----
+  var size = ver * 4 + 17, mod = [], fn = [];
+  for (i = 0; i < size; i++) { mod.push([]); fn.push([]); for (j = 0; j < size; j++) { mod[i].push(false); fn[i].push(false); } }
+  function setF(x, y, dark) { mod[y][x] = dark; fn[y][x] = true; }
+  for (i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); } // timing
+  function finder(cx, cy) { // finder + separator
+    for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+      var d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < size && y >= 0 && y < size) setF(x, y, d !== 2 && d !== 4);
+    }
+  }
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  var align = [];
+  if (ver > 1) {
+    var na = Math.floor(ver / 7) + 2, step = Math.floor((ver * 8 + na * 3 + 5) / (na * 4 - 4)) * 2;
+    for (var p = size - 7; align.length < na - 1; p -= step) align.unshift(p);
+    align.unshift(6);
+  }
+  for (i = 0; i < align.length; i++) for (j = 0; j < align.length; j++) {
+    if ((i === 0 && j === 0) || (i === 0 && j === align.length - 1) || (i === align.length - 1 && j === 0)) continue;
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+      setF(align[i] + dx, align[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }
+  function drawFormat(mask) {
+    var d = FORMAT_ECL[E] << 3 | mask, r = d;
+    for (var b = 0; b < 10; b++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    var f = ((d << 10) | r) ^ 0x5412, bit = function (n) { return ((f >>> n) & 1) !== 0; };
+    for (b = 0; b <= 5; b++) setF(8, b, bit(b));
+    setF(8, 7, bit(6)); setF(8, 8, bit(7)); setF(7, 8, bit(8));
+    for (b = 9; b < 15; b++) setF(14 - b, 8, bit(b));
+    for (b = 0; b < 8; b++) setF(size - 1 - b, 8, bit(b));
+    for (b = 8; b < 15; b++) setF(8, size - 15 + b, bit(b));
+    setF(8, size - 8, true); // dark module
+  }
+  drawFormat(0); // reserve format areas
+  if (ver >= 7) {
+    var r = ver;
+    for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    var vb = ver << 12 | r;
+    for (i = 0; i < 18; i++) {
+      var bt = ((vb >>> i) & 1) !== 0, a = size - 11 + i % 3, b2 = Math.floor(i / 3);
+      setF(a, b2, bt); setF(b2, a, bt);
+    }
+  }
+
+  // ---- place codewords in zigzag ----
+  var bi = 0;
+  for (var right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (var vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
+      var x = right - j, upward = ((right + 1) & 2) === 0, y = upward ? size - 1 - vert : vert;
+      if (!fn[y][x] && bi < cw.length * 8) { mod[y][x] = ((cw[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0; bi++; }
+    }
+  }
+
+  // ---- masking ----
+  function applyMask(m) {
+    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      if (fn[y][x]) continue;
+      var inv;
+      switch (m) {
+        case 0: inv = (x + y) % 2 === 0; break;
+        case 1: inv = y % 2 === 0; break;
+        case 2: inv = x % 3 === 0; break;
+        case 3: inv = (x + y) % 3 === 0; break;
+        case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+        case 5: inv = x * y % 2 + x * y % 3 === 0; break;
+        case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+        default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0;
+      }
+      if (inv) mod[y][x] = !mod[y][x];
+    }
+  }
+  function penalty() {
+    var score = 0, dark = 0, x, y, n, a, t;
+    for (var dir = 0; dir < 2; dir++) for (a = 0; a < size; a++) {
+      // Run lengths along the line, alternating light/dark, starting light; the
+      // quiet zone outside the symbol counts as light (padded by `size`).
+      var runs = [size], cur = false;
+      for (n = 0; n < size; n++) {
+        var v = dir === 0 ? mod[a][n] : mod[n][a];
+        if (v === cur) runs[runs.length - 1]++; else { runs.push(1); cur = v; }
+      }
+      if (cur) runs.push(0);
+      runs[runs.length - 1] += size;
+      for (t = 0; t < runs.length; t++) { // rule 1: runs of >= 5 same colour (in-symbol part only)
+        var len = runs[t] - (t === 0 || t === runs.length - 1 ? size : 0);
+        if (len >= 5) score += len - 2;
+      }
+      for (t = 1; t + 5 < runs.length; t += 2) { // rule 3: dark-light-dark-light-dark 1:1:3:1:1 + 4 light on a side
+        n = runs[t];
+        if (runs[t + 1] !== n || runs[t + 2] !== 3 * n || runs[t + 3] !== n || runs[t + 4] !== n) continue;
+        if (runs[t - 1] >= 4 * n && runs[t + 5] >= n) score += 40;
+        if (runs[t + 5] >= 4 * n && runs[t - 1] >= n) score += 40;
+      }
+    }
+    for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
+      if (mod[y][x]) dark++;
+      if (x < size - 1 && y < size - 1 && mod[y][x] === mod[y][x + 1] && mod[y][x] === mod[y + 1][x] && mod[y][x] === mod[y + 1][x + 1]) score += 3; // rule 2
+    }
+    var total = size * size; // rule 4: dark/light balance, 10 points per full 5% step away from 50%
+    score += Math.max(0, Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+    return score;
+  }
+  var best = 0, bestScore = Infinity;
+  for (var m = 0; m < 8; m++) {
+    applyMask(m); drawFormat(m);
+    var s = penalty();
+    if (s < bestScore) { bestScore = s; best = m; }
+    applyMask(m); // XOR undo
+  }
+  applyMask(best); drawFormat(best);
+  return { size: size, modules: mod };
+}
+
+function qrToSvg(qr, scalePx, quietModules) {
+  var s = scalePx > 0 ? scalePx : 4, q = quietModules >= 0 ? quietModules : 4;
+  var dim = qr.size + q * 2, path = [];
+  for (var y = 0; y < qr.size; y++) for (var x = 0; x < qr.size; x++)
+    if (qr.modules[y][x]) path.push('M' + (x + q) + ',' + (y + q) + 'h1v1h-1z');
+  return '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 ' + dim + ' ' + dim +
+    '" width="' + dim * s + '" height="' + dim * s + '" shape-rendering="crispEdges">' +
+    '<rect width="100%" height="100%" fill="#ffffff"/><path d="' + path.join('') + '" fill="#000000"/></svg>';
+}
+
+/* ============================ PREFERENCES ============================ */
+function prefs() {
+  var u = loadJson(UI_KEY, null) || {};
+  return {
+    ts: ['s', 'm', 'l', 'xl'].indexOf(u.ts) >= 0 ? u.ts : 'm',
+    haptics: u.haptics !== false,
+    autoTimer: u.autoTimer !== false,
+    hudWake: u.hudWake !== false,
+    autoRead: u.autoRead === true,
+    voice: isStr(u.voice) ? u.voice : '',
+    rate: (typeof u.rate === 'number' && u.rate >= 0.7 && u.rate <= 1.5) ? u.rate : 1,
+    filter: ['all', 'todo', 'reward', 'warn'].indexOf(u.filter) >= 0 ? u.filter : 'all',
+    onboarded: u.onboarded === true
+  };
+}
+function setPref(k, v) { var u = loadJson(UI_KEY, null) || {}; u[k] = v; saveJson(UI_KEY, u); }
+function applyTextSize() { document.documentElement.setAttribute('data-ts', prefs().ts); renderHeader(); }
+
+/* ============================ RUN TIMER + SPLITS ============================ */
+function elapsed() { var t = state.timer; return t.accum + (t.running ? Math.max(0, Date.now() - t.startedAt) : 0); }
+function fmtTime(ms) {
+  ms = Math.max(0, Math.floor(ms / 1000)); var h = Math.floor(ms / 3600), m = Math.floor(ms % 3600 / 60), sec = ms % 60;
+  return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+function secDelta(a, b) { return (Math.floor(a / 1000) - Math.floor(b / 1000)) * 1000; }
+function fmtDelta(ms) { return Math.abs(ms) < 1000 ? '\u00B10:00' : (ms < 0 ? '\u2212' : '+') + fmtTime(Math.abs(ms)); }
+function startTimer() {
+  var t = state.timer; if (t.running) return;
+  if (t.finished) { showToast('This run is finished. Reset the timer to start a new run.'); return; }
+  t.running = true; t.startedAt = Date.now(); save(); updateTimerViews(); renderRun();
+}
+function pauseTimer() { var t = state.timer; if (!t.running) return; t.accum = elapsed(); t.running = false; t.startedAt = 0; save(); updateTimerViews(); renderRun(); }
+function toggleTimer() { if (state.timer.running) pauseTimer(); else startTimer(); }
+function resetTimer() {
+  if ((state.timer.accum > 0 || state.timer.running) && !confirm('Reset the run timer and this run’s splits? Your saved runs and personal best stay.')) return;
+  pushUndo('timer reset'); state.timer = freshTimer(); save(); renderAll(); showToast('Timer reset.', function () { undoLast(true); });
+}
+function splitStepFor(act) {
+  var bosses = act.steps.filter(function (s) { return s.tag === 'boss'; });
+  return bosses.length ? bosses[bosses.length - 1] : act.steps[act.steps.length - 1];
+}
+function prevSplit(act) {
+  var acts = state.guide.acts, i = acts.indexOf(act), k;
+  for (k = i - 1; k >= 0; k--) if (state.timer.splits[acts[k].id] != null) return state.timer.splits[acts[k].id];
+  return 0;
+}
+/* Called after a step's checkbox changes. Returns extra toast text. */
+function onStepChange(id, on) {
+  var g = state.guide, act = null, extra = '';
+  g.acts.forEach(function (a) { if (a.steps.some(function (s) { return s.id === id; })) act = a; });
+  if (!act) return '';
+  var t = state.timer;
+  if (on && prefs().autoTimer && !t.running && !t.finished && t.accum === 0) { var topU = undoStack[undoStack.length - 1]; if (topU) topU.autoStarted = true; t.running = true; t.startedAt = Date.now(); extra += ' — run timer started'; }
+  if (splitStepFor(act).id === id) {
+    if (on && (t.running || t.accum > 0) && !t.finished) {
+      var now = elapsed(); t.splits[act.id] = now;
+      var seg = now - prevSplit(act);
+      if (seg > 0 && (state.gold[act.id] == null || seg < state.gold[act.id])) state.gold[act.id] = seg;
+      extra += ' — ' + act.name + ' split ' + fmtTime(now);
+      if (state.pb && state.pb.splits[act.id] != null) extra += ' (' + fmtDelta(secDelta(now, state.pb.splits[act.id])) + ' vs PB)';
+      if (act === g.acts[g.acts.length - 1]) extra += finishRun();
+    } else if (!on) {
+      delete t.splits[act.id];
+      if (t.finished && act === g.acts[g.acts.length - 1]) {
+        // un-finish: drop the run this finish logged, rebuild PB, and let the clock carry on
+        var runAt = t.runAt;
+        state.runs = state.runs.filter(function (r) { return r.at !== runAt; });
+        if (state.pb && state.pb.at === runAt) recomputePb();
+        t.finished = false; t.running = true; t.startedAt = (runAt && runAt <= Date.now() && Date.now() - runAt < 600000) ? runAt : Date.now(); t.runAt = 0;   // within 10 min = a slip, count it; later = a correction, don't   // count the time since the finish
+        extra += ' \u2014 run reopened, timer running';
+      }
+    }
+  }
+  if (on && actDone(act) === act.steps.length) { extra += ' — ' + act.name + ' complete!'; haptic([30, 60, 30]); }
+  return extra;
+}
+function finishRun() {
+  var t = state.timer; t.accum = elapsed(); t.running = false; t.startedAt = 0; t.finished = true;
+  var g = state.guide, complete = g.acts.every(function (a) { return t.splits[a.id] != null; });
+  var total = t.accum, run = { at: Date.now(), total: total, splits: JSON.parse(JSON.stringify(t.splits)), name: profileName(), complete: complete };
+  t.runAt = run.at;
+  state.runs.unshift(run); state.runs = state.runs.slice(0, 25);
+  var newPb = complete && (!state.pb || total < state.pb.total);
+  if (newPb) state.pb = { total: total, splits: run.splits, at: run.at };
+  if (!complete) return ' \u2014 run finished in ' + fmtTime(total) + ' (partial: some act splits are missing, so it can\u2019t be a PB)';
+  return newPb ? ' \u2014 NEW PERSONAL BEST ' + fmtTime(total) + '!' : ' \u2014 run finished in ' + fmtTime(total);
+}
+function recomputePb() {
+  var best = null; state.runs.forEach(function (r) { if (r.complete && (!best || r.total < best.total)) best = r; });
+  state.pb = best ? { total: best.total, splits: best.splits, at: best.at } : null;
+}
+function sumOfBest() {
+  var acts = state.guide.acts, sum = 0, i;
+  for (i = 0; i < acts.length; i++) { if (state.gold[acts[i].id] == null) return null; sum += state.gold[acts[i].id]; }
+  return sum;
+}
+function updateTimerViews() {
+  var e = elapsed(), txt = fmtTime(e), t = state.timer;
+  $('timerText').textContent = txt;
+  $('timerChip').classList.toggle('run', t.running);
+  $('timerChip').setAttribute('aria-label', 'Run timer ' + txt + (t.running ? ', running. Tap to pause.' : t.finished ? ', finished.' : ', paused. Tap to start.'));
+  $('hudTimer').textContent = '⏱ ' + txt;
+  $('hudTimer').classList.toggle('run', t.running);
+  $('hudTimer').setAttribute('aria-label', $('timerChip').getAttribute('aria-label'));
+  var big = $('runBig'); if (big) big.textContent = txt;
+}
+setInterval(function () { if (state.timer.running) updateTimerViews(); }, 1000);
+$('timerChip').addEventListener('click', toggleTimer);
+$('hudTimer').addEventListener('click', toggleTimer);
+
+/* ============================ PERMANENT REWARDS ============================ */
+function rewardTotals() {
+  var tot = {}, got = {}, missed = [], g = state.guide, curIdx = g.acts.indexOf(activeAct());
+  g.acts.forEach(function (a, ai) {
+    a.steps.forEach(function (s) {
+      if (!s.gain) return;
+      Object.keys(s.gain).forEach(function (k) {
+        var key = k === 'life' || k === 'lifePct' ? k : k;
+        tot[key] = (tot[key] || 0) + s.gain[k];
+        if (state.checkedSteps[s.id]) got[key] = (got[key] || 0) + s.gain[k];
+      });
+      if (!state.checkedSteps[s.id] && ai < curIdx) missed.push({ act: a, step: s });
+    });
+  });
+  return { tot: tot, got: got, missed: missed };
+}
+function gainText(gain) { return Object.keys(gain).map(function (k) { var l = GAIN_LABELS[k]; return '+' + gain[k] + l[1] + ' ' + l[0]; }).join(', '); }
+
+/* ============================ RUN & REWARDS TAB ============================ */
+function renderRun() {
+  var sec = $('tab-run'); if (!sec) return;
+  clear(sec);
+  var g = state.guide, t = state.timer, rt = rewardTotals();
+  // timer card
+  var tb = el('tbody'), prevMine = 0, prevPb = 0, sob = sumOfBest();
+  g.acts.forEach(function (a) {
+    var mine = t.splits[a.id], pb = state.pb && state.pb.splits[a.id], gold = state.gold[a.id];
+    var seg = mine != null ? mine - prevMine : null, d = (mine != null && pb != null) ? secDelta(mine, pb) : null;
+    var segPb = pb != null ? pb - prevPb : null;
+    var isGold = seg != null && gold != null && seg <= gold;
+    tb.appendChild(el('tr', null,
+      el('td', { 'data-label': 'Act' }, el('b', { text: a.name })),
+      el('td', { 'data-label': 'Split', class: 'num', text: mine != null ? fmtTime(mine) : '-' }),
+      el('td', { 'data-label': 'Segment', class: 'num' + (isGold ? ' gold' : ''), text: seg != null ? fmtTime(seg) + (isGold ? ' ★' : '') : '-' }),
+      el('td', { 'data-label': 'PB split', class: 'num', text: pb != null ? fmtTime(pb) : '-' }),
+      el('td', { 'data-label': 'vs PB', class: 'num ' + (d == null || Math.abs(d) < 1000 ? '' : d < 0 ? 'ahead' : 'behind'), text: d != null ? fmtDelta(d) : '-' }),
+      el('td', { 'data-label': 'Best segment', class: 'num', text: gold != null ? fmtTime(gold) : '-' })));
+    if (mine != null) prevMine = mine; if (pb != null) prevPb = pb;
+  });
+  var status = t.finished ? 'Run finished' : t.running ? 'Running' : (t.accum ? 'Paused' : 'Not started');
+  sec.appendChild(el('div', { class: 'grid2' },
+    el('div', { class: 'card' },
+      el('h2', { text: 'Run Timer' }),
+      el('div', { class: 'big', id: 'runBig', text: fmtTime(elapsed()) }),
+      el('p', { class: 'dim sm', text: status + '. Splits are taken automatically when you tick each act’s final boss.' + (state.pb ? ' Personal best: ' + fmtTime(state.pb.total) + '.' : '') + (sob != null ? ' Sum of best segments: ' + fmtTime(sob) + '.' : '') }),
+      el('div', { class: 'row' },
+        el('button', { class: t.running ? '' : 'gold', text: t.running ? 'Pause' : (t.accum ? 'Resume' : 'Start'), disabled: t.finished, onclick: toggleTimer }),
+        el('button', { class: 'danger', text: 'Reset timer', onclick: resetTimer }),
+        el('button', { text: 'Copy run summary', onclick: function (e) { var b = e.currentTarget; copyText(runSummary()).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy run summary'; }, 1400); }); } })),
+      el('table', { class: 'stack' }, el('thead', null, el('tr', null, ['Act', 'Split', 'Segment', 'PB split', 'vs PB', 'Best segment'].map(function (h) { return el('th', { text: h }); }))), tb)),
+    renderRewardsCard(rt)));
+  // history + stats
+  var hist = el('div', { class: 'card' }, el('h2', { text: 'Run History' }));
+  if (!state.runs.length) hist.appendChild(el('p', { class: 'dim', text: 'Finished runs show up here. Beat The Beast with the timer running to log one.' }));
+  else {
+    var ht = el('tbody');
+    state.runs.forEach(function (r, i) {
+      var isPb = state.pb && r.total === state.pb.total && r.at === state.pb.at;
+      ht.appendChild(el('tr', null,
+        el('td', { 'data-label': '#', text: String(state.runs.length - i) }),
+        el('td', { 'data-label': 'Date', text: new Date(r.at).toLocaleString() }),
+        el('td', { 'data-label': 'Time', class: 'num' + (isPb ? ' gold' : '') }, fmtTime(r.total) + (isPb ? ' \u2605 PB' : '') + (r.complete ? '' : ' (partial)'))));
+    });
+    hist.appendChild(el('table', { class: 'stack' }, el('thead', null, el('tr', null, ['#', 'Date', 'Time'].map(function (h) { return el('th', { text: h }); }))), ht));
+    hist.appendChild(el('div', { class: 'row' }, el('button', { class: 'danger small', text: 'Clear history and PB', onclick: function () {
+      if (!confirm('Delete all saved runs, your personal best and best segments for this character?')) return;
+      pushUndo('clear run history'); state.runs = []; state.pb = null; state.gold = Object.create(null); save(); renderAll();
+      showToast('Run history cleared.', function () { undoLast(true); });
+    } })));
+  }
+  var total = 0, done = 0; g.acts.forEach(function (a) { total += a.steps.length; done += actDone(a); });
+  var sk = g.skills.filter(function (x) { return state.checkedSkills[x.id]; }).length;
+  var pa = g.passives.concat(g.ascendancy).filter(function (x) { return state.checkedPassives[x.id]; }).length;
+  var e = elapsed(), stats = el('div', { class: 'card' }, el('h2', { text: 'Progress' }),
+    el('div', { class: 'stats' },
+      statTile('Level', String(state.level), state.level / 100),
+      statTile('Campaign steps', done + '/' + total, total ? done / total : 0),
+      statTile('Skills acquired', sk + '/' + g.skills.length, g.skills.length ? sk / g.skills.length : 0),
+      statTile('Passives & ascendancy', pa + '/' + (g.passives.length + g.ascendancy.length), (g.passives.length + g.ascendancy.length) ? pa / (g.passives.length + g.ascendancy.length) : 0),
+      statTile('Steps per hour', e > 60000 ? (done / (e / 3600000)).toFixed(1) : '-', null)));
+  sec.appendChild(el('div', { class: 'grid2' }, hist, stats));
+}
+function statTile(label, value, frac, full) {
+  return el('div', { class: 'stat' + (full ? ' full' : '') }, el('b', { text: value }), el('span', { text: label }),
+    frac != null ? el('div', { class: 'meter' }, el('i', { style: 'width:' + Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%' })) : null);
+}
+function renderRewardsCard(rt) {
+  var card = el('div', { class: 'card' }, el('h2', { text: 'Permanent Rewards' }),
+    el('p', { class: 'dim sm', text: 'Counted from the reward steps you have ticked.' }));
+  var tiles = el('div', { class: 'stats' });
+  Object.keys(GAIN_LABELS).forEach(function (k) {
+    if (!rt.tot[k]) return;
+    var l = GAIN_LABELS[k], got = rt.got[k] || 0;
+    tiles.appendChild(statTile(l[0] + (l[1] ? ' (' + l[1] + ')' : ''), got + ' / ' + rt.tot[k], got / rt.tot[k], got >= rt.tot[k]));
+  });
+  card.appendChild(tiles);
+  if (rt.missed.length) {
+    card.appendChild(el('div', { class: 'callout warn' }, el('b', { text: 'Possibly missed (' + rt.missed.length + '): ' }), 'these are in acts you have already moved past.'));
+    rt.missed.forEach(function (m) {
+      card.appendChild(el('button', { class: 'small', style: 'display:block;width:100%;text-align:left;margin:6px 0', onclick: function () { jumpToStep(m.step.id); } },
+        el('b', { text: m.act.name + ': ' }), m.step.title));
+    });
+  } else card.appendChild(el('div', { class: 'callout tip', text: 'Nothing missed so far. Rewards in earlier acts that you have not ticked show up here.' }));
+  card.appendChild(el('p', { class: 'dim sm', text: 'Resistance reminder: the game lowers your elemental resistances as you finish acts (about −10% per act, −60% after Act 6, per community guides; not confirmed for 1.0). Check your resistances in the character sheet at each act boss.' }));
+  return card;
+}
+function runSummary() {
+  var g = state.guide, lines = ['PoE 2 run - ' + profileName() + ' (' + g.meta.title + ')', 'Time: ' + fmtTime(elapsed()) + (state.timer.finished ? ' (finished)' : '')];
+  g.acts.forEach(function (a) { var sp = state.timer.splits[a.id]; if (sp != null) lines.push(a.name + ': ' + fmtTime(sp) + (state.pb && state.pb.splits[a.id] != null ? ' (' + fmtDelta(secDelta(sp, state.pb.splits[a.id])) + ' vs PB)' : '')); });
+  if (state.pb) lines.push('PB: ' + fmtTime(state.pb.total));
+  return lines.join('\n');
+}
+
+/* ============================ JUMP / SEARCH ============================ */
+function jumpToStep(id) {
+  var act = null; state.guide.acts.forEach(function (a) { if (a.steps.some(function (s) { return s.id === id; })) act = a; });
+  if (!act) return;
+  closeSearch(); closeHud();
+  if (prefs().filter !== 'all') setPref('filter', 'all');
+  state.activeActId = act.id; save(); showTab('campaign'); renderAll();
+  var node = document.querySelector('[data-sid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (node) { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); var cb = node.querySelector('input'); if (cb) cb.focus({ preventScroll: true }); }
+}
+function jumpToTab(tab, sel) {
+  closeSearch(); showTab(tab);
+  if (sel) { var n = document.querySelector(sel); if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }
+}
+var searchLast = null;
+function openSearch() { hideToast(); searchLast = document.activeElement; $('searchModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('searchIn').value = ''; runSearch(); $('searchIn').focus(); }
+function closeSearch() { if ($('searchModal').classList.contains('hidden')) return; $('searchModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (searchLast && searchLast.focus) searchLast.focus(); }
+function runSearch() {
+  var q = $('searchIn').value.trim().toLowerCase(), box = clear($('searchRes')), g = state.guide, res = [];
+  if (q.length < 2) { box.appendChild(el('p', { class: 'dim sm', text: 'Type at least 2 letters. Searches steps, skills, supports, passives and gear.' })); return; }
+  var terms = q.split(/\s+/);
+  function hit(txt) { txt = String(txt || '').toLowerCase(); return terms.every(function (t) { return txt.indexOf(t) >= 0; }); }
+  g.acts.forEach(function (a) { a.steps.forEach(function (s) { if (hit(s.title + ' ' + (s.detail || '') + ' ' + a.name + ' ' + (TAG_LABEL[s.tag] || '') + (s.gain ? ' ' + gainText(s.gain) : ''))) res.push({ k: a.name + (state.checkedSteps[s.id] ? ' ✓ done' : ''), t: s.title, go: function () { jumpToStep(s.id); } }); }); });
+  g.skills.forEach(function (s) { if (hit(s.name + ' ' + (s.supports || '') + ' ' + (s.note || ''))) res.push({ k: 'Skill • ' + (s.when || 'Lv ' + s.level), t: s.name + (s.supports && s.supports !== '-' ? ' — ' + s.supports : ''), go: function () { jumpToTab('skills', '[data-cid="k:' + s.id + '"]'); } }); });
+  g.passives.forEach(function (p) { if (hit(p.term + ' ' + (p.note || ''))) res.push({ k: 'Passive search term', t: p.term, go: function () { jumpToTab('passives', '[data-cid="p:' + p.id + '"]'); } }); });
+  g.ascendancy.forEach(function (p) { if (hit(p.name + ' ' + (p.note || '') + ' ' + (p.when || ''))) res.push({ k: 'Ascendancy', t: p.name, go: function () { jumpToTab('passives', '[data-cid="p:' + p.id + '"]'); } }); });
+  g.gear.forEach(function (x) { if (hit(x.slot + ' ' + x.targets)) res.push({ k: 'Gear • ' + x.slot, t: x.targets, go: function () { jumpToTab('passives'); } }); });
+  if (!res.length) { box.appendChild(el('p', { class: 'dim', text: 'No matches for “' + q + '”.' })); return; }
+  res.slice(0, 40).forEach(function (r) { box.appendChild(el('button', { onclick: r.go }, el('span', { class: 'k', text: r.k }), r.t)); });
+  if (res.length > 40) box.appendChild(el('p', { class: 'dim sm', text: res.length - 40 + ' more - keep typing to narrow it down.' }));
+}
+$('searchBtn').addEventListener('click', openSearch);
+$('searchClose').addEventListener('click', closeSearch);
+$('searchModal').addEventListener('click', function (e) { if (e.target === this) closeSearch(); });
+$('searchIn').addEventListener('input', runSearch);
+$('searchIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('searchRes').querySelector('button'); if (b) b.click(); } });
+
+/* ============================ GENERIC DIALOG ============================ */
+var dlgLast = null;
+function openDialog(title, bodyNodes) {
+  hideToast(); dlgLast = document.activeElement;
+  $('dlgTitle').textContent = title; appendKid(clear($('dlgBody')), bodyNodes);
+  $('dlgModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true);
+  var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
+}
+function closeDialog() { if ($('dlgModal').classList.contains('hidden')) return; if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
+$('dlgClose').addEventListener('click', closeDialog);
+$('dlgModal').addEventListener('click', function (e) { if (e.target === this) closeDialog(); });
+
+/* ============================ VOICE (speak + commands) ============================ */
+var synth = window.speechSynthesis || null, voices = [];
+var FEMALE_HINTS = ['samantha', 'aria', 'jenny', 'zira', 'karen', 'moira', 'tessa', 'victoria', 'serena', 'female', 'google us english', 'google uk english female', 'ava', 'allison', 'susan', 'libby', 'sonia', 'natasha', 'emma'];
+function loadVoices() {
+  if (!synth) return;
+  voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+  var sel = $('voiceSel'), cur = prefs().voice; clear(sel);
+  sel.appendChild(el('option', { value: '', text: 'Automatic (clear English voice)' }));
+  voices.forEach(function (v) { sel.appendChild(el('option', { value: v.voiceURI, text: v.name + ' (' + v.lang + ')' + (v.localService ? '' : ' • online') })); });
+  sel.value = voices.some(function (v) { return v.voiceURI === cur; }) ? cur : '';
+}
+function pickVoice() {
+  var want = prefs().voice, v = voices.filter(function (x) { return x.voiceURI === want; })[0];
+  if (v) return v;
+  var i, j; for (i = 0; i < FEMALE_HINTS.length; i++) for (j = 0; j < voices.length; j++) if (voices[j].name.toLowerCase().indexOf(FEMALE_HINTS[i]) >= 0) return voices[j];
+  return voices[0] || null;
+}
+function speak(text) {
+  if (!synth || !text) return false;
+  try {
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(String(text).replace(/\s*->\s*(?=\+)/g, ', for ').replace(/\s*->\s*/g, ', then ').slice(0, 600));
+    var v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = prefs().rate;
+    synth.speak(u); return true;
+  } catch (e) { return false; }
+}
+function speakNext() {
+  var act = activeAct(), n = nextStep(act);
+  if (n) speak('Next: ' + n.title + (n.detail ? '. ' + n.detail : ''));
+  else { var nx = nextOpenAct(act); speak(act.name + ' complete. ' + (nx ? 'Next, ' + nx.name + '.' : 'Campaign finished. Well done.')); }
+}
+if (synth) { loadVoices(); try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; } }
+var Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null, rec = null, recOn = false;
+var NUMWORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function wordsToNum(t) {
+  var m = t.match(/\d{1,3}/); if (m) return Number(m[0]);
+  if (/\bhundred\b/.test(t)) return 100;
+  var total = 0, found = false; t.split(/[\s-]+/).forEach(function (w) { if (NUMWORDS[w] != null) { total += NUMWORDS[w]; found = true; } });
+  return found ? total : null;
+}
+function handleCommand(raw) {
+  var t = String(raw || '').toLowerCase().trim(), msg = '';
+  if (!t) return;
+  if (/\b(undo|go back|oops)\b/.test(t)) { undoLast(); msg = 'Undid the last change.'; }
+  else if (/\blevel\s*(up|\+)/.test(t)) { setLevel(state.level + 1); msg = 'Level ' + state.level + '.'; }
+  else if (/\blevel\s*down\b/.test(t)) { setLevel(state.level - 1); msg = 'Level ' + state.level + '.'; }
+  else if (/\blevel\b/.test(t) && wordsToNum(t.split('level').pop()) != null) { setLevel(wordsToNum(t.split('level').pop())); msg = 'Level set to ' + state.level + '.'; }
+  else if (/\b(pause|stop)\b.*\btimer\b/.test(t)) { pauseTimer(); msg = 'Timer paused.'; }
+  else if (/\b(start|resume)\b.*\btimer\b/.test(t)) { startTimer(); msg = 'Timer running.'; }
+  else if (/\bnext act\b/.test(t)) { var nx = nextOpenAct(activeAct()); if (nx) { state.activeActId = nx.id; save(); renderAll(); msg = 'Switched to ' + nx.name + '.'; } else msg = 'No acts left.'; }
+  else if (/\b(read|repeat|what'?s next|say it)\b/.test(t)) { speakNext(); return 'Reading the next step.'; }
+  else if (/\b(done|check|tick|next|finished|complete)\b/.test(t)) { var before = nextStep(activeAct()); doneNext(); msg = before ? 'Done: ' + before.title : 'Moved on.'; }
+  else if (/\bscan\b/.test(t)) { closeHud(); openScan(); return 'Opening the camera scan.'; }
+  else return 'Heard “' + t + '”. Try: done, undo, read, level up, level 34.';
+  if (prefs().autoRead && /^Done/.test(msg)) return msg;   // setChecked already reads the next step
+  speak(msg);
+  return msg;
+}
+function startListening() {
+  if (!Rec) { $('hudHeard').textContent = 'Voice commands need Chrome on Android or desktop Chrome/Edge.'; return; }
+  if (recOn) { try { rec.stop(); } catch (e) {} return; }
+  try {
+    rec = new Rec(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
+    rec.onresult = function (ev) {
+      var alts = ev.results[0], best = alts[0].transcript, i;
+      for (i = 0; i < alts.length; i++) if (/\b(done|undo|level|read|timer|scan|next)\b/i.test(alts[i].transcript)) { best = alts[i].transcript; break; }
+      $('hudHeard').textContent = handleCommand(best) || '';
+    };
+    rec.onerror = function (ev) { $('hudHeard').textContent = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Microphone blocked. Allow it in the browser’s site settings.' : ev.error === 'no-speech' ? 'Didn’t catch that. Tap Voice and try again.' : 'Voice error: ' + ev.error; };
+    rec.onend = function () { recOn = false; $('hudMic').classList.remove('on'); $('hudMic').setAttribute('aria-pressed', 'false'); };
+    rec.start(); recOn = true; $('hudMic').classList.add('on'); $('hudMic').setAttribute('aria-pressed', 'true'); $('hudHeard').textContent = 'Listening…';
+  } catch (e) { recOn = false; $('hudHeard').textContent = 'Could not start the microphone.'; }
+}
+
+/* ============================ COUCH MODE (HUD) ============================ */
+var hudLast = null, hudWakeTaken = false;
+function hudOpen() { return !$('hud').classList.contains('hidden'); }
+function openHud() {
+  hudLast = document.activeElement;
+  $('hudHeard').textContent = '';
+  $('hud').classList.remove('hidden'); document.body.classList.add('hudOn'); document.body.style.overflow = 'hidden'; setInert(true); renderHud(); $('hudDone').focus();
+  if (prefs().hudWake && !wakeWanted && 'wakeLock' in navigator) { hudWakeTaken = true; wakeWanted = true; acquireWake(); }
+  try { if (document.documentElement.requestFullscreen && window.matchMedia('(max-width:900px)').matches) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+}
+function closeHud() {
+  if (!hudOpen()) return;
+  $('hud').classList.add('hidden'); document.body.classList.remove('hudOn'); document.body.style.overflow = ''; setInert(false);
+  if (recOn) try { rec.stop(); } catch (e) {}
+  if (hudWakeTaken) { hudWakeTaken = false; wakeWanted = false; if (wakeSentinel) wakeSentinel.release().catch(function () {}); wakeSentinel = null; wakeUi('Awake: off', false); }
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
+  if (hudLast && hudLast !== document.body && hudLast.focus && document.contains(hudLast) && hudLast.offsetParent !== null) hudLast.focus(); else $('hudBtn').focus();
+}
+function renderHud() {
+  if (!hudOpen()) return;
+  var act = activeAct(), n = nextStep(act), st = stageFor(state.level), g = state.guide, total = 0, done = 0;
+  g.acts.forEach(function (a) { total += a.steps.length; done += actDone(a); });
+  $('hudAct').textContent = act.name + (act.subtitle ? ' • ' + act.subtitle : '') + '  ' + actDone(act) + '/' + act.steps.length;
+  $('hudStage').textContent = st.title;
+  var rest = act.steps.filter(function (s) { return !state.checkedSteps[s.id]; });
+  $('hudThen').textContent = rest[1] ? 'After that: ' + rest[1].title : '';
+  if (n) { $('hudNext').textContent = n.title; $('hudDet').textContent = (n.detail || '') + (n.gain ? (n.detail ? '  \u2022  ' : '') + gainText(n.gain) : ''); $('hudDone').textContent = 'Done'; $('hudDone').disabled = false; }
+  else { var nx = nextOpenAct(act); $('hudNext').textContent = act.name + ' complete!'; $('hudDet').textContent = nx ? nx.name + ' still has steps left.' : 'Campaign finished. Well played, exile.'; $('hudDone').textContent = nx ? 'Go to ' + nx.name : 'All done ✓'; $('hudDone').disabled = !nx; }
+  $('hudRot').textContent = st.rotation;
+  $('hudLv').textContent = state.level; $('hudLvDown').disabled = state.level <= 1; $('hudLvUp').disabled = state.level >= 100;
+  $('hudProg').textContent = 'Campaign ' + (total ? Math.round(done / total * 100) : 0) + '%';
+  $('hudUndo').disabled = !undoStack.length;
+  $('hudMic').classList.toggle('hidden', !Rec);
+  updateTimerViews();
+}
+$('hudBtn').addEventListener('click', openHud);
+$('hudClose').addEventListener('click', closeHud);
+$('hudDone').addEventListener('click', function () { doneNext(); $('hudDone').focus(); });
+$('hudUndo').addEventListener('click', function () { undoLast(); });
+$('hudRead').addEventListener('click', function () { if (!synth) { $('hudHeard').textContent = 'This browser cannot read aloud.'; return; } speakNext(); });
+$('hudMic').addEventListener('click', startListening);
+$('hudScan').addEventListener('click', function () { closeHud(); openScan(); });
+$('hudLvDown').addEventListener('click', function () { setLevel(state.level - 1); });
+$('hudLvUp').addEventListener('click', function () { setLevel(state.level + 1); });
+
+/* ============================ CHARACTERS UI ============================ */
+function renderProfiles() {
+  var box = clear($('profList'));
+  profiles.list.forEach(function (p) {
+    var active = p.id === profiles.active;
+    box.appendChild(el('div', { class: 'prow' },
+      el('div', { class: 'pt' }, el('div', { class: 'term', text: p.name + (active ? '  • active' : '') }), el('div', { class: 'dim sm', text: p.id === 'main' ? 'Original save slot' : 'Save slot ' + p.id })),
+      active ? null : el('button', { class: 'small gold', text: 'Switch', onclick: function () { switchProfile(p.id); } }),
+      el('button', { class: 'small', text: 'Rename', onclick: function () {
+        var nm = prompt('New name for ' + p.name, p.name); if (nm == null) return; nm = nm.trim().slice(0, 40); if (!nm) return;
+        p.name = nm; saveProfiles(); renderProfiles(); renderHeader();
+      } }),
+      p.id === 'main' || active ? null : el('button', { class: 'small danger', text: 'Delete', onclick: function () {
+        if (!confirm('Delete ' + p.name + ' and all of its progress on this device? This cannot be undone.')) return;
+        try { localStorage.removeItem(storeKey(p.id)); localStorage.removeItem(storeKey(p.id) + '_rejected_guide'); } catch (e) {}
+        profiles.list = profiles.list.filter(function (x) { return x.id !== p.id; }); saveProfiles(); renderProfiles();
+        setMsg($('profMsg'), 'ok', p.name + ' deleted.');
+      } })));
+  });
+  $('profNew').disabled = profiles.list.length >= 20;
+}
+function newProfileId() { var id; do { id = Math.random().toString(36).slice(2, 10); } while (profiles.list.some(function (x) { return x.id === id; })); return id; }
+function createProfile(name, initialState) {
+  if (profiles.list.length >= 20) { setMsg($('profMsg'), 'err', 'You can keep up to 20 characters. Delete one first.'); return null; }
+  var id = newProfileId(); profiles.list.push({ id: id, name: (name || 'Character ' + profiles.list.length).slice(0, 40) }); saveProfiles();
+  if (initialState) { try { localStorage.setItem(storeKey(id), JSON.stringify(initialState)); } catch (e) {} }
+  return id;
+}
+function switchProfile(id) {
+  save(); profiles.active = id; saveProfiles(); undoStack = [];
+  loadState(); renderAll(); fillSettings(); renderProfiles();
+  showToast('Switched to ' + profileName());
+}
+$('profNew').addEventListener('click', function () {
+  var nm = $('profName').value.trim();
+  var id = createProfile(nm || null, null); if (!id) return;
+  $('profName').value = ''; switchProfile(id); setMsg($('profMsg'), 'ok', 'Created ' + profileName() + '.');
+});
+$('profName').addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; if (profiles.list.length >= 20) setMsg($('profMsg'), 'err', 'You can keep up to 20 characters. Delete one first.'); else $('profNew').click(); });
+
+/* ============================ PREFERENCES UI ============================ */
+function fillPrefs() {
+  var p = prefs();
+  Array.prototype.forEach.call($('tsSeg').children, function (b) { b.setAttribute('aria-pressed', b.dataset.ts === p.ts ? 'true' : 'false'); });
+  $('prefHaptics').checked = p.haptics; $('prefAutoTimer').checked = p.autoTimer; $('prefHudWake').checked = p.hudWake; $('prefAutoRead').checked = p.autoRead;
+  $('voiceRate').value = p.rate; $('voiceRateVal').textContent = p.rate.toFixed(2) + 'x';
+  $('voiceNote').textContent = synth ? (Rec ? 'Voice commands work in couch mode (tap Voice, then speak).' : 'Read-aloud works here. Voice commands need Chrome on Android or desktop Chrome/Edge.') : 'This browser cannot read aloud.';
+  if (synth) loadVoices();
+  $('aboutVer').textContent = 'Version ' + APP_VERSION + ' • guide: ' + state.guide.meta.title + (state.guide.meta.patch ? ' (' + state.guide.meta.patch + ')' : '') + ' • character: ' + profileName();
+}
+$('tsSeg').addEventListener('click', function (e) { var b = e.target.closest('button[data-ts]'); if (!b) return; setPref('ts', b.dataset.ts); applyTextSize(); fillPrefs(); });
+[['prefHaptics', 'haptics'], ['prefAutoTimer', 'autoTimer'], ['prefHudWake', 'hudWake'], ['prefAutoRead', 'autoRead']].forEach(function (p) {
+  $(p[0]).addEventListener('change', function () { setPref(p[1], this.checked); if (p[1] === 'haptics' && this.checked) haptic(30); });
+});
+$('voiceSel').addEventListener('change', function () { setPref('voice', this.value); speak('This is how I will read your steps.'); });
+$('voiceRate').addEventListener('input', function () { setPref('rate', Number(this.value)); $('voiceRateVal').textContent = Number(this.value).toFixed(2) + 'x'; });
+$('voiceTest').addEventListener('click', function () { if (!speak('Next: kill Crowbell in the Hunting Grounds for two passive points.')) setMsg($('voiceNote'), 'err', 'This browser cannot read aloud.'); });
+$('replayIntro').addEventListener('click', function () { openWelcome(true); });
+
+/* ============================ SHARE LINK + QR ============================ */
+function appBaseUrl() { return location.protocol === 'file:' ? 'https://simplydoorsaa.github.io/poe2-leveling-companion/' : location.origin + location.pathname; }
+var lastLink = '';
+$('qrMake').addEventListener('click', function () {
+  encodeSync(false).then(function (code) {
+    lastLink = appBaseUrl() + '#sync=' + code;
+    var box = clear($('qrBox'));
+    $('linkCopy').classList.remove('hidden'); $('linkShare').classList.toggle('hidden', !navigator.share);
+    if (typeof qrEncode !== 'function') { box.appendChild(el('p', { class: 'dim sm', text: 'QR is not available in this build; use Copy link instead.' })); return; }
+    try {
+      var qr = qrEncode(lastLink, lastLink.length > 1200 ? 'L' : 'M'), holder = el('div', { class: 'qrbox', role: 'img', 'aria-label': 'QR code with your sync link' });
+      holder.innerHTML = qrToSvg(qr, 4, 4);   // SVG built from booleans only, no user text
+      box.appendChild(holder);
+      box.appendChild(el('p', { class: 'dim sm', text: 'Scan with your phone camera. Link length: ' + lastLink.length + ' characters.' }));
+    } catch (e) {
+      box.appendChild(el('div', { class: 'msg err', text: 'Too much data for a QR code (usually a big custom guide). Use Copy link or the sync code instead.' }));
+    }
+  }).catch(function () { setMsg($('qrBox'), 'err', 'Could not build a link. Try the sync code instead.'); });
+});
+$('linkCopy').addEventListener('click', function () { var b = this; copyText(lastLink).then(function (ok) { b.textContent = ok ? 'Link copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy link'; }, 1400); }); });
+$('linkShare').addEventListener('click', function () { if (navigator.share) navigator.share({ title: 'PoE 2 Companion progress', url: lastLink }).catch(function () {}); });
+function handleHashSync() {
+  var h = location.hash || '';
+  if (h.indexOf('#sync=') !== 0) return false;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  var code; try { code = decodeURIComponent(h.slice(6)); } catch (e) { code = h.slice(6); }
+  decodeSync(code).then(function (incoming) {
+    var steps = Object.keys(incoming.checkedSteps).length;
+    openDialog('Load progress from this link?', [
+      el('p', { text: 'The link carries a character at level ' + incoming.level + ' with ' + steps + ' steps ticked' + (stableStringify(incoming.guide) !== DEFAULT_STABLE ? ' and a custom guide' : '') + '.' }),
+      el('p', { class: 'dim sm', text: 'Nothing changes unless you choose below.' }),
+      el('div', { class: 'row' },
+        el('button', { class: 'gold', text: 'Add as a new character', onclick: function () {
+          if (profiles.list.length >= 20) { showToast('You already have 20 characters. Delete one in Settings, or choose Replace.'); return; }
+          var id = createProfile('Synced ' + new Date().toLocaleDateString(), incoming); closeDialog(); if (id) switchProfile(id);
+        } }),
+        el('button', { class: 'danger', text: 'Replace ' + profileName(), onclick: function () {
+          pushUndo('load from link'); var keep = { actNotes: state.actNotes };
+          state = incoming; if (!Object.keys(state.actNotes).length) state.actNotes = keep.actNotes;
+          save(); renderAll(); fillSettings(); closeDialog(); showToast('Progress loaded from link.', function () { undoLast(true); });
+        } }),
+        el('button', { text: 'Cancel', onclick: closeDialog }))]);
+  }).catch(function (e) {
+    openDialog('That link could not be loaded', [el('p', { text: e.message }), el('div', { class: 'row' }, el('button', { text: 'OK', onclick: closeDialog }))]);
+  });
+  return true;
+}
+window.addEventListener('hashchange', handleHashSync);
+
+/* ============================ GUIDE FROM URL ============================ */
+$('gUrlLoad').addEventListener('click', function () {
+  var u = safeUrl($('gUrl').value.trim()), btn = this;
+  if (!u || u.indexOf('https:') !== 0) { setMsg($('gMsg'), 'err', 'Enter a full https:// link to a .json file.'); return; }
+  btn.disabled = true; setMsg($('gMsg'), '', 'Downloading…');
+  var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 20000);
+  fetch(u, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) {
+    if (!r.ok) throw new Error('The site answered ' + r.status + '.');
+    var len = Number(r.headers.get('content-length') || 0); if (len > 2 * 1024 * 1024) throw new Error('That file is over 2 MB.');
+    return r.text();
+  }).then(function (txt) {
+    if (txt.length > 2 * 1024 * 1024) throw new Error('That file is over 2 MB.');
+    var g; try { g = JSON.parse(txt.replace(/^﻿/, '')); } catch (e) { throw new Error('That link is not a JSON file.'); }
+    if (isObj(g) && isObj(g.guide) && !Array.isArray(g.acts)) g = g.guide;
+    var errs = validateGuide(g); if (errs.length) throw new Error('Guide check failed: ' + errs.join('; '));
+    if (!confirm('Load "' + g.meta.title + '" for ' + profileName() + '? Your checkmarks are kept where step IDs match.')) { setMsg($('gMsg')); return; }
+    var s2 = JSON.parse(JSON.stringify(state)); s2.guide = g; state = normalize(s2); save(); renderAll(); fillSettings();
+    setMsg($('gMsg'), 'ok', 'Loaded "' + g.meta.title + '".');
+  }).catch(function (e) {
+    setMsg($('gMsg'), 'err', e.name === 'AbortError' ? 'The download took too long.' : (e instanceof TypeError ? 'Could not download that link. The site may block apps from reading it (CORS) - raw.githubusercontent.com and gist links work.' : e.message));
+  }).then(function () { clearTimeout(timer); btn.disabled = false; });
+});
+
+/* ============================ OPENROUTER: KEY + MODELS + LOG ============================ */
+function orHeaders(key) {
+  var h = { 'X-OpenRouter-Title': 'PoE2 Leveling Companion', 'X-Title': 'PoE2 Leveling Companion' };
+  if (location.protocol !== 'file:') h['HTTP-Referer'] = location.origin + location.pathname;
+  if (key) h.Authorization = 'Bearer ' + key;
+  return h;
+}
+function money(n) { if (n == null || n === '') return '-'; n = Number(n); if (!isFinite(n)) return '-'; return '$' + (n < 0.01 && n > 0 ? n.toFixed(4) : n.toFixed(2)); }
+$('vCheck').addEventListener('click', function () {
+  var key = $('vKey').value.replace(/[\s​-‍﻿⁠]/g, '') || visionCfg().key, btn = this;
+  if (!key) { setMsg($('vMsg'), 'err', 'Paste your OpenRouter key first.'); return; }
+  if (/[^\x21-\x7E]/.test(key)) { setMsg($('vMsg'), 'err', 'Your key contains an odd character. Re-paste it.'); return; }
+  btn.disabled = true; setMsg($('vMsg'), '', 'Checking…');
+  fetch('https://openrouter.ai/api/v1/key', { headers: orHeaders(key) }).then(function (r) {
+    return readJsonSafe(r).then(function (j) {
+      if (r.status === 401) throw new Error('OpenRouter rejected this key. Re-paste it.');
+      if (!r.ok || !j || !isObj(j.data)) throw new Error('Could not read the key details (' + r.status + ').');
+      var d = j.data, parts = [];
+      parts.push('Key works' + (isStr(d.label) && d.label ? ' (' + d.label.slice(0, 40) + ')' : '') + '.');
+      parts.push('Spent: ' + money(d.usage) + (d.usage_monthly != null ? ' total, ' + money(d.usage_monthly) + ' this month' : '') + '.');
+      if (d.limit == null) parts.push('No credit limit is set on this key - set one at openrouter.ai → Keys.');
+      else parts.push('Limit ' + money(d.limit) + (d.limit_reset ? ' per ' + String(d.limit_reset).slice(0, 12) : '') + (d.limit_remaining == null ? '.' : ', ' + money(d.limit_remaining) + ' left.'));
+      if (d.is_free_tier) parts.push('Free tier: only models ending in :free will work.');
+      setMsg($('vMsg'), d.limit == null ? 'err' : 'ok', parts.join(' '));
+    });
+  }).catch(function (e) { setMsg($('vMsg'), 'err', e instanceof TypeError ? 'Could not reach OpenRouter. Check your connection.' : e.message); })
+    .then(function () { btn.disabled = false; });
+});
+function perImageCents(m) {
+  var p = Number(m.pricing && m.pricing.prompt), c = Number(m.pricing && m.pricing.completion);
+  if (!isFinite(p) || p < 0 || !isFinite(c) || c < 0) return null;
+  return (p * 1500 + c * 250) * 100;   // rough: ~1.5k tokens in for a photo + prompt, ~250 out
+}
+function renderModelPick(list) {
+  var box = clear($('vModelPick')), cur = $('vModel').value.trim() || visionCfg().model;
+  var sel = el('select', { 'aria-label': 'Vision model', id: 'vModelSel' });
+  list.forEach(function (m) {
+    var c = perImageCents(m);
+    sel.appendChild(el('option', { value: m.id, text: (m.name || m.id).slice(0, 60) + ' — ' + (c == null ? 'price varies' : c === 0 ? 'free' : '~' + (c < 0.1 ? c.toFixed(3) : c.toFixed(2)) + '¢/scan') }));
+  });
+  if (list.some(function (m) { return m.id === cur; })) sel.value = cur;
+  sel.addEventListener('change', function () { $('vModel').value = this.value; setMsg($('vMsg'), '', 'Model set to ' + this.value + '. Tap Save to keep it.'); });
+  box.appendChild(sel);
+  box.appendChild(el('p', { class: 'dim sm', text: list.length + ' image-capable models, cheapest first. Cost per scan is a rough estimate. Gemini Flash models read game text well.' }));
+}
+$('vModels').addEventListener('click', function () {
+  var btn = this, cache = loadJson(MODELS_CACHE_KEY, null);
+  if (cache && Array.isArray(cache.list) && cache.list.length && cache.list.every(function (m) { return isObj(m) && isStr(m.id); }) && typeof cache.at === 'number' && Date.now() - cache.at < 6 * 3600000 && Date.now() >= cache.at) { renderModelPick(cache.list); return; }
+  btn.disabled = true; setMsg($('vModelPick'), '', 'Loading models…');
+  fetch('https://openrouter.ai/api/v1/models').then(function (r) { if (!r.ok) throw new Error('OpenRouter answered ' + r.status + '.'); return readJsonSafe(r); }).then(function (j) {
+    if (!j) throw new Error('OpenRouter sent back something unreadable. Try again in a moment.');
+    var list = (j && Array.isArray(j.data) ? j.data : []).filter(function (m) {
+      return isObj(m) && isStr(m.id) && m.id.indexOf(':batch') < 0 && m.id.charAt(0) !== '~' && isObj(m.architecture) && Array.isArray(m.architecture.input_modalities) && m.architecture.input_modalities.indexOf('image') >= 0
+        && (!Array.isArray(m.architecture.output_modalities) || m.architecture.output_modalities.indexOf('text') >= 0) && Number(m.pricing && m.pricing.prompt) >= 0;
+    }).map(function (m) { return { id: m.id.slice(0, 120), name: isStr(m.name) ? m.name.slice(0, 80) : m.id, pricing: { prompt: m.pricing.prompt, completion: m.pricing.completion } }; });
+    list.sort(function (a, b) { return (perImageCents(a) == null ? 1e9 : perImageCents(a)) - (perImageCents(b) == null ? 1e9 : perImageCents(b)); });
+    if (!list.length) throw new Error('No image models were listed.');
+    saveJson(MODELS_CACHE_KEY, { at: Date.now(), list: list.slice(0, 400) }); renderModelPick(list);
+  }).catch(function (e) { setMsg($('vModelPick'), 'err', e instanceof TypeError ? 'Could not reach OpenRouter.' : e.message); })
+    .then(function () { btn.disabled = false; });
+});
+function logScan(entry) {
+  var log = loadJson(SCANLOG_KEY, null) || { items: [] };
+  if (!Array.isArray(log.items)) log.items = [];
+  log.items.unshift(entry); log.items = log.items.slice(0, 30); saveJson(SCANLOG_KEY, log); renderScanLog();
+}
+function renderScanLog() {
+  var box = clear($('scanLog')), log = loadJson(SCANLOG_KEY, null), items = log && Array.isArray(log.items) ? log.items.filter(isObj) : [];
+  if (!items.length) { box.appendChild(el('p', { class: 'dim sm', text: 'Your last 30 scans appear here (text only, never the photos).' })); return; }
+  var cost = items.reduce(function (s, x) { return s + (typeof x.cost === 'number' && isFinite(x.cost) ? x.cost : 0); }, 0);
+  box.appendChild(el('p', { class: 'sm', text: items.length + ' scans logged • reported cost ' + money(cost) }));
+  items.slice(0, 8).forEach(function (x) {
+    box.appendChild(el('div', { class: 'prow' }, el('div', { class: 'pt' },
+      el('div', { class: 'term', text: (x.mode === 'gear' ? 'Gear: ' : 'Zone: ') + txt(x.summary, 90) }),
+      el('div', { class: 'dim sm', text: new Date(Number(x.at) || 0).toLocaleString() + ' • ' + txt(x.model, 50) + (typeof x.cost === 'number' ? ' • ' + money(x.cost) : '') }))));
+  });
+  box.appendChild(el('button', { class: 'small danger', text: 'Clear scan history', onclick: function () { try { localStorage.removeItem(SCANLOG_KEY); } catch (e) {} renderScanLog(); } }));
+}
+
+/* ============================ WELCOME / CATCH-UP ============================ */
+function openWelcome(force) {
+  var g = state.guide, lvl = el('input', { type: 'number', min: '1', max: '100', inputmode: 'numeric', value: String(state.level), id: 'wLvl', 'aria-label': 'Your character level' });
+  var actSel = el('select', { id: 'wAct', 'aria-label': 'Which act are you in?' }, g.acts.map(function (a) { return el('option', { value: a.id, text: a.name + (a.subtitle ? ' - ' + a.subtitle : '') }); }));
+  actSel.value = state.activeActId;
+  var mark = el('input', { type: 'checkbox', id: 'wMark', checked: true });
+  var name = el('input', { type: 'text', maxlength: '40', value: profileName(), 'aria-label': 'Character name' });
+  $('dlgModal').dataset.kind = 'welcome';
+  openDialog('Welcome, exile', [
+    el('p', { text: 'A phone-first leveling companion for the ' + g.meta.title + ' (' + (g.meta.className || '') + ') guide. Prop your phone next to the TV and tap Done as you play.' }),
+    el('div', { class: 'field' }, el('label', { text: 'Character name' }), name),
+    el('div', { class: 'row' }, el('div', { class: 'field', style: 'flex:1;min-width:120px' }, el('label', { for: 'wLvl', text: 'Level' }), lvl),
+      el('div', { class: 'field', style: 'flex:2;min-width:160px' }, el('label', { for: 'wAct', text: 'Where are you?' }), actSel)),
+    el('label', { class: 'switch' }, mark, 'Tick off every step in earlier acts (catch-up)'),
+    el('ul', { class: 'plain sm dim' },
+      el('li', { text: 'Done (or the big button in couch mode) ticks the next step. Every tick can be undone.' }),
+      el('li', { text: 'Run & Rewards tracks your time per act and any permanent reward you skipped.' }),
+      el('li', { text: 'Scan Screen reads your game screen with AI. It needs your own OpenRouter key (Settings).' })),
+    el('div', { class: 'row' },
+      el('button', { class: 'gold', text: 'Start leveling', onclick: function () {
+        var nm = name.value.trim().slice(0, 40); if (nm) { profiles.list.forEach(function (p) { if (p.id === profiles.active) p.name = nm; }); saveProfiles(); }
+        pushUndo('welcome setup');
+        state.level = clampLevel(lvl.value); state.activeActId = actSel.value;
+        if (mark.checked) { var idx = g.acts.map(function (a) { return a.id; }).indexOf(actSel.value); g.acts.slice(0, Math.max(0, idx)).forEach(function (a) { a.steps.forEach(function (s) { state.checkedSteps[s.id] = true; }); }); }
+        setPref('onboarded', true); save(); closeDialog(); renderAll(); fillSettings(); renderProfiles();
+        showToast('All set. Tap Done as you go.');
+      } }),
+      el('button', { text: force ? 'Close' : 'Skip', onclick: function () { setPref('onboarded', true); closeDialog(); } }))]);
+}
+
+/* ============================ KEYBOARD SHORTCUTS ============================ */
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { if (!$('searchModal').classList.contains('hidden')) closeSearch(); else if (!$('dlgModal').classList.contains('hidden')) closeDialog(); else if (hudOpen() && $('scanModal').classList.contains('hidden')) closeHud(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target && e.target.tagName) || '';
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && !/^(checkbox|radio|button|range)$/.test(e.target.type)) || (e.target && e.target.isContentEditable)) return;
+  var modalOpen = !$('scanModal').classList.contains('hidden') || !$('searchModal').classList.contains('hidden') || !$('dlgModal').classList.contains('hidden');
+  if (modalOpen) return;
+  var k = e.key.toLowerCase(), tabs = ['campaign', 'skills', 'passives', 'run', 'backup'];
+  if (k === 'd') { e.preventDefault(); doneNext(); renderHud(); }
+  else if (k === 'u') { e.preventDefault(); undoLast(); }
+  else if (k === '+' || k === '=') { e.preventDefault(); setLevel(state.level + 1); }
+  else if (k === '-' || k === '_') { e.preventDefault(); setLevel(state.level - 1); }
+  else if (/^[1-5]$/.test(k) && !hudOpen()) { e.preventDefault(); showTab(tabs[Number(k) - 1]); }
+  else if (k === '/') { e.preventDefault(); if (hudOpen()) closeHud(); openSearch(); }
+  else if (k === 'h') { e.preventDefault(); if (hudOpen()) closeHud(); else openHud(); }
+  else if (k === 'r') { e.preventDefault(); speakNext(); }
+  else if (k === 't') { e.preventDefault(); toggleTimer(); }
+  else if (k === 's') { e.preventDefault(); if (hudOpen()) closeHud(); openScan(); }
+});
+
+/* ============================ OFFLINE APP (service worker) ============================ */
+/* Settings cards fold up so the phone page stays short. Open state is remembered per card. */
+function setupFolding() {
+  var open = (loadJson(UI_KEY, null) || {}).openCards, phone = window.matchMedia('(max-width:900px)').matches;
+  if (!isObj(open)) open = null;
+  Array.prototype.forEach.call(document.querySelectorAll('#tab-backup .card'), function (card, i) {
+    var h = card.querySelector(':scope > h2'); if (!h) return;
+    var key = 'c' + i, title = h.textContent, btn = el('button', { class: 'tgl', type: 'button', text: title });
+    clear(h).appendChild(btn);
+    var isOpen = open ? open[key] === true : (!phone || i === 0);
+    card.classList.toggle('collapsed', !isOpen); btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+      var now = card.classList.toggle('collapsed'); btn.setAttribute('aria-expanded', now ? 'false' : 'true');
+      var u = loadJson(UI_KEY, null) || {}; if (!isObj(u.openCards)) u.openCards = {};
+      Array.prototype.forEach.call(document.querySelectorAll('#tab-backup .card'), function (c, j) { u.openCards['c' + j] = !c.classList.contains('collapsed'); });
+      saveJson(UI_KEY, u);
+    });
+  });
+}
+function openSettingsCard(id) {
+  var c = $(id); if (!c) return; c.classList.remove('collapsed'); var b = c.querySelector('.tgl'); if (b) b.setAttribute('aria-expanded', 'true');
+}
+function registerSW() {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    reg.addEventListener('updatefound', function () {
+      var nw = reg.installing; if (!nw) return;
+      nw.addEventListener('statechange', function () {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) showToast('A new version is ready.', function () { location.reload(); }, 'Reload');
+      });
+    });
+  }).catch(function () {});
+}
+
 /* ============================ BOOT ============================ */
+loadProfiles();
 loadState();
 (function () {
   var ui = (loadJson(UI_KEY, null) || {});
-  showTab(['campaign', 'skills', 'passives', 'backup'].indexOf(ui.tab) >= 0 ? ui.tab : 'campaign');
+  document.documentElement.setAttribute('data-ts', prefs().ts);
+  showTab(['campaign', 'skills', 'passives', 'run', 'backup'].indexOf(ui.tab) >= 0 ? ui.tab : 'campaign');
   if (!('wakeLock' in navigator)) wakeUi('Awake: n/a', false);
   else if (ui.wake) { wakeWanted = true; acquireWake().then(function (ok) { if (!ok) document.addEventListener('pointerdown', function () { if (wakeWanted && !wakeSentinel) acquireWake(); }, { once: true }); }); }
+  setupFolding();
   renderAll(); fillSettings();
   window.addEventListener('resize', renderHeader);
+  var fromLink = handleHashSync();
+  if (location.hash === '#hud') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} openHud(); fromLink = true; }
+  var fresh = !Object.keys(state.checkedSteps).length && state.level === 1;
+  if (!fromLink && !prefs().onboarded && fresh) openWelcome(false);
+  registerSW();
 })();
 </script>
 </body>
