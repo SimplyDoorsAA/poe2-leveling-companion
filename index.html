@@ -35,7 +35,7 @@ a{color:var(--gold2)}
 /* Sticky header */
 .top{position:sticky;top:0;z-index:20;background:rgba(13,11,10,.97);border-bottom:1px solid var(--line);padding:8px 12px calc(8px);padding-top:calc(8px + env(safe-area-inset-top))}
 .toprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.brand{font-weight:800;color:var(--gold2);margin-right:auto;font-size:15px;line-height:1.1}
+.brand{margin:0 auto 0 0;font-weight:800;color:var(--gold2);margin-right:auto;font-size:15px;line-height:1.1}
 .brand small{display:block;color:var(--dim);font-weight:500;font-size:11px}
 .stepper{display:flex;align-items:center;gap:4px}
 .stepper span{font-size:12px;color:var(--dim);margin-right:2px}
@@ -55,7 +55,7 @@ a{color:var(--gold2)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{white-space:nowrap;flex:0 0 auto}
 .tabs button[aria-selected=true]{background:var(--gold);color:#1a1206;border-color:var(--gold2);font-weight:800}
-main{padding:12px;max-width:1400px;margin:0 auto}
+main{padding:12px 12px 96px;max-width:1400px;margin:0 auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -75,7 +75,7 @@ main{padding:12px;max-width:1400px;margin:0 auto}
 .step input{width:26px;height:26px;flex:0 0 26px;margin-top:2px;accent-color:var(--gold)}
 .step .st{flex:1;min-width:0}
 .step .d{font-size:13px;color:var(--dim);margin-top:2px}
-.step.done{opacity:.55}
+.step.done .t,.step.done .d{color:#9a8f7c}
 .step.done .t{text-decoration:line-through}
 .step.warn{border-color:var(--blood2);background:#2a1210}
 .step.reward{border-left:4px solid var(--gold)}
@@ -90,17 +90,20 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 tr.now td{background:#2a2014}
 tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
-tr.later{opacity:.5}
-tr.got{opacity:.5}
+tr.later td{color:#a89c86}
+tr.got td{color:#9a8f7c}
 td input[type=checkbox]{width:26px;height:26px;accent-color:var(--gold)}
 .callout{border:1px solid var(--line);border-left:4px solid var(--info);background:#111a22;border-radius:var(--r);padding:10px 12px;margin:10px 0;font-size:14px}
 .callout.warn{border-left-color:var(--blood2);background:#2a1210}
 .callout.tip{border-left-color:var(--ok);background:#131d10}
 .prow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .prow input{width:26px;height:26px;flex:0 0 26px;accent-color:var(--gold)}
+.prow{cursor:pointer;min-height:56px}
+td .cbwrap{display:inline-flex;min-width:48px;min-height:48px;align-items:center;cursor:pointer}
 .prow .pt{flex:1;min-width:0}
 .prow .term{font-weight:700}
-.prow.done .pt{opacity:.5;text-decoration:line-through}
+.prow.done .pt{color:#9a8f7c;text-decoration:line-through}
+.prow.done .pt .dim{color:#9a8f7c}
 ul.plain{margin:6px 0;padding-left:18px}
 ul.plain li{margin:4px 0}
 
@@ -110,8 +113,8 @@ ul.plain li{margin:4px 0}
 
 /* Modal */
 .modal{position:fixed;inset:0;background:#000c;z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
-.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet{overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.sheet .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modes button[aria-pressed=true]{background:#2a2014;border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
 .preview{display:flex;gap:10px;align-items:center;margin:10px 0}
@@ -128,6 +131,7 @@ ul.plain li{margin:4px 0}
 
 @media (min-width:901px){ .modal{align-items:center} .sheet{border-radius:16px} }
 @media (max-width:900px){
+  button.small{min-height:48px}
   .camp{grid-template-columns:1fr}
   .acts{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;scroll-snap-type:x proximity}
   .acts::-webkit-scrollbar{display:none}
@@ -138,10 +142,20 @@ ul.plain li{margin:4px 0}
   .grid2{grid-template-columns:1fr}
   .brand small{display:none}
 }
+@media (max-width:900px){
+  table.stack thead{display:none}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;padding:6px 10px;background:var(--panel2)}
+  table.stack td{border:0;padding:5px 0;display:flex;gap:10px}
+  table.stack td::before{content:attr(data-label);flex:0 0 84px;color:var(--dim);font-size:12px;text-transform:uppercase;padding-top:2px}
+  table.stack tr.now{border-color:var(--gold)} table.stack tr.now td{background:none;box-shadow:none}
+}
 @media (max-width:680px){
-  main{padding:8px}
+  main{padding:8px 8px 96px}
+  button.small{min-height:48px}
+  #wakeBtn{min-height:48px}
   .card{padding:12px}
-  .brand{display:none}
+  .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .stepper span{display:none}
   .stepper input{width:58px}
   .toprow{flex-wrap:nowrap}
@@ -161,15 +175,15 @@ ul.plain li{margin:4px 0}
 
 <header class="top" id="top">
   <div class="toprow">
-    <div class="brand">PoE 2 Leveling Companion<small id="brandSub"></small></div>
-    <div class="stepper" aria-label="Character level">
+    <h1 class="brand">PoE 2 Leveling Companion<small id="brandSub"></small></h1>
+    <div class="stepper" role="group" aria-label="Character level">
       <span>LVL</span>
       <button id="lvDown" aria-label="Level down">&minus;</button>
       <input id="lvInput" type="number" inputmode="numeric" min="1" max="100" aria-label="Level">
       <button id="lvUp" aria-label="Level up">+</button>
     </div>
     <button id="wakeBtn" class="small" aria-pressed="false" title="Keep the screen awake">&#9728; <span id="wakeLbl">Awake: off</span></button>
-    <button id="scanBtn" class="primary" title="Scan the game screen with your camera">&#128247; <span class="lbl">Scan Screen</span></button>
+    <button id="scanBtn" class="primary" aria-label="Scan Screen" title="Scan the game screen with your camera">&#128247; <span class="lbl">Scan Screen</span></button>
   </div>
   <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
   <div class="proglabel"><span id="progText"></span><span id="actText"></span></div>
@@ -180,19 +194,19 @@ ul.plain li{margin:4px 0}
 </header>
 <div id="banner" class="banner hidden" role="status"></div>
 
-<nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="campaign">Campaign</button>
-  <button role="tab" data-tab="skills">Skills &amp; Sets</button>
-  <button role="tab" data-tab="passives">Passives &amp; Gear</button>
-  <button role="tab" data-tab="backup">Backup &amp; Settings</button>
-</nav>
+<nav aria-label="Sections"><div class="tabs" id="tabs" role="tablist">
+  <button role="tab" id="tabbtn-campaign" aria-controls="tab-campaign" data-tab="campaign">Campaign</button>
+  <button role="tab" id="tabbtn-skills" aria-controls="tab-skills" data-tab="skills">Skills &amp; Sets</button>
+  <button role="tab" id="tabbtn-passives" aria-controls="tab-passives" data-tab="passives">Passives &amp; Gear</button>
+  <button role="tab" id="tabbtn-backup" aria-controls="tab-backup" data-tab="backup">Backup &amp; Settings</button>
+</div></nav>
 
 <main>
-  <section id="tab-campaign"><div class="camp"><aside class="acts" id="acts"></aside><div id="actPanel"></div></div></section>
-  <section id="tab-skills" class="hidden"></section>
-  <section id="tab-passives" class="hidden"></section>
+  <section role="tabpanel" aria-labelledby="tabbtn-campaign" id="tab-campaign"><div class="camp"><aside class="acts" id="acts"></aside><div id="actPanel"></div></div></section>
+  <section role="tabpanel" aria-labelledby="tabbtn-skills" id="tab-skills" class="hidden"></section>
+  <section role="tabpanel" aria-labelledby="tabbtn-passives" id="tab-passives" class="hidden"></section>
 
-  <section id="tab-backup" class="hidden">
+  <section role="tabpanel" aria-labelledby="tabbtn-backup" id="tab-backup" class="hidden">
     <div class="grid2">
       <div>
         <div class="card">
@@ -200,9 +214,9 @@ ul.plain li{margin:4px 0}
           <p class="dim sm">Carries your level, checkmarks, notes and cloud links. Your OpenRouter key is never included.</p>
           <div class="row">
             <button id="syncGen" class="gold">Generate &amp; Copy</button>
-            <label class="sm dim"><input type="checkbox" id="syncPlain"> Compatibility mode (no compression)</label>
+            <label class="sm dim" style="display:inline-flex;gap:8px;align-items:center;min-height:48px;cursor:pointer"><input type="checkbox" id="syncPlain" style="width:24px;height:24px;accent-color:var(--gold)"> Compatibility mode (no compression)</label>
           </div>
-          <textarea id="syncOut" readonly placeholder="Your code appears here" rows="3"></textarea>
+          <textarea id="syncOut" aria-label="Generated sync code" readonly placeholder="Your code appears here" rows="3"></textarea>
           <div class="field"><label for="syncIn">Paste a code from your other device</label><textarea id="syncIn" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div>
           <button id="syncRestore">Restore from Code</button>
           <div id="syncMsg"></div>
@@ -239,7 +253,7 @@ ul.plain li{margin:4px 0}
         <div class="card">
           <h2>Guide JSON Editor</h2>
           <p class="dim sm">Best done on a PC. Nothing changes until the guide passes the check.</p>
-          <textarea id="gJson" class="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <textarea id="gJson" aria-label="Guide JSON" class="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
           <div class="row">
             <button id="gFormat">Format</button>
             <button id="gApply" class="gold">Validate &amp; Apply</button>
@@ -261,7 +275,7 @@ ul.plain li{margin:4px 0}
 
 <div id="scanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
   <div class="sheet">
-    <header><h2 id="scanTitle" style="margin:0">Snap to Sync</h2><button id="scanClose" class="small" aria-label="Close">&#10005; Close</button></header>
+    <div class="sheethead"><h2 id="scanTitle" style="margin:0">Snap to Sync</h2><button id="scanClose" class="small" aria-label="Close">&#10005; Close</button></div>
     <div class="modes">
       <button id="modeZone" aria-pressed="true">Zone / Quest / Level</button>
       <button id="modeGear" aria-pressed="false">Gear / Loot Grader</button>
@@ -474,16 +488,17 @@ function copyText(text) {
   return Promise.resolve(legacyCopy(text));
 }
 function legacyCopy(text) {
+  var prev = document.activeElement;
   try {
     var t = el('textarea', { value: text, style: 'position:fixed;left:-9999px;top:0' });
     document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
-    var ok = document.execCommand('copy'); document.body.removeChild(t); return ok;
+    var ok = document.execCommand('copy'); document.body.removeChild(t); if (prev && prev.focus) prev.focus(); return ok;
   } catch (e) { return false; }
 }
 
 /* ============================ GUIDE VALIDATION ============================ */
 function validateGuide(g) {
-  var errs = [], ids = {};
+  var errs = [], ids = Object.create(null);
   function need(cond, msg) { if (!cond) errs.push(msg); }
   function uniq(id, where) {
     if (!isStr(id) || !/^[A-Za-z0-9_.-]{1,48}$/.test(id)) { errs.push(where + ': id must be 1-48 letters, numbers, dot, dash or underscore'); return; }
@@ -491,7 +506,7 @@ function validateGuide(g) {
   }
   function strList(a, where) { need(Array.isArray(a) && a.every(isStr), where + ' must be a list of text'); }
   if (!isObj(g)) return ['Guide must be a JSON object'];
-  need(isObj(g.meta) && isStr(g.meta.title), 'meta.title is required');
+  need(isObj(g.meta) && isStr(g.meta.title) && g.meta.title.trim().length > 0, 'meta.title is required');
   need(Array.isArray(g.stages) && g.stages.length > 0, 'stages must be a non-empty list');
   (Array.isArray(g.stages) ? g.stages : []).forEach(function (s, i) {
     var w = 'stages[' + i + ']';
@@ -505,7 +520,7 @@ function validateGuide(g) {
     var w = 'acts[' + i + ']';
     if (!isObj(a)) { errs.push(w + ' must be an object'); return; }
     uniq(a.id, w);
-    need(isStr(a.name), w + ': name required');
+    need(isStr(a.name) && a.name.trim().length > 0, w + ': name required');
     if (a.subtitle != null) need(isStr(a.subtitle), w + ': subtitle must be text');
     strList(a.rewards || [], w + '.rewards');
     need(Array.isArray(a.steps) && a.steps.length > 0, w + ': steps must be a non-empty list');
@@ -537,19 +552,20 @@ function validateGuide(g) {
 
 /* ============================ STATE ============================ */
 var state = freshState();
-var storageOk = true;
+var storageOk = true, guideRejectedNotice = false, damagedNotice = false;
 function freshState() {
-  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: {}, checkedSkills: {}, checkedPassives: {}, actNotes: {}, cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE) };
+  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: Object.create(null), checkedSkills: Object.create(null), checkedPassives: Object.create(null), actNotes: Object.create(null), cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE) };
 }
-function allStepIds(g) { var o = {}; g.acts.forEach(function (a) { a.steps.forEach(function (s) { o[s.id] = true; }); }); return o; }
-function idSet(list) { var o = {}; list.forEach(function (x) { o[x.id] = true; }); return o; }
-function pruneMap(map, valid) { var o = {}; if (isObj(map)) Object.keys(map).forEach(function (k) { if (map[k] && valid[k]) o[k] = true; }); return o; }
-function listToMap(a) { var o = {}; if (Array.isArray(a)) a.forEach(function (k) { if (isStr(k)) o[k] = true; }); return o; }
+function allStepIds(g) { var o = Object.create(null); g.acts.forEach(function (a) { a.steps.forEach(function (s) { o[s.id] = true; }); }); return o; }
+function idSet(list) { var o = Object.create(null); list.forEach(function (x) { o[x.id] = true; }); return o; }
+function pruneMap(map, valid) { var o = Object.create(null); if (isObj(map)) Object.keys(map).forEach(function (k) { if (map[k] && valid[k]) o[k] = true; }); return o; }
+function listToMap(a) { var o = Object.create(null); if (Array.isArray(a)) a.forEach(function (k) { if (isStr(k)) o[k] = true; }); return o; }
 /* Coerce anything loaded from storage, a code or a file into a safe state object. */
 function normalize(raw) {
   var s = freshState();
   if (!isObj(raw)) return s;
   if (raw.guide && validateGuide(raw.guide).length === 0) s.guide = clone(raw.guide);
+  else if (isObj(raw.guide)) s.guideRejected = true;
   var g = s.guide, passIds = idSet(g.passives.concat(g.ascendancy));
   s.level = clampLevel(raw.level);
   s.activeActId = g.acts.some(function (a) { return a.id === raw.activeActId; }) ? raw.activeActId : g.acts[0].id;
@@ -561,8 +577,15 @@ function normalize(raw) {
   return s;
 }
 function loadState() {
-  try { var t = localStorage.getItem(STORE_KEY); if (t) state = normalize(JSON.parse(t)); }
-  catch (e) { storageOk = false; }
+  var t = null;
+  try { t = localStorage.getItem(STORE_KEY); } catch (e0) { storageOk = false; }
+  if (t) {
+    try {
+      var raw = JSON.parse(t); state = normalize(raw);
+      if (state.guideRejected) { try { localStorage.setItem(STORE_KEY + '_rejected_guide', JSON.stringify(raw.guide)); } catch (e1) {} guideRejectedNotice = true; }
+      delete state.guideRejected;
+    } catch (eParse) { state = freshState(); damagedNotice = true; }   // corrupt JSON: start fresh, storage itself is fine
+  }
   try { localStorage.setItem('poe2_companion_probe', '1'); localStorage.removeItem('poe2_companion_probe'); } catch (e2) { storageOk = false; }
   showBanner();
 }
@@ -572,11 +595,13 @@ function save() {
 }
 function showBanner() {
   var b = $('banner');
+  if (storageOk && damagedNotice) { b.textContent = 'Your saved progress on this device was damaged and could not be read, so the app started fresh. If you have a sync code or backup, restore it under Backup & Settings.'; b.classList.remove('hidden'); return; }
+  if (storageOk && guideRejectedNotice) { b.textContent = 'Your saved custom guide failed the safety check, so the built-in guide is loaded. The old one was set aside (key ' + STORE_KEY + '_rejected_guide) and your checkmarks were kept where IDs match.'; b.classList.remove('hidden'); return; }
   if (storageOk) { b.classList.add('hidden'); return; }
   b.textContent = 'This browser is blocking storage (private mode or a full disk), so progress will be lost when the tab closes. Use Backup & Settings > Sync Code to carry it over.';
   b.classList.remove('hidden');
 }
-function loadJson(key, fallback) { try { var t = localStorage.getItem(key); return t ? JSON.parse(t) : fallback; } catch (e) { return fallback; } }
+function loadJson(key, fallback) { try { var t = localStorage.getItem(key), v = t ? JSON.parse(t) : fallback; return isObj(v) ? v : fallback; } catch (e) { return fallback; } }
 function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
 function visionCfg() {
   var c = loadJson(VISION_KEY, null);
@@ -591,6 +616,11 @@ function stageFor(level) {
   return st[st.length - 1];
 }
 function nextStep(act) { return act.steps.filter(function (s) { return !state.checkedSteps[s.id]; })[0] || null; }
+function nextOpenAct(after) {
+  var acts = state.guide.acts, i = acts.indexOf(after), k, a;
+  for (k = 1; k <= acts.length; k++) { a = acts[(i + k) % acts.length]; if (actDone(a) < a.steps.length) return a; }
+  return null;
+}
 function actDone(act) { return act.steps.filter(function (s) { return state.checkedSteps[s.id]; }).length; }
 
 /* ============================ UNDO TOAST ============================ */
@@ -603,25 +633,40 @@ function showToast(msg, undoFn) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 4000);
 }
-function hideToast() { $('toast').classList.add('hidden'); toastUndo = null; clearTimeout(toastTimer); }
-$('toastUndo').addEventListener('click', function () { var f = toastUndo; hideToast(); if (f) f(); });
+function hideToast() { var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); toastUndo = null; clearTimeout(toastTimer); if (had) $('focusDone').focus(); }
+var undoFocusFromToast = false;
+$('toastUndo').addEventListener('click', function () { var f = toastUndo; undoFocusFromToast = $('toast').contains(document.activeElement); hideToast(); if (f) f(); undoFocusFromToast = false; });
 
 var MAPS = { step: 'checkedSteps', skill: 'checkedSkills', passive: 'checkedPassives' };
 function setChecked(kind, id, on, label, quiet) {
   var map = state[MAPS[kind]];
   if (on) map[id] = true; else delete map[id];
   save(); renderAll();
-  if (on && !quiet) showToast('Checked: ' + label, function () { setChecked(kind, id, false, label, true); });
+  if (!on && !quiet) hideToast();
+  if (on && !quiet) showToast('Checked: ' + label, function () {
+    setChecked(kind, id, false, label, true);
+    var f = document.querySelector('[data-cid="' + { step: 's:', skill: 'k:', passive: 'p:' }[kind] + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (undoFocusFromToast && f && f.offsetParent !== null) f.focus({ preventScroll: true });
+  });
 }
 
 /* ============================ RENDER ============================ */
-function renderAll() { renderHeader(); renderActs(); renderActPanel(); renderSkills(); renderPassives(); }
+function renderAll() {
+  var ae = document.activeElement, key = ae && ae.dataset && ae.dataset.cid, sel = null;
+  if (key && ae.tagName === 'TEXTAREA') sel = [ae.selectionStart, ae.selectionEnd];
+  renderHeader(); renderActs(); renderActPanel(); renderSkills(); renderPassives();
+  if (key) {
+    var f = document.querySelector('[data-cid="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
+    if (f && f !== ae) { f.focus({ preventScroll: true }); if (sel && f.setSelectionRange) f.setSelectionRange(sel[0], sel[1]); }
+  }
+}
 function renderHeader() {
   var g = state.guide, total = 0, done = 0;
   g.acts.forEach(function (a) { total += a.steps.length; done += actDone(a); });
   var pct = total ? Math.round(done / total * 100) : 0;
   $('brandSub').textContent = g.meta.title + (g.meta.patch ? ' - ' + g.meta.patch : '');
   if (document.activeElement !== $('lvInput')) $('lvInput').value = state.level;
+  $('lvDown').disabled = state.level <= 1; $('lvUp').disabled = state.level >= 100;
   $('progBar').style.width = pct + '%';
   $('progText').textContent = 'Campaign ' + pct + '% (' + done + '/' + total + ' steps)';
   var act = activeAct(), n = nextStep(act), st = stageFor(state.level);
@@ -630,28 +675,31 @@ function renderHeader() {
   var fd = $('focusDone');
   if (n) { $('focusNext').textContent = 'Next: ' + n.title; fd.textContent = 'Done'; fd.disabled = false; }
   else {
-    var idx = g.acts.indexOf(act), nx = g.acts[idx + 1];
-    $('focusNext').textContent = act.name + ' complete.' + (nx ? ' Move on to ' + nx.name + '.' : ' Campaign finished.');
-    fd.textContent = nx ? 'Go to ' + nx.name : 'Done'; fd.disabled = !nx;
+    var nx = nextOpenAct(act);
+    $('focusNext').textContent = act.name + ' complete.' + (nx ? ' ' + nx.name + ' still has steps left.' : ' Campaign finished!');
+    fd.textContent = nx ? 'Go to ' + nx.name : 'All done \u2713'; fd.disabled = !nx;
   }
   document.documentElement.style.setProperty('--headh', ($('top').offsetHeight + 8) + 'px');
 }
 $('focusDone').addEventListener('click', function () {
   var act = activeAct(), n = nextStep(act);
   if (n) { setChecked('step', n.id, true, n.title); return; }
-  var g = state.guide, nx = g.acts[g.acts.indexOf(act) + 1];
+  var nx = nextOpenAct(act);
   if (nx) { state.activeActId = nx.id; save(); renderAll(); }
 });
 function renderActs() {
   var box = clear($('acts'));
   state.guide.acts.forEach(function (a) {
     var d = actDone(a), full = d === a.steps.length;
-    box.appendChild(el('button', { 'aria-current': a.id === state.activeActId ? 'true' : 'false', class: full ? 'done' : '', onclick: function () { state.activeActId = a.id; save(); renderAll(); } },
+    box.appendChild(el('button', { 'data-cid': 'a:' + a.id, 'aria-current': a.id === state.activeActId ? 'true' : 'false', class: full ? 'done' : '', onclick: function () { state.activeActId = a.id; save(); renderAll(); } },
       el('span', null, a.name, a.subtitle ? el('span', { class: 'sub dim sm', text: '  ' + a.subtitle }) : null),
       el('span', { class: 'cnt', text: (full ? '✓ ' : '') + d + '/' + a.steps.length })));
   });
-  var cur = box.querySelector('[aria-current=true]');
-  if (cur && cur.scrollIntoView && window.matchMedia('(max-width:900px)').matches) { try { box.scrollLeft = cur.offsetLeft - 12; } catch (e) {} }
+  scrollActPill();
+}
+function scrollActPill() {
+  var box = $('acts'), cur = box.querySelector('[aria-current=true]');
+  if (cur && window.matchMedia('(max-width:900px)').matches) box.scrollLeft = Math.max(0, cur.offsetLeft - box.offsetLeft - 12);
 }
 var TAG_LABEL = { reward: 'Permanent', warn: 'Warning', boss: 'Boss', gem: 'Gem', asc: 'Ascend' };
 function renderActPanel() {
@@ -662,14 +710,14 @@ function renderActPanel() {
     el('div', { class: 'callout' }, el('b', { text: st.title + ': ' }), st.rotation));
   act.steps.forEach(function (s) {
     var on = !!state.checkedSteps[s.id];
-    var cb = el('input', { type: 'checkbox', checked: on, onchange: function () { setChecked('step', s.id, cb.checked, s.title); } });
+    var cb = el('input', { type: 'checkbox', 'data-cid': 's:' + s.id, checked: on, onchange: function () { setChecked('step', s.id, cb.checked, s.title); } });
     card.appendChild(el('label', { class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') + (s.tag === 'reward' ? ' reward' : '') + (n && n.id === s.id ? ' next' : '') }, cb,
       el('div', { class: 'st' },
         el('div', { class: 't' }, s.title, s.tag ? el('span', { class: 'tag ' + s.tag, text: TAG_LABEL[s.tag] }) : null),
         s.detail ? el('div', { class: 'd', text: s.detail }) : null)));
   });
   panel.appendChild(card);
-  var ta = el('textarea', { rows: '3', placeholder: 'Notes for ' + act.name + ' (saved automatically)', value: state.actNotes[act.id] || '', oninput: function () {
+  var ta = el('textarea', { rows: '3', maxlength: '4000', 'data-cid': 'n:' + act.id, 'aria-label': act.name + ' notes', placeholder: 'Notes for ' + act.name + ' (saved automatically)', value: state.actNotes[act.id] || '', oninput: function () {
     if (ta.value) state.actNotes[act.id] = ta.value.slice(0, 4000); else delete state.actNotes[act.id]; save();
   } });
   panel.appendChild(el('div', { class: 'card' }, el('h2', { text: act.name + ' notes' }), ta));
@@ -685,9 +733,9 @@ function renderSkills() {
   var tb = el('tbody');
   g.skills.forEach(function (s) {
     var got = !!state.checkedSkills[s.id], avail = s.level <= state.level;
-    var cb = el('input', { type: 'checkbox', checked: got, 'aria-label': 'Acquired ' + s.name, onchange: function () { setChecked('skill', s.id, cb.checked, s.name); } });
+    var cb = el('input', { type: 'checkbox', 'data-cid': 'k:' + s.id, checked: got, 'aria-label': 'Acquired ' + s.name, onchange: function () { setChecked('skill', s.id, cb.checked, s.name); } });
     tb.appendChild(el('tr', { class: got ? 'got' : (avail ? 'now' : 'later') },
-      el('td', { 'data-label': 'Got it' }, cb),
+      el('td', { 'data-label': 'Got it' }, el('label', { class: 'cbwrap' }, cb)),
       el('td', { 'data-label': 'When', text: s.when || ('Lv ' + s.level) }),
       el('td', { 'data-label': 'Skill' }, el('b', { text: s.name })),
       el('td', { 'data-label': 'Supports', text: s.supports || '-' }),
@@ -704,19 +752,20 @@ function renderPassives() {
   var pc = el('div', { class: 'card' }, el('h2', { text: 'Passive Search Order' }), el('p', { class: 'dim sm', text: 'Tap Copy, then paste into the passive tree search box. Work top to bottom.' }));
   g.passives.forEach(function (p, i) {
     var on = !!state.checkedPassives[p.id];
-    var cb = el('input', { type: 'checkbox', checked: on, 'aria-label': 'Allocated ' + p.term, onchange: function () { setChecked('passive', p.id, cb.checked, p.term); } });
-    var btn = el('button', { class: 'small', text: 'Copy', onclick: function () {
+    var cb = el('input', { type: 'checkbox', 'data-cid': 'p:' + p.id, checked: on, 'aria-label': 'Allocated ' + p.term, onchange: function () { setChecked('passive', p.id, cb.checked, p.term); } });
+    var btn = el('button', { class: 'small', text: 'Copy', onclick: function (e) {
+      e.preventDefault(); e.stopPropagation();
       copyText(p.term).then(function (ok) { btn.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { btn.textContent = 'Copy'; }, 1200); });
     } });
-    pc.appendChild(el('div', { class: 'prow' + (on ? ' done' : '') }, cb,
+    pc.appendChild(el('label', { class: 'prow' + (on ? ' done' : '') }, cb,
       el('div', { class: 'pt' }, el('div', { class: 'term', text: (i + 1) + '. ' + p.term }), p.note ? el('div', { class: 'dim sm', text: p.note }) : null), btn));
   });
   if (g.passiveWarning) pc.appendChild(el('div', { class: 'callout warn' }, el('b', { text: 'Act 6 warning: ' }), g.passiveWarning));
   var ac = el('div', { class: 'card' }, el('h2', { text: 'Ascendancy Order' }));
   g.ascendancy.forEach(function (a, i) {
     var on = !!state.checkedPassives[a.id];
-    var cb = el('input', { type: 'checkbox', checked: on, 'aria-label': 'Taken ' + a.name, onchange: function () { setChecked('passive', a.id, cb.checked, a.name); } });
-    ac.appendChild(el('div', { class: 'prow' + (on ? ' done' : '') }, cb, el('div', { class: 'pt' },
+    var cb = el('input', { type: 'checkbox', 'data-cid': 'p:' + a.id, checked: on, 'aria-label': 'Taken ' + a.name, onchange: function () { setChecked('passive', a.id, cb.checked, a.name); } });
+    ac.appendChild(el('label', { class: 'prow' + (on ? ' done' : '') }, cb, el('div', { class: 'pt' },
       el('div', { class: 'term', text: (i + 1) + '. ' + a.name }), el('div', { class: 'dim sm', text: [a.when, a.note].filter(Boolean).join(' - ') }))));
   });
   var gc = el('div', { class: 'card' }, el('h2', { text: 'Buy / Keep on Sight' }));
@@ -729,31 +778,51 @@ function renderPassives() {
 /* ============================ TABS + LEVEL ============================ */
 function showTab(name) {
   ['campaign', 'skills', 'passives', 'backup'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
-  Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
-  var ui = loadJson(UI_KEY, {}) || {}; ui.tab = name; saveJson(UI_KEY, ui);
+  Array.prototype.forEach.call($('tabs').children, function (b) { var on = b.dataset.tab === name; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+  var ui = (loadJson(UI_KEY, null) || {}); ui.tab = name; saveJson(UI_KEY, ui);
+  var sel = $('tabs').querySelector('[aria-selected=true]'); if (sel) $('tabs').scrollLeft = Math.max(0, sel.offsetLeft - 12);
+  if (name === 'campaign') scrollActPill();
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+$('tabs').addEventListener('keydown', function (e) {
+  var list = Array.prototype.slice.call(this.children), i = list.indexOf(document.activeElement), n = null;
+  if (i < 0) return;
+  if (e.key === 'ArrowRight') n = (i + 1) % list.length; else if (e.key === 'ArrowLeft') n = (i - 1 + list.length) % list.length;
+  else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = list.length - 1;
+  if (n === null) return;
+  e.preventDefault(); showTab(list[n].dataset.tab); list[n].focus();
+});
 function setLevel(n) { state.level = clampLevel(n); save(); renderAll(); }
 $('lvDown').addEventListener('click', function () { setLevel(state.level - 1); });
 $('lvUp').addEventListener('click', function () { setLevel(state.level + 1); });
-$('lvInput').addEventListener('change', function () { setLevel(this.value); this.value = state.level; });
+$('lvInput').addEventListener('change', function () {
+  if (this.value.trim() === '' || !isFinite(Number(this.value))) { this.value = state.level; return; }
+  setLevel(this.value); this.value = state.level;
+});
 $('lvInput').addEventListener('focus', function () { this.select(); });
 
 /* ============================ WAKE LOCK ============================ */
 var wakeSentinel = null, wakeWanted = false;
 function wakeUi(text, on) { $('wakeLbl').textContent = text; $('wakeBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); $('wakeBtn').classList.toggle('gold', !!on); }
+var wakePending = null;
 function acquireWake() {
   if (!('wakeLock' in navigator)) { wakeUi('Awake: n/a', false); return Promise.resolve(false); }
-  return navigator.wakeLock.request('screen').then(function (s) {
+  if (wakeSentinel) return Promise.resolve(true);
+  if (wakePending) return wakePending;
+  wakePending = navigator.wakeLock.request('screen').then(function (s) {
+    wakePending = null;
+    if (!wakeWanted) { s.release().catch(function () {}); return false; }
     wakeSentinel = s; wakeUi('Awake: on', true);
-    s.addEventListener('release', function () { wakeSentinel = null; if (wakeWanted) wakeUi('Awake: paused', false); });
+    s.addEventListener('release', function () { if (wakeSentinel === s) wakeSentinel = null; if (wakeWanted) wakeUi('Awake: paused', false); });
     return true;
-  }, function () { wakeUi('Awake: blocked', false); return false; });
+  }, function () { wakePending = null; if (wakeWanted) wakeUi('Awake: blocked (tap)', false); return false; });
+  return wakePending;
 }
 $('wakeBtn').addEventListener('click', function () {
   if (!('wakeLock' in navigator)) { wakeUi('Awake: n/a', false); showToast('This browser cannot keep the screen awake. Raise your phone’s auto-lock time instead.'); return; }
+  if (wakeWanted && !wakeSentinel) { acquireWake().then(function (ok) { if (!ok) showToast('Screen wake was blocked again (low power mode?).'); }); return; }
   wakeWanted = !wakeWanted;
-  var ui = loadJson(UI_KEY, {}) || {}; ui.wake = wakeWanted; saveJson(UI_KEY, ui);
+  var ui = (loadJson(UI_KEY, null) || {}); ui.wake = wakeWanted; saveJson(UI_KEY, ui);
   if (wakeWanted) acquireWake().then(function (ok) { if (!ok) showToast('Screen wake was blocked (low power mode?).'); });
   else { if (wakeSentinel) wakeSentinel.release().catch(function () {}); wakeSentinel = null; wakeUi('Awake: off', false); }
 });
@@ -770,6 +839,20 @@ function b64urlToBytes(str) {
   var bin = atob(b), out = new Uint8Array(bin.length), i;
   for (i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
+}
+var TOO_BIG = 'That code is too large to be a real sync code.';
+/* Decompress in pieces and stop as soon as the output passes the cap, so a hostile code can't eat the phone's memory. */
+function gunzipCapped(bytes, cap) {
+  var rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(), parts = [], n = 0;
+  function pump() {
+    return rd.read().then(function (r) {
+      if (r.done) { var out = new Uint8Array(n), o = 0; parts.forEach(function (c) { out.set(c, o); o += c.length; }); return out; }
+      n += r.value.length;
+      if (n > cap) { rd.cancel().catch(function () {}); throw new Error(TOO_BIG); }
+      parts.push(r.value); return pump();
+    });
+  }
+  return pump().catch(function (e) { if (e && e.message === TOO_BIG) throw e; throw new Error('The code is damaged or cut short. Copy it again.'); });
 }
 function streamThrough(bytes, T, fmt) { return new Response(new Blob([bytes]).stream().pipeThrough(new T(fmt))).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
 function progressPayload() {
@@ -792,6 +875,7 @@ function encodeSync(plain) {
 }
 function decodeSync(code) {
   code = String(code).replace(/\s+/g, '');
+  if (code.length > 200000) return Promise.reject(new Error('That code is too large to be a real sync code.'));
   var m = /^P2([RG])1\.([A-Za-z0-9_-]+)$/.exec(code);
   if (!m) return Promise.reject(new Error('That does not look like a sync code. Copy the whole thing, starting with P2.'));
   var bytes;
@@ -799,9 +883,10 @@ function decodeSync(code) {
   var p = Promise.resolve(bytes);
   if (m[1] === 'G') {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('This browser cannot open compressed codes. On the other device, tick "Compatibility mode" and generate a new one.'));
-    p = streamThrough(bytes, DecompressionStream, 'gzip').catch(function () { throw new Error('The code is damaged or cut short. Copy it again.'); });
+    p = gunzipCapped(bytes, 4 * 1024 * 1024);
   }
   return p.then(function (b) {
+    if (b.length > 4 * 1024 * 1024) throw new Error('That code is too large to be a real sync code.');
     var obj;
     try { obj = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(b)); } catch (e) { throw new Error('The code is damaged or cut short. Copy it again.'); }
     return payloadToState(obj);
@@ -840,7 +925,8 @@ $('bkFile').addEventListener('change', function () {
   r.onerror = function () { setMsg($('bkMsg'), 'err', 'Could not read that file.'); };
   r.onload = function () {
     var obj;
-    try { obj = JSON.parse(String(r.result)); } catch (e) { setMsg($('bkMsg'), 'err', 'That file is not valid JSON.'); return; }
+    if (!String(r.result).trim()) { setMsg($('bkMsg'), 'err', 'That file is empty.'); return; }
+    try { obj = JSON.parse(String(r.result).replace(/^\uFEFF/, '')); } catch (e) { setMsg($('bkMsg'), 'err', 'That file is not valid JSON.'); return; }
     var isFull = isObj(obj) && isObj(obj.guide) && isObj(obj.progress);
     var guide = isFull ? obj.guide : (isObj(obj) && Array.isArray(obj.acts) ? obj : null);
     if (!guide) { setMsg($('bkMsg'), 'err', 'That file is neither a backup nor a guide.'); return; }
@@ -875,7 +961,9 @@ function fillSettings() {
 MODEL_PRESETS.forEach(function (m) { $('vPresets').appendChild(el('button', { class: 'small', text: m, onclick: function () { $('vModel').value = m; } })); });
 $('vShow').addEventListener('click', function () { var k = $('vKey'); k.type = k.type === 'password' ? 'text' : 'password'; this.textContent = k.type === 'password' ? 'Show' : 'Hide'; });
 $('vSave').addEventListener('click', function () {
-  var ok = saveJson(VISION_KEY, { key: $('vKey').value.trim(), model: $('vModel').value.trim() || DEFAULT_MODEL });
+  var cleanKey = $('vKey').value.replace(/[\s\u200B-\u200D\uFEFF\u2060]/g, '');
+  $('vKey').value = cleanKey;
+  var ok = saveJson(VISION_KEY, { key: cleanKey, model: $('vModel').value.trim() || DEFAULT_MODEL });
   $('vModel').value = visionCfg().model;
   setMsg($('vMsg'), ok ? 'ok' : 'err', ok ? 'Saved on this device only.' : 'This browser is blocking storage, so the key cannot be saved.');
 });
@@ -920,8 +1008,10 @@ function setMode(m) {
   $('modeHelp').textContent = MODE_HELP[m];
   clear($('scanResult')); setMsg($('scanMsg'));
 }
-function openScan() { $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setMode(scan.mode); if (!visionCfg().key) setMsg($('scanMsg'), 'err', 'No OpenRouter key yet. Add it under Backup & Settings > Camera Scan Settings.'); }
-function closeScan() { if (scan.ctrl) scan.ctrl.abort(); $('scanModal').classList.add('hidden'); document.body.style.overflow = ''; }
+var scanLastFocus = null;
+function setInert(on) { [$('top'), $('tabs'), document.querySelector('main'), $('banner')].forEach(function (n) { if (n) n.inert = on; }); }
+function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!visionCfg().key) setMsg($('scanMsg'), 'err', 'No OpenRouter key yet. Add it under Backup & Settings > Camera Scan Settings.'); }
+function closeScan() { if (scan.ctrl) scan.ctrl.abort(); $('scanModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (scanLastFocus && scanLastFocus.focus) scanLastFocus.focus(); }
 $('scanBtn').addEventListener('click', openScan);
 $('scanClose').addEventListener('click', closeScan);
 $('scanModal').addEventListener('click', function (e) { if (e.target === this) closeScan(); });
@@ -940,22 +1030,24 @@ function loadImage(file) {
   });
 }
 function dataUrlBytes(d) { return Math.round((d.length - d.indexOf(',') - 1) * 3 / 4); }
-/* Downscale to max 1280px wide, JPEG 0.75; step down further only if still over ~250 KB. */
+/* Downscale so the longest side is max 1280px, JPEG 0.75; step down further only if still over ~250 KB. */
 function compressImage(file) {
   return loadImage(file).then(function (img) {
     var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
     if (!w0 || !h0) throw new Error('This picture is empty.');
     var tries = [[1280, 0.75], [1280, 0.6], [1024, 0.6], [800, 0.5]], out = '', i, w, h, c, ctx;
     for (i = 0; i < tries.length; i++) {
-      w = Math.min(tries[i][0], w0); h = Math.max(1, Math.round(h0 * w / w0));
+      var sc = Math.min(1, tries[i][0] / Math.max(w0, h0)); w = Math.max(1, Math.round(w0 * sc)); h = Math.max(1, Math.round(h0 * sc));
       c = document.createElement('canvas'); c.width = w; c.height = h;
       ctx = c.getContext('2d'); if (!ctx) throw new Error('This browser cannot process images.');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);   // transparent PNGs would otherwise turn black
       ctx.drawImage(img, 0, 0, w, h);
       out = c.toDataURL('image/jpeg', tries[i][1]);
       c.width = c.height = 0;
       if (out.indexOf('data:image/jpeg') !== 0) throw new Error('This browser cannot compress images.');
       if (dataUrlBytes(out) <= 250 * 1024) break;
     }
+    if (dataUrlBytes(out) > 400 * 1024) throw new Error('This picture is too big to send even after shrinking. Crop it or take a closer photo.');
     return { dataUrl: out, w: w, h: h, kb: Math.round(dataUrlBytes(out) / 1024) };
   });
 }
@@ -968,6 +1060,7 @@ function onPicked(input) {
     scan.dataUrl = r.dataUrl; $('prevImg').src = r.dataUrl;
     $('prevInfo').textContent = r.w + ' x ' + r.h + ' px, ' + r.kb + ' KB after compression';
     $('preview').classList.remove('hidden'); $('scanSend').disabled = false;
+    if (!visionCfg().key) setMsg($('scanMsg'), 'err', 'Photo ready, but there is no OpenRouter key yet. Add it under Backup & Settings > Camera Scan Settings.');
   }).catch(function (e) { scan.dataUrl = ''; $('preview').classList.add('hidden'); $('scanSend').disabled = true; setMsg($('scanMsg'), 'err', e.message); });
 }
 $('fileCam').addEventListener('change', function () { onPicked(this); });
@@ -993,6 +1086,7 @@ function buildPrompt(mode) {
 function ScanError(msg) { this.message = msg; }
 function httpMessage(status, detail) {
   var d = detail ? ' (' + String(detail).slice(0, 160) + ')' : '';
+  if (status === 400) return 'The model rejected this request. Try another model under Backup & Settings > Vision model ID.' + d;
   if (status === 401) return 'OpenRouter rejected the key. Re-paste it under Backup & Settings.';
   if (status === 402) return 'Your OpenRouter credit or key limit is used up. Add credit or raise the cap at openrouter.ai, then try again.';
   if (status === 403) return 'OpenRouter blocked this request. Check the key’s limits or pick another model.' + d;
@@ -1015,6 +1109,7 @@ function readJsonSafe(res) { return res.text().then(function (t) { try { return 
 function callVision(mode) {
   var cfg = visionCfg();
   if (!cfg.key) return Promise.reject(new ScanError('No OpenRouter key yet. Add it under Backup & Settings > Camera Scan Settings.'));
+  if (/[^\x21-\x7E]/.test(cfg.key)) return Promise.reject(new ScanError('Your OpenRouter key contains an odd character (often from copy-paste). Re-paste it under Backup & Settings and tap Save.'));
   if (navigator.onLine === false) return Promise.reject(new ScanError('You are offline. Reconnect and try again.'));
   var prompt = buildPrompt(mode), ctrl = new AbortController(), timedOut = false;
   scan.ctrl = ctrl;
@@ -1043,31 +1138,43 @@ function callVision(mode) {
 function parseModelJson(text) {
   var t = String(text).replace(/```(?:json)?/gi, '').trim(), a = t.indexOf('{'), b = t.lastIndexOf('}');
   if (a < 0 || b <= a) throw new ScanError('The AI answer was not in the expected format. Try again, or switch model.');
-  try { var o = JSON.parse(t.slice(a, b + 1)); if (!isObj(o)) throw 0; return o; }
-  catch (e) { throw new ScanError('The AI answer was not in the expected format. Try again, or switch model.'); }
+  try { var o = JSON.parse(t.slice(a, b + 1)); if (isObj(o)) return o; } catch (e) {}
+  for (; a >= 0; a = t.indexOf('{', a + 1)) {   // fall back to the first balanced {...} that parses as an object
+    var depth = 0, inStr = false, esc = false, i, ch;
+    for (i = a; i < t.length; i++) {
+      ch = t[i];
+      if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true; else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0) { try { var o2 = JSON.parse(t.slice(a, i + 1)); if (isObj(o2)) return o2; } catch (e2) {} break; }
+    }
+  }
+  throw new ScanError('The AI answer was not in the expected format. Try again, or switch model.');
 }
 function txt(x, max) { return isStr(x) ? x.replace(/\s+/g, ' ').trim().slice(0, max || 200) : ''; }
 
 $('scanSend').addEventListener('click', function () {
   if (scan.busy || !scan.dataUrl) return;
-  var mode = scan.mode, btn = this;
+  var mode = scan.mode, btn = this, sentUrl = scan.dataUrl, locks = ['modeZone', 'modeGear', 'snapCam', 'snapPick'];
   scan.busy = true; btn.disabled = true; clear($('scanResult'));
+  locks.forEach(function (id) { $(id).disabled = true; });
   clear($('scanMsg')).appendChild(el('div', { class: 'msg' }, el('span', { class: 'spin' }), 'Reading the screen…'));
   callVision(mode).then(function (o) {
+    if (scan.mode !== mode || scan.dataUrl !== sentUrl || $('scanModal').classList.contains('hidden')) return;   // stale reply
     setMsg($('scanMsg'));
     if (mode === 'zone') renderZoneReview(o); else renderGearVerdict(o);
   }).catch(function (e) { setMsg($('scanMsg'), 'err', (e && e.message) || 'Something went wrong. Try again.'); })
-    .then(function () { scan.busy = false; btn.disabled = !scan.dataUrl; });
+    .then(function () { scan.busy = false; btn.disabled = !scan.dataUrl; locks.forEach(function (id) { $(id).disabled = false; }); });
 });
 
 function renderZoneReview(o) {
-  var g = state.guide, box = clear($('scanResult')), conf = ['high', 'medium', 'low'].indexOf(o.confidence) >= 0 ? o.confidence : 'low';
-  var steps = {}, order = [];
+  var g = state.guide, box = clear($('scanResult')), confRaw = String(o.confidence || '').toLowerCase(), conf = ['high', 'medium', 'low'].indexOf(confRaw) >= 0 ? confRaw : 'low';
+  var steps = Object.create(null), order = [];
   g.acts.forEach(function (a) { a.steps.forEach(function (s) { steps[s.id] = { s: s, a: a }; }); });
   (Array.isArray(o.suggestedCompletedStepIds) ? o.suggestedCompletedStepIds : []).forEach(function (id) {
     if (isStr(id) && steps[id] && !state.checkedSteps[id] && order.indexOf(id) < 0) order.push(id);
   });
-  var lvl = (typeof o.detectedLevel === 'number' && isFinite(o.detectedLevel) && o.detectedLevel >= 1 && o.detectedLevel <= 100) ? Math.round(o.detectedLevel) : null;
+  var dl = (isStr(o.detectedLevel) && /^\s*\d{1,3}\s*$/.test(o.detectedLevel)) ? Number(o.detectedLevel) : o.detectedLevel;
+  var lvl = (typeof dl === 'number' && isFinite(dl) && dl >= 1 && dl <= 100) ? Math.round(dl) : null;
   var act = g.acts.filter(function (a) { return a.id === o.matchedActId; })[0] || null;
   var pre = conf !== 'low', picks = [];
   function row(label, apply, checked) {
@@ -1082,7 +1189,7 @@ function renderZoneReview(o) {
   if (lvl !== null && lvl !== state.level) card.appendChild(row('Update level to ' + lvl + ' (now ' + state.level + ')', function () { state.level = lvl; }, pre));
   if (act && act.id !== state.activeActId) card.appendChild(row('Switch to ' + act.name, function () { state.activeActId = act.id; }, pre));
   order.forEach(function (id) { card.appendChild(row('Mark done: ' + steps[id].a.name + ' - ' + steps[id].s.title, function () { state.checkedSteps[id] = true; }, pre)); });
-  if (!picks.length) { card.appendChild(el('p', { class: 'dim', text: 'Nothing to change - your tracker already matches what the AI saw.' })); box.appendChild(card); return; }
+  if (!picks.length) { card.appendChild(el('p', { class: 'dim', text: (lvl === null && !act && !order.length) ? 'The AI did not find anything it could update. Try a clearer photo of the map or quest tracker.' : 'Nothing to change - your tracker already matches what the AI saw.' })); box.appendChild(card); return; }
   card.appendChild(el('button', { class: 'gold', style: 'width:100%;margin-top:8px', text: 'Apply ticked changes', onclick: function () {
     var chosen = picks.filter(function (p) { return p.cb.checked; });
     if (!chosen.length) { showToast('Nothing ticked.'); return; }
@@ -1094,7 +1201,7 @@ function renderZoneReview(o) {
   box.appendChild(card);
 }
 function renderGearVerdict(o) {
-  var box = clear($('scanResult')), v = ['UPGRADE', 'SIDEGRADE', 'VENDOR'].indexOf(o.verdict) >= 0 ? o.verdict : null;
+  var box = clear($('scanResult')), vr = String(o.verdict || '').trim().toUpperCase(), v = ['UPGRADE', 'SIDEGRADE', 'VENDOR'].indexOf(vr) >= 0 ? vr : null;
   if (!v) { setMsg($('scanMsg'), 'err', 'The AI did not give a clear verdict. Retake the photo with the item stats box filling the frame.'); return; }
   var reasons = (Array.isArray(o.reasons) ? o.reasons : []).map(function (r) { return txt(r, 240); }).filter(Boolean).slice(0, 6);
   // escapeHtml() guards the one template-string render in the app; everything else uses textContent.
@@ -1109,10 +1216,10 @@ function renderGearVerdict(o) {
 /* ============================ BOOT ============================ */
 loadState();
 (function () {
-  var ui = loadJson(UI_KEY, {}) || {};
+  var ui = (loadJson(UI_KEY, null) || {});
   showTab(['campaign', 'skills', 'passives', 'backup'].indexOf(ui.tab) >= 0 ? ui.tab : 'campaign');
   if (!('wakeLock' in navigator)) wakeUi('Awake: n/a', false);
-  else if (ui.wake) { wakeWanted = true; acquireWake(); }
+  else if (ui.wake) { wakeWanted = true; acquireWake().then(function (ok) { if (!ok) document.addEventListener('pointerdown', function () { if (wakeWanted && !wakeSentinel) acquireWake(); }, { once: true }); }); }
   renderAll(); fillSettings();
   window.addEventListener('resize', renderHeader);
 })();
