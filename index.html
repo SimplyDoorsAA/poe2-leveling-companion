@@ -626,6 +626,10 @@ body.touring .toast{display:none}
 
 
 
+/* ===== v3.6 import ===== */
+.impreview{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.impreview h3{margin:0 0 6px;outline:none}
+#impText{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:.8125rem}
 /* ===== v3.5 crafting, endgame, reports ===== */
 .crafting h3{margin:14px 0 6px}
 .crafts{margin:0;padding-left:1.25rem}
@@ -841,6 +845,7 @@ body.touring .toast{display:none}
             <div class="row"><select id="buildSel" style="flex:1 1 200px;min-width:0;width:auto"></select><button id="buildApply">Switch build</button></div></div>
           <h3 class="sm" style="margin:14px 0 6px">New character</h3>
           <div class="row"><input id="profName" type="text" maxlength="40" placeholder="New character name" aria-label="New character name" style="flex:1 1 140px;min-width:0;width:auto"><select id="profBuild" aria-label="Build for the new character" style="flex:1 1 180px;min-width:0;width:auto"></select><button id="profNew" class="gold">Add</button></div>
+          <div class="row" style="margin-top:8px"><button id="impBtn" data-ic="download">Import someone else's build</button></div>
           <div id="profMsg"></div>
         </div>
         <div class="card">
@@ -1171,7 +1176,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.5.0';
+var APP_VERSION = '3.6.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1463,7 +1468,8 @@ function strHash(str) { var x = 5381, i; for (i = 0; i < str.length; i++) x = ((
 function builtinById(id) { return BUILTIN_GUIDES.filter(function (b) { return b.id === id; })[0] || null; }
 function builtinIdOf(g) { var s = stableStringify(g), k; for (k in BUILTIN_STABLE) if (BUILTIN_STABLE[k] === s) return k; return null; }
 function upgradeGuide(g) { var h = strHash(stableStringify(g)), id = Object.prototype.hasOwnProperty.call(LEGACY_GUIDE_HASHES, h) ? LEGACY_GUIDE_HASHES[h] : null; return id && builtinById(id) ? clone(builtinById(id).guide) : g; }
-function currentBuildId() { return (state.guide.meta && state.guide.meta.buildId && builtinById(state.guide.meta.buildId)) ? state.guide.meta.buildId : 'bleed-maa'; }
+function isImported() { return !!(state.guide.meta && state.guide.meta.buildId === 'imported'); }
+function currentBuildId() { if (isImported()) return 'imported'; return (state.guide.meta && state.guide.meta.buildId && builtinById(state.guide.meta.buildId)) ? state.guide.meta.buildId : 'bleed-maa'; }
 
 var DEFAULT_STABLE = stableStringify(DEFAULT_GUIDE);
 function isStr(x) { return typeof x === 'string'; }
@@ -1979,6 +1985,8 @@ function renderSkills() {
   g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: pretty(i) }); }))); });
   var rot = el('div', { class: 'card' }, el('h2', { 'data-ic': 'skull', text: 'Combat Rotations' }));
   g.rotations.forEach(function (r) { rot.appendChild(rotationCallout({ title: r.title, rotation: r.text })); });
+  if (!g.weaponSets.length) sets.appendChild(el('p', { class: 'dim', text: 'This build didn\u2019t include weapon sets.' }));
+  if (!g.rotations.length && !g.controllerTip) rot.appendChild(el('p', { class: 'dim', text: 'This build didn\u2019t include rotations.' }));
   if (g.controllerTip) rot.appendChild(el('div', { class: 'callout tip', text: g.controllerTip }));
   sec.appendChild(el('div', { class: 'grid2' }, sets, rot));
   var gems = el('div', { class: 'gems' });
@@ -2263,8 +2271,8 @@ $('rProgress').addEventListener('click', function () {
   save(); renderAll(); fillSettings(); setMsg($('gMsg'), 'ok', 'Progress cleared.');
 });
 $('rFactory').addEventListener('click', function () {
-  if (!confirm('Throw away your edited guide and go back to the built-in one? Checkmarks are kept where IDs match. This cannot be undone.')) return;
-  var s = clone(state); s.guide = clone(builtinById(currentBuildId()).guide); state = normalize(s);
+  if (!confirm(isImported() ? 'This character follows an imported build. Resetting replaces it with the built-in Duelist guide, and the import can\u2019t be brought back (export a backup first if you want to keep it). Continue?' : 'Throw away your edited guide and go back to the built-in one? Checkmarks are kept where IDs match. This cannot be undone.')) return;
+  var s = clone(state); s.guide = clone((builtinById(currentBuildId()) || BUILTIN_GUIDES[0]).guide); state = normalize(s);
   save(); renderAll(); fillSettings(); setMsg($('gMsg'), 'ok', 'Built-in guide restored.');
 });
 
@@ -3234,7 +3242,8 @@ function openDialog(title, bodyNodes) {
   $('dlgModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true);
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
 }
-function closeDialog() { if ($('dlgModal').classList.contains('hidden')) return; if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
+var dlgAbort = null;
+function closeDialog() { if ($('dlgModal').classList.contains('hidden')) return; if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
 $('dlgClose').addEventListener('click', closeDialog);
 $('dlgModal').addEventListener('click', function (e) { if (e.target === this) closeDialog(); });
 
@@ -3399,19 +3408,21 @@ function switchProfile(id) {
   showToast('Switched to ' + profileName());
 }
 function buildOptions(sel, value) {
-  clear(sel); BUILTIN_GUIDES.forEach(function (b) { sel.appendChild(el('option', { value: b.id, text: b.label })); });
+  clear(sel); if (value === 'imported') sel.appendChild(el('option', { value: 'imported', text: 'Imported: ' + txt(state.guide.meta.title, 40) }));
+  BUILTIN_GUIDES.forEach(function (b) { sel.appendChild(el('option', { value: b.id, text: b.label })); });
   sel.value = value;
 }
 function freshStateFor(buildId) { var st = freshState(), b = builtinById(buildId) || BUILTIN_GUIDES[0]; st.guide = clone(b.guide); st.activeActId = st.guide.acts[0].id; return st; }
 function switchBuild(buildId) {
   var b = builtinById(buildId); if (!b) return;
   if (buildId === builtinIdOf(state.guide)) { setMsg($('profMsg'), 'ok', profileName() + ' already uses ' + b.guide.meta.title + '.'); return; }
-  if (!confirm('Switch ' + profileName() + ' to ' + b.guide.meta.title + '? Campaign ticks, level, notes and run times stay. Skill and passive ticks reset, and any edits to this character\u2019s guide are replaced. This cannot be undone.')) { $('buildSel').value = currentBuildId(); return; }
+  if (!confirm(isImported() ? 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? This replaces the imported build, and its own gem steps and ticks are lost. Level, notes and run times stay. Export a backup first if you want to keep it. This cannot be undone.' : 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? Campaign ticks, level, notes and run times stay. Skill and passive ticks reset, and any edits to this character\u2019s guide are replaced. This cannot be undone.')) { $('buildSel').value = currentBuildId(); return; }
   var s = clone(state); s.guide = clone(b.guide); state = normalize(s); undoStack = []; save(); renderAll(); fillSettings(); renderProfiles();
   setMsg($('profMsg'), 'ok', profileName() + ' now follows ' + b.guide.meta.title + '.');
   showToast('Build switched to ' + b.guide.meta.title + '.');
 }
 $('buildApply').addEventListener('click', function () { switchBuild($('buildSel').value); });
+$('impBtn').addEventListener('click', function () { openImport(); });
 $('profNew').addEventListener('click', function () {
   var nm = $('profName').value.trim();
   var id = createProfile(nm || null, freshStateFor($('profBuild').value)); if (!id) return;
@@ -3583,7 +3594,7 @@ function renderScanLog() {
   box.appendChild(el('p', { class: 'sm', text: items.length + ' scans logged • reported cost ' + money(cost) }));
   items.slice(0, 8).forEach(function (x) {
     box.appendChild(el('div', { class: 'prow' }, el('div', { class: 'pt' },
-      el('div', { class: 'term', text: (x.mode === 'gear' ? 'Gear: ' : 'Zone: ') + txt(x.summary, 90) }),
+      el('div', { class: 'term', text: (x.mode === 'gear' ? 'Gear: ' : x.mode === 'import' ? 'Import: ' : 'Zone: ') + txt(x.summary, 90) }),
       el('div', { class: 'dim sm', text: new Date(Number(x.at) || 0).toLocaleString() + ' • ' + txt(x.model, 50) + (typeof x.cost === 'number' ? ' • ' + money(x.cost) : '') }))));
   });
   box.appendChild(el('button', { class: 'small danger', text: 'Clear scan history', onclick: function () { try { localStorage.removeItem(SCANLOG_KEY); } catch (e) {} renderScanLog(); } }));
@@ -3621,6 +3632,218 @@ function openWelcome(force) {
         if (!(loadJson(UI_KEY, null) || {}).toured) setTimeout(startTour, 350); else showToast('All set. Tap Done as you go.');
       } }),
       el('button', { text: force ? 'Close' : 'Skip', onclick: function () { setPref('onboarded', true); closeDialog(); if (!force && !(loadJson(UI_KEY, null) || {}).toured) setTimeout(startTour, 350); } }))]);
+}
+
+/* ============================ IMPORT A BUILD (Path of Building code or guide text via AI) ============================ */
+/* Campaign steps that don't depend on the build. Imported builds get these plus generated gem and ascendancy steps. */
+var NEUTRAL_STEPS = ['a1-03', 'a1-04', 'a1-05', 'a1-06', 'a1-09', 'a1-10', 'a1-11', 'a1-12', 'a1-15', 'a2-01', 'a2-02', 'a2-04', 'a2-05', 'a2-06', 'a2-09',
+  'a3-01', 'a3-02', 'a3-03', 'a3-04', 'a3-05', 'a3-06', 'a3-12', 'a4-01', 'a4-02', 'a4-03', 'a4-04', 'a4-05', 'a4-06', 'a4-08', 'a5-01', 'a5-02', 'a5-03', 'a5-04', 'a5-07',
+  'a6-02', 'a6-03', 'a6-04', 'a6-05'];
+var GENERIC_GEAR = [
+  { slot: 'Weapon', targets: 'The damage stats your main skill scales with. Craft or buy an upgrade every 10-15 levels.' },
+  { slot: 'Body, Helmet, Gloves', targets: 'Life first, then elemental resistances.' },
+  { slot: 'Boots', targets: 'Movement speed first, then life and resistances.' },
+  { slot: 'Rings, Amulet, Belt', targets: 'Life, resistances and any attribute your gems need.' },
+  { slot: 'Flasks', targets: 'Upgrade at levels 10, 16, 23, 30, 40, 50 and 60.' }
+];
+/* b: { title, className, ascendancy, note, skills:[{name, level, supports, note}], passives:[{term, note}], ascendancyNodes:[{name, note}],
+        gear:[{slot, targets}], rotations:[{title, text}], stages:[{min, max, title, rotation}], weaponSets:[{title, items}], skipGems:[], warning, levelsKnown } */
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+function guideFromBuild(b) {
+  var base = clone(DEFAULT_GUIDE), keep = Object.create(null), g;
+  NEUTRAL_STEPS.forEach(function (id) { keep[id] = true; });
+  g = { meta: { title: b.title || 'Imported build', className: b.className || '', patch: 'PoE 2 1.0', buildId: 'imported', note: b.note || 'Imported build.' } };
+  g.acts = base.acts.map(function (a) { var c = clone(a); c.steps = c.steps.filter(function (s) { return keep[s.id]; }); return c; });
+  g.acts.forEach(function (a) { a.steps.forEach(function (s) { if (s.id === 'a1-10') s.detail = 'Activate the Ritual Altars, then use the Gembloom Skull. Spend the Spirit on your build’s Spirit skill.'; if (s.id === 'a6-04') delete s.detail; }); });
+  function bossIndex(a) { var i = -1; a.steps.forEach(function (s, k) { if (s.tag === 'boss') i = k; }); return i < 0 ? a.steps.length : i; }
+  function insertInAct(a, step) { a.steps.splice(bossIndex(a), 0, step); }
+  function actForLevel(L) { for (var i = 0; i < g.acts.length; i++) if ((g.acts[i].bossLevel || 100) >= L) return g.acts[i]; return g.acts[g.acts.length - 1]; }
+  var skills = (b.skills || []).slice(0, 40);
+  g.skills = skills.map(function (s, i) { return { id: 'im-s' + (i + 1), level: s.level || 1, when: b.levelsKnown ? 'Lv ' + (s.level || 1) : 'From the build', name: s.name, supports: s.supports || '-', note: s.note || '' }; });
+  var n = 0;
+  if (b.levelsKnown) {
+    var starters = skills.filter(function (s) { return (s.level || 1) <= 2; }).map(function (s) { return s.name; });
+    if (starters.length) g.acts[0].steps.unshift({ id: 'im-g' + (++n), title: 'Start with ' + starters.join(', '), tag: 'gem' });
+    skills.filter(function (s) { return (s.level || 1) > 2; }).sort(function (x, y) { return x.level - y.level; }).forEach(function (s) {
+      insertInAct(actForLevel(s.level), { id: 'im-g' + (++n), title: 'Level ' + s.level + ': add ' + s.name, detail: s.supports && s.supports !== '-' ? 'Supports: ' + s.supports : undefined, tag: 'gem' });
+    });
+  } else {
+    g.acts[0].steps.unshift({ id: 'im-g' + (++n), title: 'Set up your skills from the build (Skills tab)', detail: 'This build came from a Path of Building code, which doesn’t say when each gem is picked up. Add them as your level allows.', tag: 'gem' });
+  }
+  g.acts.forEach(function (a) { a.steps.forEach(function (s) { if (s.detail === undefined) delete s.detail; }); });
+  var asc = (b.ascendancyNodes || []).slice(0, 8), ascActs = ['act2', 'act3', 'act5'];
+  g.ascendancy = asc.map(function (x, i) { return { id: 'im-a' + (i + 1), name: x.name, when: ['Act 2 - Trial of the Sekhemas', 'Act 3 - Trial of Chaos', 'Trial at area level 60+', 'Trial at area level 75+'][Math.min(3, Math.floor(i / 2))], note: x.note || '' }; });
+  for (var k = 0; k < 3; k++) {
+    var pair = asc.slice(k * 2, k * 2 + 2).map(function (x) { return x.name; }), act = g.acts.filter(function (a) { return a.id === ascActs[k]; })[0];
+    if (pair.length && act) insertInAct(act, { id: 'im-asc' + (k + 1), title: (k === 0 ? 'Ascend ' + (b.ascendancy || '') + ': ' : k === 2 ? 'When you reach an area level 60+ trial: ' : 'Next ascendancy: ') + pair.join(', '), tag: 'asc' });
+  }
+  g.acts[g.acts.length - 1].steps.unshift({ id: 'im-res', title: 'Before The Beast: cap all three resistances', tag: 'warn' });
+  g.stages = (b.stages && b.stages.length ? b.stages : [{ min: 1, max: 100, title: 'Your build', rotation: (b.rotations && b.rotations[0] && b.rotations[0].text) || 'Follow the skill setups on the Skills tab.' }])
+    .slice(0, 8).map(function (s, i) { return { id: 'im-st' + (i + 1), min: s.min, max: s.max, title: s.title, rotation: s.rotation }; });
+  g.weaponSets = (b.weaponSets || []).slice(0, 4);
+  g.rotations = (b.rotations || []).slice(0, 8);
+  g.skipGems = (b.skipGems || []).slice(0, 12);
+  g.passives = (b.passives || []).slice(0, 40).map(function (p, i) { return { id: 'im-p' + (i + 1), term: p.term, note: p.note || '' }; });
+  if (b.warning) g.passiveWarning = b.warning;
+  g.gear = b.gear && b.gear.length ? b.gear.slice(0, 12) : clone(GENERIC_GEAR);
+  g.endgame = clone(DEFAULT_GUIDE.endgame); g.endgameTips = clone(DEFAULT_GUIDE.endgameTips); g.crafts = [];
+  return g;
+}
+
+/* ---------- Path of Building codes ---------- */
+function inflateCapped(bytes, cap) {
+  var rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), parts = [], n = 0;
+  function pump() {
+    return rd.read().then(function (r) {
+      if (r.done) { var out = new Uint8Array(n), o = 0; parts.forEach(function (c) { out.set(c, o); o += c.length; }); return out; }
+      n += r.value.length; if (n > cap) { rd.cancel().catch(function () {}); throw new Error('That code is too large.'); }
+      parts.push(r.value); return pump();
+    });
+  }
+  return pump();
+}
+function parsePob(code) {
+  code = String(code || '').replace(/\s+/g, '');
+  if (/^https?:/i.test(code)) return Promise.reject(new Error('That’s a link. Open it, tap the copy button for the Path of Building code (the long jumble of letters), and paste that here.'));
+  if (code.length < 40 || code.length > 400000 || !/^[A-Za-z0-9+/=_-]+$/.test(code)) return Promise.reject(new Error('That doesn’t look like a Path of Building code. It should be one long jumble of letters and numbers.'));
+  if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('This browser can’t read Path of Building codes. Update iOS or try another browser.'));
+  var bytes; try { bytes = b64urlToBytes(code); } catch (e) { return Promise.reject(new Error('The code is damaged or cut short. Copy it again.')); }
+  return inflateCapped(bytes, 4 * 1024 * 1024).catch(function (e) { throw new Error(e && /large/.test(e.message) ? e.message : 'The code is damaged or cut short. Copy it again.'); }).then(function (out) {
+    var xml = new TextDecoder().decode(out), doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('The code opened, but its contents aren’t a Path of Building build.');
+    function attr(n, k) { var v = n && n.getAttribute(k); return v ? v.replace(/\s+/g, ' ').trim() : ''; }
+    var build = doc.getElementsByTagName('Build')[0];
+    var b = { className: attr(build, 'className').slice(0, 40), ascendancy: attr(build, 'ascendClassName').slice(0, 40), skills: [], passives: [], ascendancyNodes: [], rotations: [], levelsKnown: false };
+    if (b.ascendancy === 'None') b.ascendancy = '';
+    var seen = Object.create(null);
+    Array.prototype.forEach.call(doc.getElementsByTagName('Skill'), function (sk) {
+      if (attr(sk, 'enabled') === 'false') return;
+      var gems = Array.prototype.filter.call(sk.getElementsByTagName('Gem'), function (gm) { return attr(gm, 'enabled') !== 'false'; });
+      var names = gems.map(function (gm) { var nm = attr(gm, 'nameSpec') || attr(gm, 'name'); var id = attr(gm, 'skillId') + ' ' + attr(gm, 'gemId'); return { name: nm.slice(0, 60), support: /support/i.test(id) || / Support$/.test(nm) }; }).filter(function (x) { return x.name; });
+      var actives = names.filter(function (x) { return !x.support; }), sups = names.filter(function (x) { return x.support; }).map(function (x) { return x.name; });
+      if (!actives.length) return;
+      actives.forEach(function (a, i) {
+        if (seen[a.name] || b.skills.length >= 40) return; seen[a.name] = true;
+        b.skills.push({ name: a.name, level: 1, supports: i === 0 && sups.length ? sups.join(', ').slice(0, 300) : '-', note: attr(sk, 'label').slice(0, 120) });
+      });
+    });
+    var spec = doc.getElementsByTagName('Spec')[0], nodes = spec ? attr(spec, 'nodes').split(',').filter(Boolean).length : 0;
+    if (nodes) b.passives.push({ term: 'Passive tree from the build', note: nodes + ' points. Open the build’s Path of Building link to see the full tree.' });
+    var notesEl = doc.getElementsByTagName('Notes')[0], notes = notesEl ? notesEl.textContent.replace(/\^x?[0-9A-Fa-f]{6}|\^[0-9]/g, '').replace(/[ \t]+/g, ' ').trim() : '';
+    if (notes) b.rotations.push({ title: 'Notes from the build’s author', text: notes.slice(0, 1500) });
+    var lvl = Number(attr(build, 'level'));
+    b.title = ((b.ascendancy || b.className || 'Imported') + (b.skills[0] ? ' ' + b.skills[0].name : '') + ' (imported)').slice(0, 80);
+    b.note = 'Imported from a Path of Building code' + (lvl ? ' (level ' + lvl + ' build)' : '') + '. Gem pickup levels aren’t in the code.';
+    if (!b.skills.length) throw new Error('The code opened, but it has no skill gems in it.');
+    return b;
+  });
+}
+
+/* ---------- guide text via AI ---------- */
+var IMPORT_PROMPT = 'You convert a Path of Exile 2 (1.0) build guide into JSON for a leveling app. Use ONLY facts in the guide text; never invent gems, levels or nodes. If something is missing, leave it out.\n' +
+  'Return one JSON object: {"title": short build name, "className": class, "ascendancy": ascendancy name, "note": one sentence summary,\n' +
+  '"skills": [{"name": skill gem, "level": character level it is picked up (1-100, estimate from act if the guide says an act: Act 1 = 1-14, Act 2 = 15-31, Act 3 = 32-45, Act 4 = 46-53, Act 5 = 54-60, Act 6 = 61-64), "supports": comma-separated support gems or "-", "note": short tip}],\n' +
+  '"stages": [{"min": level, "max": level, "title": short label, "rotation": what to press in order, separated by " -> "}],\n' +
+  '"rotations": [{"title": label, "text": steps separated by " -> "}], "weaponSets": [{"title": label, "items": [text]}],\n' +
+  '"passives": [{"term": notable passive name to search on the tree, "note": when}], "ascendancyNodes": [{"name": node, "note": what it does}] in the order taken,\n' +
+  '"gear": [{"slot": slot, "targets": stats to look for}], "skipGems": [gems the guide says to avoid], "warning": one important warning or ""}.\n' +
+  'Stages must cover levels 1-100 without gaps. Keep every text short and in plain English.';
+function callImportAI(text, signal) {
+  var cfg = visionCfg();
+  if (!cfg.key) return Promise.reject(new Error('This needs your OpenRouter key: add it under Settings → Camera Scan Settings first.'));
+  var body = { model: cfg.model, stream: false, temperature: 0.1, max_tokens: 6000, response_format: { type: 'json_object' },
+    messages: [{ role: 'system', content: IMPORT_PROMPT }, { role: 'user', content: 'Guide text:\n\n' + text }] };
+  return fetch(OPENROUTER_URL, { method: 'POST', signal: signal, headers: (function () { var h = orHeaders(cfg.key); h['Content-Type'] = 'application/json'; return h; })(), body: JSON.stringify(body) })
+    .then(function (res) { return readJsonSafe(res).then(function (data) {
+      var detail = data && data.error && (data.error.message || data.error.code);
+      if (!res.ok) throw new Error(httpMessage(res.status, detail));
+      var msg = data && data.choices && data.choices[0] && data.choices[0].message, content = msg && msg.content;
+      if (Array.isArray(content)) content = content.map(function (p) { return p && isStr(p.text) ? p.text : ''; }).join('');
+      if (!isStr(content) || !content.trim()) throw new Error('The AI sent back an empty answer. Try again.');
+      var o; try { o = parseModelJson(content); } catch (e) { throw new Error('The AI answer was not in the expected format. Try again, or pick another model.'); }
+      var u = isObj(data.usage) ? data.usage : {};
+      logScan({ at: Date.now(), mode: 'import', model: isStr(data.model) ? data.model : cfg.model, cost: isFinite(Number(u.cost)) ? Number(u.cost) : null, tokens: typeof u.total_tokens === 'number' ? u.total_tokens : null, summary: 'Build import' });
+      return o;
+    }); });
+}
+/* Trust nothing from the AI: keep only well-formed, short plain text. */
+function cleanAIBuild(o) {
+  function t(v, n) { return txt(v, n); }
+  function lvl(v) { var x = Math.round(Number(v)); return isFinite(x) ? Math.max(1, Math.min(100, x)) : 1; }
+  function list(a, n) { return Array.isArray(a) ? a.filter(isObj).slice(0, n) : []; }
+  var b = { title: t(o.title, 70) || 'Imported build', className: t(o.className, 40), ascendancy: t(o.ascendancy, 40), note: t(o.note, 300), levelsKnown: true };
+  var seen = Object.create(null);
+  b.skills = list(o.skills, 40).map(function (s) { return { name: t(s.name, 60), level: lvl(s.level), supports: t(s.supports, 300) || '-', note: t(s.note, 200) }; }).filter(function (s) { if (!s.name || seen[s.name]) return false; seen[s.name] = true; return true; });
+  b.stages = list(o.stages, 8).map(function (s) { return { min: lvl(s.min), max: lvl(s.max), title: t(s.title, 60) || 'Stage', rotation: t(s.rotation, 400) }; }).filter(function (s) { return s.rotation && s.min <= s.max; }).sort(function (x, y) { return x.min - y.min; });
+  b.stages = b.stages.reduce(function (out, st) { if (out.length) st.min = out[out.length - 1].max + 1; if (st.min <= st.max) out.push(st); return out; }, []);
+  if (b.stages.length) { b.stages[0].min = 1; b.stages[b.stages.length - 1].max = 100; }
+  b.rotations = list(o.rotations, 8).map(function (r) { return { title: t(r.title, 60) || 'Rotation', text: t(r.text, 400) }; }).filter(function (r) { return r.text; });
+  b.weaponSets = list(o.weaponSets, 4).map(function (w) { return { title: t(w.title, 60) || 'Weapon set', items: (Array.isArray(w.items) ? w.items : []).map(function (x) { return t(x, 120); }).filter(Boolean).slice(0, 8) }; }).filter(function (w) { return w.items.length; });
+  b.passives = list(o.passives, 40).map(function (p) { return { term: t(p.term, 60), note: t(p.note, 120) }; }).filter(function (p) { return p.term; });
+  b.ascendancyNodes = list(o.ascendancyNodes, 8).map(function (p) { return { name: t(p.name, 60), note: t(p.note, 200) }; }).filter(function (p) { return p.name; });
+  b.gear = list(o.gear, 12).map(function (g) { return { slot: t(g.slot, 40), targets: t(g.targets, 300) }; }).filter(function (g) { return g.slot && g.targets; });
+  b.skipGems = (Array.isArray(o.skipGems) ? o.skipGems : []).map(function (x) { return t(x, 80); }).filter(Boolean).slice(0, 12);
+  b.warning = t(o.warning, 300);
+  if (!b.skills.length) throw new Error('The AI couldn’t find any skill gems in that text. Copy more of the guide (the gem or skill section) and try again.');
+  return b;
+}
+
+/* ---------- dialog ---------- */
+function openImport() {
+  var mode = 'pob', ctrl = null, built = null;
+  var segPob = el('button', { 'aria-pressed': 'true', text: 'Path of Building code' }), segAi = el('button', { 'aria-pressed': 'false', text: 'Guide text (AI)' });
+  var help = el('p', { class: 'dim sm', id: 'impHelp' }), ta = el('textarea', { id: 'impText', rows: window.innerHeight <= 500 ? '3' : '6', 'aria-label': 'Paste here', 'aria-describedby': 'impHelp' });
+  var go = el('button', { class: 'gold', 'data-ic': 'download' }), msg = el('div', { id: 'impMsg', role: 'status' }), review = el('div', { class: 'impreview' });
+  function setMode(m) {
+    mode = m; segPob.setAttribute('aria-pressed', m === 'pob' ? 'true' : 'false'); segAi.setAttribute('aria-pressed', m === 'ai' ? 'true' : 'false');
+    help.textContent = m === 'pob' ? 'On the build’s page, find the Path of Building (PoB) code and copy it. It’s one long jumble of letters. Paste it below. Free, no AI.' :
+      'Copy the text of a build guide page (the skills, levels and passives part is enough) and paste it below. AI turns it into a guide using your OpenRouter key: usually about a cent. You review it before it’s used.';
+    ta.setAttribute('aria-label', m === 'pob' ? 'Path of Building code' : 'Guide text'); ta.removeAttribute('aria-invalid');
+    ta.placeholder = m === 'pob' ? 'Paste the Path of Building code here' : 'Paste the guide’s text here';
+    go.textContent = m === 'pob' ? 'Read the code' : 'Convert with AI';
+    clear(msg); clear(review); built = null;
+  }
+  segPob.onclick = function () { setMode('pob'); }; segAi.onclick = function () { setMode('ai'); };
+  function showReview(b) {
+    var g = guideFromBuild(b), errs = validateGuide(g);
+    if (errs.length) { setMsg(msg, 'err', 'The build couldn’t be turned into a guide: ' + errs.slice(0, 3).join('; ')); return; }
+    built = g; clear(review); clear(msg);
+    var name = el('input', { type: 'text', id: 'impName', maxlength: '40', value: (b.ascendancy || b.className || 'Imported').slice(0, 40) });
+    review.appendChild(el('h3', { text: 'Check it before you use it' }));
+    review.appendChild(el('p', { text: g.meta.title + (b.className ? ' • ' + b.className : '') + (b.ascendancy ? ' / ' + b.ascendancy : '') }));
+    review.appendChild(el('ul', { class: 'plain sm' }, g.skills.slice(0, 12).map(function (s) { return el('li', null, el('b', { text: s.name }), ' — ' + s.when + (s.supports && s.supports !== '-' ? ' • ' + s.supports : '')); })));
+    if (g.skills.length > 12) review.appendChild(el('p', { class: 'dim sm', text: 'And ' + (g.skills.length - 12) + ' more skills.' }));
+    review.appendChild(el('p', { class: 'dim sm', text: plural(g.passives.length, 'passive entry', 'passive entries') + ', ' + plural(g.ascendancy.length, 'ascendancy point', 'ascendancy points') + ', ' + plural(g.rotations.length, 'rotation', 'rotations') + '. Campaign steps, boss tips and the endgame checklist come from the app.' + (mode === 'ai' ? ' AI can make mistakes: compare it with the guide.' : '') }));
+    review.appendChild(el('div', { class: 'field' }, el('label', { for: 'impName', text: 'New character name' }), name));
+    review.appendChild(el('div', { class: 'row' }, el('button', { class: 'gold', text: 'Create character with this build', onclick: function () {
+      if (!built) return;
+      var st = freshState(); st.guide = built; st.activeActId = built.acts[0].id;
+      var id = createProfile(name.value.trim() || null, st); if (!id) { setMsg(msg, 'err', 'You can keep up to 20 characters. Delete one first.'); return; }
+      closeDialog(); switchProfile(id); showTab('campaign'); if ($('focusDone')) $('focusDone').focus(); showToast('Created ' + profileName() + ' with ' + built.meta.title + '.');
+    } })));
+    var f = review.querySelector('h3'); if (f) { f.setAttribute('tabindex', '-1'); f.focus(); }
+  }
+  go.onclick = function () {
+    var v = ta.value.trim(); clear(review); built = null; ta.removeAttribute('aria-invalid');
+    if (!v) { ta.setAttribute('aria-invalid', 'true'); setMsg(msg, 'err', mode === 'pob' ? 'Paste a Path of Building code first.' : 'Paste the guide’s text first.'); ta.focus(); return; }
+    if (mode === 'pob') {
+      setMsg(msg, '', 'Reading the code…');
+      parsePob(v).then(showReview, function (e) { setMsg(msg, 'err', e.message || 'That code couldn’t be read.'); });
+    } else {
+      if (v.length < 200) { setMsg(msg, 'err', 'That’s very short. Paste more of the guide (at least the skills section).'); return; }
+      if (ctrl) ctrl.abort(); ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 90000);
+      go.disabled = true; setMsg(msg, '', 'Converting with AI… this can take up to a minute.');
+      callImportAI(v.slice(0, 40000), ctrl.signal).then(function (o) { return cleanAIBuild(o); }).then(showReview, function (e) {
+        setMsg(msg, 'err', e && e.name === 'AbortError' ? 'The AI took too long. Try again, or paste less text.' : e instanceof TypeError ? 'Couldn\u2019t reach OpenRouter. Check your connection and try again.' : (e && e.message) || 'The conversion failed. Try again.');
+      }).then(function () { clearTimeout(timer); go.disabled = false; var dm = review.closest('[role=dialog]') || document.body; if (document.activeElement === document.body || !dm.contains(document.activeElement)) (review.firstChild ? review.querySelector('h3') : go).focus(); });
+    }
+  };
+  openDialog('Import a build', [
+    el('div', { class: 'modes', role: 'group', 'aria-label': 'How to import' }, segPob, segAi), help,
+    el('div', { class: 'field' }, ta), el('div', { class: 'row' }, go), msg, review]);
+  setMode('pob'); ta.focus();
+  dlgAbort = function () { if (ctrl) ctrl.abort(); };
 }
 
 /* ============================ GUIDED TOUR ============================ */
