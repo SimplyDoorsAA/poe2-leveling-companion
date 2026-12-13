@@ -838,7 +838,7 @@ body.touring .toast{display:none}
   <section role="tabpanel" aria-labelledby="tabbtn-run" id="tab-run" class="hidden"></section>
 
   <section role="tabpanel" aria-labelledby="tabbtn-backup" id="tab-backup" class="hidden">
-    <div class="card impcta"><div><h2 data-ic="download" style="margin:0 0 4px">Follow someone else's build</h2><p class="dim sm">Copy a build's code from Maxroll, Mobalytics or poe.ninja and the app turns it into a guide.</p></div><button id="impBtnTop" class="gold" data-ic="download">Import a build</button></div>
+    <div class="card impcta"><div><h2 data-ic="download" style="margin:0 0 4px">Follow someone else's build</h2><p class="dim sm">Copy a build's code from Mobalytics or poe.ninja and the app turns it into a guide.</p></div><button id="impBtnTop" class="gold" data-ic="download">Import a build</button></div>
     <div class="grid2">
       <div>
         <div class="card">
@@ -1180,7 +1180,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.7.0';
+var APP_VERSION = '3.7.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -3797,10 +3797,10 @@ function cleanAIBuild(o) {
 
 /* ---------- where to find builds ---------- */
 var BUILD_SITES = [
-  { name: 'Maxroll', url: 'https://maxroll.gg/poe2/build-guides', pob: 'Open a guide and look for its Path of Building (PoB) code or planner export.', ai: 'Open a guide and copy the leveling and skill gem sections.' },
-  { name: 'Mobalytics', url: 'https://mobalytics.gg/poe-2/builds', pob: 'Open a build and scroll to the Path of Building Code section.', ai: 'Open a build and copy its leveling and skills text.' },
+  { name: 'Mobalytics', url: 'https://mobalytics.gg/poe-2/builds', pob: 'Open a build, scroll down to Path of Building Code and tap Copy Code.', ai: 'Open a build and copy its leveling text.' },
   { name: 'poe.ninja', url: 'https://poe.ninja/poe2/builds', pob: 'Real players\u2019 characters. Open one and use its Path of Building export.', ai: null },
-  { name: 'PoB Archives', url: 'https://pobarchives.com/builds/poe2', pob: 'Builds from YouTube and Reddit, filtered by class and skill, each with a PoB code.', ai: null }
+  { name: 'PoB Archives', url: 'https://pobarchives.com/builds/poe2', pob: 'Builds from YouTube and Reddit, each with a Path of Building code.', ai: null },
+  { name: 'Maxroll', url: 'https://maxroll.gg/poe2/build-guides', pob: 'No code here, but great level-by-level guides. Copy the Act Progression text instead (uses AI, about 1 cent).', ai: 'Copy the Act Progression section.' }
 ];
 function buildSitesBox(mode) {
   var list = BUILD_SITES.filter(function (x) { return mode === 'pob' ? x.pob : x.ai; });
