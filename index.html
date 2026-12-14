@@ -914,6 +914,10 @@ body.touring .toast{display:none}
           <div class="callout warn"><b>Set a low monthly credit cap on this key</b> at openrouter.ai &rarr; Keys. The key lives only in this browser, in its own storage slot, and is left out of sync codes and backups.</div>
           <div class="field"><label for="vKey">OpenRouter API key</label>
             <div class="row" style="margin:0"><input id="vKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-..." style="flex:1;width:auto"><button id="vShow" class="small">Show</button></div></div>
+          <details class="field" id="vUrlBox"><summary>Use my own AI instead (advanced)</summary>
+            <label for="vUrl" style="margin-top:8px">My AI server address</label>
+            <input id="vUrl" type="url" autocapitalize="off" spellcheck="false" placeholder="https://my-mac.tail1234.ts.net:11443">
+            <p class="dim sm">For a model on your own computer (for example Ollama over Tailscale). It must start with https://. When this is filled in, the app sends photos and guide text there instead of OpenRouter, and the key box above can stay empty. Tap Load vision models to see what your server has, and pick one that can read images.</p></details>
           <div class="field"><label for="vModel">Vision model ID</label><input id="vModel" type="text" autocapitalize="off" spellcheck="false">
             <div class="row" id="vPresets"></div></div>
           <div class="row"><button id="vSave" class="gold">Save</button><button data-ic="key" id="vCheck">Check key &amp; credit</button><button id="vForget" class="danger">Forget Key</button></div>
@@ -1188,7 +1192,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.7.2';
+var APP_VERSION = '3.8.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1660,8 +1664,20 @@ function loadJson(key, fallback) { try { var t = localStorage.getItem(key), v = 
 function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
 function visionCfg() {
   var c = loadJson(VISION_KEY, null);
-  return { key: c && isStr(c.key) ? c.key : '', model: c && isStr(c.model) && c.model.trim() ? c.model.trim() : DEFAULT_MODEL };
+  return { key: c && isStr(c.key) ? c.key : '', model: c && isStr(c.model) && c.model.trim() ? c.model.trim() : DEFAULT_MODEL, url: cleanAiUrl(c && c.url) };
 }
+/* Own AI server (for example Ollama on the Mac, reached over Tailscale). Must be https, except a local address on the same computer. */
+function cleanAiUrl(u) {
+  if (!isStr(u)) return ''; u = u.trim().replace(/\/+$/, '').replace(/\/v1(\/chat\/completions)?$/i, '');
+  if (u.length > 200 || /[\s<>"'`]/.test(u)) return '';
+  if (/^https:\/\/[A-Za-z0-9.-]+(:\d{1,5})?(\/[A-Za-z0-9._~\/-]*)?$/.test(u)) return u;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(u)) return u;
+  return '';
+}
+function aiReady(cfg) { return !!(cfg.url || cfg.key); }
+function aiName(cfg) { return cfg.url ? 'your own AI server' : 'OpenRouter'; }
+function aiEndpoint(cfg) { return cfg.url ? cfg.url + '/v1/chat/completions' : OPENROUTER_URL; }
+function aiHeaders(cfg) { var h = cfg.url ? {} : orHeaders(cfg.key); if (cfg.url && cfg.key) h.Authorization = 'Bearer ' + cfg.key; h['Content-Type'] = 'application/json'; return h; }
 
 /* ============================ DERIVED ============================ */
 function activeAct() { return state.guide.acts.filter(function (a) { return a.id === state.activeActId; })[0] || state.guide.acts[0]; }
@@ -2243,7 +2259,7 @@ function renderLinkBtns() {
 }
 function fillSettings() {
   $('linkBuild').value = state.cloudLinks.build; $('linkFilter').value = state.cloudLinks.filter; renderLinkBtns();
-  var c = visionCfg(); $('vKey').value = c.key; $('vModel').value = c.model;
+  var c = visionCfg(); $('vKey').value = c.key; $('vModel').value = c.model; $('vUrl').value = c.url; if (c.url) $('vUrlBox').open = true;
   $('gJson').value = JSON.stringify(state.guide, null, 2);
   renderReports();
   buildOptions($('buildSel'), currentBuildId()); if (!$('profBuild').options.length) buildOptions($('profBuild'), 'bleed-maa');
@@ -2257,13 +2273,15 @@ $('vShow').addEventListener('click', function () { var k = $('vKey'); k.type = k
 $('vSave').addEventListener('click', function () {
   var cleanKey = $('vKey').value.replace(/[\s\u200B-\u200D\uFEFF\u2060]/g, '');
   $('vKey').value = cleanKey;
-  var ok = saveJson(VISION_KEY, { key: cleanKey, model: $('vModel').value.trim() || DEFAULT_MODEL });
-  $('vModel').value = visionCfg().model;
-  setMsg($('vMsg'), ok ? 'ok' : 'err', ok ? 'Saved on this device only.' : 'This browser is blocking storage, so the key cannot be saved.');
+  var rawUrl = $('vUrl').value.trim(), url = cleanAiUrl(rawUrl);
+  if (rawUrl && !url) { setMsg($('vMsg'), 'err', 'That AI server address won\u2019t work. It must start with https:// (like https://my-mac.tail1234.ts.net:11443).'); $('vUrl').focus(); return; }
+  var ok = saveJson(VISION_KEY, { key: cleanKey, model: $('vModel').value.trim() || DEFAULT_MODEL, url: url });
+  $('vModel').value = visionCfg().model; $('vUrl').value = url;
+  setMsg($('vMsg'), ok ? 'ok' : 'err', ok ? (url ? 'Saved. Scans now go to your own AI server.' : 'Saved on this device only.') : 'This browser is blocking storage, so the key cannot be saved.');
 });
 $('vForget').addEventListener('click', function () {
   try { localStorage.removeItem(VISION_KEY); } catch (e) {}
-  $('vKey').value = ''; $('vModel').value = DEFAULT_MODEL; setMsg($('vMsg'), 'ok', 'Key removed from this device.');
+  $('vKey').value = ''; $('vUrl').value = ''; $('vModel').value = DEFAULT_MODEL; setMsg($('vMsg'), 'ok', 'Key and AI server address removed from this device.');
 });
 $('gFormat').addEventListener('click', function () {
   try { $('gJson').value = JSON.stringify(JSON.parse($('gJson').value), null, 2); setMsg($('gMsg'), 'ok', 'Formatted.'); }
@@ -2311,7 +2329,7 @@ function noKeyMsg(node) {
     showTab('backup'); openSettingsCard('camCard'); var c = $('camCard'); if (c) { var hd = document.querySelector('header, .hud, [role=banner]'); c.style.scrollMarginTop = ((hd ? hd.getBoundingClientRect().height : 0) + 12) + 'px'; c.scrollIntoView({ block: 'start' }); var h = c.querySelector('h2'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
   } })));
 }
-function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!visionCfg().key) noKeyMsg($('scanMsg')); }
+function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!aiReady(visionCfg())) noKeyMsg($('scanMsg')); }
 function closeScan() { if (scan.ctrl) scan.ctrl.abort(); $('scanModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (scanLastFocus && scanLastFocus.focus) scanLastFocus.focus(); }
 $('scanBtn').addEventListener('click', openScan);
 $('scanClose').addEventListener('click', closeScan);
@@ -2361,7 +2379,7 @@ function onPicked(input) {
     scan.dataUrl = r.dataUrl; $('prevImg').src = r.dataUrl;
     $('prevInfo').textContent = r.w + ' x ' + r.h + ' px, ' + r.kb + ' KB after compression';
     $('preview').classList.remove('hidden'); $('scanSend').disabled = false;
-    if (!visionCfg().key) noKeyMsg($('scanMsg'));
+    if (!aiReady(visionCfg())) noKeyMsg($('scanMsg'));
   }).catch(function (e) { scan.dataUrl = ''; $('preview').classList.add('hidden'); $('scanSend').disabled = true; setMsg($('scanMsg'), 'err', e.message); });
 }
 $('fileCam').addEventListener('change', function () { onPicked(this); });
@@ -2402,26 +2420,26 @@ function postVision(cfg, prompt, useJsonMode, signal) {
   var body = { model: cfg.model, stream: false, temperature: 0.1, max_tokens: 800,
     messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: scan.dataUrl } }] }] };
   if (useJsonMode) body.response_format = { type: 'json_object' };
-  return fetch(OPENROUTER_URL, { method: 'POST', signal: signal,
-    headers: (function () { var h = orHeaders(cfg.key); h['Content-Type'] = 'application/json'; return h; })(),
+  return fetch(aiEndpoint(cfg), { method: 'POST', signal: signal,
+    headers: aiHeaders(cfg),
     body: JSON.stringify(body) });
 }
 function readJsonSafe(res) { return res.text().then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } }, function () { return null; }); }
 function callVision(mode) {
   var cfg = visionCfg();
-  if (!cfg.key) return Promise.reject(new ScanError('No OpenRouter key yet. Add it under Settings & Sync > Camera Scan Settings.'));
-  if (/[^\x21-\x7E]/.test(cfg.key)) return Promise.reject(new ScanError('Your OpenRouter key contains an odd character (often from copy-paste). Re-paste it under Settings & Sync and tap Save.'));
+  if (!aiReady(cfg)) return Promise.reject(new ScanError('No OpenRouter key yet. Add it under Settings & Sync > Camera Scan Settings.'));
+  if (cfg.key && /[^\x21-\x7E]/.test(cfg.key)) return Promise.reject(new ScanError('Your OpenRouter key contains an odd character (often from copy-paste). Re-paste it under Settings & Sync and tap Save.'));
   if (navigator.onLine === false) return Promise.reject(new ScanError('You are offline. Reconnect and try again.'));
   var prompt = buildPrompt(mode), ctrl = new AbortController(), timedOut = false;
   scan.ctrl = ctrl;
-  var timer = setTimeout(function () { timedOut = true; ctrl.abort(); }, 45000);
+  var timer = setTimeout(function () { timedOut = true; ctrl.abort(); }, cfg.url ? 120000 : 45000);
   function attempt(jsonMode) {
     return postVision(cfg, prompt, jsonMode, ctrl.signal).then(function (res) {
       return readJsonSafe(res).then(function (data) {
         var detail = data && data.error && (data.error.message || data.error.code);
         if (res.status === 400 && jsonMode) return attempt(false);   // some models refuse JSON mode; retry once without it
         if (!res.ok) throw new ScanError(httpMessage(res.status, detail));
-        if (!data) throw new ScanError('OpenRouter sent back something unreadable. Try again in a moment.');
+        if (!data) throw new ScanError((cfg.url ? 'Your AI server' : 'OpenRouter') + ' sent back something unreadable. Try again in a moment.');
         if (data.error) throw new ScanError(httpMessage(Number(data.error.code) || 500, detail));
         var msg = data && data.choices && data.choices[0] && data.choices[0].message, content = msg && msg.content;
         if (Array.isArray(content)) content = content.map(function (p) { return p && isStr(p.text) ? p.text : ''; }).join('');
@@ -2435,8 +2453,8 @@ function callVision(mode) {
   }
   return attempt(true).catch(function (e) {
     if (e instanceof ScanError) throw e;
-    if (e && e.name === 'AbortError') throw new ScanError(timedOut ? 'The AI took longer than 45 seconds. Try again.' : 'Scan cancelled.');
-    throw new ScanError('Could not reach OpenRouter. Check your connection (or an ad blocker) and try again.');
+    if (e && e.name === 'AbortError') throw new ScanError(timedOut ? (cfg.url ? 'Your AI server took longer than 2 minutes. Is the computer awake?' : 'The AI took longer than 45 seconds. Try again.') : 'Scan cancelled.');
+    throw new ScanError(cfg.url ? 'Could not reach your AI server. Check the computer is awake, Tailscale is on on both devices, and the address in Settings is right.' : 'Could not reach OpenRouter. Check your connection (or an ad blocker) and try again.');
   }).then(function (v) { clearTimeout(timer); scan.ctrl = null; return v; }, function (e) { clearTimeout(timer); scan.ctrl = null; throw e; });
 }
 function parseModelJson(text) {
@@ -3551,7 +3569,28 @@ function orHeaders(key) {
   return h;
 }
 function money(n) { if (n == null || n === '') return '-'; n = Number(n); if (!isFinite(n)) return '-'; return '$' + (n < 0.01 && n > 0 ? n.toFixed(4) : n.toFixed(2)); }
+function ownServerModels(url) {
+  var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 15000);
+  return fetch(url + '/v1/models', { signal: ctrl.signal }).then(function (r) {
+    return readJsonSafe(r).then(function (j) {
+      if (!r.ok) throw new Error('Your AI server answered ' + r.status + '.' + (r.status === 403 ? ' It may not allow this page yet (OLLAMA_ORIGINS).' : ''));
+      var list = (j && Array.isArray(j.data) ? j.data : []).filter(function (m) { return isObj(m) && isStr(m.id); }).slice(0, 200).map(function (m) { return { id: m.id.slice(0, 120), name: m.id.slice(0, 80), local: true }; });
+      if (!list.length) throw new Error('Your AI server has no models installed.');
+      return list;
+    });
+  }).catch(function (e) { throw e instanceof TypeError || (e && e.name === 'AbortError') ? new Error('Could not reach your AI server. Check the computer is awake, Tailscale is on on both devices, and the address is right.') : e; })
+    .then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); throw e; });
+}
 $('vCheck').addEventListener('click', function () {
+  var ownUrl = cleanAiUrl($('vUrl').value) || (!$('vUrl').value.trim() && visionCfg().url), btn0 = this;
+  if (ownUrl) {
+    btn0.disabled = true; setMsg($('vMsg'), '', 'Checking your AI server\u2026');
+    ownServerModels(ownUrl).then(function (list) {
+      var cur = $('vModel').value.trim(), has = list.some(function (m) { return m.id === cur; });
+      setMsg($('vMsg'), has ? 'ok' : 'err', 'Your AI server answered with ' + plural(list.length, 'model', 'models') + '. ' + (has ? 'The chosen model ' + cur + ' is there.' : 'The chosen model ' + cur + ' isn\u2019t one of them: tap Load vision models and pick one that can read images.'));
+    }, function (e) { setMsg($('vMsg'), 'err', e.message); }).then(function () { btn0.disabled = false; });
+    return;
+  }
   var key = $('vKey').value.replace(/[\s​-‍﻿⁠]/g, '') || visionCfg().key, btn = this;
   if (!key) { setMsg($('vMsg'), 'err', 'Paste your OpenRouter key first.'); return; }
   if (/[^\x21-\x7E]/.test(key)) { setMsg($('vMsg'), 'err', 'Your key contains an odd character. Re-paste it.'); return; }
@@ -3580,15 +3619,17 @@ function renderModelPick(list) {
   var box = clear($('vModelPick')), cur = $('vModel').value.trim() || visionCfg().model;
   var sel = el('select', { 'aria-label': 'Vision model', id: 'vModelSel' });
   list.forEach(function (m) {
-    var c = perImageCents(m);
-    sel.appendChild(el('option', { value: m.id, text: (m.name || m.id).slice(0, 60) + ' — ' + (c == null ? 'price varies' : c === 0 ? 'free' : '~' + (c < 0.1 ? c.toFixed(3) : c.toFixed(2)) + '¢/scan') }));
+    var c = m.local ? null : perImageCents(m);
+    sel.appendChild(el('option', { value: m.id, text: (m.name || m.id).slice(0, 60) + ' — ' + (m.local ? 'on your server, free' : c == null ? 'price varies' : c === 0 ? 'free' : '~' + (c < 0.1 ? c.toFixed(3) : c.toFixed(2)) + '¢/scan') }));
   });
   if (list.some(function (m) { return m.id === cur; })) sel.value = cur;
   sel.addEventListener('change', function () { $('vModel').value = this.value; setMsg($('vMsg'), '', 'Model set to ' + this.value + '. Tap Save to keep it.'); });
   box.appendChild(sel);
-  box.appendChild(el('p', { class: 'dim sm', text: list.length + ' image-capable models, cheapest first. Cost per scan is a rough estimate. Gemini Flash models read game text well.' }));
+  box.appendChild(el('p', { class: 'dim sm', text: list.length && list[0].local ? plural(list.length, 'model', 'models') + ' on your AI server. Pick one that can read images (names with vl, vision, gemma3 or llava usually can).' : list.length + ' image-capable models, cheapest first. Cost per scan is a rough estimate. Gemini Flash models read game text well.' }));
 }
 $('vModels').addEventListener('click', function () {
+  var ownUrl = cleanAiUrl($('vUrl').value) || (!$('vUrl').value.trim() && visionCfg().url);
+  if (ownUrl) { var b0 = this; b0.disabled = true; setMsg($('vModelPick'), '', 'Asking your AI server\u2026'); ownServerModels(ownUrl).then(renderModelPick, function (e) { setMsg($('vModelPick'), 'err', e.message); }).then(function () { b0.disabled = false; }); return; }
   var btn = this, cache = loadJson(MODELS_CACHE_KEY, null);
   if (cache && Array.isArray(cache.list) && cache.list.length && cache.list.every(function (m) { return isObj(m) && isStr(m.id); }) && typeof cache.at === 'number' && Date.now() - cache.at < 6 * 3600000 && Date.now() >= cache.at) { renderModelPick(cache.list); return; }
   btn.disabled = true; setMsg($('vModelPick'), '', 'Loading models…');
@@ -3772,10 +3813,10 @@ var IMPORT_PROMPT = 'You convert a Path of Exile 2 (1.0) build guide into JSON f
   'Stages must cover levels 1-100 without gaps. Keep every text short and in plain English.';
 function callImportAI(text, signal) {
   var cfg = visionCfg();
-  if (!cfg.key) return Promise.reject(new Error('This needs your OpenRouter key: add it under Settings → Camera Scan Settings first.'));
+  if (!aiReady(cfg)) return Promise.reject(new Error('This needs your OpenRouter key: add it under Settings → Camera Scan Settings first.'));
   var body = { model: cfg.model, stream: false, temperature: 0.1, max_tokens: 6000, response_format: { type: 'json_object' },
     messages: [{ role: 'system', content: IMPORT_PROMPT }, { role: 'user', content: 'Guide text:\n\n' + text }] };
-  return fetch(OPENROUTER_URL, { method: 'POST', signal: signal, headers: (function () { var h = orHeaders(cfg.key); h['Content-Type'] = 'application/json'; return h; })(), body: JSON.stringify(body) })
+  return fetch(aiEndpoint(cfg), { method: 'POST', signal: signal, headers: aiHeaders(cfg), body: JSON.stringify(body) })
     .then(function (res) { return readJsonSafe(res).then(function (data) {
       var detail = data && data.error && (data.error.message || data.error.code);
       if (!res.ok) throw new Error(httpMessage(res.status, detail));
@@ -3877,13 +3918,13 @@ function openImport() {
       return;
     }
     lastMode = 'ai';
-    if (!visionCfg().key) { setMsg(msg, 'err', 'That’s guide text, not a code. Turning text into steps needs an OpenRouter key (Settings → Camera Scan Settings). Easier: on the build’s page, copy the Path of Building code instead. It’s free.'); return; }
+    if (!aiReady(visionCfg())) { setMsg(msg, 'err', 'That’s guide text, not a code. Turning text into steps needs an OpenRouter key (Settings → Camera Scan Settings). Easier: on the build’s page, copy the Path of Building code instead. It’s free.'); return; }
     if (v.length < 200) { setMsg(msg, 'err', 'That’s very short for guide text. Copy the build’s Path of Building code instead, or more of the guide.'); return; }
     if (ctrl) ctrl.abort(); ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 90000);
+    var timer = setTimeout(function () { ctrl.abort(); }, visionCfg().url ? 180000 : 90000);
     go.disabled = true; setMsg(msg, '', 'Converting with AI… this can take up to a minute.');
     callImportAI(v.slice(0, 40000), ctrl.signal).then(function (o) { return cleanAIBuild(o); }).then(function (b) { showReview(b, 'ai'); }, function (e) {
-      setMsg(msg, 'err', e && e.name === 'AbortError' ? 'The AI took too long. Try again, or paste less text.' : e instanceof TypeError ? 'Couldn’t reach OpenRouter. Check your connection and try again.' : (e && e.message) || 'The conversion failed. Try again.');
+      setMsg(msg, 'err', e && e.name === 'AbortError' ? 'The AI took too long. Try again, or paste less text.' : e instanceof TypeError ? (visionCfg().url ? 'Couldn’t reach your AI server. Is the computer awake, with Tailscale on?' : 'Couldn’t reach OpenRouter. Check your connection and try again.') : (e && e.message) || 'The conversion failed. Try again.');
     }).then(function () { clearTimeout(timer); go.disabled = false; var dm = review.closest('[role=dialog]') || document.body; if (document.activeElement === document.body || !dm.contains(document.activeElement)) (review.firstChild ? review.querySelector('h3') : go).focus(); });
   };
   openDialog('Import a build', [
