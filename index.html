@@ -665,8 +665,23 @@ body.touring .toast{display:none}
 .gorbw{background:radial-gradient(circle at 35% 30%,#fff,#cfc6b6 45%,#6f6758 100%)}
 .gorbe{background:radial-gradient(circle at 50% 50%,#0b0806 55%,#2a2016 100%)}
 .skrow .cbwrap{display:inline-flex;min-width:48px;min-height:48px;align-items:center;justify-content:center;cursor:pointer}
+
+.mysock{display:inline-flex;align-items:center;gap:2px}
+.sksock.bad,.mysock.bad .sksock{border-color:var(--blood2);border-style:dashed}
+.sockx{min-width:44px;min-height:44px;padding:0;border-radius:50%;background:none;border:1px solid transparent;color:#d8c9ad;font-size:1.25rem;line-height:1}
+.sockx:hover{border-color:#8a6a3d}
+.myadd{gap:8px;margin-top:8px;flex-wrap:wrap}.myadd input{flex:1 1 200px;min-width:0}
+.mynew{margin-top:12px;max-width:860px}
+.mysugg{gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.myedit{margin-left:auto}
+.myrowctl{gap:8px;margin-top:8px;flex-wrap:wrap}.myrowctl select{min-height:44px}
+.mycmp{margin-top:12px}.mycmp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.mycmp li{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+.cmpmark{flex:none;width:1.2em;text-align:center;font-weight:700}
+.cmpok .cmpmark{color:#7dbb62}.cmpmiss .cmpmark,.cmppart .cmpmark{color:#ff9a8f}.cmpextra .cmpmark{color:var(--dim)}
 .capbox{margin-top:14px;padding:12px;border-radius:12px;border:1px solid #5a4226;background:#130e0a}
 .capbox h3{margin:0 0 4px;font-family:var(--serif)}
+.capbox summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-family:var(--serif);font-size:1.0625rem;font-weight:700}
 .caprow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
 .capcell{padding:8px;border-radius:10px;border:1px solid var(--line);background:#1a130e}
 .capcell.over{border-color:var(--blood2)}
@@ -1273,7 +1288,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.2.0';
+var APP_VERSION = '4.3.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1660,7 +1675,7 @@ function validateGuide(g) {
 var state = freshState();
 var storageOk = true, guideRejectedNotice = false, damagedNotice = false;
 function freshState() {
-  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: Object.create(null), checkedSkills: Object.create(null), checkedPassives: Object.create(null), actNotes: Object.create(null), cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE), timer: freshTimer(), runs: [], pb: null, gold: Object.create(null), res: Object.create(null), attrs: Object.create(null) };
+  return { level: 1, activeActId: DEFAULT_GUIDE.acts[0].id, checkedSteps: Object.create(null), checkedSkills: Object.create(null), checkedPassives: Object.create(null), actNotes: Object.create(null), cloudLinks: { build: '', filter: '' }, guide: clone(DEFAULT_GUIDE), timer: freshTimer(), runs: [], pb: null, gold: Object.create(null), res: Object.create(null), attrs: Object.create(null), mygems: [] };
 }
 function freshTimer() { return { running: false, startedAt: 0, accum: 0, splits: Object.create(null), finished: false, runAt: 0 }; }
 function numOk(x, max) { return typeof x === 'number' && isFinite(x) && x >= 0 && x <= (max || 1e12); }
@@ -1698,6 +1713,13 @@ function normalize(raw) {
   });
   if (isObj(raw.pb) && numOk(raw.pb.total)) s.pb = { total: raw.pb.total, splits: normSplits(raw.pb.splits, actIds), at: numOk(raw.pb.at, 1e15) ? raw.pb.at : 0 };
   s.gold = normSplits(raw.gold, actIds);
+  if (Array.isArray(raw.mygems)) {
+    var seenG = Object.create(null);
+    s.mygems = raw.mygems.filter(function (m) { if (!isObj(m) || !isStr(m.n) || !m.n.trim()) return false; var k = m.n.trim().toLowerCase(); if (seenG[k]) return false; seenG[k] = true; return true; }).slice(0, 12).map(function (m) {
+      var seenS = Object.create(null);
+      return { n: m.n.trim().slice(0, 60), set: m.set === 'I' || m.set === 'II' ? m.set : '', s: (Array.isArray(m.s) ? m.s : []).filter(function (x) { if (!isStr(x) || !x.trim()) return false; var k = x.trim().toLowerCase(); if (seenS[k]) return false; seenS[k] = true; return true; }).slice(0, 5).map(function (x) { return x.trim().slice(0, 60); }) };
+    });
+  }
   if (isObj(raw.attrs)) ['str', 'dex', 'int'].forEach(function (k) { var v = raw.attrs[k]; if (typeof v === 'number' && Math.round(v) === v && v >= 0 && v <= 999) s.attrs[k] = v; });
   if (isObj(raw.res)) RES_KEYS.forEach(function (k) { var v = raw.res[k]; if (typeof v === 'number' && isFinite(v) && Math.round(v) === v && v >= -200 && v <= 100) s.res[k] = v; });
   return s;
@@ -1805,7 +1827,7 @@ $('toastUndo').addEventListener('click', function () { var f = toastUndo; undoFo
 
 /* ---------- undo history (progress only: notes and links are not undone) ---------- */
 var undoStack = [], undoSeq = 0;
-var UNDO_FIELDS = ['level', 'activeActId', 'checkedSteps', 'checkedSkills', 'checkedPassives', 'timer', 'runs', 'pb', 'gold', 'attrs'];
+var UNDO_FIELDS = ['level', 'activeActId', 'checkedSteps', 'checkedSkills', 'checkedPassives', 'timer', 'runs', 'pb', 'gold'];
 function pushUndo(label, mergeKey) {
   var top = undoStack[undoStack.length - 1];
   if (mergeKey && top && top.mergeKey === mergeKey && Date.now() - top.at < 4000) { top.at = Date.now(); return top.token; }
@@ -2098,7 +2120,7 @@ function updateSkillBadge() {
   bd.textContent = n ? String(n) : ''; bd.classList.toggle('hidden', !n); vh.textContent = n ? ' (' + n + ' ready to socket)' : '';
 }
 /* ---------- Gem database (from Path of Building's PoE 2 data, loaded on first use) ---------- */
-var GEMS_URL = 'data/gems-1.0.json?v=4.2.0';
+var GEMS_URL = 'data/gems-1.0.json?v=4.3.0';
 var gemDb = null, gemLoading = null, gemFailed = false;
 /* Old or misspelt names used in guides, pointing at the current gem. */
 var GEM_ALIASES = { 'open wounds': 'open wound', 'pin i': 'pin' };
@@ -2112,12 +2134,15 @@ function loadGems() {
   if (gemDb) return Promise.resolve(gemDb);
   if (gemLoading) return gemLoading;
   gemLoading = fetch(GEMS_URL).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }).then(function (d) {
-    var list = [], byKey = Object.create(null);
+    var list = [], byKey = Object.create(null), TY = Array.isArray(d && d.types) ? d.types.map(function (t) { return isStr(t) ? t.slice(0, 40) : ''; }) : [];
+    function tys(a) { return Array.isArray(a) ? a.filter(function (i) { return (i | 0) === i && i >= 0 && i < TY.length; }).slice(0, 40).map(function (i) { return TY[i]; }) : []; }
     (Array.isArray(d && d.gems) ? d.gems : []).forEach(function (v) {
       if (!Array.isArray(v) || !isStr(v[0]) || !v[0]) return;
       var c = v[2] | 0;
       var gm = { name: v[0].slice(0, 80), support: v[1] === 'u', color: c >= 1 && c <= 4 ? c : 4, tags: isStr(v[3]) ? v[3].slice(0, 200) : '', tier: (v[4] | 0) > 0 && (v[4] | 0) < 30 ? v[4] | 0 : 0,
         desc: isStr(v[5]) ? v[5].slice(0, 900) : '', weapons: isStr(v[6]) ? v[6].slice(0, 200) : '', source: (v[7] | 0) >= 0 && (v[7] | 0) <= 3 ? v[7] | 0 : 3, type: isStr(v[8]) ? v[8].slice(0, 30) : '' };
+      gm.adds = gm.support ? tys(v[11]) : []; gm.minion = !!((v[12] | 0) & 1); gm.nosup = !!((v[12] | 0) & 2);
+      gm.req = gm.support ? tys(v[9]) : []; gm.types = gm.support ? [] : tys(v[9]); gm.excl = gm.support ? tys(v[10]) : [];
       gm.key = gemKey(gm.name); gm.search = (gm.name + ' ' + gm.tags + ' ' + gm.type).toLowerCase(); gm.dsearch = gm.desc.toLowerCase();
       if (byKey[gm.key]) return;
       byKey[gm.key] = gm; list.push(gm);
@@ -2126,11 +2151,48 @@ function loadGems() {
     Object.keys(GEM_ALIASES).forEach(function (a) { var real = byKey[GEM_ALIASES[a]]; if (real && !byKey[a]) { byKey[a] = real; if (real.support) sups.push({ key: a, gm: real }); } });
     sups.sort(function (a, b) { return b.key.length - a.key.length; });
     gemDb = { list: list, byKey: byKey, sups: sups };
+    if (state && Array.isArray(state.mygems) && state.mygems.length) { var ch = false; state.mygems.forEach(function (m) { var c = canonName(m.n); if (c !== m.n) { m.n = c; ch = true; } m.s = m.s.map(function (x) { var c2 = canonName(x); if (c2 !== x) ch = true; return c2; }); }); if (ch) save(); }
     try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(GEMS_URL); }).catch(function () {}); } catch (e) {}
     return gemDb;
   });
   gemLoading.then(function () { gemFailed = false; }, function () { gemLoading = null; gemFailed = true; });
   return gemLoading;
+}
+/* Can this support go on this skill? Uses the game's skill-type rules (written in reverse Polish: AND, OR, NOT). null = can't tell. */
+function typeExpr(tokens, has) {
+  var st = [];
+  tokens.forEach(function (t) {
+    if (t === 'AND') { var b = st.pop(), a = st.pop(); st.push(!!(a && b)); }
+    else if (t === 'OR') { var d = st.pop(), c = st.pop(); st.push(!!(c || d)); }
+    else if (t === 'NOT') st.push(!st.pop());
+    else st.push(!!has[t]);
+  });
+  return st.some(Boolean);
+}
+function typeWords(t) { return String(t).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase(); }
+/* Mirrors Path of Building: other supports on the same skill can add skill types (Arcane Surge adds Duration), so keep adding until nothing changes, then check. */
+function canSupportTypes(sup, has) {
+  if (sup.excl.length && typeExpr(sup.excl, has)) return false;
+  return !sup.req.length || typeExpr(sup.req, has);
+}
+function supportFits(sup, skill, others) {
+  if (!sup || !skill || !sup.support || skill.support || !skill.types.length || skill.minion) return null;
+  if (skill.nosup) return { ok: false, why: skill.name + ' can\u2019t take support gems.' };
+  var has = Object.create(null), all = [sup].concat((others || []).filter(function (o) { return o && o.support && o !== sup; })), changed = true, guard = 0;
+  skill.types.forEach(function (t) { has[t] = true; });
+  while (changed && guard++ < 10) {
+    changed = false;
+    all.forEach(function (o) { if (canSupportTypes(o, has)) o.adds.forEach(function (t) { if (!has[t]) { has[t] = true; changed = true; } }); });
+  }
+  if (sup.excl.length && typeExpr(sup.excl, has)) {
+    var bad = sup.excl.filter(function (t) { return has[t]; }).map(typeWords);
+    return { ok: false, why: sup.name + ' won\u2019t work on ' + skill.name + ': it doesn\u2019t support ' + (bad.length ? bad.join(' or ') : 'this kind of') + ' skills. The game may let you socket it, but it does nothing.' };
+  }
+  if (sup.req.length && !typeExpr(sup.req, has)) {
+    var need = sup.req.filter(function (t) { return t !== 'AND' && t !== 'OR' && t !== 'NOT'; }).map(typeWords);
+    return { ok: false, why: sup.name + ' won\u2019t work on ' + skill.name + ': it only supports ' + need.join(sup.req.indexOf('AND') >= 0 ? ' and ' : ' or ') + ' skills. The game may let you socket it, but it does nothing.' };
+  }
+  return { ok: true };
 }
 function gemFind(name) { return gemDb ? gemDb.byKey[gemKey(name)] || null : null; }
 /* Support gems named in a guide's free-text "supports" line, in the order they appear. Skips ones written as "Not X". */
@@ -2206,8 +2268,10 @@ function skillGemRows(g) {
     if (set) tile.appendChild(el('span', { class: 'skset', text: set }));
     var split = supportsSplit(s.supports), sups = split.now, supText = String(s.supports || '').trim();
     var sockets = el('div', { class: 'sksocks' });
+    var gwarn = [];
     sups.forEach(function (sg) {
-      sockets.appendChild(el('button', { class: 'sksock', type: 'button', 'data-cid': 'ks:' + s.id + ':' + sg.key, 'aria-label': sg.name + ', ' + (GEM_COLOR_NAME[sg.color] || '') + ' support. Show details', onclick: function () { openGemInfo(sg, gemUsage(sg)); } }, gemOrb(sg.color), el('span', { text: sg.name })));
+      var fit = supportFits(sg, gm, sups); if (fit && !fit.ok) gwarn.push(fit.why);
+      sockets.appendChild(el('button', { class: 'sksock' + (fit && !fit.ok ? ' bad' : ''), type: 'button', 'data-cid': 'ks:' + s.id + ':' + sg.key, 'aria-label': sg.name + ', ' + (GEM_COLOR_NAME[sg.color] || '') + ' support. Show details', onclick: function () { openGemInfo(sg, gemUsage(sg)); } }, gemOrb(sg.color), el('span', { text: sg.name })));
     });
     split.later.forEach(function (sg) {
       sockets.appendChild(el('button', { class: 'sksock later', type: 'button', 'data-cid': 'ks:' + s.id + ':' + sg.key, 'aria-label': 'Later: ' + sg.name + ', ' + (GEM_COLOR_NAME[sg.color] || '') + ' support. Show details', onclick: function () { openGemInfo(sg, gemUsage(sg)); } }, gemOrb(sg.color), el('span', { text: 'Later: ' + sg.name })));
@@ -2228,6 +2292,7 @@ function skillGemRows(g) {
         el('div', { class: 'skhead' }, el('span', { class: 'sklvl', text: 'Lv ' + s.level }), nameBtn, set ? el('span', { class: 'vh', text: ', weapon set ' + set }) : null),
         el('div', { class: 'skwhen', text: [s.when && !/^lv\s*\d+$/i.test(s.when.trim()) ? s.when : '', got ? 'acquired' : avail ? 'available now' : 'from level ' + s.level].filter(Boolean).join(' • ') }),
         sockets,
+        gwarn.length ? el('div', { class: 'sm warnline', role: 'note' }, gwarn.map(function (w) { return el('span', { style: 'display:block', text: '⚠ ' + w + ' Check the guide.' }); })) : null,
         extraNote ? el('div', { class: 'gnote', text: 'Supports: ' + pretty(extraNote) }) : null,
         s.note ? el('div', { class: 'gnote', text: pretty(s.note) }) : null),
       el('label', { class: 'cbwrap', title: 'Socketed' }, cb, el('span', { class: 'vh', text: 'Acquired ' + s.name }))));
@@ -2235,15 +2300,18 @@ function skillGemRows(g) {
   return wrap;
 }
 /* Support Gem Capacity: each support needs +5 of its attribute (from the in-game "Support Requirements"). */
+var capOpen = false;
 function supportCapacity(g) {
-  var used = { 1: [], 2: [], 3: [] };
-  g.skills.forEach(function (s) {
+  var used = { 1: [], 2: [], 3: [] }, fromMine = myGems().length > 0;
+  if (fromMine) myGems().forEach(function (m) { m.s.forEach(function (n) { var sg = gemFind(n); if (sg && used[sg.color]) used[sg.color].push(sg.name); }); });
+  else g.skills.forEach(function (s) {
     if (s.level > state.level) return;
     supportsSplit(s.supports).now.forEach(function (sg) { if (used[sg.color]) used[sg.color].push(sg.name); });
   });
-  var a = state.attrs || {}, box = el('div', { class: 'capbox' });
-  box.appendChild(el('h3', { text: 'Support Gem Capacity' }));
-  box.appendChild(el('p', { class: 'dim sm', text: 'Each support uses 5 points of its colour’s attribute, so your capacity is that attribute divided by 5, as the game shows it. This counts the supports for the gems you have at level ' + state.level + '. Type your attributes from the game’s character screen to check you can socket them all. Using the same support on two skills is fine; each copy counts.' }));
+  var a = state.attrs || {}, hasAttrs = ['str', 'dex', 'int'].some(function (k) { return typeof a[k] === 'number'; });
+  var box = el('details', { class: 'capbox', open: hasAttrs || capOpen }, el('summary', { 'data-cid': 'cap:sum', text: 'Support Gem Capacity' + (hasAttrs ? '' : ': type your Str, Dex and Int to check') }));
+  box.addEventListener('toggle', function () { capOpen = box.open; });
+  box.appendChild(el('p', { class: 'dim sm', text: 'Each support uses 5 points of its colour’s attribute, so your capacity is that attribute divided by 5, as the game shows it. This counts ' + (fromMine ? 'the supports in My Gems above' : 'the guide’s supports for the gems you have at level ' + state.level + ' (add your real gems above to count those instead)') + '. Type your attributes from the game’s character screen to check you can socket them all. Using the same support on two skills is fine; each copy counts.' }));
   var row = el('div', { class: 'caprow' });
   [[1, 'str'], [2, 'dex'], [3, 'int']].forEach(function (p) {
     var c = p[0], k = p[1], n = used[c].length, have = a[k], cap = typeof have === 'number' ? Math.floor(have / 5) : null;
@@ -2305,6 +2373,165 @@ function gemBrowser() {
   card.appendChild(el('p', { class: 'dim sm', text: 'Gem data from Path of Building Community (MIT License), taken from Grinding Gear Games’ game files. Descriptions are the game’s own text.' }));
   return card;
 }
+/* ---------- My Gems: what is really socketed in the game ---------- */
+var MYGEMS_MAX = 12, MYSUPS_MAX = 5, myEdit = -1;
+function myGems() { return Array.isArray(state.mygems) ? state.mygems : (state.mygems = []); }
+function canonName(name) { var gm = gemFind(name); return gm ? gm.name : String(name || '').trim(); }
+function sameGem(a, b) { var ga = gemFind(a), gb = gemFind(b); return ga && gb ? ga === gb : gemKey(a) === gemKey(b); }
+function focusCid(list) {
+  for (var i = 0; i < list.length; i++) { var f = list[i] && document.querySelector('[data-cid="' + list[i] + '"]'); if (f) { f.focus({ preventScroll: true }); return; } }
+}
+function setMyGems(list, msg, after, undoTo) {
+  var before = clone(myGems());
+  state.mygems = list; save(); renderSkillsKeep(); if (after) focusCid(after);
+  if (msg) showToast(msg, function () { state.mygems = before; save(); renderSkillsKeep(); if (undoTo) focusCid(undoTo); }, 'Undo');
+}
+/* Find a gem from what was typed: exact name first, then a single name that starts with or contains it. */
+function gemResolve(text, wantSupport) {
+  var v = String(text || '').trim(), exact = gemFind(v);
+  if (exact) return { gm: exact };
+  if (!gemDb || v.length < 3) return { gm: null, list: [] };
+  var k = gemKey(v), pool = gemDb.list.filter(function (x) { return x.support === wantSupport; });
+  var starts = pool.filter(function (x) { return x.key.indexOf(k) === 0; }), has = starts.length ? starts : pool.filter(function (x) { return x.key.indexOf(k) >= 0; });
+  if (has.length === 1) return { gm: has[0] };
+  return { gm: null, list: has.slice(0, 6) };
+}
+var mySuggest = null;
+function suggestRow(target, list, pick) {
+  if (!mySuggest || mySuggest.target !== target || !mySuggest.list.length) return null;
+  return el('div', { class: 'row mysugg', role: 'group', 'aria-label': 'Did you mean' }, el('span', { class: 'dim sm', text: 'Did you mean:' }), mySuggest.list.map(function (gm, k) {
+    return el('button', { class: 'small', type: 'button', 'data-cid': target + ':sg:' + k, text: gm.name, onclick: function () { mySuggest = null; pick(gm.name); } });
+  }));
+}
+function myGemsFromGuide(g) {
+  return g.skills.filter(function (s) { return s.level <= state.level; }).slice(0, MYGEMS_MAX).map(function (s) {
+    return { n: canonName(s.name).slice(0, 60), set: weaponSetOf(s), s: supportsSplit(s.supports).now.slice(0, MYSUPS_MAX).map(function (x) { return x.name; }) };
+  });
+}
+/* How the real setup compares with what the guide wants at this level. */
+function myGemsCompare(g) {
+  var mine = myGems(), out = [], avail = g.skills.filter(function (s) { return s.level <= state.level; });
+  avail.forEach(function (s) {
+    var m = mine.filter(function (x) { return sameGem(x.n, s.name); })[0], want = supportsSplit(s.supports).now;
+    if (!m) { out.push({ k: 'miss', t: s.name + ': not socketed yet. The guide has it from level ' + s.level + '.' }); return; }
+    var missing = want.filter(function (w) { return !m.s.some(function (x) { return sameGem(x, w.name); }); });
+    if (missing.length) out.push({ k: 'part', t: s.name + ': the guide also links ' + missing.map(function (x) { return x.name; }).join(', ') + '.' });
+    else out.push({ k: 'ok', t: s.name + ': matches the guide.' });
+  });
+  mine.forEach(function (m) {
+    if (!g.skills.some(function (s) { return sameGem(m.n, s.name); })) out.push({ k: 'extra', t: m.n + ': not in this guide. Fine if you like it, but the guide doesn’t level it.' });
+  });
+  return out;
+}
+function myGemsCard(g) {
+  var mine = myGems(), card = el('div', { class: 'card', id: 'myGems' }, el('h2', { 'data-ic': 'gem', text: 'My Gems' }));
+  card.appendChild(el('p', { class: 'dim sm', text: 'What’s socketed in your game right now, laid out like the in-game Skills screen. Fill it in from the game, or start from the guide and change what’s different.' }));
+  if (!gemDb) { card.appendChild(el('p', { class: 'dim', text: gemLoading ? 'Loading the gem list…' : 'The gem list couldn’t load, so My Gems can’t check names right now.' })); }
+  if (gemDb && !$('dlSkillGems')) {
+    var dlS = el('datalist', { id: 'dlSkillGems' }), dlU = el('datalist', { id: 'dlSupportGems' });
+    gemDb.list.forEach(function (gm) { (gm.support ? dlU : dlS).appendChild(el('option', { value: gm.name })); });
+    document.body.appendChild(dlS); document.body.appendChild(dlU);
+  }
+  if (!mine.length) {
+    card.appendChild(el('div', { class: 'row' },
+      el('button', { class: 'small gold', type: 'button', 'data-cid': 'my:fromguide', text: 'Start from the guide', onclick: function () {
+        var list = myGemsFromGuide(g);
+        if (!list.length) { showToast('The guide has no gems at level ' + state.level + ' yet.'); return; }
+        setMyGems(list, 'Added the guide\u2019s ' + plural(list.length, 'gem', 'gems') + ' for level ' + state.level + '.', ['my:edit:0'], ['my:fromguide']);
+      } }),
+      el('span', { class: 'dim sm', text: 'Copies the gems and supports the guide uses at level ' + state.level + '.' })));
+  }
+  var rows = el('div', { class: 'skrows', role: 'list', 'aria-label': 'My socketed gems' });
+  mine.forEach(function (m, i) {
+    var gm = gemFind(m.n), color = gm ? gm.color : 4, tile = el('span', { class: 'sktile', 'aria-hidden': 'true', style: '--gc:' + GEM_COLOR_VAR[color] });
+    tile.innerHTML = gemSvg(GEM_COLOR_KIND[color]);
+    if (m.set) tile.appendChild(el('span', { class: 'skset', text: m.set }));
+    var socks = el('div', { class: 'sksocks' }), warns = [];
+    m.s.forEach(function (sn, j) {
+      var sg = gemFind(sn), fit = supportFits(sg, gm, m.s.map(gemFind));
+      if (fit && !fit.ok) warns.push(fit.why);
+      if (sg && !sg.support) warns.push(sn + ' is a skill gem, not a support. Remove it here.');
+      socks.appendChild(el('span', { class: 'mysock' + (fit && !fit.ok ? ' bad' : '') },
+        el('button', { class: 'sksock', type: 'button', 'data-cid': 'my:s:' + i + ':' + j, 'aria-label': sn + (sg ? ', ' + GEM_COLOR_NAME[sg.color] + ' support' : ', not in the gem list') + (fit && !fit.ok ? ', won’t work here' : '') + '. Show details', onclick: function () { if (sg) openGemInfo(sg, gemUsage(sg)); else openDialog(sn, [el('p', { text: 'This name isn’t in the gem list. Check the spelling against the game.' })]); } }, sg ? gemOrb(sg.color) : el('span', { class: 'gorb gorbe', 'aria-hidden': 'true' }), el('span', { text: sn })),
+        myEdit !== i ? null : el('button', { class: 'sockx', type: 'button', 'data-cid': 'my:x:' + i + ':' + j, 'aria-label': 'Remove ' + sn + ' from ' + m.n, onclick: function () {
+          var list = clone(mine); list[i].s.splice(j, 1); setMyGems(list, 'Removed ' + sn + ' from ' + m.n + '.', ['my:add:' + i, 'my:edit:' + i], ['my:x:' + i + ':' + j, 'my:edit:' + i]);
+        } }, el('span', { 'aria-hidden': 'true', text: '\u00d7' }))));
+    });
+    if (m.s.length < 2) socks.appendChild(el('span', { class: 'sksock empty' }, el('span', { class: 'gorb gorbe', 'aria-hidden': 'true' }), el('span', { text: m.s.length ? '1 empty socket' : '2 empty sockets' })));
+    var addBox = null;
+    if (myEdit !== i) addBox = null;
+    else if (m.s.length < MYSUPS_MAX) {
+      var supIn = el('input', { type: 'text', list: 'dlSupportGems', 'data-cid': 'my:add:' + i, placeholder: 'Add a support', 'aria-label': 'Add a support gem to ' + m.n, autocapitalize: 'off', spellcheck: 'false', maxlength: '60' });
+      var addSup = function () {
+        var v = supIn.value.trim(); if (!v) { supIn.focus(); return; }
+        var rs = gemResolve(v, true), sg = rs.gm;
+        if (gemDb && sg && !sg.support) { showToast(v + ' is a skill gem, not a support.'); supIn.focus(); return; }
+        if (gemDb && !sg) {
+          mySuggest = rs.list.length ? { target: 'my:add:' + i, list: rs.list } : null;
+          showToast(rs.list.length ? 'More than one support matches. Pick one below.' : 'No support called \u201c' + v.slice(0, 40) + '\u201d. Check the spelling.');
+          if (rs.list.length) { renderSkillsKeep(); focusCid(['my:add:' + i + ':sg:0']); } else supIn.focus();
+          return;
+        }
+        var name = sg ? sg.name : v.slice(0, 60);
+        var list = clone(mine);
+        if (list[i].s.some(function (x) { return sameGem(x, name); })) { showToast(name + ' is already on ' + m.n + '.'); return; }
+        list[i].s.push(name); state.mygems = list; mySuggest = null; save(); renderSkillsKeep();
+        if (list[i].s.length >= MYSUPS_MAX) focusCid(['my:edit:' + i]);
+        var fitNow = supportFits(sg, gemFind(m.n), list[i].s.map(gemFind)); if (fitNow && !fitNow.ok) showToast('Added ' + name + '. ' + fitNow.why); else showToast('Added ' + name + ' to ' + m.n + ' (' + list[i].s.length + ' of 5 supports).');
+        var again = document.querySelector('[data-cid="my:add:' + i + '"]'); if (again) again.focus({ preventScroll: true });
+      };
+      supIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addSup(); } });
+      addBox = el('div', null, el('div', { class: 'row myadd' }, supIn, el('button', { class: 'small', type: 'button', 'data-cid': 'my:addbtn:' + i, text: 'Add support', onclick: addSup })), suggestRow('my:add:' + i, null, function (nm) { supIn.value = nm; addSup(); }));
+    } else addBox = el('p', { class: 'dim sm', text: 'All 5 support sockets are full.' });
+    var setSel = el('select', { 'data-cid': 'my:set:' + i, 'aria-label': 'Weapon set for ' + m.n, onchange: function () { var list = clone(mine); list[i].set = setSel.value; state.mygems = list; save(); renderSkillsKeep(); } },
+      el('option', { value: '', text: 'Both sets' }), el('option', { value: 'I', text: 'Set I' }), el('option', { value: 'II', text: 'Set II' }));
+    setSel.value = m.set || '';
+    rows.appendChild(el('div', { class: 'skrow now', role: 'listitem' }, tile,
+      el('div', { class: 'skmain' },
+        el('div', { class: 'skhead' },
+          el('button', { class: 'skname', type: 'button', 'data-cid': 'my:n:' + i, text: m.n, 'aria-label': m.n + '. Show gem details', onclick: function () { if (gm) openGemInfo(gm, gemUsage(gm)); else openDialog(m.n, [el('p', { text: 'This name isn’t in the gem list. Check the spelling against the game.' })]); } }),
+          !gm && gemDb ? el('span', { class: 'warnline sm', text: 'Not in the gem list' }) : gm && gm.support ? el('span', { class: 'warnline sm', text: 'This is a support gem, not a skill' }) : null,
+          el('button', { class: 'small myedit', type: 'button', 'data-cid': 'my:edit:' + i, 'aria-expanded': String(myEdit === i), 'aria-label': (myEdit === i ? 'Done editing ' : 'Edit ') + m.n, text: myEdit === i ? 'Done' : 'Edit', onclick: function () { myEdit = myEdit === i ? -1 : i; renderSkillsKeep(); var f = document.querySelector('[data-cid="my:add:' + i + '"]'); if (myEdit === i && f) f.focus({ preventScroll: true }); } })),
+        socks,
+        warns.length ? el('div', { class: 'sm warnline', role: 'note' }, warns.map(function (w) { return el('span', { style: 'display:block', text: '⚠ ' + w }); })) : null,
+        addBox,
+        myEdit !== i ? null : el('div', { class: 'row myrowctl' }, setSel,
+          el('button', { class: 'small', type: 'button', 'data-cid': 'my:rm:' + i, text: 'Remove gem', 'aria-label': 'Remove ' + m.n, onclick: function () { var list = clone(mine); list.splice(i, 1); myEdit = -1; setMyGems(list, 'Removed ' + m.n + '.', ['my:edit:' + i, 'my:edit:' + (i - 1), 'my:addgem', 'my:fromguide'], ['my:edit:' + i]); } })))));
+  });
+  if (mine.length) card.appendChild(rows);
+  if (mine.length < MYGEMS_MAX) {
+    var skIn = el('input', { type: 'text', list: 'dlSkillGems', id: 'myAddGem', 'data-cid': 'my:addgem', placeholder: 'Add a skill gem', 'aria-label': 'Add a skill gem you have socketed', autocapitalize: 'off', spellcheck: 'false', maxlength: '60' });
+    var addGem = function () {
+      var v = skIn.value.trim(); if (!v) { skIn.focus(); return; }
+      var rs = gemResolve(v, false), gm = rs.gm;
+      if (gemDb && gm && gm.support) { showToast(v + ' is a support. Add it to a skill instead.'); skIn.focus(); return; }
+      if (gemDb && !gm) {
+        mySuggest = rs.list.length ? { target: 'my:addgem', list: rs.list } : null;
+        showToast(rs.list.length ? 'More than one gem matches. Pick one below.' : 'No skill gem called \u201c' + v.slice(0, 40) + '\u201d. Check the spelling.');
+        if (rs.list.length) { renderSkillsKeep(); focusCid(['my:addgem:sg:0']); } else skIn.focus();
+        return;
+      }
+      var name = gm ? gm.name : v.slice(0, 60);
+      if (mine.some(function (x) { return sameGem(x.n, name); })) { showToast(name + ' is already in My Gems.'); return; }
+      var list = clone(mine); list.push({ n: name, set: '', s: [] }); state.mygems = list; mySuggest = null; myEdit = list.length - 1; save(); renderSkillsKeep(); showToast('Added ' + name + '. Now add its supports.'); if (list.length >= MYGEMS_MAX) focusCid(['my:add:' + (list.length - 1), 'my:clear']);
+      var again = $('myAddGem'); if (again) again.focus({ preventScroll: true });
+    };
+    skIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addGem(); } });
+    card.appendChild(el('div', { class: 'row myadd mynew' }, skIn, el('button', { class: 'small', type: 'button', 'data-cid': 'my:addgembtn', text: 'Add gem', onclick: addGem })));
+    var sgRow = suggestRow('my:addgem', null, function (nm) { skIn.value = nm; addGem(); }); if (sgRow) card.appendChild(sgRow);
+    card.appendChild(el('p', { class: 'dim sm', text: 'Type part of a name, like \u201csand\u201d for Sand Scour.' }));
+  } else card.appendChild(el('p', { class: 'dim sm', text: 'That’s ' + MYGEMS_MAX + ' gems, the most the app keeps (you can equip 9 skill gems, 12 as a Gemling Legionnaire).' }));
+  if (mine.length) {
+    var cmp = myGemsCompare(g), ok = cmp.filter(function (c) { return c.k === 'ok'; }).length, need = cmp.filter(function (c) { return c.k === 'miss' || c.k === 'part'; }).length;
+    var det = el('details', { class: 'mycmp' },
+      el('summary', { 'data-cid': 'my:cmp', text: 'Compared with the guide at level ' + state.level + ': ' + (need ? plural(need, 'thing', 'things') + ' to change' : 'all matching') + (ok ? ', ' + ok + ' matching' : '') }),
+      el('ul', { class: 'plain sm' }, cmp.map(function (c) { return el('li', { class: 'cmp' + c.k }, el('span', { class: 'cmpmark', 'aria-hidden': 'true', text: c.k === 'ok' ? '✓' : c.k === 'extra' ? '•' : '!' }), el('span', { class: 'vh', text: c.k === 'ok' ? 'OK: ' : c.k === 'extra' ? 'Note: ' : 'To do: ' }), c.t); })));
+    card.appendChild(det);
+    card.appendChild(el('div', { class: 'row' }, el('button', { class: 'small', type: 'button', 'data-cid': 'my:clear', text: 'Clear My Gems', onclick: function () { myEdit = -1; setMyGems([], 'Cleared My Gems.', ['my:fromguide', 'my:addgem'], ['my:edit:0']); } })));
+  }
+  if (gemDb) card.appendChild(supportCapacity(g));
+  return card;
+}
 function renderSkillsKeep() {
   var ae = document.activeElement, key = ae && ae.dataset && ae.dataset.cid;
   renderSkills();
@@ -2321,6 +2548,8 @@ function renderSkills() {
   if (!g.weaponSets.length) sets.appendChild(el('p', { class: 'dim', text: 'This build didn\u2019t include weapon sets.' }));
   if (!g.rotations.length && !g.controllerTip) rot.appendChild(el('p', { class: 'dim', text: 'This build didn\u2019t include rotations.' }));
   if (g.controllerTip) rot.appendChild(el('div', { class: 'callout tip', text: g.controllerTip }));
+  if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
+  sec.appendChild(myGemsCard(g));
   sec.appendChild(el('div', { class: 'grid2' }, sets, rot));
   if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
   var gems = skillGemRows(g);
@@ -2328,7 +2557,6 @@ function renderSkills() {
     el('h2', { 'data-ic': 'gem', text: 'Skill & Support Equip Order' }),
     el('p', { class: 'dim sm', text: 'Glowing gems are available at your level (' + state.level + '). Tap a gem or a support for what it does. Tick a gem once you have it socketed.' }),
     gems,
-    gemDb ? supportCapacity(g) : null,
     g.skipGems.length ? el('div', { class: 'callout warn' }, el('b', { text: 'Skip these gems: ' }), g.skipGems.join(', ')) : null));
   sec.appendChild(gemBrowser());
 }
@@ -2474,6 +2702,7 @@ function progressPayload() {
   if (state.pb) p.b = state.pb;
   if (Object.keys(state.res).length) p.x = state.res;
   if (Object.keys(state.attrs || {}).length) p.y = state.attrs;
+  if ((state.mygems || []).length) p.m = state.mygems;
   if (Object.keys(state.gold).length) p.o = state.gold;
   return p;
 }
@@ -2481,7 +2710,7 @@ function payloadToState(p) {
   if (!isObj(p) || (p.v !== 1 && p.v !== 2)) throw new Error('That code is from a different version of this app.');
   if (p.gb != null && !(isStr(p.gb) && builtinById(p.gb))) throw new Error('That code uses a build this version of the app does not know. Update the app and try again.');
   if (p.g && validateGuide(p.g).length) throw new Error('The guide inside that code is not valid.');
-  return normalize({ level: p.l, activeActId: p.a, checkedSteps: listToMap(p.s), checkedSkills: listToMap(p.k), checkedPassives: listToMap(p.p), actNotes: p.n, cloudLinks: p.c, guide: p.g || (isStr(p.gb) && builtinById(p.gb) ? builtinById(p.gb).guide : DEFAULT_GUIDE), timer: p.t, runs: p.r, pb: p.b, gold: p.o, res: p.x, attrs: p.y });
+  return normalize({ level: p.l, activeActId: p.a, checkedSteps: listToMap(p.s), checkedSkills: listToMap(p.k), checkedPassives: listToMap(p.p), actNotes: p.n, cloudLinks: p.c, guide: p.g || (isStr(p.gb) && builtinById(p.gb) ? builtinById(p.gb).guide : DEFAULT_GUIDE), timer: p.t, runs: p.r, pb: p.b, gold: p.o, res: p.x, attrs: p.y, mygems: p.m });
 }
 function encodeSync(plain) {
   var bytes = new TextEncoder().encode(JSON.stringify(progressPayload()));
@@ -2526,7 +2755,7 @@ $('syncRestore').addEventListener('click', function () {
 $('bkDown').addEventListener('click', function () {
   var data = { app: 'poe2-leveling-companion', version: 1, exportedAt: new Date().toISOString(),
     progress: { level: state.level, activeActId: state.activeActId, checkedSteps: state.checkedSteps, checkedSkills: state.checkedSkills, checkedPassives: state.checkedPassives, actNotes: state.actNotes, cloudLinks: state.cloudLinks,
-      timer: { accum: elapsed(), running: false, splits: state.timer.splits, finished: state.timer.finished }, runs: state.runs, pb: state.pb, gold: state.gold, res: state.res, attrs: state.attrs, characterName: profileName() },
+      timer: { accum: elapsed(), running: false, splits: state.timer.splits, finished: state.timer.finished }, runs: state.runs, pb: state.pb, gold: state.gold, res: state.res, attrs: state.attrs, mygems: state.mygems, characterName: profileName() },
     guide: state.guide };   // vision key is deliberately absent
   var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   var a = el('a', { href: url, download: 'poe2-companion-backup.json' });
@@ -2551,7 +2780,7 @@ $('bkFile').addEventListener('change', function () {
     if (errs.length) { setMsg($('bkMsg'), 'err', 'Guide check failed: ' + errs.join('; ')); return; }
     if (!confirm(isFull ? 'Restore this full backup? Progress on this device will be replaced.' : 'Load this guide? Your checkmarks are kept where step IDs match.')) return;
     var src = isFull ? obj.progress : state;
-    state = normalize({ level: src.level, activeActId: src.activeActId, checkedSteps: src.checkedSteps, checkedSkills: src.checkedSkills, checkedPassives: src.checkedPassives, actNotes: src.actNotes, cloudLinks: src.cloudLinks, guide: guide, timer: src.timer, runs: src.runs, pb: src.pb, gold: src.gold, res: src.res, attrs: src.attrs });
+    state = normalize({ level: src.level, activeActId: src.activeActId, checkedSteps: src.checkedSteps, checkedSkills: src.checkedSkills, checkedPassives: src.checkedPassives, actNotes: src.actNotes, cloudLinks: src.cloudLinks, guide: guide, timer: src.timer, runs: src.runs, pb: src.pb, gold: src.gold, res: src.res, attrs: src.attrs, mygems: src.mygems });
     save(); renderAll(); fillSettings();
     setMsg($('bkMsg'), 'ok', isFull ? 'Backup restored.' : 'Guide loaded. Matching checkmarks kept.');
   };
