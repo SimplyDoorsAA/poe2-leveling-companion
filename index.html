@@ -912,10 +912,12 @@ body.touring .toast{display:none}
             </ol>
             <div class="row" style="margin-top:8px"><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer"><button class="small" data-ic="key" tabindex="-1">Open OpenRouter keys page ↗</button></a></div></div>
           <div class="callout warn"><b>Set a low monthly credit cap on this key</b> at openrouter.ai &rarr; Keys. The key lives only in this browser, in its own storage slot, and is left out of sync codes and backups.</div>
-          <div class="field"><label for="vKey">OpenRouter API key</label>
+          <div class="field"><label for="vKey">API key (OpenRouter, or Gemini if you switch below)</label>
             <div class="row" style="margin:0"><input id="vKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-..." style="flex:1;width:auto"><button id="vShow" class="small">Show</button></div></div>
-          <details class="field" id="vUrlBox"><summary>Use my own AI instead (advanced)</summary>
-            <label for="vUrl" style="margin-top:8px">My AI server address</label>
+          <details class="field" id="vUrlBox"><summary>Use Google Gemini or my own AI instead (advanced)</summary>
+            <div class="row" style="margin-top:8px"><button class="small" id="vGemini" type="button">Use Google Gemini</button><button class="small" id="vOpenRouter" type="button">Back to OpenRouter</button></div>
+            <p class="dim sm">Google Gemini: get a free API key at Google AI Studio (aistudio.google.com, Get API key), paste it in the key box above, tap Use Google Gemini, then Save. The free tier has low limits, and Google may use free-tier requests to improve its products.</p>
+            <label for="vUrl" style="margin-top:8px">AI service address</label>
             <input id="vUrl" type="url" autocapitalize="off" spellcheck="false" placeholder="https://my-mac.tail1234.ts.net:11443">
             <p class="dim sm">For a model on your own computer (for example Ollama over Tailscale). It must start with https://. When this is filled in, the app sends photos and guide text there instead of OpenRouter, and the key box above can stay empty. Tap Load vision models to see what your server has, and pick one that can read images.</p></details>
           <div class="field"><label for="vModel">Vision model ID</label><input id="vModel" type="text" autocapitalize="off" spellcheck="false">
@@ -1192,7 +1194,7 @@ var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'google/gemini-2.5-flash';
 var MODEL_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite', 'google/gemini-3.7-flash'];
-var APP_VERSION = '3.8.0';
+var APP_VERSION = '3.8.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1675,8 +1677,10 @@ function cleanAiUrl(u) {
   return '';
 }
 function aiReady(cfg) { return !!(cfg.url || cfg.key); }
-function aiName(cfg) { return cfg.url ? 'your own AI server' : 'OpenRouter'; }
-function aiEndpoint(cfg) { return cfg.url ? cfg.url + '/v1/chat/completions' : OPENROUTER_URL; }
+function aiName(cfg) { return cfg.url ? (cfg.url.indexOf('generativelanguage.googleapis.com') >= 0 ? 'Google Gemini' : 'your own AI server') : 'OpenRouter'; }
+var GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
+function aiBase(url) { return /\/openai$/i.test(url) ? url : url + '/v1'; }
+function aiEndpoint(cfg) { return cfg.url ? aiBase(cfg.url) + '/chat/completions' : OPENROUTER_URL; }
 function aiHeaders(cfg) { var h = cfg.url ? {} : orHeaders(cfg.key); if (cfg.url && cfg.key) h.Authorization = 'Bearer ' + cfg.key; h['Content-Type'] = 'application/json'; return h; }
 
 /* ============================ DERIVED ============================ */
@@ -2269,6 +2273,8 @@ function fillSettings() {
   $(id).addEventListener('input', function () { state.cloudLinks[id === 'linkBuild' ? 'build' : 'filter'] = this.value.trim().slice(0, 500); save(); renderLinkBtns(); });
 });
 MODEL_PRESETS.forEach(function (m) { $('vPresets').appendChild(el('button', { class: 'small', text: m, onclick: function () { $('vModel').value = m; } })); });
+$('vGemini').addEventListener('click', function () { $('vUrl').value = GEMINI_URL; if (!/^gemini|^gemma/.test($('vModel').value.trim())) $('vModel').value = 'gemini-2.5-flash'; setMsg($('vMsg'), '', 'Gemini selected. Paste your Gemini key in the key box, tap Load vision models to pick a model, then Save.'); });
+$('vOpenRouter').addEventListener('click', function () { $('vUrl').value = ''; if (!/\//.test($('vModel').value)) $('vModel').value = DEFAULT_MODEL; setMsg($('vMsg'), '', 'Back to OpenRouter. Paste your OpenRouter key and tap Save.'); });
 $('vShow').addEventListener('click', function () { var k = $('vKey'); k.type = k.type === 'password' ? 'text' : 'password'; this.textContent = k.type === 'password' ? 'Show' : 'Hide'; });
 $('vSave').addEventListener('click', function () {
   var cleanKey = $('vKey').value.replace(/[\s\u200B-\u200D\uFEFF\u2060]/g, '');
@@ -2277,7 +2283,7 @@ $('vSave').addEventListener('click', function () {
   if (rawUrl && !url) { setMsg($('vMsg'), 'err', 'That AI server address won\u2019t work. It must start with https:// (like https://my-mac.tail1234.ts.net:11443).'); $('vUrl').focus(); return; }
   var ok = saveJson(VISION_KEY, { key: cleanKey, model: $('vModel').value.trim() || DEFAULT_MODEL, url: url });
   $('vModel').value = visionCfg().model; $('vUrl').value = url;
-  setMsg($('vMsg'), ok ? 'ok' : 'err', ok ? (url ? 'Saved. Scans now go to your own AI server.' : 'Saved on this device only.') : 'This browser is blocking storage, so the key cannot be saved.');
+  setMsg($('vMsg'), ok ? 'ok' : 'err', ok ? (url ? 'Saved. Scans now go to ' + aiName({ url: url }) + '.' : 'Saved on this device only.') : 'This browser is blocking storage, so the key cannot be saved.');
 });
 $('vForget').addEventListener('click', function () {
   try { localStorage.removeItem(VISION_KEY); } catch (e) {}
@@ -3569,13 +3575,14 @@ function orHeaders(key) {
   return h;
 }
 function money(n) { if (n == null || n === '') return '-'; n = Number(n); if (!isFinite(n)) return '-'; return '$' + (n < 0.01 && n > 0 ? n.toFixed(4) : n.toFixed(2)); }
-function ownServerModels(url) {
-  var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 15000);
-  return fetch(url + '/v1/models', { signal: ctrl.signal }).then(function (r) {
+function ownServerModels(url, key) {
+  var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 15000), gem = url.indexOf('generativelanguage.googleapis.com') >= 0;
+  if (gem && !key) return Promise.reject(new Error('Paste your Gemini API key in the key box first.'));
+  return fetch(aiBase(url) + '/models', { signal: ctrl.signal, headers: key ? { Authorization: 'Bearer ' + key } : {} }).then(function (r) {
     return readJsonSafe(r).then(function (j) {
-      if (!r.ok) throw new Error('Your AI server answered ' + r.status + '.' + (r.status === 403 ? ' It may not allow this page yet (OLLAMA_ORIGINS).' : ''));
-      var list = (j && Array.isArray(j.data) ? j.data : []).filter(function (m) { return isObj(m) && isStr(m.id); }).slice(0, 200).map(function (m) { return { id: m.id.slice(0, 120), name: m.id.slice(0, 80), local: true }; });
-      if (!list.length) throw new Error('Your AI server has no models installed.');
+      if (!r.ok) throw new Error((gem ? 'Google answered ' : 'Your AI server answered ') + r.status + '.' + (r.status === 401 || r.status === 400 && gem ? ' Check the Gemini key.' : r.status === 403 ? (gem ? ' Check the Gemini key.' : ' It may not allow this page yet (OLLAMA_ORIGINS).') : r.status === 429 ? ' Free-tier limit reached; wait a minute or check the limits in Google AI Studio.' : ''));
+      var list = (j && Array.isArray(j.data) ? j.data : []).filter(function (m) { return isObj(m) && isStr(m.id); }).slice(0, 200).map(function (m) { return { id: m.id.replace(/^models\//, '').slice(0, 120), name: m.id.replace(/^models\//, '').slice(0, 80), local: !gem, own: true }; }).filter(function (m) { return !gem || /gemini|gemma/i.test(m.id) && !/embed|tts|image-gen|veo|imagen/i.test(m.id); });
+      if (!list.length) throw new Error(gem ? 'Google listed no usable models for this key.' : 'Your AI server has no models installed.');
       return list;
     });
   }).catch(function (e) { throw e instanceof TypeError || (e && e.name === 'AbortError') ? new Error('Could not reach your AI server. Check the computer is awake, Tailscale is on on both devices, and the address is right.') : e; })
@@ -3585,9 +3592,9 @@ $('vCheck').addEventListener('click', function () {
   var ownUrl = cleanAiUrl($('vUrl').value) || (!$('vUrl').value.trim() && visionCfg().url), btn0 = this;
   if (ownUrl) {
     btn0.disabled = true; setMsg($('vMsg'), '', 'Checking your AI server\u2026');
-    ownServerModels(ownUrl).then(function (list) {
+    ownServerModels(ownUrl, $('vKey').value.replace(/\s/g, '') || visionCfg().key).then(function (list) {
       var cur = $('vModel').value.trim(), has = list.some(function (m) { return m.id === cur; });
-      setMsg($('vMsg'), has ? 'ok' : 'err', 'Your AI server answered with ' + plural(list.length, 'model', 'models') + '. ' + (has ? 'The chosen model ' + cur + ' is there.' : 'The chosen model ' + cur + ' isn\u2019t one of them: tap Load vision models and pick one that can read images.'));
+      setMsg($('vMsg'), has ? 'ok' : 'err', (ownUrl.indexOf('googleapis') >= 0 ? 'Google answered with ' : 'Your AI server answered with ') + plural(list.length, 'model', 'models') + '. ' + (has ? 'The chosen model ' + cur + ' is there.' : 'The chosen model ' + cur + ' isn\u2019t one of them: tap Load vision models and pick one that can read images.'));
     }, function (e) { setMsg($('vMsg'), 'err', e.message); }).then(function () { btn0.disabled = false; });
     return;
   }
@@ -3620,16 +3627,16 @@ function renderModelPick(list) {
   var sel = el('select', { 'aria-label': 'Vision model', id: 'vModelSel' });
   list.forEach(function (m) {
     var c = m.local ? null : perImageCents(m);
-    sel.appendChild(el('option', { value: m.id, text: (m.name || m.id).slice(0, 60) + ' — ' + (m.local ? 'on your server, free' : c == null ? 'price varies' : c === 0 ? 'free' : '~' + (c < 0.1 ? c.toFixed(3) : c.toFixed(2)) + '¢/scan') }));
+    sel.appendChild(el('option', { value: m.id, text: (m.name || m.id).slice(0, 60) + ' — ' + (m.local ? 'on your server, free' : m.own ? 'your account' : c == null ? 'price varies' : c === 0 ? 'free' : '~' + (c < 0.1 ? c.toFixed(3) : c.toFixed(2)) + '¢/scan') }));
   });
   if (list.some(function (m) { return m.id === cur; })) sel.value = cur;
   sel.addEventListener('change', function () { $('vModel').value = this.value; setMsg($('vMsg'), '', 'Model set to ' + this.value + '. Tap Save to keep it.'); });
   box.appendChild(sel);
-  box.appendChild(el('p', { class: 'dim sm', text: list.length && list[0].local ? plural(list.length, 'model', 'models') + ' on your AI server. Pick one that can read images (names with vl, vision, gemma3 or llava usually can).' : list.length + ' image-capable models, cheapest first. Cost per scan is a rough estimate. Gemini Flash models read game text well.' }));
+  box.appendChild(el('p', { class: 'dim sm', text: list.length && list[0].own && !list[0].local ? plural(list.length, 'Gemini model', 'Gemini models') + ' for your key. Flash models are fast, cheap and read game text well.' : list.length && list[0].local ? plural(list.length, 'model', 'models') + ' on your AI server. Pick one that can read images (names with vl, vision, gemma3 or llava usually can).' : list.length + ' image-capable models, cheapest first. Cost per scan is a rough estimate. Gemini Flash models read game text well.' }));
 }
 $('vModels').addEventListener('click', function () {
   var ownUrl = cleanAiUrl($('vUrl').value) || (!$('vUrl').value.trim() && visionCfg().url);
-  if (ownUrl) { var b0 = this; b0.disabled = true; setMsg($('vModelPick'), '', 'Asking your AI server\u2026'); ownServerModels(ownUrl).then(renderModelPick, function (e) { setMsg($('vModelPick'), 'err', e.message); }).then(function () { b0.disabled = false; }); return; }
+  if (ownUrl) { var b0 = this; b0.disabled = true; setMsg($('vModelPick'), '', 'Asking your AI server\u2026'); ownServerModels(ownUrl, $('vKey').value.replace(/\s/g, '') || visionCfg().key).then(renderModelPick, function (e) { setMsg($('vModelPick'), 'err', e.message); }).then(function () { b0.disabled = false; }); return; }
   var btn = this, cache = loadJson(MODELS_CACHE_KEY, null);
   if (cache && Array.isArray(cache.list) && cache.list.length && cache.list.every(function (m) { return isObj(m) && isStr(m.id); }) && typeof cache.at === 'number' && Date.now() - cache.at < 6 * 3600000 && Date.now() >= cache.at) { renderModelPick(cache.list); return; }
   btn.disabled = true; setMsg($('vModelPick'), '', 'Loading models…');
