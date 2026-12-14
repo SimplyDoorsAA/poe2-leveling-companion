@@ -638,11 +638,17 @@ body.touring .toast{display:none}
 .treelvl input[type=range]{flex:1 1 180px;min-height:44px;accent-color:var(--gold,#e0b45a)}
 .treelvl output{font-weight:600;min-width:12ch}
 .treeinfo{min-height:3em;margin:6px 0}
+.ascbox{margin-top:18px;border-top:1px solid var(--line,#3a3128);padding-top:10px}
+.ascbox select{min-height:44px;flex:1 1 180px;max-width:100%;min-width:0}
+.ascbox .row{flex-wrap:wrap}
+.asch{margin:0 0 6px}
+.asccv{display:block;width:100%;height:300px;border-radius:10px;touch-action:manipulation;background:#0d0a08}
+.asccv:focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
 .treeinfo ul{margin:4px 0 8px}
 .treefind input{flex:1 1 200px;min-width:0}
 .treeol li{margin:4px 0}.treeol li.got{color:var(--gold,#e0b45a)}
 .treedet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-.treelink{min-height:44px;padding:8px 4px;display:inline-flex;align-items:center;background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;text-align:left}
+.treelink{display:inline-flex;align-items:center;background:none;border:0;min-height:44px;padding:8px 4px;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;text-align:left}
 /* ===== v3.6 import ===== */
 .impstep{font-size:1rem;margin:14px 0 6px}.sitegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.sitecard{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:44px}.sitecard b{color:var(--gold,#e0b45a)}.sitecard span{font-size:.8125rem;opacity:.8}.sitecard:focus-visible{outline:2px solid var(--gold,#e0b45a);outline-offset:2px}
 .impcta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.impcta p{margin:0}
@@ -1214,7 +1220,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.0.0';
+var APP_VERSION = '4.1.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1592,7 +1598,7 @@ function validateGuide(g) {
   if (g.endgameTips != null) strList(g.endgameTips, 'endgameTips');
   if (g.crafts != null) { if (!Array.isArray(g.crafts) || g.crafts.length > 20) errs.push('crafts must be a list (up to 20)'); else g.crafts.forEach(function (c, i) { var w = 'crafts[' + i + ']'; if (!isObj(c)) { errs.push(w + ' must be an object'); return; } need(Number.isInteger(c.level) && c.level >= 1 && c.level <= 100, w + ': level must be 1-100'); need(isStr(c.title) && isStr(c.text), w + ': title and text required'); }); }
   if (g.controllerTip != null) need(isStr(g.controllerTip), 'controllerTip must be text');
-  if (g.tree != null) need(isObj(g.tree) && Array.isArray(g.tree.nodes) && g.tree.nodes.length <= 600 && g.tree.nodes.every(function (n) { return Number.isInteger(n) && n > 0 && n < 1000000; }) && (g.tree.cls == null || isStr(g.tree.cls) && g.tree.cls.length <= 30), 'tree must list up to 600 passive node numbers');
+  if (g.tree != null) need(isObj(g.tree) && Array.isArray(g.tree.nodes) && g.tree.nodes.length <= 600 && g.tree.nodes.every(function (n) { return Number.isInteger(n) && n > 0 && n < 1000000; }) && (g.tree.cls == null || isStr(g.tree.cls) && g.tree.cls.length <= 30) && (g.tree.asc == null || isStr(g.tree.asc) && g.tree.asc.length <= 40), 'tree must list up to 600 passive node numbers');
   if (g.passiveWarning != null) need(isStr(g.passiveWarning), 'passiveWarning must be text');
   return errs.slice(0, 12);
 }
@@ -2121,6 +2127,7 @@ function showTab(name) {
   if (name === 'passives' && $('treeSlot')) $('treeSlot').parentNode.replaceChild(treeCardFor(state.guide), $('treeSlot'));
   if (name === 'passives' && treeView && !treeView.userMoved && $('treeLvl') && Number($('treeLvl').value) !== (state.level || 1)) { $('treeLvl').value = String(state.level || 1); treeView.onLvl(); }
   if (name === 'passives' && treeView && treeView.needsInit) requestAnimationFrame(treeInitView); else if (name === 'passives' && treeView) requestAnimationFrame(function () { sizeTreeCanvas(); drawTree(); });
+  if (name === 'passives') requestAnimationFrame(drawAsc);
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
 $('tabs').addEventListener('keydown', function (e) {
@@ -3767,7 +3774,7 @@ function guideFromBuild(b) {
   if (b.warning) g.passiveWarning = b.warning;
   g.gear = b.gear && b.gear.length ? b.gear.slice(0, 12) : clone(GENERIC_GEAR);
   g.endgame = clone(DEFAULT_GUIDE.endgame); g.endgameTips = clone(DEFAULT_GUIDE.endgameTips); g.crafts = [];
-  if (b.treeNodes && b.treeNodes.length) g.tree = { nodes: b.treeNodes.slice(0, 600), cls: (b.className || '').slice(0, 30) };
+  if (b.treeNodes && b.treeNodes.length) { g.tree = { nodes: b.treeNodes.slice(0, 600), cls: (b.className || '').slice(0, 30) }; if (b.ascendancy) g.tree.asc = String(b.ascendancy).slice(0, 40); }
   return g;
 }
 
@@ -3989,6 +3996,7 @@ function loadTree() {
     edges.forEach(function (e) { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
     try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(TREE_URL); }).catch(function () {}); } catch (e) {}
     treeData = { nodes: nodes, edges: edges, adj: adj, byName: byName, starts: isObj(d.starts) ? d.starts : {}, startSet: Object.create(null) };
+    treeData.asc = loadAscData(d.asc);
     Object.keys(treeData.starts).forEach(function (c) { treeData.startSet[treeData.starts[c]] = true; });
     return treeData;
   });
@@ -4062,6 +4070,194 @@ function renderTreeCard(g) {
   });
   return card;
 }
+/* ---------- Ascendancy mini-tree ---------- */
+var ASC_TRIALS = ['First trial (Act 2 Sekhemas, or Act 3 Chaos)', 'Second trial (usually Act 3 Trial of Chaos)', 'Third trial (area level 60+: end of the campaign or early maps)', 'Fourth trial (area level 75+, beat the final trial boss)'];
+function ascNorm(s) { return String(s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/[‘’`]/g, "'").replace(/^grants skill:\s*/i, '').trim().toLowerCase(); }
+function ascLetters(s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
+function loadAscData(raw) {
+  var out = Object.create(null);
+  if (!isObj(raw)) return out;
+  Object.keys(raw).forEach(function (name) {
+    var A = raw[name]; if (!isObj(A) || !isObj(A.nodes)) return;
+    var nodes = Object.create(null), adj = Object.create(null), byName = Object.create(null), byChoice = Object.create(null);
+    Object.keys(A.nodes).forEach(function (k) {
+      var v = A.nodes[k], id = Number(k); if (!Array.isArray(v) || !isFinite(v[0]) || !isFinite(v[1])) return;
+      var choices = Array.isArray(v[5]) ? v[5].filter(function (c) { return Array.isArray(c) && isStr(c[0]); }).map(function (c) { return { name: c[0], stats: Array.isArray(c[1]) ? c[1].filter(isStr) : [] }; }) : [];
+      nodes[id] = { id: id, x: v[0], y: v[1], t: v[2] | 0, name: isStr(v[3]) ? v[3] : '', stats: Array.isArray(v[4]) ? v[4].filter(isStr) : [], choices: choices };
+      adj[id] = [];
+      function alias(s, ch) { var k2 = ascNorm(s); if (!k2) return; (byName[k2] = byName[k2] || []).push(id); if (ch) byChoice[k2] = ch; }
+      if (v[2] === 1) alias(nodes[id].name);
+      choices.forEach(function (c) { alias(c.name, c.name); c.stats.forEach(function (st) { if (/^grants skill:/i.test(st)) alias(st, c.name); }); });
+    });
+    (A.edges || []).forEach(function (e) { if (Array.isArray(e) && adj[e[0]] && adj[e[1]]) { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } });
+    if (!nodes[A.start]) return;
+    var alias = Object.create(null);
+    if (isObj(A.alias)) Object.keys(A.alias).forEach(function (k) { if (nodes[A.alias[k]]) alias[Number(k)] = A.alias[k]; });
+    var altIdx = Object.create(null);
+    if (isObj(A.altIdx)) Object.keys(A.altIdx).forEach(function (k) { if ((A.altIdx[k] | 0) === A.altIdx[k] && A.altIdx[k] >= 0) altIdx[Number(k)] = A.altIdx[k]; });
+    out[name] = { name: name, cls: isStr(A.cls) ? A.cls : '', start: A.start, nodes: nodes, adj: adj, byName: byName, byChoice: byChoice, alias: alias, altIdx: altIdx };
+  });
+  return out;
+}
+function ascFor(g) {
+  var all = treeData.asc || {}, names = Object.keys(all);
+  if (g.tree && isStr(g.tree.asc)) { var want = g.tree.asc.trim().toLowerCase(), hit = names.filter(function (n) { return n.toLowerCase() === want; })[0]; if (hit) return hit; }
+  var best = null, bestN = 0;
+  names.forEach(function (n) {
+    var A = all[n], hits = 0;
+    (g.ascendancy || []).forEach(function (a) { if (A.byName[ascNorm(a.name)]) hits++; });
+    if (hits > bestN) { bestN = hits; best = n; }
+  });
+  if (best) return best;
+  var hay = ascLetters((g.meta.title || '') + ' ' + (g.meta.note || '') + ' ' + (g.tree && g.tree.asc || ''));
+  names.sort(function (a, b) { return b.length - a.length; });
+  for (var i = 0; i < names.length; i++) if (hay.indexOf(ascLetters(names[i])) >= 0) return names[i];
+  return null;
+}
+function ascPlan(g, name) {
+  var A = treeData.asc[name], taken = Object.create(null), order = [], missing = [], picks = Object.create(null);
+  taken[A.start] = true;
+  function real(id) { return A.alias[id] || id; }
+  if (g.tree && Array.isArray(g.tree.nodes) && g.tree.nodes.some(function (id) { return A.nodes[real(id)] && real(id) !== A.start; })) {
+    var want = Object.create(null); g.tree.nodes.forEach(function (id) { var r2 = real(id); if (A.nodes[r2]) want[r2] = true; });
+    g.tree.nodes.forEach(function (id) { var r2 = real(id), ix = A.altIdx[id]; if (A.nodes[r2] && ix != null && A.nodes[r2].choices[ix]) picks[r2] = A.nodes[r2].choices[ix].name; });
+    var q = [A.start], i, k;
+    for (i = 0; i < q.length; i++) { var nb = A.adj[q[i]] || []; for (k = 0; k < nb.length; k++) if (want[nb[k]] && !taken[nb[k]]) { taken[nb[k]] = true; q.push(nb[k]); order.push(nb[k]); } }
+    return ascTrials({ order: order, exact: true, missing: missing, picks: picks }, A);
+  }
+  (g.ascendancy || []).forEach(function (a) {
+    var ids = A.byName[ascNorm(a.name)], ch = A.byChoice[ascNorm(a.name)];
+    if (!ids) { missing.push(a.name); return; }
+    var best = null;
+    ids.forEach(function (id) {
+      if (taken[id]) { best = best || []; return; }
+      var prev = Object.create(null), seen = Object.create(null), q = [], i, k;
+      Object.keys(taken).forEach(function (t) { q.push(Number(t)); seen[t] = true; });
+      for (i = 0; i < q.length; i++) { var nb = A.adj[q[i]] || []; for (k = 0; k < nb.length; k++) if (!seen[nb[k]]) { seen[nb[k]] = true; prev[nb[k]] = q[i]; q.push(nb[k]); } }
+      if (!seen[id]) return;
+      var path = [], c = id; while (!taken[c]) { path.unshift(c); c = prev[c]; }
+      if (!best || path.length < best.length) best = path;
+    });
+    if (!best) { missing.push(a.name); return; }
+    best.forEach(function (id) { taken[id] = true; order.push(id); });
+    if (ch && ids.length === 1) picks[ids[0]] = ch;
+  });
+  return ascTrials({ order: order, exact: false, missing: missing, picks: picks }, A);
+}
+/* Which trial each point comes from. Exact builds: the Nth notable is the Nth trial (the order the game would let you take them is unknown). Guides: 2 points per trial in guide order. */
+function ascTrials(plan, A) {
+  var trial = Object.create(null), nth = 0;
+  plan.order.forEach(function (id, i) { if (plan.exact) { if (A.nodes[id].t === 1) nth++; trial[id] = Math.min(3, Math.max(0, nth - 1)); } else trial[id] = Math.min(3, Math.floor(i / 2)); });
+  plan.trial = trial; return plan;
+}
+var ascView = null;
+function renderAscSection(box, g) {
+  clear(box);
+  var all = treeData.asc || {}, cls = String(g.tree && g.tree.cls || g.meta.className || '').trim(), detected = ascFor(g);
+  var classAsc = Object.keys(all).filter(function (n) { return !cls || all[n].cls.toLowerCase() === cls.toLowerCase(); });
+  if (!classAsc.length) classAsc = Object.keys(all);
+  if (detected && classAsc.indexOf(detected) < 0) classAsc.unshift(detected);
+  classAsc.sort();
+  var cur = ascView && ascView.key === treeKeyFor(g) && all[ascView.name] ? ascView.name : detected || classAsc[0];
+  if (!cur) return;
+  var sel = el('select', { id: 'ascSel', 'data-cid': 'tree:ascsel', 'aria-label': 'Ascendancy to show' }, classAsc.map(function (n) { return el('option', { value: n, text: n + (n === detected ? ' (this build)' : '') }); }));
+  sel.value = cur;
+  var cv = el('canvas', { class: 'asccv', tabindex: '0', role: 'img', 'data-cid': 'tree:asc', 'aria-label': 'Ascendancy tree map. Tap a point to read it, or use the list below. Arrow keys move between points, Enter reads one.' });
+  var info = el('div', { class: 'treeinfo', 'aria-live': 'polite' }), list = el('div');
+  box.appendChild(el('h3', { class: 'asch', text: 'Ascendancy' }));
+  box.appendChild(el('div', { class: 'row', style: 'align-items:center' }, el('label', { for: 'ascSel', class: 'sm', text: 'Show' }), sel));
+  box.appendChild(el('div', { class: 'treewrap' }, cv));
+  box.appendChild(info); box.appendChild(list);
+  function build() {
+    var name = sel.value, A = all[name], plan = name === detected ? ascPlan(g, name) : { order: [], exact: false, missing: [], picks: {}, trial: {} };
+    ascView = { key: treeKeyFor(g), name: name, A: A, plan: plan, cv: cv, info: info, sel: null, kb: -1 };
+    clear(list);
+    if (name === detected && plan.order.length) {
+      var pts = 0, rows = [];
+      plan.order.forEach(function (id) { var n = A.nodes[id]; pts++; if (n.t === 1) rows.push({ n: n, trial: plan.trial[id] }); });
+      list.appendChild(el('p', { class: 'dim sm', text: (plan.exact ? 'Gold is this build’s exact ascendancy (which trial each notable comes from is a best guess), ' : 'Gold is a suggested route through this guide’s ascendancy picks, ') + plural(plan.order.length, 'point', 'points') + ' in all. You get 2 points per trial.' }));
+      list.appendChild(el('ol', { class: 'plain sm treeol' }, rows.map(function (r) {
+        return el('li', null, el('button', { class: 'treelink', 'data-cid': 'tree:a:' + r.n.id, text: r.n.name, onclick: function () { ascSelect(r.n.id); } }), (plan.picks[r.n.id] ? ' (pick ' + plan.picks[r.n.id] + ')' : '') + ' — ' + ASC_TRIALS[r.trial]);
+      })));
+      if (plan.missing.length) list.appendChild(el('p', { class: 'dim sm', text: 'Not found on this ascendancy: ' + plan.missing.slice(0, 6).join(', ') }));
+    } else {
+      list.appendChild(el('p', { class: 'dim sm', text: name === detected ? (plan.missing.length ? 'None of this guide’s ascendancy picks (' + plan.missing.slice(0, 6).join(', ') + ') are on ' + name + '.' : 'This guide doesn’t list ascendancy points that match the tree.') : 'Exploring ' + name + '. Tap any point to read it.' }));
+    }
+    if (g.tree && isStr(g.tree.asc) && g.tree.asc.trim() && !detected) list.appendChild(el('p', { class: 'dim sm', text: 'This build’s ascendancy “' + g.tree.asc.slice(0, 40) + '” isn’t in the tree data, so you’re seeing ' + name + ' instead.' }));
+    info.textContent = 'Tap a point on the ascendancy tree to read it.';
+    requestAnimationFrame(drawAsc);
+  }
+  sel.addEventListener('change', build);
+  cv.addEventListener('click', function (e) {
+    var r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, best = null, bd = 1e9;
+    (ascView.screen || []).forEach(function (p) { var d = (p.x - px) * (p.x - px) + (p.y - py) * (p.y - py), lim = (p.r + 12) * (p.r + 12); if (d < lim && d < bd) { bd = d; best = p.id; } });
+    if (best) ascSelect(best);
+  });
+  cv.addEventListener('keydown', function (e) {
+    var pts = (ascView.screen || []).slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    if (!pts.length) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ascView.kb = (ascView.kb + 1) % pts.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ascView.kb = (ascView.kb - 1 + pts.length) % pts.length;
+    else if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); e.stopPropagation();
+    if (ascView.kb < 0) ascView.kb = 0;
+    ascSelect(pts[ascView.kb].id);
+  });
+  build();
+}
+function ascSelect(id) {
+  var v = ascView, n = v.A.nodes[id]; if (!n) return;
+  v.sel = id;
+  var idx = v.plan.order.indexOf(id), info = clear(v.info);
+  info.appendChild(el('p', null, el('b', { text: n.name }), el('span', { class: 'dim', text: ' • ' + (n.t === 6 ? 'Ascendancy start' : n.t === 1 ? 'Notable' : 'Small point') + (idx >= 0 ? ' • point ' + (idx + 1) + ' in your order. ' + ASC_TRIALS[v.plan.trial[id]] : '') + (v.plan.picks[id] ? '. This build picks ' + v.plan.picks[id] : '') })));
+  if (n.stats.length) info.appendChild(el('ul', { class: 'plain sm' }, n.stats.slice(0, 8).map(function (s) { return el('li', { text: s }); })));
+  if (n.choices.length) {
+    info.appendChild(el('p', { class: 'sm', text: n.name.indexOf(' or ') > 0 ? 'One of these appears here, depending on an earlier choice:' : 'You pick one of:' }));
+    info.appendChild(el('ul', { class: 'plain sm' }, n.choices.slice(0, 8).map(function (c) { return el('li', null, el('b', { text: c.name }), c.stats.length ? ' — ' + c.stats.join('; ') : ''); })));
+  }
+  drawAsc();
+}
+function drawAsc() {
+  var v = ascView; if (!v || !document.contains(v.cv)) return;
+  var c = v.cv, dpr = Math.min(2, window.devicePixelRatio || 1), A = v.A, ids = Object.keys(A.nodes), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  ids.forEach(function (k) { var n = A.nodes[k]; x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); });
+  var pad = 260, cw = c.clientWidth; if (!cw) return;
+  // Height follows the tree's shape so it fills the box instead of floating in it.
+  var want = Math.round(cw * (y1 - y0 + pad * 2) / Math.max(1, x1 - x0 + pad * 2)), maxH = Math.max(240, Math.min(560, window.innerHeight * 0.7));
+  c.style.height = Math.max(240, Math.min(maxH, want)) + 'px';
+  var r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  var ctx = c.getContext('2d'), fs = Math.max(11, Math.min(17, 11 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16));
+  var s = Math.min(r.width / (x1 - x0 + pad * 2), r.height / (y1 - y0 + pad * 2)), ox = r.width / 2 - (x0 + x1) / 2 * s, oy = r.height / 2 - (y0 + y1) / 2 * s;
+  var taken = Object.create(null); taken[A.start] = 1; v.plan.order.forEach(function (id) { taken[id] = 1; });
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0d0a08'; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.lineCap = 'round';
+  [[false, 'rgba(160,140,100,0.45)', 1.5], [true, '#f2c45a', 3.5]].forEach(function (pass) {
+    ctx.beginPath(); ctx.strokeStyle = pass[1]; ctx.lineWidth = pass[2];
+    Object.keys(A.adj).forEach(function (k) { A.adj[k].forEach(function (b) { if (Number(k) > b) return; var on = taken[k] && taken[b]; if (!!on !== pass[0]) return; var a = A.nodes[k], bn = A.nodes[b]; ctx.moveTo(a.x * s + ox, a.y * s + oy); ctx.lineTo(bn.x * s + ox, bn.y * s + oy); }); });
+    ctx.stroke();
+  });
+  v.screen = []; var labels = [];
+  ids.forEach(function (k) {
+    var n = A.nodes[k], x = n.x * s + ox, y = n.y * s + oy, rad = Math.max(n.t === 0 ? 3 : 5, (n.t === 0 ? 22 : n.t === 6 ? 40 : 36) * s), on = taken[n.id];
+    v.screen.push({ id: n.id, x: x, y: y, r: rad });
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832);
+    ctx.fillStyle = n.t === 6 ? '#fff4d6' : on ? (n.t === 1 ? '#ffd166' : '#e9b949') : (n.t === 1 ? '#8a7650' : '#5f5546'); ctx.fill();
+    if (on && n.t === 1) { ctx.lineWidth = 2; ctx.strokeStyle = '#fff2c4'; ctx.stroke(); }
+    else if (n.t === 1) { ctx.lineWidth = 1.5; ctx.strokeStyle = '#c9a76a'; ctx.stroke(); }
+    if (n.choices.length && n.t === 1) { ctx.beginPath(); ctx.arc(x, y, rad + 3, 0, 6.2832); ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#e9d7a8'; ctx.stroke(); ctx.setLineDash([]); }
+    if (n.id === v.sel) { ctx.beginPath(); ctx.arc(x, y, rad + 5, 0, 6.2832); ctx.lineWidth = 3; ctx.strokeStyle = '#7fd4ff'; ctx.stroke(); }
+    if (n.t === 1 || n.t === 6 || n.id === v.sel) labels.push([n.t === 6 ? 'Start' : n.name.indexOf(' or ') > 0 ? (v.plan.picks[n.id] || 'One of ' + n.choices.length) : n.name.length > 28 ? n.name.slice(0, 26) + '…' : n.name, x, y + rad + fs + 2, on || n.id === v.sel, n.id === v.sel ? 0 : on ? 1 : 2]);
+  });
+  ctx.font = '600 ' + fs + 'px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  labels.sort(function (a, b) { return a[4] - b[4]; });
+  var boxes = [];
+  labels.forEach(function (L) {
+    var w = ctx.measureText(L[0]).width + 4; L[1] = Math.max(w / 2 + 2, Math.min(r.width - w / 2 - 2, L[1])); var bx = [L[1] - w / 2, L[2] - fs, L[1] + w / 2, L[2] + 3];
+    if (L[4] > 0 && boxes.some(function (o) { return bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]; })) return;
+    boxes.push(bx); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(L[0], L[1], L[2]); ctx.fillStyle = L[3] ? '#ffe7a8' : '#c9bca4'; ctx.fillText(L[0], L[1], L[2]);
+  });
+}
 function buildTreeUI(body, g) {
   clear(body);
   var plan = treePlan(g), prevSel = treeView && treeView.plan && treeView.guideKey === treeKeyFor(g) ? treeView.sel : null;
@@ -4112,6 +4308,8 @@ function buildTreeUI(body, g) {
   findBtn.addEventListener('click', doFind);
   findIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doFind(); } });
   findIn.addEventListener('input', function () { treeView.fq = null; });
+  var ascBox = el('div', { class: 'ascbox' }); body.appendChild(ascBox);
+  try { renderAscSection(ascBox, g); } catch (e) { clear(ascBox); }
   wireTreeCanvas(canvas);
   treeView.onLvl = onLvl; treeView.needsInit = true;
   onLvl();
@@ -4300,6 +4498,7 @@ function wireTreeCanvas(c) {
   });
 }
 window.addEventListener('resize', function () { if (treeView && document.contains(treeView.canvas)) { sizeTreeCanvas(); drawTree(); } });
+window.addEventListener('resize', function () { drawAsc(); });
 
 /* ============================ GUIDED TOUR ============================ */
 var TOUR = [
