@@ -1220,7 +1220,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.1.0';
+var APP_VERSION = '4.1.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -3971,7 +3971,7 @@ function openImport() {
 /* Real PoE 2 1.0 tree (from Path of Building's tree data), loaded on demand from data/tree-1.0.json.
    Imported Path of Building builds show their exact nodes; other guides get an estimated path
    through the notables in their passive list. */
-var TREE_URL = 'data/tree-1.0.json';
+var TREE_URL = 'data/tree-1.0.json?v=4.1.0';  // bump when the tree data changes so old caches are skipped
 var treeData = null, treeLoading = null;
 var TREE_R = [18, 34, 50, 30, 16, 64];   // node radius in tree units by type: small, notable, keystone, jewel, attribute, class start
 var TREE_CLASS_START = { Witch: 'Witch', Sorceress: 'Witch', Ranger: 'Ranger', Huntress: 'Ranger', Duelist: 'Duelist', Mercenary: 'Duelist', Shadow: 'Shadow', Monk: 'Shadow', Warrior: 'Marauder', Marauder: 'Marauder', Templar: 'Templar', Druid: 'Templar' };
