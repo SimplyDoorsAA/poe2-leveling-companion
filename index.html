@@ -247,7 +247,7 @@ select{background:#0f0c09;border:1px solid var(--line);border-radius:8px;padding
 }
 #tab-backup .card > h2 .tgl{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;color:var(--gold2)}
 #tab-backup .card > h2 .tgl:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:6px}
-#tab-backup .card > h2 .tgl::after{content:'\25BE';color:var(--dim);font-size:1rem;transition:transform .15s}
+#tab-backup .card > h2 .tgl::after{content:'\25BE';content:'\25BE' / '';color:var(--dim);font-size:1rem;transition:transform .15s}
 #tab-backup .card.collapsed > h2 .tgl::after{transform:rotate(-90deg)}
 #tab-backup .card.collapsed > :not(h2){display:none!important}
 #tab-backup .card.collapsed{padding-bottom:4px}
@@ -626,6 +626,23 @@ body.touring .toast{display:none}
 
 
 
+/* ===== v4.0 passive tree ===== */
+.treecard{padding-bottom:12px}
+.treewrap{position:relative;margin:10px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d0a08}
+.treecv{display:block;width:100%;height:min(62vh,560px);touch-action:none;cursor:grab;outline:none}
+@media (orientation:landscape) and (max-height:520px){.treecv{height:max(170px,calc(100dvh - 230px))}}
+@media (max-width:360px){html[data-ts="xl"] #lvInput{font-size:1rem;width:40px}}
+.treecv:focus-visible{box-shadow:inset 0 0 0 3px var(--gold,#e0b45a)}
+.treectl{margin:0 0 6px}.treectl button{min-width:44px;min-height:44px;font-size:1rem}
+.treelvl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.treelvl input[type=range]{flex:1 1 180px;min-height:44px;accent-color:var(--gold,#e0b45a)}
+.treelvl output{font-weight:600;min-width:12ch}
+.treeinfo{min-height:3em;margin:6px 0}
+.treeinfo ul{margin:4px 0 8px}
+.treefind input{flex:1 1 200px;min-width:0}
+.treeol li{margin:4px 0}.treeol li.got{color:var(--gold,#e0b45a)}
+.treedet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.treelink{min-height:44px;padding:8px 4px;display:inline-flex;align-items:center;background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;text-align:left}
 /* ===== v3.6 import ===== */
 .impstep{font-size:1rem;margin:14px 0 6px}.sitegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.sitecard{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:44px}.sitecard b{color:var(--gold,#e0b45a)}.sitecard span{font-size:.8125rem;opacity:.8}.sitecard:focus-visible{outline:2px solid var(--gold,#e0b45a);outline-offset:2px}
 .impcta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.impcta p{margin:0}
@@ -969,6 +986,8 @@ body.touring .toast{display:none}
           </div>
           <h3>Voice commands (couch mode mic)</h3>
           <p class="sm">Say <b>&ldquo;done&rdquo;</b>, <b>&ldquo;undo&rdquo;</b>, <b>&ldquo;read&rdquo;</b>, <b>&ldquo;level up&rdquo;</b>, <b>&ldquo;level 34&rdquo;</b>, <b>&ldquo;next act&rdquo;</b>, <b>&ldquo;pause timer&rdquo;</b> or <b>&ldquo;start timer&rdquo;</b>.</p>
+          <h3>Passive tree data</h3>
+          <p class="sm dim">The passive tree map uses tree data from Path of Building Community (MIT License, copyright (c) 2016 David Gowor), taken from Grinding Gear Games' game data. This app is a fan project and is not affiliated with Grinding Gear Games.</p>
           <h3>Tips</h3>
           <ul class="plain sm">
             <li>Add the app to your phone's home screen (browser menu &rarr; Add to Home Screen / Install). It then opens full screen and works offline.</li>
@@ -1194,8 +1213,8 @@ var DEFAULT_GUIDE = {
 var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
-var DEFAULT_MODEL = 'gemini-2.5-flash';
-var APP_VERSION = '3.9.0';
+var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
+var APP_VERSION = '4.0.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1573,6 +1592,7 @@ function validateGuide(g) {
   if (g.endgameTips != null) strList(g.endgameTips, 'endgameTips');
   if (g.crafts != null) { if (!Array.isArray(g.crafts) || g.crafts.length > 20) errs.push('crafts must be a list (up to 20)'); else g.crafts.forEach(function (c, i) { var w = 'crafts[' + i + ']'; if (!isObj(c)) { errs.push(w + ' must be an object'); return; } need(Number.isInteger(c.level) && c.level >= 1 && c.level <= 100, w + ': level must be 1-100'); need(isStr(c.title) && isStr(c.text), w + ': title and text required'); }); }
   if (g.controllerTip != null) need(isStr(g.controllerTip), 'controllerTip must be text');
+  if (g.tree != null) need(isObj(g.tree) && Array.isArray(g.tree.nodes) && g.tree.nodes.length <= 600 && g.tree.nodes.every(function (n) { return Number.isInteger(n) && n > 0 && n < 1000000; }) && (g.tree.cls == null || isStr(g.tree.cls) && g.tree.cls.length <= 30), 'tree must list up to 600 passive node numbers');
   if (g.passiveWarning != null) need(isStr(g.passiveWarning), 'passiveWarning must be text');
   return errs.slice(0, 12);
 }
@@ -1672,7 +1692,7 @@ function visionCfg() {
   if (!prov && isStr(c.url) && c.url) prov = c.url.indexOf('generativelanguage.googleapis.com') >= 0 ? 'gemini' : 'mac';   // settings saved by 3.8
   var gemKey = isStr(c.key) && !/^sk-or/.test(c.key) ? c.key : '', key = prov === 'gemini' ? gemKey : '';
   var macUrl = cleanAiUrl(isStr(c.macUrl) ? c.macUrl : prov === 'mac' ? c.url : '');
-  var model = isStr(c.model) && c.model.trim() && c.model.indexOf('/') < 0 ? c.model.trim() : prov === 'gemini' ? DEFAULT_MODEL : '';
+  var model = isStr(c.model) && c.model.trim() && c.model.indexOf('/') < 0 && !/^gemini-(1\.|2\.0|2\.5)/.test(c.model.trim()) ? c.model.trim() : prov === 'gemini' ? DEFAULT_MODEL : '';
   return { provider: prov, key: key, gemKey: gemKey, macUrl: macUrl, model: model, url: prov === 'gemini' ? GEMINI_URL : prov === 'mac' ? macUrl : '' };
 }
 /* The Mac address must be https (the app page is https), except a local address on the same computer. */
@@ -1792,7 +1812,7 @@ function renderAll() {
   renderHeader(); renderActs(); renderActPanel(); renderSkills(); renderPassives(); renderRun(); renderHud(); updateTimerViews();
   if (key) {
     var f = document.querySelector('[data-cid="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
-    if (f && f !== ae) { f.focus({ preventScroll: true }); if (sel && f.setSelectionRange) f.setSelectionRange(sel[0], sel[1]); }
+    if (f && (f !== ae || document.activeElement !== f)) { f.focus({ preventScroll: true }); if (sel && f.setSelectionRange) f.setSelectionRange(sel[0], sel[1]); }
   }
 }
 function renderHeader() {
@@ -2050,8 +2070,19 @@ function renderSkills() {
     gems,
     g.skipGems.length ? el('div', { class: 'callout warn' }, el('b', { text: 'Skip these gems: ' }), g.skipGems.join(', ')) : null));
 }
+
+var treeCardEl = null;
+function treeKeyFor(g) { return stableStringify({ t: g.meta && g.meta.title, c: g.meta && g.meta.className, tree: g.tree || null, p: g.passives.map(function (p) { return p.term; }) }); }
+function treeCardFor(g) {
+  var key = treeKeyFor(g);
+  if (treeCardEl && treeCardEl._key === key) return treeCardEl;
+  treeCardEl = renderTreeCard(g); treeCardEl._key = key; return treeCardEl;
+}
 function renderPassives() {
   var g = state.guide, sec = clear($('tab-passives'));
+  if ($('tab-passives').classList.contains('hidden') && !treeCardEl) sec.appendChild(el('div', { id: 'treeSlot' }));
+  else sec.appendChild(treeCardFor(g));
+  if (treeView && treeView.onLvl && !treeView.userMoved && $('treeLvl') && Number($('treeLvl').value) !== (state.level || 1)) { $('treeLvl').value = String(state.level || 1); treeView.onLvl(); }
   var pc = el('div', { class: 'card' }, el('h2', { 'data-ic': 'tree', text: 'Passive Search Order' }), el('p', { class: 'dim sm', text: 'Tap Copy, then paste into the passive tree search box. Work top to bottom.' }));
   g.passives.forEach(function (p, i) {
     var on = !!state.checkedPassives[p.id];
@@ -2087,6 +2118,9 @@ function showTab(name) {
   var sel = $('tabs').querySelector('[aria-selected=true]'); if (sel) $('tabs').scrollLeft = Math.max(0, sel.offsetLeft - 12);
   if (name === 'campaign') scrollActPill();
   if (name === 'run') renderRun();
+  if (name === 'passives' && $('treeSlot')) $('treeSlot').parentNode.replaceChild(treeCardFor(state.guide), $('treeSlot'));
+  if (name === 'passives' && treeView && !treeView.userMoved && $('treeLvl') && Number($('treeLvl').value) !== (state.level || 1)) { $('treeLvl').value = String(state.level || 1); treeView.onLvl(); }
+  if (name === 'passives' && treeView && treeView.needsInit) requestAnimationFrame(treeInitView); else if (name === 'passives' && treeView) requestAnimationFrame(function () { sizeTreeCanvas(); drawTree(); });
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
 $('tabs').addEventListener('keydown', function (e) {
@@ -3733,6 +3767,7 @@ function guideFromBuild(b) {
   if (b.warning) g.passiveWarning = b.warning;
   g.gear = b.gear && b.gear.length ? b.gear.slice(0, 12) : clone(GENERIC_GEAR);
   g.endgame = clone(DEFAULT_GUIDE.endgame); g.endgameTips = clone(DEFAULT_GUIDE.endgameTips); g.crafts = [];
+  if (b.treeNodes && b.treeNodes.length) g.tree = { nodes: b.treeNodes.slice(0, 600), cls: (b.className || '').slice(0, 30) };
   return g;
 }
 
@@ -3774,7 +3809,11 @@ function parsePob(code) {
       });
     });
     var spec = doc.getElementsByTagName('Spec')[0], nodes = spec ? attr(spec, 'nodes').split(',').filter(Boolean).length : 0;
-    if (nodes) b.passives.push({ term: 'Passive tree from the build', note: nodes + ' points. Open the build’s Path of Building link to see the full tree.' });
+    if (nodes) {
+      b.treeNodes = attr(spec, 'nodes').split(',').map(Number).filter(function (n) { return Number.isInteger(n) && n > 0 && n < 1000000; }).slice(0, 600);
+      var tv = attr(spec, 'treeVersion');
+      b.passives.push({ term: 'Passive tree from the build', note: nodes + ' points, drawn on the Passive Tree above.' + (tv && !/^1_/.test(tv) ? ' This build was made for an older version of the game (' + tv.replace('_', '.') + '), so some points may be in different places now.' : '') });
+    }
     var notesEl = doc.getElementsByTagName('Notes')[0], notes = notesEl ? notesEl.textContent.replace(/\^x?[0-9A-Fa-f]{6}|\^[0-9]/g, '').replace(/[ \t]+/g, ' ').trim() : '';
     if (notes) b.rotations.push({ title: 'Notes from the build’s author', text: notes.slice(0, 1500) });
     var lvl = Number(attr(build, 'level'));
@@ -3920,6 +3959,347 @@ function openImport() {
   ta.focus();
   dlgAbort = function () { if (ctrl) ctrl.abort(); };
 }
+
+/* ============================ PASSIVE TREE VIEWER ============================ */
+/* Real PoE 2 1.0 tree (from Path of Building's tree data), loaded on demand from data/tree-1.0.json.
+   Imported Path of Building builds show their exact nodes; other guides get an estimated path
+   through the notables in their passive list. */
+var TREE_URL = 'data/tree-1.0.json';
+var treeData = null, treeLoading = null;
+var TREE_R = [18, 34, 50, 30, 16, 64];   // node radius in tree units by type: small, notable, keystone, jewel, attribute, class start
+var TREE_CLASS_START = { Witch: 'Witch', Sorceress: 'Witch', Ranger: 'Ranger', Huntress: 'Ranger', Duelist: 'Duelist', Mercenary: 'Duelist', Shadow: 'Shadow', Monk: 'Shadow', Warrior: 'Marauder', Marauder: 'Marauder', Templar: 'Templar', Druid: 'Templar' };
+function loadTree() {
+  if (treeData) return Promise.resolve(treeData);
+  if (treeLoading) return treeLoading;
+  treeLoading = fetch(TREE_URL).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }).then(function (d) {
+    var nodes = Object.create(null), adj = Object.create(null), byName = Object.create(null);
+    Object.keys(d.nodes || {}).forEach(function (k) {
+      var v = d.nodes[k], id = Number(k);
+      if (!Array.isArray(v) || !isFinite(v[0]) || !isFinite(v[1])) return;
+      var opts = null;
+      if (isObj(v[5])) Object.keys(v[5]).forEach(function (c) { var o = v[5][c]; if (Array.isArray(o) && isStr(o[0])) { opts = opts || Object.create(null); opts[c] = { name: o[0], stats: Array.isArray(o[1]) ? o[1].filter(isStr) : [] }; } });
+      nodes[id] = { id: id, x: v[0], y: v[1], t: v[2] | 0, name: isStr(v[3]) ? v[3] : '', stats: Array.isArray(v[4]) ? v[4].filter(isStr) : [], opts: opts };
+      adj[id] = [];
+      if ((v[2] === 1 || v[2] === 2) && v[3]) {
+        (byName[v[3].toLowerCase()] = byName[v[3].toLowerCase()] || []).push(id);
+        if (opts) Object.keys(opts).forEach(function (c) { var nm = opts[c].name.toLowerCase(); if (nm !== v[3].toLowerCase()) (byName[nm] = byName[nm] || []).push(id); });
+      }
+    });
+    var edges = (d.edges || []).filter(function (e) { return Array.isArray(e) && nodes[e[0]] && nodes[e[1]]; });
+    edges.forEach(function (e) { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+    try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(TREE_URL); }).catch(function () {}); } catch (e) {}
+    treeData = { nodes: nodes, edges: edges, adj: adj, byName: byName, starts: isObj(d.starts) ? d.starts : {}, startSet: Object.create(null) };
+    Object.keys(treeData.starts).forEach(function (c) { treeData.startSet[treeData.starts[c]] = true; });
+    return treeData;
+  });
+  treeLoading.catch(function () { treeLoading = null; });
+  return treeLoading;
+}
+function treeStartFor(cls) {
+  var k = String(cls || '').trim(); k = k.charAt(0).toUpperCase() + k.slice(1).toLowerCase();
+  var key = Object.prototype.hasOwnProperty.call(TREE_CLASS_START, k) ? TREE_CLASS_START[k] : 'Duelist';
+  return treeData.starts[key] || treeData.starts.Duelist;
+}
+/* Shortest route from anything already taken to target, never walking through another class's start. */
+function treeRoute(taken, target, start) {
+  if (taken[target]) return [];
+  var prev = Object.create(null), q = [], i, k, seen = Object.create(null);
+  Object.keys(taken).forEach(function (id) { q.push(Number(id)); seen[id] = true; });
+  for (i = 0; i < q.length; i++) {
+    var cur = q[i];
+    if (cur === target) break;
+    var nb = treeData.adj[cur] || [];
+    for (k = 0; k < nb.length; k++) {
+      var n = nb[k];
+      if (seen[n] || (treeData.startSet[n] && n !== start)) continue;
+      seen[n] = true; prev[n] = cur; q.push(n);
+    }
+  }
+  if (!seen[target]) return null;
+  var path = [], c2 = target;
+  while (!taken[c2]) { path.unshift(c2); c2 = prev[c2]; }
+  return path;
+}
+/* Returns { order: [node ids in the order you take them], exact: bool, targets: [ids], missing: [terms] } */
+function treePlan(g) {
+  var start = treeStartFor(g.tree && g.tree.cls || g.meta.className), taken = Object.create(null), order = [], missing = [], targets = [];
+  taken[start] = true;
+  if (g.tree && Array.isArray(g.tree.nodes) && g.tree.nodes.length) {
+    var want = Object.create(null);
+    g.tree.nodes.forEach(function (id) { if (treeData.nodes[id]) want[id] = true; });
+    var q = [start], i, k;
+    for (i = 0; i < q.length; i++) {
+      var nb = treeData.adj[q[i]] || [];
+      for (k = 0; k < nb.length; k++) if (want[nb[k]] && !taken[nb[k]]) { taken[nb[k]] = true; q.push(nb[k]); order.push(nb[k]); }
+    }
+    Object.keys(want).forEach(function (id) { if (!taken[id]) { taken[id] = true; order.push(Number(id)); } });   // islands (rare): add at the end
+    order.forEach(function (id) { if (treeData.nodes[id].t === 1 || treeData.nodes[id].t === 2) targets.push(id); });
+    return { start: start, order: order, exact: true, targets: targets, missing: missing };
+  }
+  (g.passives || []).forEach(function (p) {
+    var ids = treeData.byName[String(p.term || '').trim().toLowerCase()];
+    if (!ids) { missing.push(p.term); return; }
+    var best = null;
+    ids.forEach(function (id) { var r = treeRoute(taken, id, start); if (r && (!best || r.length < best.length)) best = r; });
+    if (!best) { missing.push(p.term); return; }
+    best.forEach(function (id) { taken[id] = true; order.push(id); });
+    targets.push(ids.filter(function (id) { return taken[id]; })[0]);
+  });
+  return { start: start, order: order, exact: false, targets: targets, missing: missing };
+}
+
+var treeView = null;   // { canvas, s, tx, ty, plan, level, sel, finds, fi, cls }
+/* Some notables change for certain classes (for example Raw Power becomes Raw Destruction for the Witch). */
+function tNode(n) { var c = treeView && treeView.cls ? treeView.cls.charAt(0).toUpperCase() + treeView.cls.slice(1).toLowerCase() : '', o = n.opts && c && Object.prototype.hasOwnProperty.call(n.opts, c) && n.opts[c]; return o ? { name: o.name, stats: o.stats } : { name: n.name, stats: n.stats }; }
+function treeLevelPoints(level) { return Math.max(0, Math.min(200, (level | 0) - 1)); }
+function renderTreeCard(g) {
+  var card = el('div', { class: 'card treecard', id: 'treeCard' }, el('h2', { 'data-ic': 'tree', text: 'Passive Tree' }));
+  var body = el('div', { class: 'treebody' }, el('p', { class: 'dim sm', text: 'Loading the passive tree…' }));
+  card.appendChild(body);
+  loadTree().then(function () { if (document.contains(body)) buildTreeUI(body, g); }, function () {
+    clear(body).appendChild(el('p', { class: 'dim sm', text: 'The passive tree couldn’t load. It needs an internet connection the first time; after that it works offline.' }));
+    body.appendChild(el('button', { class: 'small', text: 'Try again', onclick: function () { var c = $('treeCard'); if (c) c.parentNode.replaceChild(renderTreeCard(state.guide), c); } }));
+  });
+  return card;
+}
+function buildTreeUI(body, g) {
+  clear(body);
+  var plan = treePlan(g), prevSel = treeView && treeView.plan && treeView.guideKey === treeKeyFor(g) ? treeView.sel : null;
+  var lvl = Math.max(1, Math.min(100, state.level || 1));
+  var canvas = el('canvas', { class: 'treecv', tabindex: '0', role: 'img', 'data-cid': 'tree:map', 'aria-label': 'Passive tree map. Drag to move, pinch or use plus and minus to zoom, tap a point to read it, or press Enter to read the point in the middle. N and P step along your path. The same path is listed as text below.' });
+  var info = el('div', { class: 'treeinfo', 'aria-live': 'polite' });
+  var lvlOut = el('output', { id: 'treeLvlOut', for: 'treeLvl' });
+  var slider = el('input', { type: 'range', id: 'treeLvl', 'data-cid': 'tree:lvl', min: '1', max: '100', step: '1', value: String(lvl), 'aria-describedby': 'treeLvlOut' });
+  var findIn = el('input', { type: 'search', id: 'treeFind', 'data-cid': 'tree:find', placeholder: 'Find a passive, e.g. Raw Power', 'aria-label': 'Find a passive on the tree', autocapitalize: 'off', spellcheck: 'false' });
+  var findBtn = el('button', { class: 'small', 'data-ic': 'search', text: 'Find', 'data-cid': 'tree:findbtn' });
+  treeView = { canvas: canvas, s: 0.02, tx: 0, ty: 0, plan: plan, level: lvl, sel: prevSel, finds: [], fi: 0, guideKey: treeKeyFor(g), info: info, cls: String(g.tree && g.tree.cls || g.meta.className || '').trim() };
+  body.appendChild(el('p', { class: 'dim sm', text: plan.exact ? 'Gold is the imported build’s exact tree, in a sensible order out from your start. Move the slider to see what you’d have by each level.' : 'Gold is a suggested route through this guide’s passives, in guide order, using the shortest path. Move the slider to see it grow by level.' }));
+  body.appendChild(el('div', { class: 'treelvl' }, el('label', { for: 'treeLvl', text: 'Show my tree at level' }), slider, lvlOut,
+    el('button', { class: 'small', text: 'My level', 'data-cid': 'tree:mylvl', onclick: function () { treeView.userMoved = false; slider.value = String(state.level || 1); onLvl(); } })));
+  body.appendChild(el('div', { class: 'treewrap' }, canvas));
+  body.appendChild(el('div', { class: 'row treectl', role: 'group', 'aria-label': 'Map controls' },
+      el('button', { class: 'small', 'aria-label': 'Zoom in', 'data-cid': 'tree:zin', text: '+', onclick: function () { treeZoomAt(1.6); } }),
+      el('button', { class: 'small', 'aria-label': 'Zoom out', 'data-cid': 'tree:zout', text: '−', onclick: function () { treeZoomAt(1 / 1.6); } }),
+      el('button', { class: 'small', text: 'My path', 'aria-label': 'Show my path', 'data-cid': 'tree:path', onclick: function () { treeFocusPath(); } }),
+      el('button', { class: 'small', text: 'Whole tree', 'data-cid': 'tree:fit', onclick: function () { treeFit(); } })));
+  body.appendChild(info);
+  body.appendChild(el('div', { class: 'row treefind' }, findIn, findBtn));
+  var listBox = el('div', { class: 'treelist' });
+  body.appendChild(el('details', { class: 'treedet' }, el('summary', { 'data-cid': 'tree:list', text: 'The path as a list (notables and keystones)' }), listBox));
+  if (plan.missing.length) body.appendChild(el('p', { class: 'dim sm', text: 'Not drawn (these are search words, not passive names): ' + plan.missing.slice(0, 8).join(', ') + (plan.missing.length > 8 ? '…' : '') }));
+  function onLvl() {
+    treeView.level = Number(slider.value) || 1;
+    var pts = Math.min(plan.order.length, treeLevelPoints(treeView.level));
+    lvlOut.textContent = 'Level ' + treeView.level + ': ' + plural(pts, 'point', 'points') + ' of ' + plan.order.length;
+    slider.setAttribute('aria-valuetext', 'Level ' + treeView.level + ', ' + pts + ' of ' + plan.order.length + ' points');
+    renderTreeList(listBox); drawTree();
+  }
+  slider.addEventListener('input', function () { treeView.userMoved = true; onLvl(); });
+  function doFind() {
+    var q = findIn.value.trim().toLowerCase();
+    if (!q) { clear(info).appendChild(el('p', { class: 'dim sm', text: 'Type a passive name first.' })); findIn.focus(); return; }
+    if (treeView.fq !== q) {
+      var hits = [];
+      Object.keys(treeData.nodes).forEach(function (id) { var n = treeData.nodes[id], nm = tNode(n).name; if (nm && (nm.toLowerCase().indexOf(q) >= 0 || n.name.toLowerCase().indexOf(q) >= 0)) hits.push(n); });
+      hits.sort(function (a, b) { var ta = a.t === 2 ? 0 : a.t === 1 ? 1 : 2, tb = b.t === 2 ? 0 : b.t === 1 ? 1 : 2; return ta - tb || (tNode(a).name.toLowerCase() === q ? -1 : 0) - (tNode(b).name.toLowerCase() === q ? -1 : 0); });
+      treeView.finds = hits; treeView.fi = 0; treeView.fq = q;
+    } else treeView.fi = (treeView.fi + 1) % Math.max(1, treeView.finds.length);
+    if (!treeView.finds.length) { info.textContent = 'No passive matches “' + findIn.value.trim() + '”.'; return; }
+    var n = treeView.finds[treeView.fi];
+    treeSelect(n.id); treeCenter(n.id, Math.max(treeView.s, 0.08));
+    if (treeView.finds.length > 1) info.appendChild(el('p', { class: 'dim sm', text: 'Match ' + (treeView.fi + 1) + ' of ' + treeView.finds.length + '. Tap Find again for the next one.' }));
+  }
+  findBtn.addEventListener('click', doFind);
+  findIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doFind(); } });
+  findIn.addEventListener('input', function () { treeView.fq = null; });
+  wireTreeCanvas(canvas);
+  treeView.onLvl = onLvl; treeView.needsInit = true;
+  onLvl();
+  if (!treeView.sel) info.textContent = 'Tap any point on the tree to see what it does.';
+  requestAnimationFrame(treeInitView);
+}
+function treeInitView() {
+  if (!treeView || !document.contains(treeView.canvas)) return;
+  sizeTreeCanvas();
+  if (!treeView.w || !treeView.h) { treeView.needsInit = true; return; }
+  treeView.needsInit = false;
+  if (treeView.sel && treeData.nodes[treeView.sel]) { treeCenter(treeView.sel, 0.06); treeSelect(treeView.sel); } else treeFocusPath();
+}
+/* Frame the part of the path you have at the chosen level (or the whole path at level 1). */
+function treeFocusPath() {
+  var v = treeView, pts = Math.min(v.plan.order.length, treeLevelPoints(v.level)), ids = [v.plan.start].concat(v.plan.order.slice(0, pts || v.plan.order.length));
+  var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  ids.forEach(function (id) { var n = treeData.nodes[id]; if (!n) return; x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); });
+  if (x0 > x1) { treeCenter(v.plan.start, 0.045); return; }
+  var pad = 900, s = Math.min(v.w / (x1 - x0 + pad * 2), v.h / (y1 - y0 + pad * 2));
+  v.s = Math.max(0.012, Math.min(0.09, s)); v.tx = v.w / 2 - (x0 + x1) / 2 * v.s; v.ty = v.h / 2 - (y0 + y1) / 2 * v.s; drawTree();
+}
+function treeTakenNow() {
+  var mk = treeView.level + '|' + treeView.plan.order.length;
+  if (treeView.takenKey === mk && treeView.taken) return treeView.taken;
+  var set = Object.create(null), pts = Math.min(treeView.plan.order.length, treeLevelPoints(treeView.level)), i;
+  set[treeView.plan.start] = 1;
+  for (i = 0; i < pts; i++) set[treeView.plan.order[i]] = 1;
+  for (i = pts; i < treeView.plan.order.length; i++) if (!set[treeView.plan.order[i]]) set[treeView.plan.order[i]] = 2;   // later in the path
+  treeView.takenKey = mk; treeView.taken = set;
+  return set;
+}
+function treeLevelOf(id) { var i = treeView.plan.order.indexOf(id); return i < 0 ? null : i + 2; }
+function renderTreeList(box) {
+  clear(box);
+  var rows = treeView.plan.order.map(function (id, i) { return { n: treeData.nodes[id], lv: i + 2 }; }).filter(function (r) { return r.n.t === 1 || r.n.t === 2; });
+  if (!rows.length) { box.appendChild(el('p', { class: 'dim sm', text: 'No notables in this path yet.' })); return; }
+  box.appendChild(el('ol', { class: 'plain sm treeol' }, rows.map(function (r) {
+    return el('li', { class: r.lv - 1 <= treeLevelPoints(treeView.level) ? 'got' : '' }, el('button', { class: 'treelink', 'data-cid': 'tree:n:' + r.n.id, text: tNode(r.n).name, onclick: function () { treeSelect(r.n.id); treeCenter(r.n.id, 0.08); treeView.canvas.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }),
+      ' — about level ' + r.lv + (r.n.t === 2 ? ' (keystone)' : ''));
+  })));
+  box.appendChild(el('p', { class: 'dim sm', text: 'Levels assume one passive point per level. The campaign also gives 24 weapon set points (+2 from each of 12 quest and boss rewards). They work on both weapon sets but can’t go on keystones or jewel sockets, so you’ll usually reach a point a few levels sooner.' }));
+}
+function treeSelect(id) {
+  var n = treeData.nodes[id]; if (!n) return;
+  treeView.sel = id;
+  var tn = tNode(n);
+  var info = clear(treeView.info), lv = treeLevelOf(id), kind = ['Small passive', 'Notable', 'Keystone', 'Jewel socket', 'Attribute', 'Class start'][n.t] || 'Passive';
+  info.appendChild(el('p', null, el('b', { text: tn.name || kind }), el('span', { class: 'dim', text: ' • ' + kind + (n.id === treeView.plan.start ? '' : lv ? ' • in your path, about level ' + lv : ' • not in your path') })));
+  if (tn.stats.length) info.appendChild(el('ul', { class: 'plain sm' }, tn.stats.slice(0, 8).map(function (s) { return el('li', { text: s }); })));
+  if (n.t === 4) info.appendChild(el('p', { class: 'dim sm', text: 'Pick Strength, Dexterity or Intelligence when you take it.' }));
+  if (tn.name && (n.t === 1 || n.t === 2)) {
+    var b = el('button', { class: 'small', 'data-ic': 'copy', 'data-cid': 'tree:copy', text: 'Copy name for the in-game search', onclick: function () { copyText(tn.name).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; }); } });
+    info.appendChild(b);
+  }
+  drawTree();
+}
+function sizeTreeCanvas() {
+  var c = treeView && treeView.canvas; if (!c) return;
+  var r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr)); treeView.dpr = dpr; treeView.w = r.width; treeView.h = r.height;
+}
+function treeCenter(id, s) { var n = treeData.nodes[id]; if (!n) return; treeView.s = Math.max(0.012, Math.min(0.4, s || treeView.s)); treeView.tx = treeView.w / 2 - n.x * treeView.s; treeView.ty = treeView.h / 2 - n.y * treeView.s; drawTree(); }
+function treeFit() { treeView.s = Math.min(treeView.w, treeView.h) / 26500; treeView.tx = treeView.w / 2; treeView.ty = treeView.h / 2; drawTree(); }
+function treeZoomAt(f, px, py) {
+  if (px == null) { px = treeView.w / 2; py = treeView.h / 2; }
+  var ns = Math.max(0.012, Math.min(0.4, treeView.s * f)); f = ns / treeView.s;
+  treeView.tx = px - (px - treeView.tx) * f; treeView.ty = py - (py - treeView.ty) * f; treeView.s = ns; drawTree();
+}
+var treeRaf = 0;
+function drawTree() {
+  if (!treeView || treeRaf) return;
+  treeRaf = requestAnimationFrame(function () { treeRaf = 0; drawTreeNow(); });
+}
+function drawTreeNow() {
+  var v = treeView, c = v.canvas; if (!document.contains(c)) return;
+  if (!v.w || c.width !== Math.round(c.getBoundingClientRect().width * (v.dpr || 1))) sizeTreeCanvas();
+  var ctx = c.getContext('2d'), s = v.s, dpr = v.dpr || 1, taken = treeTakenNow(), N = treeData.nodes, i;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0d0a08'; ctx.fillRect(0, 0, v.w, v.h);
+  var m = 60, x0 = (-v.tx - m) / s, x1 = (v.w - v.tx + m) / s, y0 = (-v.ty - m) / s, y1 = (v.h - v.ty + m) / s;
+  function vis(n) { return n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1; }
+  function X(n) { return n.x * s + v.tx; } function Y(n) { return n.y * s + v.ty; }
+  ctx.lineCap = 'round';
+  [[0, 'rgba(160,140,100,0.28)', 1], [2, 'rgba(232,190,100,0.75)', 2.5], [1, '#f2c45a', 3]].forEach(function (pass) {
+    ctx.beginPath(); ctx.strokeStyle = pass[1]; ctx.lineWidth = Math.max(pass[2] === 3 ? 2 : 1, pass[2] * Math.min(1.6, s * 40));
+    if (pass[2] === 2) ctx.setLineDash([4, 4]); else ctx.setLineDash([]);
+    for (i = 0; i < treeData.edges.length; i++) {
+      var e = treeData.edges[i], a = N[e[0]], b = N[e[1]];
+      if (!vis(a) && !vis(b)) continue;
+      var ta = taken[e[0]], tb = taken[e[1]], kind = ta === 1 && tb === 1 ? 1 : ta && tb ? 2 : 0;
+      if (kind !== pass[0]) continue;
+      ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b));
+    }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  var labels = [], buckets = Object.create(null), rings = [], far = s < 0.022, arr = treeData.arr || (treeData.arr = Object.keys(N).map(function (k) { return N[k]; }));
+  for (i = 0; i < arr.length; i++) {
+    var n = arr[i]; if (!vis(n)) continue;
+    var st = taken[n.id];
+    if (far && !st && (n.t === 0 || n.t === 4) && n.id !== v.sel) continue;   // zoomed far out: unrelated small points are just noise
+    var r = Math.max(n.t === 0 || n.t === 4 ? 0.9 : n.t === 5 ? 3 : 1.8, TREE_R[n.t] * s), x = X(n), y = Y(n), col;
+    if (n.t === 5) col = n.id === v.plan.start ? '#fff4d6' : '#6b5a45';
+    else if (st === 1) col = n.t === 2 ? '#ff7a59' : n.t === 1 ? '#ffd166' : '#e9b949';
+    else if (st === 2) col = n.t === 1 || n.t === 2 ? '#c09a48' : '#a8843f';
+    else col = n.t === 2 ? '#a24c39' : n.t === 1 ? '#7f6b4a' : n.t === 3 ? '#4278ad' : '#5a5045';
+    (buckets[col] = buckets[col] || []).push(x, y, r);
+    if ((st === 1 || st === 2) && (n.t === 1 || n.t === 2)) rings.push([x, y, r, st]);
+    if (n.id === v.sel) rings.push([x, y, r + 6, 3]);
+    if (n.name && ((n.t === 2 && s > 0.025) || (n.t === 1 && (s > 0.09 || st === 1 && s > 0.04)) || (n.id === v.sel) || (n.t === 5 && n.id === v.plan.start))) labels.push([n.id === v.plan.start ? 'Your start' : tNode(n).name, x, y + r + 12, st === 1 || n.id === v.sel || n.id === v.plan.start, n.id === v.sel ? 0 : n.id === v.plan.start ? 1 : n.t === 2 ? 2 : st === 1 ? 3 : 4]);
+  }
+  Object.keys(buckets).forEach(function (col) {
+    var B = buckets[col], j; ctx.beginPath();
+    for (j = 0; j < B.length; j += 3) { ctx.moveTo(B[j] + B[j + 2], B[j + 1]); ctx.arc(B[j], B[j + 1], B[j + 2], 0, 6.2832); }
+    ctx.fillStyle = col; ctx.fill();
+  });
+  rings.forEach(function (R) {
+    ctx.beginPath(); ctx.arc(R[0], R[1], R[2], 0, 6.2832);
+    if (R[3] === 1) { ctx.lineWidth = Math.max(1.5, R[2] * 0.25); ctx.strokeStyle = '#fff2c4'; ctx.setLineDash([]); }
+    else if (R[3] === 2) { ctx.lineWidth = 1.5; ctx.strokeStyle = '#d9a441'; ctx.setLineDash([3, 3]); }
+    else { ctx.lineWidth = 3; ctx.strokeStyle = '#7fd4ff'; ctx.setLineDash([]); }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.font = '600 12px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  labels.sort(function (a, b) { return a[4] - b[4]; });
+  var boxes = [];
+  labels.forEach(function (L) {
+    var w = ctx.measureText(L[0]).width + 6, bx = [L[1] - w / 2, L[2] - 12, L[1] + w / 2, L[2] + 4];
+    if (L[4] > 1 && boxes.some(function (o) { return bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]; })) return;
+    boxes.push(bx);
+    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(L[0], L[1], L[2]); ctx.fillStyle = L[3] ? '#ffe7a8' : '#c9bca4'; ctx.fillText(L[0], L[1], L[2]);
+  });
+}
+function treeHit(px, py) {
+  var best = null, bd = 22 * 22, N = treeData.nodes;
+  Object.keys(N).forEach(function (k) {
+    var n = N[k], dx = n.x * treeView.s + treeView.tx - px, dy = n.y * treeView.s + treeView.ty - py, d = dx * dx + dy * dy, r = Math.max(10, TREE_R[n.t] * treeView.s);
+    if (d < Math.max(bd, r * r) && (!best || d < best.d)) best = { id: n.id, d: d };
+  });
+  return best && best.id;
+}
+function treeNearest(px, py) {
+  var best = null, bd = Infinity, N = treeData.nodes;
+  Object.keys(N).forEach(function (k) { var n = N[k], dx = n.x * treeView.s + treeView.tx - px, dy = n.y * treeView.s + treeView.ty - py, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = n.id; } });
+  return best;
+}
+function wireTreeCanvas(c) {
+  var pts = Object.create(null), last = null, pinch = null, moved = 0, downAt = 0;
+  function pos(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  c.addEventListener('pointerdown', function (e) {
+    c.setPointerCapture && c.setPointerCapture(e.pointerId); pts[e.pointerId] = pos(e); moved = 0; downAt = Date.now();
+    var ids = Object.keys(pts); if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: treeView.s }; }
+    last = pos(e);
+  });
+  c.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId]) return;
+    var p = pos(e); pts[e.pointerId] = p;
+    var ids = Object.keys(pts);
+    if (ids.length >= 2 && pinch) {
+      var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      treeZoomAt((pinch.s * d / pinch.d) / treeView.s, mx, my); moved += 10; return;
+    }
+    if (last) { treeView.tx += p[0] - last[0]; treeView.ty += p[1] - last[1]; moved += Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]); last = p; drawTree(); }
+  });
+  function up(e) {
+    var p = pts[e.pointerId]; delete pts[e.pointerId];
+    if (Object.keys(pts).length < 2) pinch = null;
+    if (p && moved < 8 && Date.now() - downAt < 600 && !Object.keys(pts).length) { var id = treeHit(p[0], p[1]); if (id) treeSelect(id); }
+    last = Object.keys(pts).length ? pts[Object.keys(pts)[0]] : null;
+  }
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e); treeZoomAt(Math.exp(-e.deltaY * 0.0015), p[0], p[1]); }, { passive: false });
+  c.addEventListener('dblclick', function (e) { var p = pos(e); treeZoomAt(1.8, p[0], p[1]); });
+  c.addEventListener('keydown', function (e) {
+    var step = 60, k = e.key;
+    if (k === 'ArrowLeft') treeView.tx += step; else if (k === 'ArrowRight') treeView.tx -= step; else if (k === 'ArrowUp') treeView.ty += step; else if (k === 'ArrowDown') treeView.ty -= step;
+    else if (k === '+' || k === '=') treeZoomAt(1.4); else if (k === '-' || k === '_') treeZoomAt(1 / 1.4);
+    else if (k === 'Enter' || k === ' ') { var hid = treeHit(treeView.w / 2, treeView.h / 2) || treeNearest(treeView.w / 2, treeView.h / 2); if (hid) treeSelect(hid); }
+    else if (k === 'n' || k === 'N' || k === 'p' || k === 'P') {
+      var ord = treeView.plan.order, i0 = ord.indexOf(treeView.sel), ni = (k === 'n' || k === 'N') ? Math.min(ord.length - 1, i0 + 1) : Math.max(0, i0 < 0 ? 0 : i0 - 1);
+      if (ord.length) { treeSelect(ord[ni]); treeCenter(ord[ni]); }
+    } else return;
+    e.preventDefault(); e.stopPropagation(); drawTree();
+  });
+}
+window.addEventListener('resize', function () { if (treeView && document.contains(treeView.canvas)) { sizeTreeCanvas(); drawTree(); } });
 
 /* ============================ GUIDED TOUR ============================ */
 var TOUR = [
