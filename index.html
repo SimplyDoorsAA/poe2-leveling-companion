@@ -424,7 +424,7 @@ input[type=checkbox]:focus-visible::before{box-shadow:0 0 0 3px rgba(241,201,122
 .card > h2[data-ic]::before{color:var(--gold);width:1.1em;height:1.1em}
 
 /* act banner (the memorable piece) */
-.actbanner{position:relative;border-radius:var(--r2);overflow:hidden;border:1px solid var(--line2);margin:-14px -14px 14px;min-height:150px;
+.actbanner{position:relative;border-radius:var(--r2);overflow:hidden;border:1px solid var(--line2);margin:-14px -14px 14px;min-height:124px;
   display:flex;align-items:flex-end;box-shadow:inset 0 -60px 60px -20px rgba(15,12,10,.95)}
 .actbanner svg.art{position:absolute;inset:0;width:100%;height:100%}
 .actbanner .ab-text{position:relative;padding:14px 16px;display:flex;align-items:flex-end;gap:14px;width:100%;
@@ -888,6 +888,67 @@ body.touring .toast{display:none}
 }
 @keyframes tabpop{0%{transform:scale(.7)}100%{transform:scale(1)}}
 
+/* v4.6: campaign bar split by act */
+.prog.segs{display:flex;gap:3px;background:none!important;border:0!important;overflow:visible;box-shadow:none}
+.prog.segs .sg{flex:1 1 0;min-width:6px;position:relative;height:100%;border-radius:4px;background:#0c0907;border:1px solid var(--line);overflow:hidden}
+.prog.segs .sg i{position:absolute;top:0;bottom:0;left:0;width:0;display:block;background:linear-gradient(90deg,#7d1913,#d6a24e 70%,#f6dca4);transition:width .35s}
+.prog.segs .sg:not(.cur) i::after{display:none}
+.prog.segs .sg.cur{border-color:var(--gold);box-shadow:0 0 8px rgba(214,162,78,.4);padding:0;background:#0c0907;border-radius:4px}
+.prog.segs .sg.full i{background:linear-gradient(90deg,#3f7a33,#7dbb62)}
+/* v4.6: finished steps folded into one line */
+.donefold{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 6px;padding:8px 14px;border:1px dashed var(--line2);border-radius:14px;
+  background:#120e0b;color:var(--dim);font-size:.875rem;font-weight:600;justify-content:flex-start;text-align:left;box-shadow:none}
+.donefold .dfk{display:inline-grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:rgba(125,187,98,.18);color:#a9dc92;font-weight:800;font-size:.8125rem}
+.donefold .dfa{margin-left:auto;color:var(--gold);white-space:nowrap}
+.donefold:hover{border-color:var(--gold);color:var(--text)}
+.actdone{margin:0 0 8px;color:#a9dc92;font-weight:700}
+/* v4.6: quest trail joining the steps */
+.step{position:relative}
+.step.tl-down::after,.step.tl-up::before{content:"";position:absolute;left:25px;width:2px;border-radius:1px;background:#5a4632;pointer-events:none}
+.step.reward{padding-left:10px}
+.step.reward.tl-down::after,.step.reward.tl-up::before{left:23px}
+.step.tl-down::after{top:43px;bottom:-9px}
+.step.tl-up::before{top:-9px;height:21px}
+.step.done.tl-down::after,.step.tl-up.prevdone::before{background:linear-gradient(180deg,#b88a3c,#d6a24e)}
+/* v4.6: combat rotation folds away */
+.rotdet{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:rgba(12,9,7,.5)}
+.rotdet > summary{border-radius:13px;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 14px;cursor:pointer;font-weight:700;color:var(--gold2);list-style:none}
+.rotdet > summary::-webkit-details-marker{display:none}
+.rotdet > summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:transform .15s}
+.rotdet[open] > summary::after{transform:rotate(-135deg)}
+.rotdet > summary .rsub{color:var(--dim);font-weight:600;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rotdet .callout.rot{margin:0 10px 10px}
+/* v4.6: "Next step" pill */
+.jumppill{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:30;min-height:44px;padding:6px 18px 6px 14px;border-radius:999px;
+  background:linear-gradient(180deg,#e8bf6c,#c8913a);color:#1a1206;border:1px solid #f6dca4;font-weight:800;font-size:.9375rem;box-shadow:0 6px 22px rgba(0,0,0,.6),0 0 18px rgba(214,162,78,.35);gap:8px}
+.jumppill .ar{font-size:1.05rem;line-height:1}
+.jumppill:focus-visible{outline:3px solid #fff3dc;outline-offset:2px;box-shadow:0 0 0 7px #1a1206,0 6px 22px rgba(0,0,0,.6)}
+.jumppill.hidden{display:none}
+body.hudOn .jumppill{display:none}
+/* v4.6: Skills tab quick-jump row */
+.jumpnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:5px 4px}
+.jumpnav::-webkit-scrollbar{display:none}
+.jumpnav button{flex:0 0 auto;min-height:44px;border-radius:999px;padding:4px 16px;font-size:.875rem;white-space:nowrap}
+@media (max-width:600px){
+  #actPanel,#actPanel > .card{min-width:0}
+  .jumpnav{padding-right:28px}
+  .fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 28px 5px 4px;margin-left:-4px;margin-right:-4px;max-width:calc(100% + 8px)}
+  .fchips,.jumpnav,.rewards{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .rewards{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:24px}
+  .rewards::-webkit-scrollbar{display:none}
+  .rewards .chip{flex:0 0 auto;white-space:nowrap}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchips button{min-height:44px;padding:4px 14px;font-size:.8125rem;flex:0 0 auto}
+  .rewards .chip{font-size:.8125rem;padding:3px 10px}
+  .rotdet > summary > span:first-child{white-space:nowrap}
+  .actbanner{min-height:96px}
+  .actbanner .numeral{font-size:2.25rem}
+  .actbanner .ab-text{padding:10px 12px;gap:10px}
+  .actbanner .ab-title b{font-size:1.1875rem}
+  .rewards{margin:6px 0 10px}
+}
+@media (prefers-reduced-motion:reduce){ .prog.segs .sg i{transition:none} .rotdet > summary::after{transition:none} }
+
 
 @media (prefers-reduced-motion:reduce){
   #fxLayer{display:none}
@@ -915,7 +976,7 @@ body.touring .toast{display:none}
     <button id="hudBtn" class="small" aria-label="Open couch mode" title="Couch mode: big text, voice, one-tap Done (H)" data-ic="tv"><span class="lbl">Couch mode</span></button>
     <button id="scanBtn" class="primary" aria-label="Scan Screen" title="Scan the game screen with your camera" data-ic="camera"><span class="lbl">Scan Screen</span></button>
   </div>
-  <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+  <div class="prog segs" id="progSegs" aria-hidden="true"></div>
   <div class="proglabel"><span id="progText"></span><button id="timerChip" class="tchip" aria-label="Run timer" title="Run timer: tap to start or pause" data-ic="timer"><span id="timerText">0:00</span></button><span id="actText"></span></div>
   <div class="focus" id="focus">
     <div class="ft"><div class="stage" id="focusStage"></div><div class="next" id="focusNext"></div></div>
@@ -1062,6 +1123,7 @@ body.touring .toast{display:none}
           <div class="kbdgrid">
             <kbd>D</kbd><span>Done: tick the next step</span>
             <kbd>U</kbd><span>Undo the last change</span>
+            <kbd>N</kbd><span>Go to your next step in the list</span>
             <kbd>+</kbd><span>Level up (<kbd>-</kbd> level down)</span>
             <kbd>1</kbd><span>to <kbd>5</kbd> switch tabs</span>
             <kbd>/</kbd><span>Search the guide</span>
@@ -1089,6 +1151,7 @@ body.touring .toast{display:none}
     </div>
   </section>
 </main>
+<button id="jumpNext" class="jumppill hidden" type="button" aria-label="Scroll to your next step"><span class="ar" id="jumpArrow" aria-hidden="true">&#8595;</span><span>Next step</span></button>
 
 <div id="toast" class="toast hidden" role="status"><span id="toastMsg"></span><button id="toastUndo" class="gold small">Undo</button></div>
 
@@ -1311,7 +1374,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.5.1';
+var APP_VERSION = '4.6.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1842,8 +1905,9 @@ function showToast(msg, undoFn, btnLabel) {
   var tr = $('toast').getBoundingClientRect(); if (tr.height) document.documentElement.style.scrollPaddingBottom = Math.round(innerHeight - tr.top + 12) + 'px';
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, btnLabel ? 15000 : (msg.length > 60 ? 6000 : 4000));
+  queueJumpPill();
 }
-function hideToast() { var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); document.documentElement.style.scrollPaddingBottom = ''; toastUndo = null; clearTimeout(toastTimer); if (had) $('focusDone').focus(); }
+function hideToast() { queueJumpPill(); var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); document.documentElement.style.scrollPaddingBottom = ''; toastUndo = null; clearTimeout(toastTimer); if (had) $('focusDone').focus(); }
 var undoFocusFromToast = false;
 $('tourBtn') && $('tourBtn').addEventListener('click', function () { startTour(); });
 $('toastUndo').addEventListener('click', function () { var f = toastUndo; undoFocusFromToast = $('toast').contains(document.activeElement); hideToast(); if (f) f(); undoFocusFromToast = false; });
@@ -1880,10 +1944,19 @@ var MAPS = { step: 'checkedSteps', skill: 'checkedSkills', passive: 'checkedPass
 function setChecked(kind, id, on, label, quiet) {
   var map = state[MAPS[kind]], token = quiet ? 0 : pushUndo((on ? 'tick ' : 'untick ') + label), extra = '';
   if (on) map[id] = true; else delete map[id];
+  if (kind === 'step' && on && !quiet && id !== lastTickedStep) { prevTickedStep = lastTickedStep; lastTickedStep = id; }
   fxNext = null;
   if (kind === 'step') extra = onStepChange(id, on);
   if (quiet) fxNext = null;
+  // Keep the row under your finger where it was, even when finished steps fold above it.
+  var esc = window.CSS && CSS.escape ? CSS.escape(id) : id, anchorSel = kind === 'step' ? '#actPanel [data-sid="' + esc + '"]' : null, anchorTop = null, hadFocus = document.activeElement;
+  if (anchorSel) { var an = document.querySelector(anchorSel); if (an && an.offsetParent !== null) { var ar = an.getBoundingClientRect(); if (ar.bottom > 0 && ar.top < innerHeight) anchorTop = ar.top; } }
   save(); renderAll();
+  if (anchorTop != null) { var an2 = document.querySelector(anchorSel); if (an2) { var dd = an2.getBoundingClientRect().top - anchorTop; if (Math.abs(dd) > 1) window.scrollBy(0, dd); } }
+  if (kind === 'step' && hadFocus && hadFocus !== document.body && !document.contains(hadFocus) && (!document.activeElement || document.activeElement === document.body)) {
+    var nx = document.querySelector('#actPanel .step.next input') || document.querySelector('[data-cid="s:' + esc + '"]') || document.querySelector('#actPanel .donefold');
+    if (nx && nx.offsetParent !== null) nx.focus({ preventScroll: true });
+  }
   if (!on && !quiet) hideToast();
   if (on && !quiet) {
     fxAfterTick(kind, id);
@@ -1909,7 +1982,7 @@ function fxAfterTick(kind, id) {
   if (!reduceMotion && node && node.tagName === 'INPUT' && node.animate) node.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.15)', offset: .6 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
   if (fxNext) { var f = fxNext; fxNext = null; if (kind === 'step' && f.act.steps.some(function (x) { return x.id === id; })) setTimeout(function () { actFanfare(f.act, f.sub, f.pb); }, 180); }
 }
-var tipOpen = Object.create(null);
+var tipOpen = Object.create(null), foldOpen = Object.create(null), lastTickedStep = '', prevTickedStep = '';
 /* ============================ RENDER ============================ */
 function renderAll() {
   var ae = document.activeElement, key = ae && ae.dataset && ae.dataset.cid, sel = null;
@@ -1927,7 +2000,13 @@ function renderHeader() {
   $('brandSub').textContent = profileName() + ' \u2022 ' + g.meta.title + (g.meta.patch ? ' - ' + g.meta.patch : '');
   if (document.activeElement !== $('lvInput')) $('lvInput').value = state.level;
   $('lvDown').disabled = state.level <= 1; $('lvUp').disabled = state.level >= 100;
-  $('progBar').style.width = pct + '%';
+  var segBox = $('progSegs'), curAct = activeAct();
+  if (segBox.children.length !== g.acts.length) { clear(segBox); g.acts.forEach(function () { segBox.appendChild(el('span', { class: 'sg' }, el('i'))); }); }
+  g.acts.forEach(function (a, i) {
+    var sg = segBox.children[i], d = actDone(a), n = a.steps.length;
+    sg.style.flexGrow = String(Math.max(1, n)); sg.firstChild.style.width = (n ? Math.round(d / n * 100) : 0) + '%';
+    sg.className = 'sg' + (a === curAct ? ' cur' : '') + (n && d === n ? ' full' : '');
+  });
   $('progText').textContent = 'Campaign ' + pct + '% (' + done + '/' + total + ' steps)';
   var act = activeAct(), n = nextStep(act), st = stageFor(state.level);
   $('actText').textContent = act.name + ': ' + actDone(act) + '/' + act.steps.length;
@@ -1939,7 +2018,15 @@ function renderHeader() {
     $('focusNext').textContent = act.name + ' complete.' + (nx ? ' ' + nx.name + ' still has steps left.' : ' Campaign finished! \u201cAfter the campaign\u201d in Act 6 has your first endgame steps.');
     fd.textContent = nx ? 'Go to ' + nx.name : 'All done \u2713'; fd.disabled = !nx;
   }
-  document.documentElement.style.setProperty('--headh', ($('top').offsetHeight + 8) + 'px');
+  document.documentElement.style.setProperty('--headh', (headerSticks() ? $('top').offsetHeight + 8 : 8) + 'px');
+}
+function headerSticks() { var p = getComputedStyle($('top')).position; return p === 'sticky' || p === 'fixed'; }
+/* Scroll so a section's top sits just under the sticky header (the header shrinks once the page scrolls, so measure after the jump). */
+function scrollUnderHeader(t) {
+  function off() { return headerSticks() ? Math.max(0, $('top').getBoundingClientRect().bottom) + 8 : 8; }
+  window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.pageYOffset - off()));
+  function fix() { var d = t.getBoundingClientRect().top - off(); if (Math.abs(d) > 4) window.scrollTo(0, Math.max(0, window.pageYOffset + d)); }
+  requestAnimationFrame(fix); setTimeout(fix, 260);   // again once the header has finished shrinking
 }
 $('focusDone').addEventListener('click', function () {
   var act = activeAct(), n = nextStep(act);
@@ -1948,6 +2035,35 @@ $('focusDone').addEventListener('click', function () {
   if (nx) { state.activeActId = nx.id; save(); renderAll(); }
 });
 function doneNext() { $('focusDone').click(); }
+/* Floating "Next step" pill: shows when the next step is scrolled out of sight on the Campaign tab. */
+var jumpRaf = 0;
+function updateJumpPill() {
+  jumpRaf = 0;
+  var pill = $('jumpNext'), nx = document.querySelector('#actPanel .step.next'), show = false, up = false;
+  var modal = document.querySelector('.modal:not(.hidden), dialog[open]') || !$('scanModal').classList.contains('hidden') || !$('searchModal').classList.contains('hidden') || !$('dlgModal').classList.contains('hidden') || (typeof tourOpen === 'function' && tourOpen());
+  if (nx && !$('tab-campaign').classList.contains('hidden') && !modal && !(typeof hudOpen === 'function' && hudOpen())) {
+    var top = headerSticks() ? Math.max(0, $('top').getBoundingClientRect().bottom) : 0, tabs = $('tabs'), bottom = innerHeight, tpos = getComputedStyle(tabs).position;
+    var tr = tabs.getBoundingClientRect();
+    if (tr.height && tr.top > innerHeight / 2 && tr.bottom >= innerHeight - 2) bottom = tr.top;   // phone layout: tab bar along the bottom
+    else if ((tpos === 'sticky' || tpos === 'fixed') && tr.top < innerHeight / 2 && tr.top <= top + 2) top = Math.max(top, tr.bottom);
+    var r = nx.getBoundingClientRect();
+    if (r.height && (r.bottom < top + 24 || r.top > bottom - 24)) { show = true; up = r.bottom < top + 24; }
+    var toast = $('toast'), dockAt = bottom;
+    if (!toast.classList.contains('hidden')) dockAt = Math.min(dockAt, toast.getBoundingClientRect().top);
+    pill.style.top = Math.round(up ? top + 10 : dockAt - 12 - (pill.offsetHeight || 44)) + 'px';
+  }
+  if (show) { $('jumpArrow').textContent = up ? '\u2191' : '\u2193'; }
+  if (pill.classList.contains('hidden') === show) { if (!show && pill === document.activeElement) $('focusDone').focus({ preventScroll: true }); pill.classList.toggle('hidden', !show); }
+}
+function queueJumpPill() { if (!jumpRaf) jumpRaf = requestAnimationFrame(updateJumpPill); }
+window.addEventListener('scroll', queueJumpPill, { passive: true });
+window.addEventListener('resize', queueJumpPill);
+$('jumpNext').addEventListener('click', function () {
+  var nx = document.querySelector('#actPanel .step.next'); if (!nx) return;
+  nx.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  nx.classList.remove('flash'); void nx.offsetWidth; nx.classList.add('flash');
+  var cb = nx.querySelector('input'); if (cb) cb.focus({ preventScroll: true });
+});
 function renderActs() {
   var box = clear($('acts'));
   state.guide.acts.forEach(function (a, i) {
@@ -1984,10 +2100,17 @@ function paceCallout(act) {
   if (need.length && known.length < need.length) box.appendChild(el('button', { class: 'small linkish', 'data-cid': 'pace:' + act.id, text: 'Check my ' + need.map(function (k) { return RES_NAME[k].toLowerCase(); }).join(' and ') + ' resistance', onclick: function () { showTab('run'); var f = $('res-' + need.filter(function (k) { return state.res[k] == null; })[0]); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } } }));
   return box;
 }
-function rotationCallout(st) {
+/* Combat rotation tucked into a fold. Open by default on wide screens, closed on phones; the choice is remembered. */
+function rotDetails(st) {
+  var saved = getPref('rotOpen'), open = typeof saved === 'boolean' ? saved : !(window.matchMedia && window.matchMedia('(max-width:700px)').matches);
+  return el('details', { class: 'rotdet', open: open, ontoggle: function (e) { var d = e.currentTarget; if (d._user) { d._user = false; setPref('rotOpen', d.open); } } },
+    el('summary', { 'data-cid': 'rotdet', onclick: function (e) { e.currentTarget.parentNode._user = true; } }, el('span', { text: 'Combat rotation' }), el('span', { class: 'rsub', text: st.title })),
+    rotationCallout(st, true));
+}
+function rotationCallout(st, noTitle) {
   var parts = String(st.rotation || '').replace(/[.\s]+$/, '').split(/\s*->\s*/), seq = el('div', { class: 'seq' });
   parts.forEach(function (p, i) { seq.appendChild(el('span', { class: 'mvg' }, i ? el('span', { class: 'ar', 'aria-hidden': 'true', text: '\u2192' }) : null, el('span', { class: 'mv', text: p }))); });
-  return el('div', { class: 'callout rot' }, el('b', { class: 'serif', text: st.title }), parts.length > 1 ? seq : el('div', { text: st.rotation }));
+  return el('div', { class: 'callout rot' }, noTitle ? null : el('b', { class: 'serif', text: st.title }), parts.length > 1 ? seq : el('div', { text: st.rotation }));
 }
 function renderActPanel() {
   var act = activeAct(), panel = clear($('actPanel')), st = stageFor(state.level), n = nextStep(act), filt = prefs().filter;
@@ -2004,28 +2127,58 @@ function renderActPanel() {
     banner,
     el('div', { class: 'rewards' }, (act.rewards || []).map(function (r) { return el('span', { class: 'chip', text: r }); })),
     paceCallout(act),
-    rotationCallout(st),
+    rotDetails(st),
     el('div', { class: 'fchips', role: 'group', 'aria-label': 'Show steps' }, FILTERS.map(function (f) {
       return el('button', { 'aria-pressed': f[0] === filt ? 'true' : 'false', 'data-cid': 'f:' + f[0], text: f[1], onclick: function () { setPref('filter', f[0]); renderAll(); } });
     })));
   var missed = rewardTotals().missed;
   if (missed.length) card.insertBefore(el('div', { class: 'callout warn missed' }, el('b', { text: missed.length + ' permanent reward' + (missed.length > 1 ? 's' : '') + ' possibly missed in earlier acts. ' }),
     el('button', { class: 'small', text: 'Review', onclick: function () { showTab('run'); var t = $('tabbtn-run'); if (t) t.focus(); } })), card.querySelector('.fchips'));
-  var shown = 0;
-  act.steps.forEach(function (s) {
+  var vis = act.steps.filter(function (s) {
     var on = !!state.checkedSteps[s.id];
-    if (filt === 'todo' && on) return;
-    if (filt === 'reward' && s.tag !== 'reward') return;
-    if (filt === 'warn' && s.tag !== 'warn' && s.tag !== 'boss') return;
-    shown++;
+    if (filt === 'todo' && on) return false;
+    if (filt === 'reward' && s.tag !== 'reward') return false;
+    if (filt === 'warn' && s.tag !== 'warn' && s.tag !== 'boss') return false;
+    return true;
+  });
+  var shown = vis.length, prevStep = null, prevDone = false;
+  function addStep(s) {
+    var on = !!state.checkedSteps[s.id];
     var cb = el('input', { type: 'checkbox', 'data-cid': 's:' + s.id, checked: on, onchange: function () { setChecked('step', s.id, cb.checked, s.title); } });
-    card.appendChild(el('label', { 'data-sid': s.id, class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') + (s.tag === 'reward' ? ' reward' : '') + (n && n.id === s.id ? ' next' : '') }, cb,
+    var node = el('label', { 'data-sid': s.id, class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') + (s.tag === 'reward' ? ' reward' : '') + (n && n.id === s.id ? ' next' : '') }, cb,
       el('div', { class: 'st' },
         el('div', { class: 't' }, pretty(s.title), ' ', s.tag ? el('span', { class: 'tag ' + s.tag, 'data-ic': TAG_ICON[s.tag], text: TAG_LABEL[s.tag] }) : null),
         s.detail ? el('div', { class: 'd', text: pretty(s.detail) }) : null,
-        s.gain ? el('div', { class: 'd gainline', 'data-ic': 'star', text: gainText(s.gain) }) : null)));
-    if (s.tip) card.appendChild(el('details', { class: 'bosstip' + (on ? ' done' : ''), open: !!tipOpen[s.id], ontoggle: function (e) { tipOpen[s.id] = e.currentTarget.open; } }, el('summary', { 'data-cid': 't:' + s.id, 'data-ic': 'skull' }, 'Boss tips', el('span', { class: 'vh', text: ' for ' + pretty(s.title) })), el('p', { text: pretty(s.tip) }), el('p', { class: 'src', text: 'From community 1.0 guides. If the game disagrees, trust the game.' })));
+        s.gain ? el('div', { class: 'd gainline', 'data-ic': 'star', text: gainText(s.gain) }) : null));
+    if (prevStep) { prevStep.classList.add('tl-down'); node.classList.add('tl-up'); if (prevDone) node.classList.add('prevdone'); }
+    card.appendChild(node);
+    prevStep = node; prevDone = on;
+    if (s.tip) { card.appendChild(el('details', { class: 'bosstip' + (on ? ' done' : ''), open: !!tipOpen[s.id], ontoggle: function (e) { tipOpen[s.id] = e.currentTarget.open; } }, el('summary', { 'data-cid': 't:' + s.id, 'data-ic': 'skull' }, 'Boss tips', el('span', { class: 'vh', text: ' for ' + pretty(s.title) })), el('p', { text: pretty(s.tip) }), el('p', { class: 'src', text: 'From community 1.0 guides. If the game disagrees, trust the game.' }))); prevStep = null; }
+  }
+  // Runs of 2+ finished steps fold into one line so the list starts near what's left. The step you just ticked stays in view.
+  var keep = Object.create(null); if (lastTickedStep) keep[lastTickedStep] = 1; if (prevTickedStep && !state.checkedSteps[lastTickedStep]) keep[prevTickedStep] = 1;   // after an Undo, the step shown before stays shown
+  var doneCount = vis.filter(function (s) { return state.checkedSteps[s.id]; }).length, run = [];
+  var couldFold = false; (function () { var r = 0; vis.forEach(function (s) { if (state.checkedSteps[s.id] && !keep[s.id]) { r++; if (r >= 2) couldFold = true; } else r = 0; }); })();
+  var foldable = filt === 'all' && !foldOpen[act.id] && couldFold;
+  if (filt === 'all' && vis.length && doneCount === vis.length) card.appendChild(el('p', { class: 'actdone', text: '\u2713 Everything in ' + act.name + ' is ticked.' + (nextOpenAct(act) ? ' ' + nextOpenAct(act).name + ' still has steps left.' : '') }));
+  function flush() {
+    if (run.length >= 2) {
+      var ids = run.map(function (s) { return s.id; });
+      card.appendChild(el('button', { type: 'button', class: 'donefold', 'data-cid': 'fold:' + act.id + ':' + ids[0], 'aria-expanded': 'false',
+        onclick: function () { foldOpen[act.id] = true; renderActPanel(); var f = document.querySelector('[data-cid="s:' + (window.CSS && CSS.escape ? CSS.escape(ids[0]) : ids[0]) + '"]'); if (f) f.focus({ preventScroll: true }); } },
+        el('span', { class: 'dfk', 'aria-hidden': 'true', text: '\u2713' }), el('span', { text: plural(run.length, 'finished step', 'finished steps') }), el('span', { class: 'dfa', text: 'Show' })));
+      prevStep = null;
+    } else run.forEach(addStep);
+    run = [];
+  }
+  if (filt === 'all' && foldOpen[act.id] && couldFold) card.appendChild(el('button', { type: 'button', class: 'donefold', 'data-cid': 'unfold:' + act.id, 'aria-expanded': 'true', onclick: function () { foldOpen[act.id] = false; renderActPanel(); var b = document.querySelector('#actPanel .donefold'); if (b) b.focus({ preventScroll: true }); } },
+    el('span', { class: 'dfk', 'aria-hidden': 'true', text: '\u2713' }), el('span', { text: 'Showing ' + plural(doneCount, 'finished step', 'finished steps') }), el('span', { class: 'dfa', text: 'Hide' })));
+  vis.forEach(function (s) {
+    if (foldable && state.checkedSteps[s.id] && !keep[s.id]) { run.push(s); return; }
+    flush(); addStep(s);
   });
+  flush();
+  requestAnimationFrame(updateJumpPill);
   if (!shown) card.appendChild(el('p', { class: 'dim', text: filt === 'todo' ? 'Everything in ' + act.name + ' is ticked. Nice.' : 'No steps of this kind in ' + act.name + '.' }));
   panel.appendChild(card);
   var ta = el('textarea', { rows: '3', maxlength: '4000', 'data-cid': 'n:' + act.id, 'aria-label': act.name + ' notes', placeholder: 'Notes for ' + act.name + ' (saved automatically)', value: state.actNotes[act.id] || '', oninput: function () {
@@ -2501,13 +2654,13 @@ function nextChangesCard(g) {
   var later = [];
   avail.forEach(function (s) {
     var sp = supportsSplit(s.supports);
-    if (sp.later.length && (!mine.length || mine.some(function (m) { return sameGem(m.n, s.name); }))) later.push(s.name + ': ' + sp.later.map(function (x) { return x.name; }).join(', ') + '.');
+    if (sp.later.length && mine.some(function (m) { return sameGem(m.n, s.name); })) later.push(s.name + ': ' + sp.later.map(function (x) { return x.name; }).join(', ') + '.');
   });
   var lv = g.skills.map(function (s) { return s.level; }).filter(function (x) { return x > L; }).sort(function (a, b) { return a - b; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 2);
   if (lv.length || later.length) {
     var up = el('ul', { class: 'plain sm nextup' });
     lv.forEach(function (x) { up.appendChild(el('li', null, el('b', { text: 'Level ' + x + ' (' + plural(x - L, 'level', 'levels') + ' away): ' }), g.skills.filter(function (s) { return s.level === x; }).map(function (s) { return s.name; }).join(', '))); });
-    later.slice(0, 3).forEach(function (t) { up.appendChild(el('li', { class: 'dim', text: 'Supports the guide adds later to ' + t + ' See the gem\u2019s note below for when.' })); });
+    later.slice(0, 3).forEach(function (t) { up.appendChild(el('li', { class: 'dim', text: 'Later supports for ' + t.replace(/\.$/, '') + ' (its note below says when).' })); });
     card.appendChild(el('h3', { text: 'Coming up' })); card.appendChild(up);
   } else if (!now.length) card.appendChild(el('p', { class: 'dim sm', text: 'No more new gems in this guide.' }));
   return card;
@@ -2629,7 +2782,14 @@ function renderSkillsKeep() {
 function renderSkills() {
   updateSkillBadge();
   var g = state.guide, sec = clear($('tab-skills'));
-  sec.appendChild(el('div', { class: 'card impcta' }, el('p', { class: 'sm', text: isImported() ? 'Following an imported build: ' + g.meta.title + '.' : 'Want to follow a build someone else made?' }), el('button', { class: 'small', 'data-ic': 'download', text: 'Import a build', onclick: function () { openImport(); } })));
+  var JUMPS = [['nextCard', 'What to change'], ['myGems', 'My Gems'], ['equipOrder', 'Equip order'], ['setsRot', 'Sets & rotations'], ['gemBrowser', 'All gems'], ['impCta', 'Import a build']];
+  sec.appendChild(el('nav', { class: 'jumpnav', 'aria-label': 'Skills sections' }, JUMPS.map(function (j) {
+    return el('button', { type: 'button', class: 'small', 'data-cid': 'jump:' + j[0], text: j[1], onclick: function () {
+      var t = $(j[0]); if (!t) return; scrollUnderHeader(t);
+      var h = t.querySelector('h2') || t.querySelector('button'); if (h) { if (h.tagName === 'H2' && !h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    } });
+  })));
+  var impCta = el('div', { class: 'card impcta', id: 'impCta' }, el('p', { class: 'sm', text: isImported() ? 'Following an imported build: ' + g.meta.title + '.' : 'Want to follow a build someone else made?' }), el('button', { class: 'small', 'data-ic': 'download', text: 'Import a build', onclick: function () { openImport(); } }));
   var sets = el('div', { class: 'card' }, el('h2', { 'data-ic': 'sword', text: 'Weapon Sets' }));
   g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: pretty(i) }); }))); });
   var rot = el('div', { class: 'card' }, el('h2', { 'data-ic': 'skull', text: 'Combat Rotations' }));
@@ -2640,15 +2800,16 @@ function renderSkills() {
   if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
   sec.appendChild(nextChangesCard(g));
   sec.appendChild(myGemsCard(g));
-  sec.appendChild(el('div', { class: 'grid2' }, sets, rot));
+  sec.appendChild(el('div', { class: 'grid2', id: 'setsRot' }, sets, rot));
   if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
   var gems = skillGemRows(g);
-  sec.appendChild(el('div', { class: 'card' },
+  sec.appendChild(el('div', { class: 'card', id: 'equipOrder' },
     el('h2', { 'data-ic': 'gem', text: 'Skill & Support Equip Order' }),
     el('p', { class: 'dim sm', text: 'Glowing gems are available at your level (' + state.level + '). Tap a gem or a support for what it does. Tick a gem once you have it socketed.' }),
     gems,
     g.skipGems.length ? el('div', { class: 'callout warn' }, el('b', { text: 'Skip these gems: ' }), g.skipGems.join(', ')) : null));
   sec.appendChild(gemBrowser());
+  sec.appendChild(impCta);
 }
 
 var treeCardEl = null;
@@ -2698,6 +2859,7 @@ function showTab(name) {
   var ui = (loadJson(UI_KEY, null) || {}); ui.tab = name; saveJson(UI_KEY, ui);
   var sel = $('tabs').querySelector('[aria-selected=true]'); if (sel) $('tabs').scrollLeft = Math.max(0, sel.offsetLeft - 12);
   if (name === 'campaign') scrollActPill();
+  queueJumpPill();
   if (name === 'run') renderRun();
   if (name === 'skills' && !gemDb && !gemLoading && !gemFailed) { loadGems().then(renderSkillsKeep, renderSkillsKeep); renderSkills(); }
   if (name === 'passives' && $('treeSlot')) $('treeSlot').parentNode.replaceChild(treeCardFor(state.guide), $('treeSlot'));
@@ -2980,7 +3142,7 @@ function noKeyMsg(node) {
     showTab('backup'); openSettingsCard('camCard'); var c = $('camCard'); if (c) { var hd = document.querySelector('header, .hud, [role=banner]'); c.style.scrollMarginTop = ((hd ? hd.getBoundingClientRect().height : 0) + 12) + 'px'; c.scrollIntoView({ block: 'start' }); var h = c.querySelector('h2'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
   } })));
 }
-function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!aiReady(visionCfg())) noKeyMsg($('scanMsg')); warmMac('scan'); }
+function openScan() { queueJumpPill(); scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!aiReady(visionCfg())) noKeyMsg($('scanMsg')); warmMac('scan'); }
 function resetScanPicture() { scan.dataUrl = ''; $('preview').classList.add('hidden'); $('prevImg').removeAttribute('src'); $('scanSend').disabled = true; clear($('scanResult')); setMsg($('scanMsg')); }
 function closeScan() { if (scan.ctrl) scan.ctrl.abort(); $('scanModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (scanLastFocus && scanLastFocus.focus) scanLastFocus.focus(); }
 $('scanBtn').addEventListener('click', openScan);
@@ -4069,6 +4231,7 @@ function jumpToStep(id) {
   if (!act) return;
   closeSearch(); closeHud();
   if (prefs().filter !== 'all') setPref('filter', 'all');
+  foldOpen[act.id] = true;   // the step may be folded away with the finished ones
   state.activeActId = act.id; save(); showTab('campaign'); renderAll();
   var node = document.querySelector('[data-sid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
   if (node) { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); var cb = node.querySelector('input'); if (cb) cb.focus({ preventScroll: true }); }
@@ -4079,7 +4242,7 @@ function jumpToTab(tab, sel) {
 }
 var searchLast = null;
 function openSearch() { hideToast(); searchLast = document.activeElement; $('searchModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('searchIn').value = ''; runSearch(); $('searchIn').focus(); }
-function closeSearch() { if ($('searchModal').classList.contains('hidden')) return; $('searchModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (searchLast && searchLast.focus) searchLast.focus(); }
+function closeSearch() { queueJumpPill(); if ($('searchModal').classList.contains('hidden')) return; $('searchModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (searchLast && searchLast.focus) searchLast.focus(); }
 function runSearch() {
   var q = $('searchIn').value.trim().toLowerCase(), box = clear($('searchRes')), g = state.guide, res = [];
   if (q.length < 2) { box.appendChild(el('p', { class: 'dim sm', text: 'Type at least 2 letters. Searches steps, skills, supports, passives and gear.' })); return; }
@@ -4111,7 +4274,7 @@ function openDialog(title, bodyNodes) {
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
 }
 var dlgAbort = null;
-function closeDialog() { if ($('dlgModal').classList.contains('hidden')) return; if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
+function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
 $('dlgClose').addEventListener('click', closeDialog);
 $('dlgModal').addEventListener('click', function (e) { if (e.target === this) closeDialog(); });
 
@@ -4201,6 +4364,7 @@ function openHud() {
   try { if (document.documentElement.requestFullscreen && window.matchMedia('(max-width:900px)').matches) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
 }
 function closeHud() {
+  queueJumpPill();
   if (!hudOpen()) return;
   $('hud').classList.add('hidden'); document.body.classList.remove('hudOn'); document.body.style.overflow = ''; setInert(false);
   if (recOn) try { rec.stop(); } catch (e) {}
@@ -5326,6 +5490,7 @@ function tourTarget(st) {
 }
 function startTour() {
   if (tourOpen()) return;
+  $('jumpNext').classList.add('hidden');
   if (hudOpen()) closeHud();
   if (!$('dlgModal').classList.contains('hidden')) closeDialog();
   if (!$('searchModal').classList.contains('hidden')) closeSearch();
@@ -5451,6 +5616,7 @@ document.addEventListener('keydown', function (e) {
   var k = e.key.toLowerCase(), tabs = ['campaign', 'skills', 'passives', 'run', 'backup'];
   if (k === 'd') { e.preventDefault(); doneNext(); renderHud(); }
   else if (k === 'u') { e.preventDefault(); undoLast(); }
+  else if (k === 'n' && !hudOpen()) { e.preventDefault(); showTab('campaign'); var nxs = document.querySelector('#actPanel .step.next'); if (nxs) $('jumpNext').click(); }
   else if (k === '+' || k === '=') { e.preventDefault(); setLevel(state.level + 1); }
   else if (k === '-' || k === '_') { e.preventDefault(); setLevel(state.level - 1); }
   else if (/^[1-5]$/.test(k) && !hudOpen()) { e.preventDefault(); showTab(tabs[Number(k) - 1]); }
