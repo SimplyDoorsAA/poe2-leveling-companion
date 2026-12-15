@@ -1295,7 +1295,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.4.0';
+var APP_VERSION = '4.4.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -4261,8 +4261,8 @@ function macCapabilities(cfg, list, sel) {
   list.slice(0, 20).forEach(function (id) {
     fetch(macRoot(cfg) + '/api/show', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: id }) }).then(readJsonSafe).then(function (j) {
       var caps = j && Array.isArray(j.capabilities) ? j.capabilities : null; if (!caps) return;
-      var vis = caps.indexOf('vision') >= 0, opt = Array.prototype.filter.call(sel.options, function (o) { return o.value === id; })[0];
-      if (opt) opt.textContent = id + (vis ? ' \u2014 reads pictures' : ' \u2014 text only, can\u2019t scan');
+      var emb = caps.indexOf('embedding') >= 0 && caps.indexOf('completion') < 0, vis = !emb && caps.indexOf('vision') >= 0, opt = Array.prototype.filter.call(sel.options, function (o) { return o.value === id; })[0];
+      if (opt) opt.textContent = id + (emb ? ' \u2014 search helper, can\u2019t scan' : vis ? ' \u2014 reads pictures' : ' \u2014 text only, can\u2019t scan');
       if (vis && !sel.value && !$('vModel').value.trim()) { sel.value = id; $('vModel').value = id; setMsg($('vMsg'), '', 'Picked ' + id + ' because it reads pictures. Tap Save to keep it.'); }
     }).catch(function () {});
   });
