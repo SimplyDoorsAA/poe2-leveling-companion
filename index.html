@@ -1311,7 +1311,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.5.0';
+var APP_VERSION = '4.5.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -2204,7 +2204,7 @@ function loadGems() {
     try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(gUrl); }).catch(function () {}); } catch (e) {}
     return gemDb;
   });
-  gemLoading.then(function () { gemFailed = false; }, function () { gemLoading = null; gemFailed = true; });
+  gemLoading.then(function () { gemFailed = false; if ($('tab-skills').classList.contains('hidden')) renderSkills(); }, function () { gemLoading = null; gemFailed = true; });
   return gemLoading;
 }
 /* Can this support go on this skill? Uses the game's skill-type rules (written in reverse Polish: AND, OR, NOT). null = can't tell. */
@@ -2475,7 +2475,7 @@ function myGemsCompare(g) {
 /* The few gem changes that matter right now, plus what the guide adds next. */
 function nextChangesCard(g) {
   var L = state.level || 1, mine = myGems(), now = [], card = el('div', { class: 'card nextcard', id: 'nextCard' }, el('h2', { 'data-ic': 'gem', text: 'What to change next' }));
-  if (!gemDb) { card.appendChild(el('p', { class: 'dim sm', text: gemLoading ? 'Loading the gem list\u2026' : 'The gem list couldn\u2019t load, so this can\u2019t check your gems right now.' })); return card; }
+  if (!gemDb) { card.appendChild(el('p', { class: 'dim sm', text: !gemFailed ? 'Loading the gem list\u2026' : 'The gem list couldn\u2019t load, so this can\u2019t check your gems right now.' })); return card; }
   var avail = g.skills.filter(function (s) { return s.level <= L; });
   if (mine.length) {
     avail.forEach(function (s) {
@@ -2515,7 +2515,7 @@ function nextChangesCard(g) {
 function myGemsCard(g) {
   var mine = myGems(), card = el('div', { class: 'card', id: 'myGems' }, el('h2', { 'data-ic': 'gem', text: 'My Gems' }));
   card.appendChild(el('p', { class: 'dim sm', text: 'What’s socketed in your game right now, laid out like the in-game Skills screen. Fill it in from the game, or start from the guide and change what’s different.' }));
-  if (!gemDb) { card.appendChild(el('p', { class: 'dim', text: gemLoading ? 'Loading the gem list…' : 'The gem list couldn’t load, so My Gems can’t check names right now.' })); }
+  if (!gemDb) { card.appendChild(el('p', { class: 'dim', text: !gemFailed ? 'Loading the gem list…' : 'The gem list couldn’t load, so My Gems can’t check names right now.' })); }
   if (gemDb && !$('dlSkillGems')) {
     var dlS = el('datalist', { id: 'dlSkillGems' }), dlU = el('datalist', { id: 'dlSupportGems' });
     gemDb.list.forEach(function (gm) { (gm.support ? dlU : dlS).appendChild(el('option', { value: gm.name })); });
