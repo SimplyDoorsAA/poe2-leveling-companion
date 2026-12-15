@@ -680,6 +680,11 @@ body.touring .toast{display:none}
 .mysugg{gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .myedit{margin-left:auto}
 .myrowctl{gap:8px;margin-top:8px;flex-wrap:wrap}.myrowctl select{min-height:44px}
+.shothelp{margin:8px 0}.shothelp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--gold)}.shothelp li{padding:4px 0;line-height:1.5}
+.nw{white-space:nowrap}#vWarm:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}#scanClose{min-height:44px}
+.sheet.dropping{outline:3px dashed var(--gold);outline-offset:-6px}
+#macState:empty{display:none}#macState{margin:6px 0}
+.nextcard{border-color:var(--gold)}.nextlist{margin:8px 0 4px;padding-left:22px}.nextlist li{padding:4px 0;line-height:1.45}.nextup li{padding:3px 0}
 .mycmp{margin-top:12px}.mycmp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .mycmp li{display:flex;gap:8px;align-items:baseline;padding:3px 0}
 .cmpmark{flex:none;width:1.2em;text-align:center;font-weight:700}
@@ -1024,6 +1029,7 @@ body.touring .toast{display:none}
           <div class="field" id="vModelField"><label for="vModel">Model</label><input id="vModel" type="text" autocapitalize="off" spellcheck="false">
             <div class="row"><button data-ic="gem" id="vModels" class="small">Load models</button></div>
             <div id="vModelPick"></div></div>
+          <label class="switch" id="vWarmRow"><input type="checkbox" id="vWarm"> Get my Mac’s AI ready as soon as I open this app (makes the first scan faster)</label>
           <div class="row"><button id="vSave" class="gold">Save</button><button data-ic="key" id="vCheck">Test connection</button><button data-ic="camera" id="vProbe">Test reading a picture</button><button id="vForget" class="danger">Turn AI off</button></div>
           <div id="vMsg"></div>
           <h3>Scan history</h3>
@@ -1144,9 +1150,19 @@ body.touring .toast{display:none}
     <div class="row">
       <button id="snapCam" class="gold" data-ic="camera">Take Photo</button>
       <button id="snapPick">Choose Screenshot</button>
+      <button id="snapPaste" data-ic="copy">Paste Picture</button>
       <input type="file" id="fileCam" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="filePick" accept="image/*" class="hidden">
     </div>
+    <details class="shothelp"><summary data-cid="scan:help">How to get a screenshot</summary>
+      <ul class="plain sm">
+        <li><b>Playing on a Mac</b> (GeForce NOW or Boosteroid): press <span class="nw"><kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>3</kbd></span> to copy the screen, then tap <b>Paste Picture</b>. It works on the Mac, and on your iPhone too if Universal Clipboard is on (same Apple Account, Wi-Fi and Bluetooth on, Handoff on, devices near each other).</li>
+        <li><b>Playing on Windows</b>: press <span class="nw"><kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></span>, drag over the game, then tap <b>Paste Picture</b> or press <span class="nw"><kbd>Ctrl</kbd> + <kbd>V</kbd></span>.</li>
+        <li><b>Playing on a TV</b>: tap <b>Take Photo</b> and fill the frame with the screen. Tilt the phone a little to avoid glare.</li>
+        <li>On a computer you can also drag a picture file onto this window.</li>
+      </ul>
+    </details>
+    <p class="sm dim" id="macState" aria-live="polite"></p>
     <div class="preview hidden" id="preview"><img id="prevImg" alt="Compressed preview"><div class="sm dim" id="prevInfo"></div></div>
     <button id="scanSend" class="primary" disabled style="width:100%">Send to AI</button>
     <div id="scanMsg"></div>
@@ -1295,7 +1311,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.4.1';
+var APP_VERSION = '4.5.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -2127,7 +2143,28 @@ function updateSkillBadge() {
   bd.textContent = n ? String(n) : ''; bd.classList.toggle('hidden', !n); vh.textContent = n ? ' (' + n + ' ready to socket)' : '';
 }
 /* ---------- Gem database (from Path of Building's PoE 2 data, loaded on first use) ---------- */
-var GEMS_URL = 'data/gems-1.0.json?v=4.3.0';
+var GEMS_URL = 'data/gems-1.0.json?v=4.3.0';   // fallback when the weekly status file can't be read
+/* data/status.json is rewritten by a weekly GitHub job that rebuilds the gem list from Path of Building and notices passive tree changes. */
+var DATA_STATUS_KEY = 'poe2_companion_datastatus', dataStatus = null, dataStatusP = null;
+function isoDay(s) { if (!isStr(s) || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return ''; var d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ''; }
+function cleanStatus(d) {
+  if (!isObj(d)) return null;
+  return { gemsHash: isStr(d.gemsHash) && /^[0-9a-f]{6,16}$/.test(d.gemsHash) ? d.gemsHash : '', gemsUpdated: isoDay(d.gemsUpdated), checked: isoDay(d.checked),
+    treeChanged: d.treeChanged === true, treeChangedSince: isoDay(d.treeChangedSince), treeVersion: isStr(d.treeVersion) ? d.treeVersion.replace(/[^0-9_]/g, '').slice(0, 8) : '' };
+}
+function loadDataStatus() {
+  if (dataStatusP) return dataStatusP;
+  var cached = null; try { cached = cleanStatus(JSON.parse(localStorage.getItem(DATA_STATUS_KEY) || 'null')); } catch (e) {}
+  var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+  dataStatusP = fetch('data/status.json?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(cleanStatus, function () { return null; }).then(function (d) {
+    clearTimeout(tm);
+    if (d) { try { localStorage.setItem(DATA_STATUS_KEY, JSON.stringify(d)); } catch (e) {} }
+    dataStatus = d || cached; return dataStatus;
+  });
+  return dataStatusP;
+}
+function gemsUrl() { return dataStatus && dataStatus.gemsHash ? 'data/gems-1.0.json?v=' + dataStatus.gemsHash : GEMS_URL; }
+function niceDay(iso) { if (!iso) return ''; var d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
 var gemDb = null, gemLoading = null, gemFailed = false;
 /* Old or misspelt names used in guides, pointing at the current gem. */
 var GEM_ALIASES = { 'open wounds': 'open wound', 'pin i': 'pin' };
@@ -2140,7 +2177,12 @@ function gemKey(name) { return String(name || '').toLowerCase().replace(/\s*\(.*
 function loadGems() {
   if (gemDb) return Promise.resolve(gemDb);
   if (gemLoading) return gemLoading;
-  gemLoading = fetch(GEMS_URL).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }).then(function (d) {
+  var gUrl = GEMS_URL;
+  gemLoading = loadDataStatus().then(function () {
+    gUrl = gemsUrl();
+    return fetch(gUrl).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .catch(function (e) { if (gUrl === GEMS_URL) throw e; gUrl = GEMS_URL; return fetch(gUrl).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }); });
+  }).then(function (d) {
     var list = [], byKey = Object.create(null), TY = Array.isArray(d && d.types) ? d.types.map(function (t) { return isStr(t) ? t.slice(0, 40) : ''; }) : [];
     function tys(a) { return Array.isArray(a) ? a.filter(function (i) { return (i | 0) === i && i >= 0 && i < TY.length; }).slice(0, 40).map(function (i) { return TY[i]; }) : []; }
     (Array.isArray(d && d.gems) ? d.gems : []).forEach(function (v) {
@@ -2159,7 +2201,7 @@ function loadGems() {
     sups.sort(function (a, b) { return b.key.length - a.key.length; });
     gemDb = { list: list, byKey: byKey, sups: sups };
     if (state && Array.isArray(state.mygems) && state.mygems.length) { var ch = false; state.mygems.forEach(function (m) { var c = canonName(m.n); if (c !== m.n) { m.n = c; ch = true; } m.s = m.s.map(function (x) { var c2 = canonName(x); if (c2 !== x) ch = true; return c2; }); }); if (ch) save(); }
-    try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(GEMS_URL); }).catch(function () {}); } catch (e) {}
+    try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(gUrl); }).catch(function () {}); } catch (e) {}
     return gemDb;
   });
   gemLoading.then(function () { gemFailed = false; }, function () { gemLoading = null; gemFailed = true; });
@@ -2377,7 +2419,7 @@ function gemBrowser() {
   var t = null;
   q.addEventListener('input', function () { gemBrowse.q = q.value; gemBrowse.shown = 48; clearTimeout(t); t = setTimeout(draw, 120); });
   draw();
-  card.appendChild(el('p', { class: 'dim sm', text: 'Gem data from Path of Building Community (MIT License), taken from Grinding Gear Games’ game files. Descriptions are the game’s own text.' }));
+  card.appendChild(el('p', { class: 'dim sm', text: 'Gem data from Path of Building Community (MIT License), taken from Grinding Gear Games’ game files. Descriptions are the game’s own text.' + (dataStatus && dataStatus.gemsUpdated ? ' Gem list last changed ' + niceDay(dataStatus.gemsUpdated) + (dataStatus.checked ? ', last checked ' + niceDay(dataStatus.checked) : '') + '. It\u2019s checked for game updates every week.' : '') }));
   return card;
 }
 /* ---------- My Gems: what is really socketed in the game ---------- */
@@ -2429,6 +2471,46 @@ function myGemsCompare(g) {
     if (!g.skills.some(function (s) { return sameGem(m.n, s.name); })) out.push({ k: 'extra', t: m.n + ': not in this guide. Fine if you like it, but the guide doesn’t level it.' });
   });
   return out;
+}
+/* The few gem changes that matter right now, plus what the guide adds next. */
+function nextChangesCard(g) {
+  var L = state.level || 1, mine = myGems(), now = [], card = el('div', { class: 'card nextcard', id: 'nextCard' }, el('h2', { 'data-ic': 'gem', text: 'What to change next' }));
+  if (!gemDb) { card.appendChild(el('p', { class: 'dim sm', text: gemLoading ? 'Loading the gem list\u2026' : 'The gem list couldn\u2019t load, so this can\u2019t check your gems right now.' })); return card; }
+  var avail = g.skills.filter(function (s) { return s.level <= L; });
+  if (mine.length) {
+    avail.forEach(function (s) {
+      var m = mine.filter(function (x) { return sameGem(x.n, s.name); })[0], want = supportsSplit(s.supports).now;
+      if (!m) { now.push({ k: 'miss', name: s.name, t: 'Socket ' + s.name + (weaponSetOf(s) ? ' on weapon set ' + weaponSetOf(s) : '') + '.', why: 'The guide uses it from level ' + s.level + '.' }); return; }
+      var missing = want.filter(function (w) { return !m.s.some(function (x) { return sameGem(x, w.name); }); });
+      var wantSet = weaponSetOf(s);
+      if (wantSet && m.set && m.set !== wantSet) now.push({ k: 'set', name: s.name, t: 'Move ' + s.name + ' to weapon set ' + wantSet + '.', why: 'You have it on set ' + m.set + '.' });
+      if (missing.length) now.push({ k: 'part', name: s.name, t: 'Add ' + missing.map(function (x) { return x.name; }).join(' and ') + ' to ' + s.name + '.', why: m.s.length + missing.length > MYSUPS_MAX ? 'That\u2019s more than 5 supports, so swap out one you don\u2019t need.' : '' });
+    });
+  }
+  var head = el('p', { class: 'sm' });
+  if (!mine.length) head.appendChild(document.createTextNode('Fill in My Gems below (scan your Skills screen, or tap Start from the guide) and this card shows exactly what to change.'));
+  else if (!now.length) head.appendChild(el('b', { text: 'Your gems match the guide for level ' + L + '.' }));
+  else head.appendChild(el('b', { text: plural(now.length, 'change', 'changes') + ' for level ' + L + (now.length > 4 ? '. The first 4:' : ':') }));
+  card.appendChild(head);
+  if (now.length) {
+    var ol = el('ol', { class: 'nextlist' });
+    now.slice(0, 4).forEach(function (c, i) { ol.appendChild(el('li', null, el('span', { text: c.t }), c.why ? el('span', { class: 'dim sm', text: ' ' + c.why }) : null)); });
+    card.appendChild(ol);
+    if (now.length > 4) card.appendChild(el('p', { class: 'dim sm', text: plural(now.length - 4, 'more change', 'more changes') + ' in the comparison under My Gems.' }));
+  }
+  var later = [];
+  avail.forEach(function (s) {
+    var sp = supportsSplit(s.supports);
+    if (sp.later.length && (!mine.length || mine.some(function (m) { return sameGem(m.n, s.name); }))) later.push(s.name + ': ' + sp.later.map(function (x) { return x.name; }).join(', ') + '.');
+  });
+  var lv = g.skills.map(function (s) { return s.level; }).filter(function (x) { return x > L; }).sort(function (a, b) { return a - b; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 2);
+  if (lv.length || later.length) {
+    var up = el('ul', { class: 'plain sm nextup' });
+    lv.forEach(function (x) { up.appendChild(el('li', null, el('b', { text: 'Level ' + x + ' (' + plural(x - L, 'level', 'levels') + ' away): ' }), g.skills.filter(function (s) { return s.level === x; }).map(function (s) { return s.name; }).join(', '))); });
+    later.slice(0, 3).forEach(function (t) { up.appendChild(el('li', { class: 'dim', text: 'Supports the guide adds later to ' + t + ' See the gem\u2019s note below for when.' })); });
+    card.appendChild(el('h3', { text: 'Coming up' })); card.appendChild(up);
+  } else if (!now.length) card.appendChild(el('p', { class: 'dim sm', text: 'No more new gems in this guide.' }));
+  return card;
 }
 function myGemsCard(g) {
   var mine = myGems(), card = el('div', { class: 'card', id: 'myGems' }, el('h2', { 'data-ic': 'gem', text: 'My Gems' }));
@@ -2556,6 +2638,7 @@ function renderSkills() {
   if (!g.rotations.length && !g.controllerTip) rot.appendChild(el('p', { class: 'dim', text: 'This build didn\u2019t include rotations.' }));
   if (g.controllerTip) rot.appendChild(el('div', { class: 'callout tip', text: g.controllerTip }));
   if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
+  sec.appendChild(nextChangesCard(g));
   sec.appendChild(myGemsCard(g));
   sec.appendChild(el('div', { class: 'grid2' }, sets, rot));
   if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
@@ -2577,6 +2660,7 @@ function treeCardFor(g) {
 }
 function renderPassives() {
   var g = state.guide, sec = clear($('tab-passives'));
+  if (dataStatus && dataStatus.treeChanged) sec.appendChild(el('div', { class: 'callout warn', role: 'note' }, el('b', { text: 'The game\u2019s passive tree changed' + (dataStatus.treeChangedSince ? ' around ' + niceDay(dataStatus.treeChangedSince) : '') + '. ' }), 'The map below may be slightly out of date until it\u2019s rebuilt. Node names in the search order still work in the game\u2019s search box; trust the in-game tree if they differ.'));
   if ($('tab-passives').classList.contains('hidden') && !treeCardEl) sec.appendChild(el('div', { id: 'treeSlot' }));
   else sec.appendChild(treeCardFor(g));
   if (treeView && treeView.onLvl && !treeView.userMoved && $('treeLvl') && Number($('treeLvl').value) !== (state.level || 1)) { $('treeLvl').value = String(state.level || 1); treeView.onLvl(); }
@@ -2805,7 +2889,7 @@ function renderLinkBtns() {
 }
 function fillSettings() {
   $('linkBuild').value = state.cloudLinks.build; $('linkFilter').value = state.cloudLinks.filter; renderLinkBtns();
-  var c = visionCfg(); $('vKey').value = c.gemKey; $('vModel').value = c.model; $('vUrl').value = c.macUrl; showProv(c.provider);
+  var c = visionCfg(); $('vKey').value = c.gemKey; $('vModel').value = c.model; $('vUrl').value = c.macUrl; showProv(c.provider); $('vWarm').checked = warmPref();
   $('gJson').value = JSON.stringify(state.guide, null, 2);
   renderReports();
   buildOptions($('buildSel'), currentBuildId()); if (!$('profBuild').options.length) buildOptions($('profBuild'), 'bleed-maa');
@@ -2818,7 +2902,7 @@ var vProvSel = '';
 function showProv(p) {
   vProvSel = p;
   $('vProvGem').setAttribute('aria-pressed', p === 'gemini' ? 'true' : 'false'); $('vProvMac').setAttribute('aria-pressed', p === 'mac' ? 'true' : 'false');
-  $('vGemBox').classList.toggle('hidden', p !== 'gemini'); $('vMacBox').classList.toggle('hidden', p !== 'mac');
+  $('vGemBox').classList.toggle('hidden', p !== 'gemini'); $('vMacBox').classList.toggle('hidden', p !== 'mac'); $('vWarmRow').classList.toggle('hidden', p !== 'mac');
   $('vModelField').classList.toggle('hidden', !p); clear($('vModelPick'));
   if (p === 'gemini' && !$('vModel').value.trim()) $('vModel').value = DEFAULT_MODEL;
   if (p === 'mac' && /^gemini/.test($('vModel').value.trim())) $('vModel').value = '';
@@ -2831,6 +2915,7 @@ function vFormCfg() {
   var key = $('vKey').value.replace(/[\s\u200B-\u200D\uFEFF\u2060]/g, ''), macUrl = cleanAiUrl($('vUrl').value), p = vProvSel;
   return { provider: p, key: p === 'gemini' ? key : '', gemKey: key, macUrl: macUrl, model: $('vModel').value.trim(), url: p === 'gemini' ? GEMINI_URL : p === 'mac' ? macUrl : '' };
 }
+$('vWarm').addEventListener('change', function () { try { localStorage.setItem(WARM_KEY, this.checked ? '1' : '0'); } catch (e) {} showToast(this.checked ? 'Your Mac\u2019s AI will get ready when you open the app.' : 'Your Mac\u2019s AI will only load when you open Scan Screen.'); if (this.checked) warmMac('scan'); });
 $('vSave').addEventListener('click', function () {
   var f = vFormCfg();
   if (!f.provider) { setMsg($('vMsg'), 'err', 'Pick Google Gemini or My Mac first.'); return; }
@@ -2895,13 +2980,20 @@ function noKeyMsg(node) {
     showTab('backup'); openSettingsCard('camCard'); var c = $('camCard'); if (c) { var hd = document.querySelector('header, .hud, [role=banner]'); c.style.scrollMarginTop = ((hd ? hd.getBoundingClientRect().height : 0) + 12) + 'px'; c.scrollIntoView({ block: 'start' }); var h = c.querySelector('h2'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
   } })));
 }
-function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!aiReady(visionCfg())) noKeyMsg($('scanMsg')); }
+function openScan() { scanLastFocus = document.activeElement; $('scanModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); $('scanClose').focus(); setMode(scan.mode); if (!aiReady(visionCfg())) noKeyMsg($('scanMsg')); warmMac('scan'); }
 function resetScanPicture() { scan.dataUrl = ''; $('preview').classList.add('hidden'); $('prevImg').removeAttribute('src'); $('scanSend').disabled = true; clear($('scanResult')); setMsg($('scanMsg')); }
 function closeScan() { if (scan.ctrl) scan.ctrl.abort(); $('scanModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); if (scanLastFocus && scanLastFocus.focus) scanLastFocus.focus(); }
 $('scanBtn').addEventListener('click', openScan);
 $('scanClose').addEventListener('click', closeScan);
 $('scanModal').addEventListener('click', function (e) { if (e.target === this) closeScan(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scanModal').classList.contains('hidden')) closeScan(); });
+$('scanModal').addEventListener('keydown', function (e) {
+  if (e.key !== 'Tab') return;
+  var f = Array.prototype.filter.call(this.querySelectorAll('button, summary, select, input:not([type=file]), a[href], [tabindex="0"]'), function (n) { return !n.disabled && n.offsetParent !== null; });
+  if (!f.length) return;
+  if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  else if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+});
 $('modeZone').addEventListener('click', function () { setMode('zone'); });
 $('modeGear').addEventListener('click', function () { setMode('gear'); });
 $('modeSkills').addEventListener('click', function () { setMode('skills'); if (!gemDb && !gemLoading) loadGems().catch(function () {}); });
@@ -2940,18 +3032,55 @@ function compressImage(file) {
 }
 function onPicked(input) {
   var f = input.files && input.files[0]; input.value = '';
-  if (!f) return;
-  if (f.type && f.type.indexOf('image/') !== 0) { setMsg($('scanMsg'), 'err', 'Please choose a picture.'); return; }
+  if (f) useImageFile(f);
+}
+function useImageFile(f) {
+  if (!f || scan.busy) return;
+  if (f.type && f.type.indexOf('image/') !== 0) { setMsg($('scanMsg'), 'err', 'That isn\u2019t a picture. Copy or choose a screenshot.'); return; }
+  if (f.size > 40 * 1024 * 1024) { setMsg($('scanMsg'), 'err', 'That picture is too big to open (over 40 MB).'); return; }
   setMsg($('scanMsg')); clear($('scanResult'));
   compressImage(f).then(function (r) {
     scan.dataUrl = r.dataUrl; $('prevImg').src = r.dataUrl;
     $('prevInfo').textContent = r.w + ' x ' + r.h + ' px, ' + r.kb + ' KB after compression';
     $('preview').classList.remove('hidden'); $('scanSend').disabled = false;
-    if (!aiReady(visionCfg())) noKeyMsg($('scanMsg'));
+    if (!aiReady(visionCfg())) noKeyMsg($('scanMsg')); else setMsg($('scanMsg'), 'ok', 'Picture ready. Tap Send to AI.');
   }).catch(function (e) { scan.dataUrl = ''; $('preview').classList.add('hidden'); $('scanSend').disabled = true; setMsg($('scanMsg'), 'err', e.message); });
 }
 $('fileCam').addEventListener('change', function () { onPicked(this); });
 $('filePick').addEventListener('change', function () { onPicked(this); });
+function firstImage(list) { for (var i = 0; list && i < list.length; i++) { var it = list[i], f = it && it.kind === 'file' ? it.getAsFile() : it; if (f && f.type && f.type.indexOf('image/') === 0) return f; } return null; }
+$('snapPaste').addEventListener('click', function () {
+  var msg = $('scanMsg'); if (scan.busy) return;
+  if (!navigator.clipboard || !navigator.clipboard.read) { setMsg(msg, 'err', 'This browser can\u2019t read pictures from the clipboard with a button. Press Command + V (Mac) or Ctrl + V (Windows) instead, or use Choose Screenshot.'); return; }
+  navigator.clipboard.read().then(function (items) {
+    for (var i = 0; i < items.length; i++) {
+      var t = (items[i].types || []).filter(function (x) { return /^image\//.test(x); })[0];
+      if (t) return items[i].getType(t);
+    }
+    throw new Error('There\u2019s no picture on the clipboard. Copy a screenshot first (see How to get a screenshot).');
+  }).then(function (blob) { useImageFile(blob); }).catch(function (e) {
+    setMsg(msg, 'err', e && e.name === 'NotAllowedError' ? 'The browser didn\u2019t allow reading the clipboard. Tap Paste when it asks, or press Command + V / Ctrl + V.' : (e && e.message && !/^Failed|^Document/.test(e.message) ? e.message : 'Couldn\u2019t read the clipboard. Try Command + V / Ctrl + V, or Choose Screenshot.'));
+  });
+});
+document.addEventListener('paste', function (e) {
+  if ($('scanModal').classList.contains('hidden') || scan.busy) return;
+  var f = firstImage(e.clipboardData && (e.clipboardData.items || e.clipboardData.files));
+  if (f) { e.preventDefault(); useImageFile(f); }
+  else if (!/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) setMsg($('scanMsg'), 'err', 'There\u2019s no picture on the clipboard. Copy a screenshot first.');
+});
+(function () {
+  var sh = $('scanModal').querySelector('.sheet');
+  sh.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); sh.classList.add('dropping'); } });
+  sh.addEventListener('dragleave', function (e) { if (!e.relatedTarget || !sh.contains(e.relatedTarget)) sh.classList.remove('dropping'); });
+  sh.addEventListener('drop', function (e) {
+    sh.classList.remove('dropping'); var files = e.dataTransfer && e.dataTransfer.files; if (!files || !files.length) return;
+    e.preventDefault(); e.stopPropagation(); var f = firstImage(files);
+    if (scan.busy) return;
+    if (f) useImageFile(f); else setMsg($('scanMsg'), 'err', 'That isn\u2019t a picture. Drop a PNG or JPG screenshot.');
+  });
+  // Stop a file dropped anywhere else from replacing the app with the file.
+  ['dragover', 'drop'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); if (ev === 'drop') sh.classList.remove('dropping'); } }); });
+})();
 
 /* What each scan asks for. Small prompts keep the Mac fast; each mode has its own answer shape. */
 function scanActs() {
@@ -3001,10 +3130,32 @@ function httpMessage(status, detail, cfg) {
   if (status >= 500) return 'The AI is having trouble (' + status + '). Try again shortly or switch model.' + d;
   return 'Request failed (' + status + ').' + d;
 }
+/* Load the Mac's model ahead of time so the first scan doesn't wait for it. Ollama loads a model when sent an empty prompt. */
+var WARM_KEY = 'poe2_companion_warm', macWarm = { at: 0, state: '', p: null };
+function warmPref() { try { return localStorage.getItem(WARM_KEY) !== '0'; } catch (e) { return true; } }
+function showMacState() {
+  var n = $('macState'); if (!n) return;
+  var cfg = visionCfg(), s = cfg.provider === 'mac' && aiReady(cfg) ? macWarm.state : '';
+  var t = s === 'loading' ? 'Getting your Mac\u2019s AI ready\u2026 the first scan after a break can take up to a minute.' : s === 'ready' ? 'Your Mac\u2019s AI is ready.' : s === 'offline' ? 'Can\u2019t reach your Mac right now. Check it\u2019s awake and Tailscale is on, on both devices.' : s === 'noollama' ? 'Your Mac is reachable, but Ollama isn\u2019t running on it. Open the Ollama app on the Mac.' : s === 'error' ? 'Your Mac answered but couldn\u2019t load ' + txt(cfg.model, 40) + '. Check Settings \u2192 AI Settings.' : '';
+  if (n.textContent === t) return;
+  n.textContent = t; n.className = 'sm ' + (s === 'offline' || s === 'error' || s === 'noollama' ? 'warnline' : 'dim');
+}
+function warmMac(why) {
+  var cfg = visionCfg();
+  if (cfg.provider !== 'mac' || !aiReady(cfg)) { macWarm.state = ''; showMacState(); return Promise.resolve(''); }
+  if (why === 'boot' && !warmPref()) return Promise.resolve('');
+  if (macWarm.p && (macWarm.state === 'loading' || Date.now() - macWarm.at < (macWarm.state === 'ready' ? 4 * 60000 : 30000))) { showMacState(); return macWarm.p; }
+  macWarm.at = Date.now(); macWarm.state = 'loading'; showMacState();
+  var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctrl) ctrl.abort(); }, 150000);
+  macWarm.p = fetch(macRoot(cfg) + '/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: cfg.model, prompt: '', keep_alive: '20m', options: { num_ctx: 12288 } }), signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) { macWarm.state = r.ok ? 'ready' : r.status === 502 ? 'noollama' : r.status === 504 ? 'offline' : 'error'; }, function () { macWarm.state = 'offline'; })
+    .then(function () { clearTimeout(tm); macWarm.at = Date.now(); showMacState(); return macWarm.state; });
+  return macWarm.p;
+}
 function macRoot(cfg) { return String(cfg.macUrl || '').replace(/\/v1$/i, ''); }
 /* Your Mac: Ollama's own chat endpoint, with thinking switched off and a fixed answer shape. Much faster and more reliable for thinking models like Qwen. */
 function postMac(cfg, prompt, dataUrl, mode, v, signal) {
-  var body = { model: cfg.model, stream: false, options: { temperature: 0.1, num_ctx: 12288, num_predict: 1500 },
+  var body = { model: cfg.model, stream: false, keep_alive: '20m', options: { temperature: 0.1, num_ctx: 12288, num_predict: 1500 },
     messages: [{ role: 'user', content: prompt, images: [String(dataUrl).slice(String(dataUrl).indexOf(',') + 1)] }] };
   if (v.think) body.think = false;
   body.format = v.schema ? SCAN_SCHEMAS[mode] : 'json';
@@ -3146,7 +3297,7 @@ function txt(x, max) { return isStr(x) ? x.replace(/\s+/g, ' ').trim().slice(0, 
 
 $('scanSend').addEventListener('click', function () {
   if (scan.busy || !scan.dataUrl) return;
-  var mode = scan.mode, btn = this, sentUrl = scan.dataUrl, locks = ['modeZone', 'modeGear', 'modeSkills', 'snapCam', 'snapPick'];
+  var mode = scan.mode, btn = this, sentUrl = scan.dataUrl, locks = ['modeZone', 'modeGear', 'modeSkills', 'snapCam', 'snapPick', 'snapPaste'];
   scan.busy = true; btn.disabled = true; clear($('scanResult'));
   locks.forEach(function (id) { $(id).disabled = true; });
   var secsEl = el('span', { 'aria-hidden': 'true', class: 'secs' }), slowEl = el('div', { class: 'dim sm', role: 'status' }), mac = visionCfg().provider === 'mac';
@@ -4484,7 +4635,7 @@ function callImportAI(text, signal) {
   var mac = cfg.provider === 'mac', msgs = [{ role: 'system', content: IMPORT_PROMPT }, { role: 'user', content: 'Guide text:\n\n' + text }];
   function send(think) {   // the Mac uses Ollama's own endpoint so thinking models answer straight away
     if (mac) {
-      var mb = { model: cfg.model, stream: false, format: 'json', options: { temperature: 0.1, num_ctx: 16384, num_predict: 6000 }, messages: msgs };
+      var mb = { model: cfg.model, stream: false, keep_alive: '20m', format: 'json', options: { temperature: 0.1, num_ctx: 16384, num_predict: 6000 }, messages: msgs };
       if (think) mb.think = false;
       return fetch(macRoot(cfg) + '/api/chat', { method: 'POST', signal: signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(mb) });
     }
@@ -5363,6 +5514,9 @@ loadState();
   if (!fromLink && !prefs().onboarded && fresh) openWelcome(false);
   else if (!fromLink) { var uiT = loadJson(UI_KEY, null) || {}; if (!uiT.toured && !uiT.tourOffered) { setTimeout(function () { if (!tourOpen() && $('dlgModal').classList.contains('hidden') && !hudOpen() && $('toast').classList.contains('hidden')) { setPref('tourOffered', true); showToast('New: a one-minute tour of every feature.', startTour, 'Take the tour'); } }, 900); } }
   registerSW();
+  setTimeout(function () { if (document.visibilityState !== 'hidden') warmMac('boot'); }, 2500);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') warmMac('boot'); });
+  loadDataStatus().then(function (d) { if (d && d.treeChanged) renderPassives(); });
 })();
 </script>
 </body>
