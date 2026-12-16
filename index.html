@@ -948,6 +948,100 @@ body.hudOn .jumppill{display:none}
   .actbanner .ab-title b{font-size:1.1875rem}
   .rewards{margin:6px 0 10px}
 }
+.crplan { margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: rgba(0,0,0,.18); }
+.crplan > summary { cursor: pointer; padding: 4px 0; min-height: 32px; display: flex; align-items: center; }
+.crbands { list-style: none; margin: 8px 0 4px; padding: 0; }
+.crband { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); }
+.crband:first-child { border-top: 0; }
+.crbandlv { font-weight: 600; color: var(--gold2); font-size: .9em; padding-top: 2px; }
+.crbandbody p { margin: 0 0 4px; }
+.crbgems { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.crbgem { display: inline-flex; align-items: center; gap: 6px; }
+.crbgem.sup { opacity: .9; font-size: .92em; }
+@media (max-width: 480px) { .crband { grid-template-columns: 1fr; gap: 4px; } }
+.crascmeter { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 12px; }
+.crascpips { display: inline-flex; gap: 4px; }
+.crascpips i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gold); background: transparent; display: inline-block; }
+.crascpips i.end { margin-right: 6px; }
+.crascpips i.on { background: radial-gradient(circle at 35% 35%, var(--gold2), var(--gold) 70%); box-shadow: 0 0 6px rgba(240,197,106,.45); }
+.crascmeter .bad { color: var(--blood2); font-weight: 600; }
+.crcost { margin: 4px 0 0; color: var(--gold2); }
+/* v4.8: Build Creator */
+.creator{position:fixed;inset:0;z-index:55;background:rgba(6,4,3,.82);display:flex;align-items:stretch;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.creator.hidden{display:none}
+.crsheet{width:100%;max-width:980px;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:20px;overflow:hidden;
+  background:radial-gradient(120% 40% at 50% 0%,rgba(214,162,78,.12),transparent 60%),linear-gradient(180deg,#1e1610,#120d09);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.crhead{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.crhead h2{margin:0;flex:1;min-width:0;font-family:var(--serif);color:var(--gold2);font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crsteps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 14px 10px;border-bottom:1px solid var(--line)}
+.crsteps::-webkit-scrollbar{display:none}
+.crstep{flex:0 0 auto;min-height:44px;border-radius:999px;padding:4px 14px 4px 6px;gap:8px;font-size:.875rem;background:#120d09;color:var(--dim)}
+.crstep .crn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);font-weight:800;font-size:.8125rem;color:var(--gold)}
+.crstep.past .crn{background:rgba(125,187,98,.2);border-color:#5f9a4c;color:#bdf0a8}
+.crstep.on{background:linear-gradient(180deg,#3a2a17,#22180f);border-color:var(--gold);color:var(--text);font-weight:700}
+.crstep.on .crn{background:var(--gold);color:#1a1206;border-color:var(--gold2)}
+.crbody{flex:1;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.crbody h3{font-family:var(--serif);color:var(--gold2);margin:4px 0 8px;font-size:1.125rem}
+.crfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:rgba(12,9,7,.7)}
+.crfoot button{flex:0 1 auto;min-width:0;white-space:normal}
+.crclasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));gap:8px;margin:4px 0 14px}
+.crclass{min-width:0}.crcn b{overflow-wrap:anywhere}
+.crclass{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;padding:8px 10px;border-radius:14px;min-height:64px}
+.crclass[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(180deg,#3a2a17,#22180f);box-shadow:0 0 0 1px var(--gold),0 0 18px rgba(214,162,78,.2)}
+.crcrest{display:inline-block;width:38px;height:44px;flex:0 0 38px}
+.crcrest svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.crcrest.big{width:60px;height:70px;flex-basis:60px}
+.crcn{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.crcn small{color:var(--dim);font-size:.75rem;overflow:hidden;text-overflow:ellipsis}
+.crasc{flex-wrap:wrap;margin-bottom:14px}
+.crres{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px}
+.crhit{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;min-height:44px;padding:6px 12px}
+.crhit small{margin-left:auto;white-space:nowrap}
+.crhit.bad{opacity:.75}
+.crdot{display:inline-block;width:12px;height:12px;flex:0 0 12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.crdot.c1{background:radial-gradient(circle at 35% 30%,#ffb3a5,#c0392b)}.crdot.c2{background:radial-gradient(circle at 35% 30%,#c6f0b8,#3f8f35)}.crdot.c3{background:radial-gradient(circle at 35% 30%,#bcd3ff,#2f5fb8)}.crdot.c4{background:radial-gradient(circle at 35% 30%,#fff,#9a9384)}
+.crempty{border:1px dashed var(--line2);border-radius:14px;padding:14px;color:var(--dim);text-align:center}
+.crskill{border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 10px;background:linear-gradient(180deg,#1f1712,#18120e)}
+.crskh{display:flex;align-items:center;gap:10px;font-size:1.0625rem;margin-bottom:6px}
+.crskrow{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,12rem);justify-content:start;gap:10px}
+.crskrow .field{margin:0}
+.crsups{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.crsup{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:2px 2px 2px 10px;background:#120d09;font-size:.875rem}
+.crsup.bad{border-color:#a1342a;background:rgba(163,35,27,.18)}
+.crfit{color:#a9dc92;font-weight:800}.crsup.bad .crfit{color:#ffb3ab}
+.crx{min-height:44px;min-width:44px;padding:0;border-radius:50%;font-size:1.2rem;line-height:1}
+.crwhy{width:100%;margin:0;color:#ffb3ab;font-size:.8125rem}
+.crmove{margin-top:6px;gap:6px}
+.crtreestat{font-weight:700;color:var(--gold2);margin:6px 0}
+.crtree .treecv{height:min(62vh,560px)}
+.crasclist{margin:0 0 12px;max-width:560px}
+.crasclist .crtrial{margin:10px 0 2px}
+.crascol{list-style:none;margin:0;padding:0}
+.crascol li{display:grid;grid-template-columns:2em 1fr auto;align-items:center;column-gap:8px;padding:4px 0}
+.crascn{color:var(--gold);font-weight:700;text-align:right}
+.crasclist .crmove{margin:0}
+.crasclist .crmove button{min-width:44px;min-height:44px;font-size:1.125rem}
+.crascopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.crascopt{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:10px;background:#160f0b}
+.crascopt.got{border-color:var(--gold);box-shadow:0 0 0 1px rgba(214,162,78,.5)}
+.crascopt ul{margin:4px 0 0}
+.crsum{display:flex;gap:14px;align-items:center;border:1px solid var(--line2);border-radius:16px;padding:12px;margin-bottom:12px;background:linear-gradient(90deg,rgba(214,162,78,.12),transparent)}
+.crsumt{font-family:var(--serif);font-size:1.25rem;color:#fff3dc}
+.crsum p{margin:2px 0}
+.crnew{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}.crnew .field{flex:1 1 220px;margin:0}
+body.crOn .jumppill,body.crOn #ambient{display:none}
+body.crOn .toast{bottom:calc(var(--crfooth,64px) + 22px + env(safe-area-inset-bottom))}
+.creator{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.crsteps{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent);scroll-behavior:smooth}
+.crbody h3[tabindex="-1"]:focus{outline:none}
+.crtree .ascbox{display:none}
+.crcrest.big:empty{display:none}
+.crskill .field label,.crbody .field>label{color:var(--dim)}
+.seg button:focus-visible{outline-offset:-4px}
+.crasc{overflow:visible}
+::placeholder{color:#8f8573;opacity:1}
+@media (max-width:600px){ .creator{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)} .crsheet{border-radius:0;border:0} .crfoot{padding-bottom:calc(10px + env(safe-area-inset-bottom))} .crskrow{grid-template-columns:1fr 1fr} .crclasses{grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))} .crclass{min-height:56px;padding:6px 8px} .crcn small{display:none} .crhead h2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:1.125rem} }
+@media (max-height:520px){ .crhead{padding:6px 12px 2px} .crhead h2{font-size:1rem} .crsteps{padding:4px 12px 6px} .crstep{min-height:36px} .crstep .crn{width:24px;height:24px} .crfoot{padding:6px 12px} .crtree .treecv{height:max(200px,calc(100dvh - 240px))} }
 /* v4.7: painted act scenes */
 .actbanner svg.scene,.hud .hudart svg.scene,.welcomeart svg.scene{position:absolute;inset:0;width:100%;height:100%}
 svg.scene .sc-twk{animation:sctwk 4.5s ease-in-out infinite}
@@ -1082,7 +1176,7 @@ html.calm #ambient{display:none}
             <div class="row"><select id="buildSel" style="flex:1 1 200px;min-width:0;width:auto"></select><button id="buildApply">Switch build</button></div></div>
           <h3 class="sm" style="margin:14px 0 6px">New character</h3>
           <div class="row"><input id="profName" type="text" maxlength="40" placeholder="New character name" aria-label="New character name" style="flex:1 1 140px;min-width:0;width:auto"><select id="profBuild" aria-label="Build for the new character" style="flex:1 1 180px;min-width:0;width:auto"></select><button id="profNew" class="gold">Add</button></div>
-          <div class="row" style="margin-top:8px"><button id="impBtn" data-ic="download">Import someone else's build</button></div>
+          <div class="row" style="margin-top:8px"><button id="crBtn" class="gold" data-ic="sliders">Create my own build</button><button id="impBtn" data-ic="download">Import someone else's build</button></div>
           <div id="profMsg"></div>
         </div>
         <div class="card">
@@ -1224,6 +1318,14 @@ html.calm #ambient{display:none}
     </div>
   </section>
 </main>
+<div id="creator" class="creator hidden" role="dialog" aria-modal="true" aria-labelledby="crTitle">
+  <div class="crsheet">
+    <div class="crhead"><h2 id="crTitle">Build Creator</h2><button id="crClose" class="small" type="button" data-ic="close">Close</button></div>
+    <nav class="crsteps" id="crSteps" aria-label="Build Creator steps"></nav>
+    <div class="crbody" id="crBody"></div>
+    <div class="crfoot"><button id="crBack" type="button">Back</button><button id="crNext" type="button" class="gold">Next</button></div>
+  </div>
+</div>
 <div id="actTint" aria-hidden="true"></div><canvas id="ambient" aria-hidden="true"></canvas>
 <button id="jumpNext" class="jumppill hidden" type="button" aria-label="Scroll to your next step"><span class="ar" id="jumpArrow" aria-hidden="true">&#8595;</span><span>Next step</span></button>
 
@@ -1448,7 +1550,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.7.0';
+var APP_VERSION = '4.8.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1740,7 +1842,8 @@ function strHash(str) { var x = 5381, i; for (i = 0; i < str.length; i++) x = ((
 function builtinById(id) { return BUILTIN_GUIDES.filter(function (b) { return b.id === id; })[0] || null; }
 function builtinIdOf(g) { var s = stableStringify(g), k; for (k in BUILTIN_STABLE) if (BUILTIN_STABLE[k] === s) return k; return null; }
 function upgradeGuide(g) { var h = strHash(stableStringify(g)), id = Object.prototype.hasOwnProperty.call(LEGACY_GUIDE_HASHES, h) ? LEGACY_GUIDE_HASHES[h] : null; return id && builtinById(id) ? clone(builtinById(id).guide) : g; }
-function isImported() { return !!(state.guide.meta && state.guide.meta.buildId === 'imported'); }
+function isImported() { return !!(state.guide.meta && (state.guide.meta.buildId === 'imported' || state.guide.meta.buildId === 'custom')); }
+function isCustom() { return !!(state.guide.meta && state.guide.meta.buildId === 'custom' && isObj(state.guide.creator)); }
 function currentBuildId() { if (isImported()) return 'imported'; return (state.guide.meta && state.guide.meta.buildId && builtinById(state.guide.meta.buildId)) ? state.guide.meta.buildId : 'bleed-maa'; }
 
 var DEFAULT_STABLE = stableStringify(DEFAULT_GUIDE);
@@ -2118,7 +2221,7 @@ var jumpRaf = 0;
 function updateJumpPill() {
   jumpRaf = 0;
   var pill = $('jumpNext'), nx = document.querySelector('#actPanel .step.next'), show = false, up = false;
-  var modal = document.querySelector('.modal:not(.hidden), dialog[open]') || !$('scanModal').classList.contains('hidden') || !$('searchModal').classList.contains('hidden') || !$('dlgModal').classList.contains('hidden') || (typeof tourOpen === 'function' && tourOpen());
+  var modal = document.querySelector('.modal:not(.hidden), dialog[open]') || !$('creator').classList.contains('hidden') || !$('scanModal').classList.contains('hidden') || !$('searchModal').classList.contains('hidden') || !$('dlgModal').classList.contains('hidden') || (typeof tourOpen === 'function' && tourOpen());
   if (nx && !$('tab-campaign').classList.contains('hidden') && !modal && !(typeof hudOpen === 'function' && hudOpen())) {
     var top = headerSticks() ? Math.max(0, $('top').getBoundingClientRect().bottom) : 0, tabs = $('tabs'), bottom = innerHeight, tpos = getComputedStyle(tabs).position;
     var tr = tabs.getBoundingClientRect();
@@ -2871,14 +2974,16 @@ function renderSkillsKeep() {
 function renderSkills() {
   updateSkillBadge();
   var g = state.guide, sec = clear($('tab-skills'));
-  var JUMPS = [['nextCard', 'What to change'], ['myGems', 'My Gems'], ['equipOrder', 'Equip order'], ['setsRot', 'Sets & rotations'], ['gemBrowser', 'All gems'], ['impCta', 'Import a build']];
+  var JUMPS = [['nextCard', 'What to change'], ['myGems', 'My Gems'], ['equipOrder', 'Equip order'], ['setsRot', 'Sets & rotations'], ['gemBrowser', 'All gems'], ['impCta', 'Create or import']];
   sec.appendChild(el('nav', { class: 'jumpnav', 'aria-label': 'Skills sections' }, JUMPS.map(function (j) {
     return el('button', { type: 'button', class: 'small', 'data-cid': 'jump:' + j[0], text: j[1], onclick: function () {
       var t = $(j[0]); if (!t) return; scrollUnderHeader(t);
       var h = t.querySelector('h2') || t.querySelector('button'); if (h) { if (h.tagName === 'H2' && !h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     } });
   })));
-  var impCta = el('div', { class: 'card impcta', id: 'impCta' }, el('p', { class: 'sm', text: isImported() ? 'Following an imported build: ' + g.meta.title + '.' : 'Want to follow a build someone else made?' }), el('button', { class: 'small', 'data-ic': 'download', text: 'Import a build', onclick: function () { openImport(); } }));
+  var impCta = el('div', { class: 'card impcta', id: 'impCta' }, el('p', { class: 'sm', text: isCustom() ? 'Following your own build: ' + g.meta.title + '.' : isImported() ? 'Following an imported build: ' + g.meta.title + '.' : 'Make your own build, or follow one someone else made.' }),
+    el('div', { class: 'row' }, el('button', { class: 'small gold', 'data-ic': 'sliders', 'data-cid': 'cr:open', text: isCustom() ? 'Edit my build' : 'Create a build', onclick: function () { openCreator(isCustom() ? { edit: true } : {}); } }),
+      el('button', { class: 'small', 'data-ic': 'download', text: 'Import a build', onclick: function () { openImport(); } })));
   var sets = el('div', { class: 'card' }, el('h2', { 'data-ic': 'sword', text: 'Weapon Sets' }));
   g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: pretty(i) }); }))); });
   var rot = el('div', { class: 'card' }, el('h2', { 'data-ic': 'skull', text: 'Combat Rotations' }));
@@ -2910,8 +3015,9 @@ function treeCardFor(g) {
 }
 function renderPassives() {
   var g = state.guide, sec = clear($('tab-passives'));
+  if (isCustom()) sec.appendChild(el('div', { class: 'card impcta' }, el('p', { class: 'sm', text: 'This is your own build. Change the tree, gems or ascendancy any time.' }), el('button', { class: 'small gold', 'data-ic': 'sliders', text: 'Edit my tree', onclick: function () { openCreator({ edit: true, step: 2 }); } })));
   if (dataStatus && dataStatus.treeChanged) sec.appendChild(el('div', { class: 'callout warn', role: 'note' }, el('b', { text: 'The game\u2019s passive tree changed' + (dataStatus.treeChangedSince ? ' around ' + niceDay(dataStatus.treeChangedSince) : '') + '. ' }), 'The map below may be slightly out of date until it\u2019s rebuilt. Node names in the search order still work in the game\u2019s search box; trust the in-game tree if they differ.'));
-  if ($('tab-passives').classList.contains('hidden') && !treeCardEl) sec.appendChild(el('div', { id: 'treeSlot' }));
+  if (cr || ($('tab-passives').classList.contains('hidden') && !treeCardEl)) sec.appendChild(el('div', { id: 'treeSlot' }));
   else sec.appendChild(treeCardFor(g));
   if (treeView && treeView.onLvl && !treeView.userMoved && $('treeLvl') && Number($('treeLvl').value) !== (state.level || 1)) { $('treeLvl').value = String(state.level || 1); treeView.onLvl(); }
   var pc = el('div', { class: 'card' }, el('h2', { 'data-ic': 'tree', text: 'Passive Search Order' }), el('p', { class: 'dim sm', text: 'Tap Copy, then paste into the passive tree search box. Work top to bottom.' }));
@@ -3141,6 +3247,7 @@ function renderLinkBtns() {
   if (!box.firstChild) box.appendChild(el('span', { class: 'dim sm', text: 'Paste a full https:// link above and an Open button appears here.' }));
 }
 function fillSettings() {
+  $('crBtn').textContent = isCustom() ? 'Edit my build' : 'Create my own build';
   $('linkBuild').value = state.cloudLinks.build; $('linkFilter').value = state.cloudLinks.filter; renderLinkBtns();
   var c = visionCfg(); $('vKey').value = c.gemKey; $('vModel').value = c.model; $('vUrl').value = c.macUrl; showProv(c.provider); $('vWarm').checked = warmPref();
   $('gJson').value = JSON.stringify(state.guide, null, 2);
@@ -4729,7 +4836,7 @@ function switchProfile(id) {
   showToast('Switched to ' + profileName());
 }
 function buildOptions(sel, value) {
-  clear(sel); if (value === 'imported') sel.appendChild(el('option', { value: 'imported', text: 'Imported: ' + txt(state.guide.meta.title, 40) }));
+  clear(sel); if (value === 'imported') sel.appendChild(el('option', { value: 'imported', text: (isCustom() ? 'My build: ' : 'Imported: ') + txt(state.guide.meta.title, 40) }));
   BUILTIN_GUIDES.forEach(function (b) { sel.appendChild(el('option', { value: b.id, text: b.label })); });
   sel.value = value;
 }
@@ -4744,6 +4851,7 @@ function switchBuild(buildId) {
 }
 $('buildApply').addEventListener('click', function () { switchBuild($('buildSel').value); });
 $('impBtn').addEventListener('click', function () { openImport(); });
+$('crBtn').addEventListener('click', function () { openCreator(isCustom() ? { edit: true } : {}); });
 $('impBtnTop').addEventListener('click', function () { openImport(); });
 $('profNew').addEventListener('click', function () {
   var nm = $('profName').value.trim();
@@ -5163,7 +5271,8 @@ function openImport() {
   function updateKind() {
     var v = ta.value.trim();
     if (!v) { kind.textContent = ''; go.textContent = 'Import'; return; }
-    if (looksLikePobCode(v)) { kind.textContent = 'Looks like a Path of Building code. Free to import.'; go.textContent = 'Import this code'; }
+    if (crFindCode(v)) { kind.textContent = 'A build code from this app. It opens in the Build Creator so you can check it before saving.'; go.textContent = 'Open this build'; }
+    else if (looksLikePobCode(v)) { kind.textContent = 'Looks like a Path of Building code. Free to import.'; go.textContent = 'Import this code'; }
     else { kind.textContent = 'This looks like guide text, not a code. AI can turn it into steps (Google Gemini or your Mac, both free).'; go.textContent = 'Convert with AI'; }
   }
   ta.addEventListener('input', function () { ta.removeAttribute('aria-invalid'); updateKind(); });
@@ -5197,6 +5306,11 @@ function openImport() {
   go.onclick = function () {
     var v = ta.value.trim(); clear(review); built = null; ta.removeAttribute('aria-invalid');
     if (!v) { ta.setAttribute('aria-invalid', 'true'); setMsg(msg, 'err', 'Paste a code first: open one of the sites above, copy a build’s Path of Building code, then come back and tap Paste.'); ta.focus(); return; }
+    if (crFindCode(v)) {
+      setMsg(msg, '', 'Opening the build…');
+      crDecode(crFindCode(v)).then(function (d) { closeDialog(); openCreator({ draft: d, step: 5 }); }, function (e) { setMsg(msg, 'err', e.message); });
+      return;
+    }
     if (looksLikePobCode(v)) {
       lastMode = 'pob'; setMsg(msg, '', 'Reading the code…');
       parsePob(v).then(function (b) { showReview(b, 'pob'); }, function (e) { setMsg(msg, 'err', e.message || 'That code couldn’t be read.'); });
@@ -5288,6 +5402,13 @@ function treeRoute(taken, target, start) {
 function treePlan(g) {
   var start = treeStartFor(g.tree && g.tree.cls || g.meta.className), taken = Object.create(null), order = [], missing = [], targets = [];
   taken[start] = true;
+  if (g.tree && Array.isArray(g.tree.nodes) && g.tree.nodes.length && g.tree.ordered) {   // a plan from the Build Creator: keep its order
+    var pend = g.tree.nodes.filter(function (id) { return treeData.nodes[id] && !taken[id]; }), prog = true;
+    while (pend.length && prog) { prog = false; pend = pend.filter(function (id) { if (taken[id]) return false; if ((treeData.adj[id] || []).some(function (x) { return taken[x]; })) { taken[id] = true; order.push(id); prog = true; return false; } return true; }); }
+    pend.forEach(function (id) { if (!taken[id]) { taken[id] = true; order.push(id); } });
+    order.forEach(function (id) { if (treeData.nodes[id].t === 1 || treeData.nodes[id].t === 2) targets.push(id); });
+    return { start: start, order: order, exact: true, mine: true, targets: targets, missing: missing };
+  }
   if (g.tree && Array.isArray(g.tree.nodes) && g.tree.nodes.length) {
     var want = Object.create(null);
     g.tree.nodes.forEach(function (id) { if (treeData.nodes[id]) want[id] = true; });
@@ -5525,7 +5646,7 @@ function buildTreeUI(body, g) {
   var findIn = el('input', { type: 'search', id: 'treeFind', 'data-cid': 'tree:find', placeholder: 'Find a passive, e.g. Raw Power', 'aria-label': 'Find a passive on the tree', autocapitalize: 'off', spellcheck: 'false' });
   var findBtn = el('button', { class: 'small', 'data-ic': 'search', text: 'Find', 'data-cid': 'tree:findbtn' });
   treeView = { canvas: canvas, s: 0.02, tx: 0, ty: 0, plan: plan, level: lvl, sel: prevSel, finds: [], fi: 0, guideKey: treeKeyFor(g), info: info, cls: String(g.tree && g.tree.cls || g.meta.className || '').trim() };
-  body.appendChild(el('p', { class: 'dim sm', text: plan.exact ? 'Gold is the imported build’s exact tree, in a sensible order out from your start. Move the slider to see what you’d have by each level.' : 'Gold is a suggested route through this guide’s passives, in guide order, using the shortest path. Move the slider to see it grow by level.' }));
+  body.appendChild(el('p', { class: 'dim sm', text: plan.mine || (g.tree && g.tree.ordered) ? 'Gold is your planned tree, in the order you’ll take it. Move the slider to see what you’ll have by each level.' : plan.exact ? 'Gold is the imported build’s exact tree, in a sensible order out from your start. Move the slider to see what you’d have by each level.' : 'Gold is a suggested route through this guide’s passives, in guide order, using the shortest path. Move the slider to see it grow by level.' }));
   body.appendChild(el('div', { class: 'treelvl' }, el('label', { for: 'treeLvl', text: 'Show my tree at level' }), slider, lvlOut,
     el('button', { class: 'small', text: 'My level', 'data-cid': 'tree:mylvl', onclick: function () { treeView.userMoved = false; slider.value = String(state.level || 1); onLvl(); } })));
   body.appendChild(el('div', { class: 'treewrap' }, canvas));
@@ -5541,9 +5662,9 @@ function buildTreeUI(body, g) {
   if (plan.missing.length) body.appendChild(el('p', { class: 'dim sm', text: 'Not drawn (these are search words, not passive names): ' + plan.missing.slice(0, 8).join(', ') + (plan.missing.length > 8 ? '…' : '') }));
   function onLvl() {
     treeView.level = Number(slider.value) || 1;
-    var pts = Math.min(plan.order.length, treeLevelPoints(treeView.level));
-    lvlOut.textContent = 'Level ' + treeView.level + ': ' + plural(pts, 'point', 'points') + ' of ' + plan.order.length;
-    slider.setAttribute('aria-valuetext', 'Level ' + treeView.level + ', ' + pts + ' of ' + plan.order.length + ' points');
+    var pts = Math.min(treeView.plan.order.length, treeLevelPoints(treeView.level));
+    lvlOut.textContent = 'Level ' + treeView.level + ': ' + plural(pts, 'point', 'points') + ' of ' + treeView.plan.order.length;
+    slider.setAttribute('aria-valuetext', 'Level ' + treeView.level + ', ' + pts + ' of ' + treeView.plan.order.length + ' points');
     renderTreeList(listBox); drawTree();
   }
   slider.addEventListener('input', function () { treeView.userMoved = true; onLvl(); });
@@ -5607,7 +5728,7 @@ function renderTreeList(box) {
     return el('li', { class: r.lv - 1 <= treeLevelPoints(treeView.level) ? 'got' : '' }, el('button', { class: 'treelink', 'data-cid': 'tree:n:' + r.n.id, text: tNode(r.n).name, onclick: function () { treeSelect(r.n.id); treeCenter(r.n.id, 0.08); treeView.canvas.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }),
       ' — about level ' + r.lv + (r.n.t === 2 ? ' (keystone)' : ''));
   })));
-  box.appendChild(el('p', { class: 'dim sm', text: 'Levels assume one passive point per level. The campaign also gives 24 weapon set points (+2 from each of 12 quest and boss rewards). They work on both weapon sets but can’t go on keystones or jewel sockets, so you’ll usually reach a point a few levels sooner.' }));
+  box.appendChild(el('p', { class: 'dim sm', text: 'Levels assume one passive point per level. The campaign also gives 24 weapon set points (+2 from each of 12 quest and boss rewards). Each weapon set can spend them on different points (or put them on the main tree), but not on keystones or jewel sockets, so you’ll usually reach a point a few levels sooner.' }));
 }
 function treeSelect(id) {
   var n = treeData.nodes[id]; if (!n) return;
@@ -5617,6 +5738,10 @@ function treeSelect(id) {
   info.appendChild(el('p', null, el('b', { text: tn.name || kind }), el('span', { class: 'dim', text: ' • ' + kind + (n.id === treeView.plan.start ? '' : lv ? ' • in your path, about level ' + lv : ' • not in your path') })));
   if (tn.stats.length) info.appendChild(el('ul', { class: 'plain sm' }, tn.stats.slice(0, 8).map(function (s) { return el('li', { text: s }); })));
   if (n.t === 4) info.appendChild(el('p', { class: 'dim sm', text: 'Pick Strength, Dexterity or Intelligence when you take it.' }));
+  if (treeView.edit && n.t !== 5 && !treeData.startSet[id]) {
+    if (treeView.edit.has(id)) info.appendChild(el('button', { class: 'small', 'data-ic': 'close', 'data-cid': 'tree:rm', text: 'Remove from my plan', onclick: function () { treeView.edit.remove(id); } }));
+    else { var rr = treeView.edit.route(id); info.appendChild(rr && rr.length ? el('button', { class: 'small gold', 'data-cid': 'tree:add', text: 'Add to my plan (+' + plural(rr.length, 'point', 'points') + ')', onclick: function () { treeView.edit.add(id); } }) : el('p', { class: 'dim sm', text: 'This point can’t be reached from your class start.' })); }
+  }
   if (tn.name && (n.t === 1 || n.t === 2)) {
     var b = el('button', { class: 'small', 'data-ic': 'copy', 'data-cid': 'tree:copy', text: 'Copy name for the in-game search', onclick: function () { copyText(tn.name).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; }); } });
     info.appendChild(b);
@@ -5898,6 +6023,517 @@ function endTour() {
   else { window.scrollTo(0, 0); $('focusDone').focus(); }
 }
 
+/* ============================ BUILD CREATOR ============================ */
+/* Make your own build: class, ascendancy, skill gems with supports, an ordered passive-tree plan, ascendancy picks, gear and rotation.
+   Saved through guideFromBuild like an imported build, so every tab follows it. The source plan rides along in guide.creator for editing. */
+var CR_KEY = 'poe2_companion_creator';
+var GEM_TIER_LEVEL = [1, 1, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52, 58, 64, 66, 72, 78, 84, 90];
+var CLASS_ATTR = { Warrior: 'str', Ranger: 'dex', Huntress: 'dex', Duelist: 'strdex', Mercenary: 'strdex', Shadow: 'dexint', Monk: 'dexint', Witch: 'int', Sorceress: 'int', Druid: 'strint' };
+var CR_STEPS = ['Character', 'Skills', 'Passive tree', 'Ascendancy', 'Gear & play', 'Save'];
+var cr = null;   // { d: draft, step, lastFocus, editingProfile }
+function crBlank() { return { v: 1, name: '', cls: '', asc: '', note: '', skills: [], tree: [], ascNodes: [], gear: clone(GENERIC_GEAR), rotation: '', skip: [] }; }
+function crClean(raw) {
+  var d = crBlank(); if (!isObj(raw)) return d;
+  d.name = txt(raw.name, 40); d.cls = txt(raw.cls, 30); d.asc = txt(raw.asc, 40); d.note = txt(raw.note, 300); d.rotation = txt(raw.rotation, 400);
+  function lv(x) { var n = Math.round(Number(x)); return isFinite(n) ? Math.max(1, Math.min(100, n)) : 1; }
+  var seen = Object.create(null);
+  d.skills = (Array.isArray(raw.skills) ? raw.skills : []).filter(isObj).map(function (s) {
+    return { n: txt(s.n, 60), lv: lv(s.lv), set: s.set === 'I' || s.set === 'II' ? s.set : '', note: txt(s.note, 160),
+      sup: (Array.isArray(s.sup) ? s.sup : []).map(function (x) { return txt(x, 60); }).filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 5) };
+  }).filter(function (s) { if (!s.n || seen[s.n.toLowerCase()]) return false; seen[s.n.toLowerCase()] = 1; return true; }).slice(0, 30);
+  var ts = Object.create(null);
+  d.tree = (Array.isArray(raw.tree) ? raw.tree : []).filter(function (n) { if (!Number.isInteger(n) || n <= 0 || n >= 1000000 || ts[n]) return false; ts[n] = 1; return true; }).slice(0, 600);
+  d.ascNodes = (Array.isArray(raw.ascNodes) ? raw.ascNodes : []).map(function (x) { return txt(x, 60); }).filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 8);
+  var gear = (Array.isArray(raw.gear) ? raw.gear : []).filter(isObj).map(function (g) { return { slot: txt(g.slot, 40), targets: txt(g.targets, 300) }; }).filter(function (g) { return g.slot; }).slice(0, 12);
+  d.gear = gear.length ? gear : clone(GENERIC_GEAR);
+  d.skip = (Array.isArray(raw.skip) ? raw.skip : []).map(function (x) { return txt(x, 60); }).filter(Boolean).slice(0, 12);
+  return d;
+}
+function crSlot(editing) { return editing ? CR_KEY + ':edit:' + editing : CR_KEY; }   // one draft for a new build, one per character being edited
+function crSig(g) { var t = JSON.stringify(g && g.creator || (g && g.meta && g.meta.title) || ''), h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
+function crStore() { if (!cr) return; try { localStorage.setItem(crSlot(cr.editing), JSON.stringify({ d: cr.d, step: cr.step, editing: cr.editing || '', base: cr.base || '' })); } catch (e) {} }
+function crStored(editing) { try { var o = JSON.parse(localStorage.getItem(crSlot(editing)) || 'null'); return isObj(o) && isObj(o.d) ? { d: crClean(o.d), step: Math.max(0, Math.min(5, o.step | 0)), editing: isStr(o.editing) ? o.editing : '', base: isStr(o.base) ? o.base : '' } : null; } catch (e) { return null; } }
+function crForget(editing) { try { localStorage.removeItem(crSlot(editing)); } catch (e) {} }
+function crHasWork(d) { return !!(d && (d.cls || d.skills.length || d.tree.length || d.ascNodes.length)); }
+/* Make a draft fit the game data: a real class, an ascendancy of that class, picks that exist and fit in 8 points, tree points that exist and connect. */
+function crValidate(d) {
+  var classes = crClasses(), c = null;
+  classes.forEach(function (x) { if (x.name.toLowerCase() === String(d.cls).toLowerCase()) c = x; });
+  if (!c) { d.cls = ''; d.asc = ''; d.ascNodes = []; d.tree = []; return d; }
+  d.cls = c.name;
+  var asc = ''; c.asc.forEach(function (a) { if (a.toLowerCase() === String(d.asc).toLowerCase()) asc = a; }); d.asc = asc;
+  if (!asc) d.ascNodes = [];
+  else {
+    var canon = Object.create(null); crAscChoices(asc).forEach(function (o) { canon[ascNorm(o.name)] = o.name; });
+    var picks = []; d.ascNodes.forEach(function (n) { var k = canon[ascNorm(String(n).replace(/\s*\(or [^)]*\)/i, ''))] || canon[ascNorm(n)]; if (k && picks.indexOf(k) < 0) picks.push(k); });
+    while (picks.length && crAscRoute(asc, picks).pts > 8) picks.pop();
+    d.ascNodes = picks;
+  }
+  d.tree = d.tree.filter(function (id) { return !!treeData.nodes[id]; }); crPrune(d);
+  return d;
+}
+function crClasses() {
+  var by = Object.create(null), order = ['Warrior', 'Mercenary', 'Ranger', 'Huntress', 'Witch', 'Sorceress', 'Monk', 'Druid', 'Duelist', 'Shadow'];
+  Object.keys(treeData.asc || {}).forEach(function (a) { var c = treeData.asc[a].cls; if (c) (by[c] = by[c] || []).push(a); });
+  return order.filter(function (c) { return by[c]; }).concat(Object.keys(by).filter(function (c) { return order.indexOf(c) < 0; })).map(function (c) { return { name: c, asc: by[c].sort() }; });
+}
+function crClassCrest(cls) {
+  var a = CLASS_ATTR[cls] || 'str', col = { str: ['#e2705f', '#7d1913'], dex: ['#86d474', '#2f7a2a'], int: ['#79a6ee', '#2a4f99'] };
+  var parts = a === 'strdex' ? ['str', 'dex'] : a === 'dexint' ? ['dex', 'int'] : a === 'strint' ? ['str', 'int'] : [a, a], id = 'cc' + cls.replace(/\W/g, '');
+  return '<svg viewBox="0 0 48 56" aria-hidden="true" focusable="false"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + col[parts[0]][0] + '"/><stop offset=".5" stop-color="' + col[parts[0]][1] + '"/><stop offset=".5" stop-color="' + col[parts[1]][1] + '"/><stop offset="1" stop-color="' + col[parts[1]][0] + '"/></linearGradient></defs>' +
+    '<path d="M24 2 L44 9 V27 C44 40 35 49 24 54 C13 49 4 40 4 27 V9Z" fill="url(#' + id + ')" stroke="#f6dca4" stroke-width="1.5"/><path d="M24 8 L39 13 V27 C39 37 32 44 24 48 C16 44 9 37 9 27 V13Z" fill="rgba(0,0,0,.35)"/>' +
+    '<text x="24" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="700" fill="#fff3dc">' + cls.charAt(0) + '</text></svg>';
+}
+function crStartFor(cls) { return treeStartFor(cls || 'Duelist'); }
+function crTaken(d) { var t = Object.create(null); t[crStartFor(d.cls)] = true; d.tree.forEach(function (id) { t[id] = true; }); return t; }
+/* Keep only nodes still joined to the start, in their planned order. */
+function crPrune(d) {
+  var con = Object.create(null), keep = [], pending = d.tree.filter(function (id) { return treeData.nodes[id]; }), progress = true;
+  con[crStartFor(d.cls)] = true;
+  while (pending.length && progress) {
+    progress = false;
+    pending = pending.filter(function (id) { if ((treeData.adj[id] || []).some(function (n) { return con[n]; })) { con[id] = true; keep.push(id); progress = true; return false; } return true; });
+  }
+  var lost = d.tree.length - keep.length; d.tree = keep; return lost;
+}
+function crAscRoute(asc, names) {   // ascendancy points needed for these notables in order (small path points included), and the trial each notable lands in
+  var A = treeData && treeData.asc && treeData.asc[asc]; if (!A || !names.length) return { pts: 0, trial: names.map(function () { return 0; }) };
+  var plan = ascPlan({ meta: {}, tree: null, ascendancy: names.map(function (n) { return { name: n }; }) }, asc);
+  var trial = names.map(function (n) {
+    var ids = A.byName[ascNorm(n)] || [], k = -1;
+    ids.forEach(function (id) { var j = plan.order.indexOf(id); if (j >= 0 && (k < 0 || j < k)) k = j; });
+    return k < 0 ? 0 : Math.min(3, Math.floor(k / 2));
+  });
+  return { pts: plan.order.length, trial: trial };
+}
+function crGuideFor(d) {   // the shape the tree and ascendancy views expect
+  var tr = treeData && treeData.asc ? crAscRoute(d.asc, d.ascNodes).trial : [];
+  return { meta: { title: d.name || 'My build', className: d.cls }, tree: { nodes: d.tree.slice(), cls: d.cls, asc: d.asc || undefined, ordered: true }, passives: [],
+    ascendancy: d.ascNodes.map(function (n, i) { return { id: 'cr-a' + i, name: n, when: ASC_TRIALS[tr[i] != null ? tr[i] : Math.min(3, Math.floor(i / 2))] }; }) };
+}
+function crDraftFromGuide(g) {
+  if (isObj(g.creator)) return crClean(g.creator);
+  var d = crBlank(), clsNames = crClasses().map(function (c) { return c.name; });
+  var cls = String(g.tree && g.tree.cls || g.meta.className || '').trim(); cls = cls.charAt(0).toUpperCase() + cls.slice(1).toLowerCase();
+  d.cls = clsNames.indexOf(cls) >= 0 ? cls : ''; d.asc = d.cls ? (ascFor(g) || '') : ''; if (d.asc && treeData.asc[d.asc] && treeData.asc[d.asc].cls !== d.cls) d.asc = '';
+  var t0 = txt(g.meta.title, 40); d.name = t0.length <= 28 ? t0 + ' (my version)' : t0;
+  d.note = txt(g.meta.note, 300);
+  d.skills = (g.skills || []).slice(0, 30).map(function (s) { return { n: canonName(s.name), lv: s.level || 1, set: weaponSetOf(s), sup: supportsSplit(s.supports).now.map(function (x) { return x.name; }).slice(0, 5), note: '' }; });
+  if (d.cls) d.tree = treePlan(g).order.slice(0, 600);
+  d.ascNodes = (g.ascendancy || []).map(function (a) { return txt(a.name, 60); }).filter(Boolean).slice(0, 8);
+  d.gear = clone(g.gear && g.gear.length ? g.gear : GENERIC_GEAR);
+  d.rotation = txt((g.stages || []).map(function (s) { return s.rotation; }).filter(Boolean).slice(-1)[0] || '', 400);
+  d.skip = (g.skipGems || []).map(function (x) { var h = String(x).split(/\s+\(|:|\s[-–—]\s/)[0].trim(), gm = gemFind(h); return gm ? gm.name : h.length <= 60 ? h : h.slice(0, 60).replace(/\s+\S*$/, ''); }).filter(Boolean).slice(0, 12);
+  return crClean(d);
+}
+function crToGuide(d) {
+  var sets = { I: [], II: [] };
+  d.skills.forEach(function (s) { if (s.set) sets[s.set].push(s.n); });
+  var notables = [];
+  if (treeData) { var lvAt = 1; d.tree.forEach(function (id, i) { var n = treeData.nodes[id]; if (n && (n.t === 1 || n.t === 2) && n.name) notables.push({ term: n.name, note: 'Point ' + (i + 1) + (crLevelForPoint(i + 1) ? ', about level ' + crLevelForPoint(i + 1) : '') }); }); }
+  var b = { title: d.name || ((d.asc || d.cls || 'My') + ' build'), className: d.cls, ascendancy: d.asc, note: d.note || 'Your own build, made with the Build Creator.', levelsKnown: true,
+    skills: d.skills.slice().sort(function (x, y) { return x.lv - y.lv; }).map(function (s) { return { name: s.n, level: s.lv, supports: s.sup.length ? s.sup.join(', ') : '-', note: (s.set ? 'Weapon set ' + s.set + '. ' : '') + s.note }; }),
+    passives: notables.slice(0, 40), ascendancyNodes: d.ascNodes.map(function (n) { return { name: n, note: '' }; }), gear: d.gear,
+    rotations: d.rotation ? [{ title: 'How to play', text: d.rotation }] : [], stages: d.rotation ? [{ min: 1, max: 100, title: 'Your build', rotation: d.rotation }] : [],
+    weaponSets: ['I', 'II'].filter(function (k) { return sets[k].length; }).map(function (k) { return { title: 'Weapon set ' + k, items: sets[k].slice(0, 8) }; }),
+    skipGems: d.skip, treeNodes: d.tree };
+  var g = guideFromBuild(b), TR = ['Act 2 - Trial of the Sekhemas', 'Act 3 - Trial of Chaos', 'Trial at area level 60+', 'Trial at area level 75+'];
+  if (treeData && treeData.asc && Array.isArray(g.ascendancy)) { var tr = crAscRoute(d.asc, d.ascNodes).trial; g.ascendancy.forEach(function (a, i) { if (tr[i] != null) a.when = TR[tr[i]]; }); }
+  g.meta.buildId = 'custom';
+  if (g.tree) g.tree.ordered = true;
+  g.creator = crClean(d);
+  return g;
+}
+/* Share codes: PCB1.<deflated JSON>, readable by anyone's copy of the app. */
+function crEncode(d) {
+  var json = JSON.stringify(crClean(d));
+  if (typeof CompressionStream === 'undefined') return Promise.resolve('PCB0.' + bytesToB64url(new TextEncoder().encode(json)));
+  return new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer().then(function (buf) { return 'PCB1.' + bytesToB64url(new Uint8Array(buf)); });
+}
+function crFindCode(v) { var m = /pcb([01])\.([A-Za-z0-9_-]+=*)/i.exec(String(v || '')); return m ? 'PCB' + m[1] + '.' + m[2] : ''; }
+function crDecode(code) {
+  code = crFindCode(code) || String(code || '').replace(/\s+/g, '');
+  var m = /^PCB([01])\.([A-Za-z0-9_-]+=*)$/.exec(code); if (!m || code.length > 200000) return Promise.reject(new Error('That isn’t a complete build code from this app. Copy it again.'));
+  var bytes; try { bytes = b64urlToBytes(m[2]); } catch (e) { return Promise.reject(new Error('The build code is damaged. Copy it again.')); }
+  var p = m[1] === '0' ? Promise.resolve(bytes) : (typeof DecompressionStream === 'undefined' ? Promise.reject(new Error('This browser can’t open build codes. Update iOS or try another browser.')) : inflateCapped(bytes, 512 * 1024));
+  return p.then(function (out) { var o = JSON.parse(new TextDecoder().decode(out)); if (!isObj(o)) throw new Error('bad'); return crClean(o); }).catch(function (e) { throw new Error(e && /browser/.test(e.message) ? e.message : 'The build code is damaged. Copy it again.'); });
+}
+
+function openCreator(opts) {
+  opts = opts || {};
+  if (opts.draft) { var old = crStored(''); if (old && crHasWork(old.d) && JSON.stringify(old.d) !== JSON.stringify(crClean(opts.draft)) && !confirm('You have an unsaved build in the Build Creator' + (old.d.name ? ' (' + old.d.name + ')' : '') + '. Replace it with this shared build?')) return; }
+  var box = $('creator'), fromTab = ['campaign', 'skills', 'passives', 'run', 'backup'].filter(function (t) { return !$('tab-' + t).classList.contains('hidden'); })[0] || 'skills';
+  cr = { d: crBlank(), step: 0, lastFocus: document.activeElement, editing: '', fromTab: fromTab };
+  if (treeCardEl && treeCardEl.parentNode) treeCardEl.parentNode.replaceChild(el('div', { id: 'treeSlot' }), treeCardEl);   // the Passives map steps aside so the creator can use the tree view
+  treeCardEl = null; treeView = null; ascView = null;
+  box.classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true); document.body.classList.add('crOn');
+  clear($('crBody')).appendChild(el('p', { class: 'dim', text: 'Loading the passive tree and gem list…' }));
+  $('crClose').focus();
+  Promise.all([loadTree(), loadGems()]).then(function () {
+    if (!cr) return;
+    if (opts.draft) { cr.d = crClean(opts.draft); cr.step = opts.step || 0; }
+    else if (opts.edit && isObj(state.guide)) {
+      cr.editing = profiles.active; cr.base = crSig(state.guide);
+      var ed = crStored(cr.editing);
+      if (ed && ed.base === cr.base) { cr.d = ed.d; cr.step = ed.step; } else cr.d = crDraftFromGuide(state.guide);
+    } else { var saved = crStored(''); if (saved) { cr.d = saved.d; cr.step = saved.step; } }
+    if (typeof opts.step === 'number') cr.step = opts.step;
+    crValidate(cr.d);
+    crRender(); crStore();
+  }, function () {
+    clear($('crBody')).appendChild(el('p', { class: 'dim', text: 'The passive tree or gem list couldn’t load. It needs an internet connection the first time.' }));
+  });
+}
+function closeCreator(discard) {
+  if (!cr) return;
+  var ae = document.activeElement; if (ae && $('creator').contains(ae) && ae.blur) ae.blur();   // commit a field still being typed in
+  if (discard === true) crForget(cr.editing); else crStore();
+  var back = cr.lastFocus; cr = null;
+  $('creator').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); document.body.classList.remove('crOn');
+  treeCardEl = null; treeView = null; ascView = null;
+  if (!$('tab-passives').classList.contains('hidden')) showTab('passives');
+  if (back && back.focus && document.contains(back)) back.focus();
+}
+function crGo(step) { if (!cr) return; cr.step = Math.max(0, Math.min(CR_STEPS.length - 1, step)); crStore(); crRender(); var h = $('crBody').querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } $('crBody').scrollTop = 0; }
+function crChanged(rerender, focusCid) {
+  crStore(); if (!rerender) return;
+  var body = $('crBody'), top = body.scrollTop, ae = document.activeElement, cid = focusCid || (ae && body.contains(ae) ? ae.getAttribute('data-cid') : '');
+  crRender(); body.scrollTop = top;
+  if (cid) { var f = body.querySelector('[data-cid="' + cid + '"]'); if (f && !f.disabled) f.focus({ preventScroll: true }); else { var h = body.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } }
+}
+function crDone(i, d) { return [!!d.cls, d.skills.length > 0, d.tree.length > 0, d.ascNodes.length > 0, !!(d.rotation || d.skip.length), false][i]; }
+function crRender() {
+  if (!cr) return;
+  var nav = clear($('crSteps'));
+  CR_STEPS.forEach(function (name, i) {
+    var done = i !== cr.step && crDone(i, cr.d);
+    nav.appendChild(el('button', { type: 'button', class: 'crstep' + (i === cr.step ? ' on' : '') + (done ? ' past' : ''), 'aria-current': i === cr.step ? 'step' : null, 'data-cid': 'cr:step' + i, onclick: function () { crGo(i); } },
+      el('span', { class: 'crn', 'aria-hidden': 'true', text: done ? '✓' : String(i + 1) }), el('span', { class: 'crl', text: name }), el('span', { class: 'sr', text: done ? ' (done)' : '' })));
+  });
+  var on = nav.querySelector('.on'); if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
+  clear($('crTitle')).appendChild(el('span', { class: 'sr', text: 'Build Creator: ' })); $('crTitle').appendChild(document.createTextNode(cr.d.name ? cr.d.name : (cr.editing ? 'Edit my build' : 'Build Creator')));
+  var body = clear($('crBody'));
+  [crStepBasics, crStepSkills, crStepTree, crStepAsc, crStepGear, crStepSave][cr.step](body);
+  $('crBack').disabled = cr.step === 0;
+  $('crNext').textContent = cr.step === CR_STEPS.length - 1 ? 'Close' : 'Next: ' + CR_STEPS[cr.step + 1];
+  $('crNext').classList.toggle('gold', cr.step !== CR_STEPS.length - 1);
+  requestAnimationFrame(function () { var f = $('creator').querySelector('.crfoot'); if (f) document.body.style.setProperty('--crfooth', f.offsetHeight + 'px'); });
+}
+function crField(label, input, hint) { var id = 'crf' + Math.random().toString(36).slice(2, 8); input.id = id; return el('div', { class: 'field' }, el('label', { for: id, text: label }), input, hint ? el('p', { class: 'dim sm', text: hint }) : null); }
+
+/* ---------- 1. Character ---------- */
+function crStepBasics(body) {
+  var d = cr.d;
+  body.appendChild(el('h3', { text: 'Who are you playing?' }));
+  var name = el('input', { type: 'text', maxlength: '40', value: d.name, placeholder: 'e.g. Spear Amazon', oninput: function () { d.name = name.value.slice(0, 40); $('crTitle').textContent = d.name || 'Build Creator'; crChanged(); } });
+  body.appendChild(crField('Build name', name));
+  var classes = crClasses(), grid = el('div', { class: 'crclasses', role: 'group', 'aria-label': 'Class' });
+  classes.forEach(function (c) {
+    var b = el('button', { type: 'button', class: 'crclass', 'aria-pressed': d.cls === c.name ? 'true' : 'false', 'data-cid': 'cr:cls:' + c.name, onclick: function () {
+      if (d.cls === c.name) return;
+      var oldStart = d.cls ? crStartFor(d.cls) : null;
+      var lose = [];
+      if (d.tree.length && oldStart !== crStartFor(c.name)) lose.push('your ' + plural(d.tree.length, 'planned passive point', 'planned passive points') + ' (the tree starts somewhere else)');
+      if (d.asc && c.asc.indexOf(d.asc) < 0) lose.push('your ' + d.asc + ' ascendancy' + (d.ascNodes.length ? ' and its ' + plural(d.ascNodes.length, 'pick', 'picks') : ''));
+      if (lose.length && !confirm('Changing to ' + c.name + ' clears ' + lose.join(' and ') + '. Change class?')) return;
+      if (oldStart !== crStartFor(c.name)) d.tree = [];
+      d.cls = c.name; if (d.asc && c.asc.indexOf(d.asc) < 0) { d.asc = ''; d.ascNodes = []; }
+      crChanged(true); var f = document.querySelector('[data-cid="cr:cls:' + c.name + '"]'); if (f) f.focus();
+    } });
+    var art = el('span', { class: 'crcrest', 'aria-hidden': 'true' }); art.innerHTML = crClassCrest(c.name);
+    b.appendChild(art); b.appendChild(el('span', { class: 'crcn' }, el('b', { text: c.name }), el('small', { text: c.asc.join(', ') })));
+    grid.appendChild(b);
+  });
+  body.appendChild(el('p', { class: 'sm', text: 'Class' })); body.appendChild(grid);
+  if (d.cls) {
+    var cl = classes.filter(function (c) { return c.name === d.cls; })[0], ag = el('div', { class: 'seg crasc', role: 'group', 'aria-label': 'Ascendancy' });
+    (cl ? cl.asc : []).concat(['']).forEach(function (a) {
+      ag.appendChild(el('button', { type: 'button', 'aria-pressed': d.asc === a ? 'true' : 'false', 'data-cid': 'cr:asc:' + (a || 'none'), text: a || 'Decide later', onclick: function () { if (d.asc === a) return; if (d.ascNodes.length && !confirm('Your ' + d.ascNodes.length + ' ascendancy picks belong to ' + d.asc + ' and will be cleared. Change?')) return; d.asc = a; d.ascNodes = []; crChanged(true); var f = document.querySelector('[data-cid="cr:asc:' + (a || 'none') + '"]'); if (f) f.focus(); } }));
+    });
+    body.appendChild(el('p', { class: 'sm', text: 'Ascendancy' })); body.appendChild(ag);
+  }
+  var note = el('textarea', { rows: '2', maxlength: '300', placeholder: 'e.g. Spear thrower that freezes packs, then shatters bosses', value: d.note, oninput: function () { d.note = note.value.slice(0, 300); crChanged(); } });
+  body.appendChild(crField('In one line, how does it play? (optional)', note));
+  var row = el('div', { class: 'row' });
+  row.appendChild(el('button', { type: 'button', class: 'small', 'data-ic': 'copy', text: 'Start from my current build', onclick: function () {
+    if ((d.skills.length || d.tree.length) && !confirm('Replace this draft with a copy of ' + state.guide.meta.title + '?')) return;
+    cr.d = crDraftFromGuide(state.guide); cr.editing = ''; crChanged(true); showToast('Copied ' + state.guide.meta.title + '. Change anything you like.');
+  } }));
+  row.appendChild(el('button', { type: 'button', class: 'small', 'data-ic': 'reset', text: 'Start over', onclick: function () {
+    if (!confirm('Clear this draft and start a new build from scratch?')) return;
+    cr.d = crBlank(); cr.editing = ''; crChanged(true);
+  } }));
+  body.appendChild(row);
+}
+
+/* ---------- 2. Skills ---------- */
+function crGemLevel(gm) { return gm && gm.tier && !gm.support ? GEM_TIER_LEVEL[Math.min(GEM_TIER_LEVEL.length - 1, gm.tier)] : 1; }   // supports have no level requirement
+function crGemDot(gm) { return el('span', { class: 'crdot c' + ((gm && gm.color) || 4), 'aria-hidden': 'true' }); }
+function crStepSkills(body) {
+  var d = cr.d;
+  body.appendChild(el('h3', { text: 'Skill gems and supports' }));
+  body.appendChild(el('p', { class: 'dim sm', text: 'Add the skills you’ll use, the level you’ll pick each one up, and up to 5 supports. Supports that won’t work on that skill are flagged.' }));
+  var q = el('input', { type: 'search', placeholder: 'Find a skill gem, e.g. spark or bow', autocomplete: 'off', 'data-cid': 'cr:skq' });
+  var res = el('div', { class: 'crres', id: 'crSkRes' }), said = el('p', { class: 'sr', 'aria-live': 'polite' });
+  function search() {
+    clear(res); var t = q.value.trim().toLowerCase(); if (t.length < 2) { said.textContent = ''; return; }
+    var have = Object.create(null); d.skills.forEach(function (s) { have[s.n.toLowerCase()] = 1; });
+    var hits = gemDb.list.filter(function (g2) { return !g2.support && g2.source <= 1 && (g2.search.indexOf(t) >= 0 || g2.weapons.toLowerCase().indexOf(t) >= 0) && !have[g2.name.toLowerCase()]; })
+      .sort(function (a, b) { return (a.name.toLowerCase().indexOf(t) === 0 ? 0 : 1) - (b.name.toLowerCase().indexOf(t) === 0 ? 0 : 1) || a.tier - b.tier; }).slice(0, 8);
+    said.textContent = hits.length ? plural(hits.length, 'match', 'matches') + '.' : 'No matches.';
+    if (!hits.length) { res.appendChild(el('p', { class: 'dim sm', text: 'No skill gem matches “' + q.value.trim() + '”.' })); return; }
+    hits.forEach(function (gm) {
+      res.appendChild(el('button', { type: 'button', class: 'crhit', 'data-cid': 'cr:add:' + gm.key, onclick: function () {
+        if (d.skills.length >= 30) { showToast('A build can have up to 30 skills.'); return; }
+        d.skills.push({ n: gm.name, lv: crGemLevel(gm), set: '', sup: [], note: '' }); q.value = ''; crChanged(true);
+        var cards = document.querySelectorAll('.crskill'); var last = cards[cards.length - 1]; if (last) { last.scrollIntoView({ block: 'nearest' }); var h = last.querySelector('input'); if (h) h.focus(); }
+      } }, crGemDot(gm), el('span', { text: gm.name }), el('small', { class: 'dim', text: [gm.weapons ? gm.weapons.split(/,\s*/).slice(0, 2).join(', ') : (gm.type || 'Skill'), gm.tier ? 'level ' + crGemLevel(gm) + '+' : ''].filter(Boolean).join(' • ') })));
+    });
+  }
+  q.addEventListener('input', search);
+  body.appendChild(crField('Add a skill gem', q)); body.appendChild(said); body.appendChild(res);
+  if (!d.skills.length) { body.appendChild(el('p', { class: 'crempty', text: 'No skills yet. Search above to add your first one.' })); return; }
+  body.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', class: 'small', 'data-cid': 'cr:sksort', text: 'Sort by level', onclick: function () { d.skills.sort(function (a, b) { return a.lv - b.lv; }); crChanged(true); } })));
+  d.skills.forEach(function (s, i) { body.appendChild(crSkillCard(s, i)); });
+}
+function crSkillCard(s, i) {
+  var d = cr.d, gm = gemFind(s.n), card = el('div', { class: 'crskill', role: 'group', 'aria-label': s.n });
+  card.appendChild(el('div', { class: 'crskh' }, crGemDot(gm), el('b', { text: s.n }), gm ? null : el('span', { class: 'dim sm', text: ' (not in the gem list)' })));
+  var lv = el('input', { type: 'number', min: '1', max: '100', inputmode: 'numeric', value: String(s.lv), onchange: function () { var v = Math.round(Number(lv.value)); s.lv = isFinite(v) ? Math.max(1, Math.min(100, v)) : 1; lv.value = String(s.lv); crChanged(); } });
+  var set = el('select', { onchange: function () { s.set = set.value; crChanged(); } }, [['', 'Both / any'], ['I', 'Set I'], ['II', 'Set II']].map(function (o) { return el('option', { value: o[0], selected: s.set === o[0], text: o[1] }); }));
+  card.appendChild(el('div', { class: 'crskrow' }, crField('Take it at level', lv), crField('Weapon set', set)));
+  var supBox = el('div', { class: 'crsups' }), others = s.sup.map(gemFind).filter(Boolean);
+  s.sup.forEach(function (sn, k) {
+    var sg = gemFind(sn), fit = sg && gm ? supportFits(sg, gm, others) : null;
+    supBox.appendChild(el('span', { class: 'crsup' + (fit && !fit.ok ? ' bad' : '') }, crGemDot(sg), el('span', { text: sn }),
+      fit ? el('span', { class: 'crfit', 'aria-hidden': 'true', text: fit.ok ? ' ✓' : ' ✗' }) : null, fit ? el('span', { class: 'sr', text: fit.ok ? ' (works with ' + s.n + ')' : ' (won’t work on ' + s.n + ')' }) : null,
+      el('button', { type: 'button', class: 'crx', 'data-cid': 'crsup:' + i + ':' + k, 'aria-label': 'Remove ' + sn + ' from ' + s.n, text: '×', onclick: function () { s.sup.splice(k, 1); crChanged(true, s.sup.length ? 'crsup:' + i + ':' + Math.min(k, s.sup.length - 1) : 'crsupq:' + i); } })));
+    if (fit && !fit.ok) supBox.appendChild(el('p', { class: 'crwhy', text: fit.why }));
+  });
+  card.appendChild(el('p', { class: 'sm', text: 'Supports (' + s.sup.length + ' of 5)' }));
+  card.appendChild(supBox);
+  if (s.sup.length < 5) {
+    var sq = el('input', { type: 'search', placeholder: 'Add a support, e.g. brutality', autocomplete: 'off', 'data-cid': 'crsupq:' + i, 'aria-label': 'Add a support to ' + s.n }), sres = el('div', { class: 'crres' });
+    sq.addEventListener('input', function () {
+      clear(sres); var t = sq.value.trim().toLowerCase(); if (t.length < 2) return;
+      var hits = gemDb.list.filter(function (x) { return x.support && x.source <= 1 && x.search.indexOf(t) >= 0 && s.sup.indexOf(x.name) < 0; }).map(function (x) { return { gm: x, fit: gm ? supportFits(x, gm, others) : null }; })
+        .sort(function (a, b) { return (a.fit && !a.fit.ok ? 1 : 0) - (b.fit && !b.fit.ok ? 1 : 0) || a.gm.name.localeCompare(b.gm.name); }).slice(0, 8);
+      if (!hits.length) { sres.appendChild(el('p', { class: 'dim sm', text: 'No support matches.' })); return; }
+      hits.forEach(function (h) {
+        sres.appendChild(el('button', { type: 'button', class: 'crhit' + (h.fit && !h.fit.ok ? ' bad' : ''), onclick: function () { s.sup.push(h.gm.name); crChanged(true); var c2 = document.querySelectorAll('.crskill')[i]; var inp = c2 && c2.querySelector('input[type=search]'); if (inp) inp.focus(); } },
+          crGemDot(h.gm), el('span', { text: h.gm.name }), el('small', { class: h.fit && !h.fit.ok ? 'warnline' : 'dim', text: h.fit ? (h.fit.ok ? 'works' : 'won’t work on ' + s.n) : '' })));
+      });
+    });
+    card.appendChild(sq); card.appendChild(sres);
+  }
+  var note = el('input', { type: 'text', maxlength: '160', value: s.note, placeholder: 'Note (optional), e.g. boss skill', onchange: function () { s.note = note.value.slice(0, 160); crChanged(); } });
+  card.appendChild(crField('Note', note));
+  card.appendChild(el('div', { class: 'row crmove' },
+    el('button', { type: 'button', class: 'small', 'data-cid': 'crsk:up:' + i, 'aria-label': 'Move ' + s.n + ' up', text: 'Move up', disabled: i === 0, onclick: function () { var t = d.skills[i - 1]; d.skills[i - 1] = s; d.skills[i] = t; crChanged(true, i - 1 > 0 ? 'crsk:up:' + (i - 1) : 'crsk:down:' + (i - 1)); } }),
+    el('button', { type: 'button', class: 'small', 'data-cid': 'crsk:down:' + i, 'aria-label': 'Move ' + s.n + ' down', text: 'Move down', disabled: i === d.skills.length - 1, onclick: function () { var t = d.skills[i + 1]; d.skills[i + 1] = s; d.skills[i] = t; crChanged(true, i + 1 < d.skills.length - 1 ? 'crsk:down:' + (i + 1) : 'crsk:up:' + (i + 1)); } }),
+    el('button', { type: 'button', class: 'small', 'data-ic': 'close', 'data-cid': 'crsk:rm:' + i, 'aria-label': 'Remove ' + s.n, text: 'Remove', onclick: function () { d.skills.splice(i, 1); crChanged(true, d.skills.length ? 'crsk:rm:' + Math.min(i, d.skills.length - 1) : 'cr:skq'); } })));
+  return card;
+}
+
+/* ---------- 3. Passive tree ---------- */
+function crStepTree(body) {
+  var d = cr.d;
+  body.appendChild(el('h3', { text: 'Plan your passive tree' }));
+  if (!d.cls) { body.appendChild(el('p', { class: 'crempty', text: 'Pick a class first: the tree starts from your class.' })); body.appendChild(el('button', { type: 'button', class: 'gold', text: 'Choose a class', onclick: function () { crGo(0); } })); return; }
+  body.appendChild(el('p', { class: 'dim sm', text: 'Tap any point on the tree, then Add to my plan. The path to it is added for you, in order. Tap a planned point to remove it.' }));
+  var stat = el('p', { class: 'crtreestat', 'aria-live': 'polite' }), hist = [];
+  function statText() { var L = crLevelForPoint(d.tree.length); stat.textContent = d.tree.length ? plural(d.tree.length, 'point', 'points') + ' planned. ' + (L ? 'You’ll have them all by level ' + L + '.' : 'That’s more than you get by level 100.') : 'Nothing planned yet.'; }
+  body.appendChild(stat);
+  var tools = el('div', { class: 'row' },
+    el('button', { type: 'button', class: 'small', 'data-ic': 'undo', text: 'Undo last add', 'data-cid': 'cr:tundo', onclick: function () { var h = hist.pop(); if (!h) { showToast('Nothing to undo here.'); return; } d.tree = h; refresh(); } }),
+    el('button', { type: 'button', class: 'small', 'data-ic': 'reset', text: 'Clear the tree', onclick: function () { if (!d.tree.length || !confirm('Clear all ' + d.tree.length + ' planned points?')) return; hist.push(d.tree.slice()); d.tree = []; refresh(); } }));
+  body.appendChild(tools);
+  var host = el('div', { class: 'crtree' }); body.appendChild(host);
+  function refresh(selId) {
+    crChanged(); statText();
+    var g = crGuideFor(d); treeView.plan = treePlan(g); treeView.guideKey = 'creator';
+    if (treeView.onLvl) treeView.onLvl();
+    if (selId != null && treeData.nodes[selId]) { treeSelect(selId); var fb = treeView.info.querySelector('[data-cid="tree:rm"],[data-cid="tree:add"]'); if (fb) fb.focus({ preventScroll: true }); } else drawTree();
+  }
+  buildTreeUI(host, crGuideFor(d));
+  treeView.guideKey = 'creator';
+  treeView.edit = {
+    has: function (id) { return d.tree.indexOf(id) >= 0; },
+    route: function (id) { return treeRoute(crTaken(d), id, crStartFor(d.cls)); },
+    add: function (id) { var r = this.route(id); if (!r || !r.length) return; if (d.tree.length + r.length > 600) { showToast('That would go past 600 points.'); return; } hist.push(d.tree.slice()); d.tree = d.tree.concat(r); refresh(id); sfx('tick'); },
+    remove: function (id) { hist.push(d.tree.slice()); d.tree = d.tree.filter(function (x) { return x !== id; }); var lost = crPrune(d); refresh(id); if (lost) showToast('Also removed ' + plural(lost, 'point', 'points') + ' that were only reachable through it.'); sfx('untick'); }
+  };
+  var slider = host.querySelector('#treeLvl'); if (slider) { slider.value = '100'; treeView.userMoved = true; treeView.onLvl(); }
+  statText();
+}
+/* ---------- 4. Ascendancy ---------- */
+function crAscChoices(name) {
+  var A = treeData.asc && treeData.asc[name]; if (!A) return [];
+  var out = [], seen = Object.create(null);
+  Object.keys(A.nodes).forEach(function (id) {
+    var n = A.nodes[id]; if (n.t !== 1) return;
+    (n.choices.length ? n.choices : [{ name: n.name, stats: n.stats }]).forEach(function (c) { if (c.name && !seen[c.name]) { seen[c.name] = 1; out.push({ name: c.name, stats: c.stats || [] }); } });
+  });
+  return out.sort(function (a, b) { return a.name.localeCompare(b.name); });
+}
+function crStepAsc(body) {
+  var d = cr.d;
+  body.appendChild(el('h3', { text: 'Ascendancy points' }));
+  if (!d.asc) { body.appendChild(el('p', { class: 'crempty', text: d.cls ? 'Choose an ascendancy first (on the Character step).' : 'Choose a class and ascendancy first.' })); body.appendChild(el('button', { type: 'button', class: 'gold', text: 'Choose one', onclick: function () { crGo(0); } })); return; }
+  body.appendChild(el('p', { class: 'dim sm', text: 'You get 8 ascendancy points: 2 for each of the 4 trials. Most notables need a small point first, so 8 points usually buys 4 notables. Pick them in the order you’ll take them.' }));
+  var rt = crAscRoute(d.asc, d.ascNodes);
+  body.appendChild(el('div', { class: 'crascmeter', role: 'img', 'aria-label': rt.pts + ' of 8 ascendancy points used' },
+    el('span', { class: 'crascpips', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return el('i', { class: (k < rt.pts ? 'on' : '') + (k % 2 ? ' end' : '') + (k >= 8 ? '' : '') }); })),
+    el('span', { class: 'sm' + (rt.pts > 8 ? ' bad' : ''), text: rt.pts > 8 ? rt.pts + ' points needed: that’s more than the 8 you get. Remove one.' : rt.pts + ' of 8 points used' })));
+  var list = el('div', { class: 'crasclist' }), grp = null;
+  d.ascNodes.forEach(function (nm, i) {
+    var t = rt.trial[i];
+    if (!grp || rt.trial[i - 1] !== t) { list.appendChild(el('p', { class: 'crtrial dim sm', text: ASC_TRIALS[t] })); grp = el('ol', { class: 'crascol', start: String(i + 1) }); list.appendChild(grp); }
+    grp.appendChild(el('li', null, el('span', { class: 'crascn', 'aria-hidden': 'true', text: (i + 1) + '.' }), el('b', { text: nm }),
+      el('span', { class: 'row crmove' },
+        el('button', { type: 'button', class: 'small', 'data-cid': 'crasl:up:' + i, 'aria-label': 'Move ' + nm + ' up', text: '↑', disabled: i === 0, onclick: function () { var t2 = d.ascNodes[i - 1]; d.ascNodes[i - 1] = nm; d.ascNodes[i] = t2; crChanged(true, i - 1 > 0 ? 'crasl:up:' + (i - 1) : 'crasl:rm:' + (i - 1)); } }),
+        el('button', { type: 'button', class: 'small', 'data-cid': 'crasl:rm:' + i, 'aria-label': 'Remove ' + nm, text: '×', onclick: function () { d.ascNodes.splice(i, 1); crChanged(true, d.ascNodes.length ? 'crasl:rm:' + Math.min(i, d.ascNodes.length - 1) : 'crao:' + nm); } }))));
+  });
+  if (d.ascNodes.length) body.appendChild(list); else body.appendChild(el('p', { class: 'crempty', text: 'Nothing picked yet. Tap Add on the points below.' }));
+  var viz = el('div', { class: 'ascbox' }); body.appendChild(viz);
+  try { renderAscSection(viz, crGuideFor(d)); requestAnimationFrame(function () { try { drawAsc(); } catch (e) {} }); } catch (e) { clear(viz); }
+  body.appendChild(el('h3', { text: d.asc + ' points' }));
+  var opts = el('div', { class: 'crascopts' });
+  crAscChoices(d.asc).forEach(function (c) {
+    var got = d.ascNodes.indexOf(c.name) >= 0, need = got ? 0 : crAscRoute(d.asc, d.ascNodes.concat([c.name])).pts - rt.pts, full = !got && (rt.pts + need > 8 || d.ascNodes.length >= 8);
+    opts.appendChild(el('div', { class: 'crascopt' + (got ? ' got' : '') },
+      el('div', null, el('b', { text: c.name }), el('ul', { class: 'plain sm dim' }, c.stats.slice(0, 3).map(function (st) { return el('li', { text: st }); })),
+        got ? null : el('p', { class: 'crcost sm', text: need > 0 ? (need === 1 ? 'Costs 1 point' : 'Costs ' + need + ' points (path included)') + (full ? ': not enough left' : '') : 'Already on your path' })),
+      el('button', { type: 'button', class: 'small' + (got ? '' : ' gold'), 'data-cid': 'crao:' + c.name, disabled: full, text: got ? 'Remove' : 'Add', 'aria-label': (got ? 'Remove ' : 'Add ') + c.name + (full ? ' (not enough points left)' : ''), onclick: function () {
+        if (got) d.ascNodes.splice(d.ascNodes.indexOf(c.name), 1); else d.ascNodes.push(c.name);
+        crChanged(true); sfx(got ? 'untick' : 'tick');
+      } })));
+  });
+  body.appendChild(opts);
+}
+/* ---------- 5. Gear & play ---------- */
+function crStepGear(body) {
+  var d = cr.d;
+  body.appendChild(el('h3', { text: 'How to play and what to wear' }));
+  var rot = el('textarea', { rows: '3', maxlength: '400', value: d.rotation, placeholder: 'e.g. Herald of Ice on → Ice Shot packs → Freezing Mark + Spearfield on bosses', oninput: function () { d.rotation = rot.value.slice(0, 400); crChanged(); } });
+  body.appendChild(crField('Your rotation (what to press, in order)', rot, 'Use → between steps. Shown on the Campaign tab.'));
+  d.gear.forEach(function (gr, i) {
+    var ta = el('textarea', { rows: '2', maxlength: '300', value: gr.targets, oninput: function () { gr.targets = ta.value.slice(0, 300); crChanged(); } });
+    body.appendChild(crField(gr.slot, ta));
+  });
+  var skip = el('input', { type: 'text', maxlength: '400', value: d.skip.join(', '), placeholder: 'e.g. Frost Bomb, Arctic Armour', onchange: function () { d.skip = skip.value.split(',').map(function (x) { return txt(x, 60); }).filter(Boolean).slice(0, 12); crChanged(); } });
+  body.appendChild(crField('Gems to skip (optional, separated by commas)', skip));
+}
+/* ---------- 6. Save ---------- */
+var SUP_DROP_LEVEL = [1, 1, 16, 33, 45, 55];   // uncut support gem of tier N starts dropping around this area level (tier 1: any)
+function crLevelForPoint(p) { for (var L = 1; L <= 100; L++) if (treeLevelPoints(L) >= p) return L; return 0; }
+function crLevelPlan(d) {   // bands of ten levels: which gems unlock and which passive points to take
+  var bands = [], i, b;
+  function band(L) { var k = Math.floor((Math.max(1, L) - 1) / 10); while (bands.length <= k) bands.push({ from: bands.length * 10 + 1, to: bands.length * 10 + 10, gems: [], pts: [], first: 0, last: 0 }); return bands[k]; }
+  var seen = Object.create(null);
+  d.skills.forEach(function (s) {
+    var gm = gemFind(s.n), sl = Math.max(s.lv || 1, crGemLevel(gm)); if (gm && !seen[s.n]) { seen[s.n] = 1; band(sl).gems.push({ n: s.n, lv: sl, gm: gm }); }
+    s.sup.forEach(function (sn) { var sg = gemFind(sn); if (sg && !seen[sn]) { seen[sn] = 1; var L = Math.max(sl, SUP_DROP_LEVEL[Math.min(5, sg.tier || 1)]); band(L).gems.push({ n: sn, lv: L, gm: sg, sup: true, on: s.n }); } });
+  });
+  var order = treeData && treeData.nodes ? treePlan(crGuideFor(d)).order : [], late = [];
+  order.forEach(function (id, k) {
+    var L = crLevelForPoint(k + 1); if (!L) { late.push(id); return; }
+    b = band(L); if (!b.first) b.first = k + 1; b.last = k + 1; b.pts.push(id);
+  });
+  for (i = 0; i < bands.length; i++) bands[i].gems.sort(function (x, y) { return x.lv - y.lv || (x.sup ? 1 : 0) - (y.sup ? 1 : 0) || x.n.localeCompare(y.n); });
+  return { bands: bands.filter(function (x) { return x.gems.length || x.pts.length; }), late: late };
+}
+function crLevelPlanEl(d) {
+  var lp = crLevelPlan(d), wrap = el('details', { class: 'crplan', open: true }, el('summary', null, el('b', { text: 'Your plan, level by level' })));
+  if (!lp.bands.length) { wrap.appendChild(el('p', { class: 'dim sm', text: 'Add skill gems and passive points and your level-by-level plan shows here.' })); return wrap; }
+  var ol = el('ol', { class: 'crbands' });
+  lp.bands.forEach(function (b) {
+    var li = el('li', { class: 'crband' }, el('span', { class: 'crbandlv', text: 'Levels ' + b.from + '–' + b.to }));
+    var box = el('div', { class: 'crbandbody' });
+    if (b.gems.length) box.appendChild(el('p', { class: 'crbgems' }, b.gems.map(function (x) { return el('span', { class: 'crbgem' + (x.sup ? ' sup' : '') }, crGemDot(x.gm), x.n + ' ', el('span', { class: 'dim', text: x.sup ? '(on ' + x.on + ')' : '(' + x.lv + ')' })); })));
+    if (b.pts.length) {
+      var big = b.pts.filter(function (id) { var t = treeData.nodes[id].t; return t === 1 || t === 2; }), small = b.pts.length - big.length;
+      box.appendChild(el('p', { class: 'sm' }, el('span', { class: 'dim', text: (b.first === b.last ? 'Passive point ' + b.first : 'Passive points ' + b.first + '–' + b.last) + ': ' }),
+        big.length ? big.map(function (id, j) { return [j ? ', ' : '', el('b', { text: treeData.nodes[id].name })]; }) : '',
+        small ? (big.length ? ' and ' : '') + plural(small, 'small point', 'small points') + (big.length ? ' on the way' : '') : ''));
+    }
+    li.appendChild(box); ol.appendChild(li);
+  });
+  wrap.appendChild(ol);
+  if (lp.late.length) wrap.appendChild(el('p', { class: 'dim sm', text: plural(lp.late.length, 'planned point is', 'planned points are') + ' more than you get by level 100. Trim the tree or count on quest rewards.' }));
+  if (d.ascNodes.length) wrap.appendChild(el('p', { class: 'sm' }, el('span', { class: 'dim', text: 'Ascendancy, in order: ' }), d.ascNodes.join(', ')));
+  wrap.appendChild(el('p', { class: 'dim sm', text: 'Numbers in brackets are the level you need for that skill gem. Supports have no level requirement: they show when you have the skill and their uncut gem starts dropping. Passive point levels count one point per level; the campaign’s 24 weapon set points usually put you a few levels ahead.' }));
+  return wrap;
+}
+function crProblems(d) {
+  var p = [];
+  if (!d.cls) p.push('No class chosen.');
+  if (!d.skills.length) p.push('No skill gems yet.');
+  d.skills.forEach(function (s) { var gm = gemFind(s.n), others = s.sup.map(gemFind).filter(Boolean); s.sup.forEach(function (sn) { var sg = gemFind(sn), f = sg && gm ? supportFits(sg, gm, others) : null; if (f && !f.ok) p.push(f.why.split('. The game')[0] + '.'); }); });
+  if (d.cls && !d.tree.length) p.push('No passive points planned (the Passives tab will be empty).');
+  if (d.asc && d.ascNodes.length && treeData && treeData.asc) { var ap = crAscRoute(d.asc, d.ascNodes).pts; if (ap > 8) p.push('Your ascendancy picks need ' + ap + ' points, but you only get 8.'); }
+  return p;
+}
+function crStepSave(body) {
+  var d = cr.d, probs = crProblems(d);
+  body.appendChild(el('h3', { text: 'Check it and save' }));
+  var crest = el('span', { class: 'crcrest big', 'aria-hidden': 'true' }); if (d.cls) crest.innerHTML = crClassCrest(d.cls);
+  body.appendChild(el('div', { class: 'crsum' }, crest, el('div', null,
+    el('b', { class: 'crsumt', text: d.name || 'Untitled build' }),
+    el('p', { class: 'sm', text: [d.cls || 'No class', d.asc || 'ascendancy not chosen'].join(' • ') }),
+    el('p', { class: 'sm dim', text: plural(d.skills.length, 'skill gem', 'skill gems') + ' • ' + plural(d.skills.reduce(function (n, s) { return n + s.sup.length; }, 0), 'support', 'supports') + ' • ' + plural(d.tree.length, 'passive point', 'passive points') + ' • ' + plural(d.ascNodes.length, 'ascendancy point', 'ascendancy points') }))));
+  if (probs.length) body.appendChild(el('div', { class: 'callout warn' }, el('b', { text: 'Worth a look before you save:' }), el('ul', { class: 'plain sm' }, probs.slice(0, 8).map(function (t) { return el('li', { text: t }); }))));
+  if (d.cls) body.appendChild(crLevelPlanEl(d));
+  var ready = !!d.cls && d.skills.length > 0, msg = el('div', { 'aria-live': 'polite' });
+  if (!ready) body.appendChild(el('p', { class: 'crempty', id: 'crNotReady', text: 'Choose a class and add at least one skill gem, then you can save.' }));
+  var editingHere = cr.editing && cr.editing === profiles.active;
+  body.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', class: 'gold', 'data-cid': 'cr:use', disabled: !ready, text: editingHere ? 'Save changes to ' + profileName() : 'Use it for ' + profileName(), onclick: function () {
+    var g = crToGuide(d), errs = validateGuide(g); if (errs.length) { setMsg(msg, 'err', 'Couldn’t save: ' + errs.slice(0, 2).join('; ')); return; }
+    if (!editingHere && !confirm('Switch ' + profileName() + ' to ' + g.meta.title + '? Its campaign gem steps change to your build. Your level, notes, run times and step ticks for steps that stay are kept.')) return;
+    var s = clone(state); crRemapTicks(s, state.guide, g); s.guide = g; state = normalize(s); undoStack = []; save();
+    var nm = g.meta.title, back = cr.fromTab === 'passives' ? 'passives' : 'skills'; closeCreator(true); renderAll(); fillSettings(); renderProfiles(); showTab(back); sfx('act'); showToast((editingHere ? 'Saved ' : 'Now following ') + nm + '.');
+  } })));
+  var nn = el('input', { type: 'text', maxlength: '40', value: (d.name || d.asc || d.cls || 'New character').slice(0, 40) });
+  body.appendChild(el('div', { class: 'crnew' }, crField('Or start a new character with it', nn), el('button', { type: 'button', disabled: !ready, 'data-cid': 'cr:new', text: 'Create new character', onclick: function () {
+    var g = crToGuide(d), errs = validateGuide(g); if (errs.length) { setMsg(msg, 'err', 'Couldn’t save: ' + errs.slice(0, 2).join('; ')); return; }
+    var st = freshState(); st.guide = g; st.activeActId = g.acts[0].id;
+    var id = createProfile(nn.value.trim() || null, st); if (!id) { setMsg(msg, 'err', 'You can keep up to 20 characters. Delete one first.'); return; }
+    closeCreator(true); switchProfile(id); showTab('skills'); sfx('act'); showToast('Created ' + profileName() + ' with ' + g.meta.title + '.');
+  } })));
+  body.appendChild(msg);
+  body.appendChild(el('h3', { text: 'Share it' }));
+  body.appendChild(el('p', { class: 'dim sm', text: 'A code anyone with this app can paste into Import a build to get your exact plan.' }));
+  var out = el('textarea', { rows: '3', readonly: true, 'aria-label': 'Share code', placeholder: 'Your code appears here' });
+  body.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', 'data-ic': 'copy', disabled: !d.cls, text: 'Make a share code', onclick: function () {
+    crEncode(d).then(function (code) { out.value = code; copyText(code).then(function (ok) { showToast(ok ? 'Share code copied. Paste it in a message.' : 'Code ready. Select it and copy.'); }); }, function () { showToast('Couldn’t make a code in this browser.'); });
+  } })));
+  body.appendChild(out);
+}
+/* Ticks follow items by name, not by position, so editing a build doesn't move them. */
+function crTickKeys(g) {
+  var m = Object.create(null);
+  (g.skills || []).forEach(function (x) { m[x.id] = 'k:' + String(x.name).toLowerCase(); });
+  (g.passives || []).forEach(function (x) { m[x.id] = 'p:' + String(x.term).toLowerCase(); });
+  (g.ascendancy || []).forEach(function (x) { m[x.id] = 'a:' + String(x.name).toLowerCase(); });
+  (g.acts || []).forEach(function (a) { (a.steps || []).forEach(function (x) { m[x.id] = 's:' + a.id + '|' + String(x.title).toLowerCase(); }); });
+  return m;
+}
+function crRemapTicks(s, oldG, newG) {
+  var ok = crTickKeys(oldG), nk = crTickKeys(newG), inv = Object.create(null);
+  Object.keys(nk).forEach(function (id) { if (!inv[nk[id]]) inv[nk[id]] = id; });
+  ['checkedSteps', 'checkedSkills', 'checkedPassives'].forEach(function (f) {
+    var src = s[f] || {}, out = Object.create(null);
+    Object.keys(src).forEach(function (id) { if (!src[id]) return; var k = ok[id]; if (k) { if (inv[k]) out[inv[k]] = src[id]; } else out[id] = src[id]; });
+    s[f] = out;
+  });
+}
+function crBack() { if (cr) crGo(cr.step - 1); }
+function crNext() { if (!cr) return; if (cr.step === CR_STEPS.length - 1) closeCreator(); else crGo(cr.step + 1); }
+
+$('crClose').addEventListener('click', closeCreator);
+$('crBack').addEventListener('click', crBack);
+$('crNext').addEventListener('click', crNext);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cr && !$('creator').classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); closeCreator(); } }, true);
 /* ============================ KEYBOARD SHORTCUTS ============================ */
 document.addEventListener('keydown', function (e) {
   if (tourOpen()) return;
@@ -5905,7 +6541,7 @@ document.addEventListener('keydown', function (e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var tag = (e.target && e.target.tagName) || '';
   if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && !/^(checkbox|radio|button|range)$/.test(e.target.type)) || (e.target && e.target.isContentEditable)) return;
-  var modalOpen = !$('scanModal').classList.contains('hidden') || !$('searchModal').classList.contains('hidden') || !$('dlgModal').classList.contains('hidden');
+  var modalOpen = !$('scanModal').classList.contains('hidden') || !$('searchModal').classList.contains('hidden') || !$('dlgModal').classList.contains('hidden') || !$('creator').classList.contains('hidden');
   if (modalOpen) return;
   var k = e.key.toLowerCase(), tabs = ['campaign', 'skills', 'passives', 'run', 'backup'];
   if (k === 'd') { e.preventDefault(); doneNext(); renderHud(); }
