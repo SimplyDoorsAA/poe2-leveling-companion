@@ -30,7 +30,7 @@ def extract():
             return r.group(1) if r else None
         tags = re.search(r'tags = \{(.*?)\n\t\t\}', body, re.S)
         tagset = set(re.findall(r'(\w+) = true', tags.group(1))) if tags else set()
-        gems.append(dict(id=m.group(1), name=f('name'), base=f('baseTypeName'), eff=f('grantedEffectId'), gemType=f('gemType'), family=f('gemFamily'), tagString=f('tagString'), weap=f('weaponRequirements'),
+        gems.append(dict(id=m.group(1), name=f('name'), base=f('baseTypeName'), eff=f('grantedEffectId'), gemType=f('gemType'), family=f('gemFamily'), gameId=f('gameId'), tagString=f('tagString'), weap=f('weaponRequirements'),
                          s=int(f('reqStr', False) or 0), d=int(f('reqDex', False) or 0), i=int(f('reqInt', False) or 0), tier=f('Tier', False), tags=sorted(tagset)))
     eff = {}
     for fn in sorted(glob.glob(os.path.join(base, 'Skills', '*.lua'))):
@@ -64,7 +64,7 @@ def build(gems_raw, E):
         rec = [g['name'], 'u' if sup else 'k', col, g['tagString'] or '', int(g['tier'] or 0), e['desc'], g['weap'] or '',
                {'normal': 0, 'lineage': 1, 'item': 2, 'tier0': 3}[cat], g['gemType'], e['req'] if sup else e['types'],
                e['excl'] if sup else [], e['add'] if sup else [], (1 if e['minion'] else 0) | (2 if e['nosup'] else 0),
-               (g['family'] or '') if sup else '', g['id'] if re.match(r'^Metadata/Items/Gems/\w+$', g['id']) else '']
+               (g['family'] or '') if sup else '', (g['gameId'] or '') if re.match(r'^Metadata/Items/Gems?/\w+$', g['gameId'] or '') else '']   # the game's own item id (Rage I is SupportGemRage), not Path of Building's key
         k = g['name'].lower()
         if k in out:
             if out[k][7] > rec[7]:
@@ -109,7 +109,7 @@ def game_ids(path, ver):
     j = t.find('\n\t},', i)
     nodes = {}
     for n, b in re.findall(r'\n\t\t\[(\d+)\]=\{\n(.*?)\n\t\t\}', t[i:j], re.S):
-        m = re.search(r'\n\t\t\tstringId="([A-Za-z0-9_]+)"', '\n' + b)
+        m = re.search(r'\n\t\t\tstringId="([A-Za-z0-9_+-]+)"', '\n' + b)   # a few real ids end in - or +
         if m:
             nodes[n] = m.group(1)
     asc = {}

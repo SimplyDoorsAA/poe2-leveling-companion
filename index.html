@@ -1676,7 +1676,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.12.1';
+var APP_VERSION = '4.12.2';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -2966,7 +2966,7 @@ function loadGems() {
       var c = v[2] | 0;
       var gm = { name: v[0].slice(0, 80), support: v[1] === 'u', color: c >= 1 && c <= 4 ? c : 4, tags: isStr(v[3]) ? v[3].slice(0, 200) : '', tier: (v[4] | 0) > 0 && (v[4] | 0) < 30 ? v[4] | 0 : 0,
         desc: isStr(v[5]) ? v[5].slice(0, 900) : '', weapons: isStr(v[6]) ? v[6].slice(0, 200) : '', source: (v[7] | 0) >= 0 && (v[7] | 0) <= 3 ? v[7] | 0 : 3, type: isStr(v[8]) ? v[8].slice(0, 30) : '' };
-      gm.adds = gm.support ? tys(v[11]) : []; gm.minion = !!((v[12] | 0) & 1); gm.nosup = !!((v[12] | 0) & 2); gm.family = gm.support && isStr(v[13]) ? v[13] : ''; gm.gameId = isStr(v[14]) && /^Metadata\/Items\/Gems\/\w{1,80}$/.test(v[14]) ? v[14] : ''; gm.fams = gm.family ? gm.family.split(/\s*,\s*/).filter(Boolean) : [];
+      gm.adds = gm.support ? tys(v[11]) : []; gm.minion = !!((v[12] | 0) & 1); gm.nosup = !!((v[12] | 0) & 2); gm.family = gm.support && isStr(v[13]) ? v[13] : ''; gm.gameId = isStr(v[14]) && /^Metadata\/Items\/Gems?\/\w{1,80}$/.test(v[14]) ? v[14] : ''; gm.fams = gm.family ? gm.family.split(/\s*,\s*/).filter(Boolean) : [];
       gm.req = gm.support ? tys(v[9]) : []; gm.types = gm.support ? [] : tys(v[9]); gm.excl = gm.support ? tys(v[10]) : [];
       gm.key = gemKey(gm.name); gm.search = (gm.name + ' ' + gm.tags + ' ' + gm.type).toLowerCase(); gm.dsearch = gm.desc.toLowerCase();
       if (byKey[gm.key]) return;
@@ -6815,7 +6815,7 @@ function loadGameIds() {
     return fetch('data/gameids-1.0.json?v=' + (dataStatus && dataStatus.idsHash ? dataStatus.idsHash : APP_VERSION)).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); });
   }).then(function (d) {
     var nodes = Object.create(null), asc = Object.create(null), n = 0;
-    if (isObj(d) && isObj(d.nodes)) Object.keys(d.nodes).forEach(function (k) { var v = d.nodes[k]; if (/^\d{1,7}$/.test(k) && isStr(v) && /^[A-Za-z0-9_]{1,80}$/.test(v)) { nodes[k] = v; n++; } });
+    if (isObj(d) && isObj(d.nodes)) Object.keys(d.nodes).forEach(function (k) { var v = d.nodes[k]; if (/^\d{1,7}$/.test(k) && isStr(v) && /^[A-Za-z0-9_+-]{1,80}$/.test(v)) { nodes[k] = v; n++; } });
     if (isObj(d) && isObj(d.asc)) Object.keys(d.asc).forEach(function (k) { var v = d.asc[k]; if (k.length <= 40 && isStr(v) && /^[A-Za-z]{2,20}\d[a-z]?$/.test(v)) asc[k] = v; });
     if (n < 1000) throw new Error('bad ids');
     gameIds = { nodes: nodes, asc: asc }; return gameIds;
@@ -6825,8 +6825,8 @@ function loadGameIds() {
 }
 /* Text shown in the game's hover boxes. The game uses <tag>{...} markup, so those characters are dropped. */
 function planText(s, max) { return String(s == null ? '' : s).replace(/->/g, '→').replace(/[<>{}\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max || 300); }
-var GAME_SLOTS = [[/off.?hand|shield|buckler|focus|quiver/i, []], [/\b(weapon|sword|2h|1h|bow|staff|sceptre|wand|spear|mace|axe|crossbow|quarterstaff|flail|dagger|claw|talisman)s?\b/i, ['Weapon1']], [/body|chest/i, ['BodyArmour1']], [/helm/i, ['Helm1']],
-  [/glove/i, ['Gloves1']], [/boot/i, ['Boots1']], [/belt/i, ['Belt1']], [/amulet/i, ['Amulet1']], [/\bring\s*1\b/i, ['Ring1']], [/\bring\s*2\b/i, ['Ring2']], [/\brings\b/i, ['Ring1', 'Ring2']], [/\bring\b/i, ['Ring1']]];   // off-hands: the game's slot id isn't documented yet
+var GAME_SLOTS = [[/off.?hand|shield|buckler|focus|quiver/i, ['Offhand1']], [/\bcharms?\b/i, ['Flask1@2']], [/\bflasks?\b/i, ['Flask1@0']], [/\b(weapon|sword|2h|1h|bow|staff|sceptre|wand|spear|mace|axe|crossbow|quarterstaff|flail|dagger|claw|talisman)s?\b/i, ['Weapon1']], [/body|chest/i, ['BodyArmour1']], [/helm/i, ['Helm1']],
+  [/glove/i, ['Gloves1']], [/boot/i, ['Boots1']], [/belt/i, ['Belt1']], [/amulet/i, ['Amulet1']], [/\bring\s*1\b/i, ['Ring1']], [/\bring\s*2\b/i, ['Ring2']], [/\brings\b/i, ['Ring1', 'Ring2']], [/\bring\b/i, ['Ring1']]];   // slot ids as Path of Building's own .build exporter writes them; flasks and charms share Flask1 at different slot_x
 var ASC_TRIAL_LEVEL = [22, 38, 60, 75];   // about when each trial's points come: Act 2 Sekhemas, Act 3 Chaos, area 60+, area 75+
 /* Which ascendancy to write: the one the build names (tree, Build Creator or an "Ascend X:" step), else a guess that fits the class. */
 function exportAscName(g) {
@@ -6884,7 +6884,7 @@ function buildFileFor(g) {
   }
   if (passives.length) out.passives = passives;
   // Skill gems with their supports
-  var skills = [], gotGem = Object.create(null), weaponSk = [];
+  var skills = [], gotGem = Object.create(null), weaponSk = [];   // gem item ids may sit under Gems/ or Gem/ (the game's own ids, as Path of Building's exporter uses)
   (g.skills || []).forEach(function (s) {
     var gm = gemFind(s.name);
     if (gm && !gm.support && (gm.source === 2 || gm.source === 3)) { weaponSk.push(gm.name); return; }   // weapon, shield and ascendancy skills come with the item or class, not from a gem
@@ -6917,7 +6917,11 @@ function buildFileFor(g) {
     var txt = planText(r.targets, 280); if (!txt) return;
     String(r.slot || '').split(/\s*(?:,|\band\b|&|\/)\s*/).forEach(function (part) {
       var hit = GAME_SLOTS.filter(function (m) { return m[0].test(part); })[0];
-      [hit].forEach(function (m) { if (m) m[1].forEach(function (inv) { if (used[inv]) return; used[inv] = 1; slots.push({ inventory_id: inv, additional_text: planText(r.slot, 40) + ': ' + txt }); }); });
+      [hit].forEach(function (m) { if (m) m[1].forEach(function (inv) {
+        if (used[inv]) return; used[inv] = 1;
+        var at = inv.split('@'), o = { inventory_id: at[0] }; if (at[1]) o.slot_x = +at[1];
+        o.additional_text = planText(r.slot, 40) + ': ' + txt; slots.push(o);
+      }); });
     });
   });
   sum.gear = slots.length;
@@ -6979,10 +6983,12 @@ function gameExportFill(g, body) {
     body.appendChild(el('ol', { class: 'sm gexpsteps' },
       el('li', null, 'Open File Explorer, click the address bar at the top, paste this and press Enter:', pathBox,
         el('button', { class: 'small', 'data-ic': 'copy', 'data-cid': 'gx:path', text: 'Copy the folder address', onclick: function () { if (!settled()) return; copyText(GAME_FOLDER).then(function (ok) { setMsg(msg, ok ? 'ok' : 'err', ok ? 'Folder address copied.' : 'Copy failed.'); }); } }),
-        el('span', { class: 'dim gexphint', text: 'If Windows says it can’t find it, open Documents › My Games › Path of Exile 2 yourself and make a new folder there called BuildPlanner.' })),
+        el('span', { class: 'dim gexphint', text: 'If Windows says it can’t find it, paste just shell:Personal to open your Documents, go into My Games › Path of Exile 2, and make a new folder there called BuildPlanner.' })),
       el('li', { text: 'Move ' + name + ' into that folder.' }),
       el('li', { text: 'In the game, open the passive tree and click the Build Planner button at the top left. Pick ' + r.data.name + '.' })));
-    body.appendChild(el('p', { class: 'dim sm', text: 'Works on PC (and Steam Deck), not consoles. Grinding Gear Games calls this file format experimental, so a game patch could change it. If the build doesn’t show up, download it again after the next app update.' }));
+    body.appendChild(el('p', { class: 'dim sm', text: 'Away from your PC? You can also upload the file to your account on pathofexile2.com and subscribe to it there; the game loads subscribed builds by itself. Whether this works on consoles isn\u2019t confirmed yet.' }));
+    body.appendChild(el('p', { class: 'dim sm', text: 'Steam Deck: the folder is inside steamapps/compatdata/2694490 (or 2315204395) › pfx › drive_c › users › steamuser › Documents › My Games › Path of Exile 2 › BuildPlanner.' }));
+    body.appendChild(el('p', { class: 'dim sm', text: 'Grinding Gear Games calls this file format experimental, so a game patch could change it. If the build doesn’t show up, download it again after the next app update.' }));
     var dl = body.querySelector('[data-cid="gx:dl"]'), ae = document.activeElement, sh = body.closest('.sheet');
     if (dl && (!ae || ae === document.body || ae === $('dlgClose') || !$('dlgModal').contains(ae))) {   // don't pull focus away from something you're already reading
       if (sh) sh.scrollTop = 0;
