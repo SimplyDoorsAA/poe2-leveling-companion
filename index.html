@@ -1550,7 +1550,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.8.0';
+var APP_VERSION = '4.8.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -6117,7 +6117,6 @@ function crDraftFromGuide(g) {
   var cls = String(g.tree && g.tree.cls || g.meta.className || '').trim(); cls = cls.charAt(0).toUpperCase() + cls.slice(1).toLowerCase();
   d.cls = clsNames.indexOf(cls) >= 0 ? cls : ''; d.asc = d.cls ? (ascFor(g) || '') : ''; if (d.asc && treeData.asc[d.asc] && treeData.asc[d.asc].cls !== d.cls) d.asc = '';
   var t0 = txt(g.meta.title, 40); d.name = t0.length <= 28 ? t0 + ' (my version)' : t0;
-  d.note = txt(g.meta.note, 300);
   d.skills = (g.skills || []).slice(0, 30).map(function (s) { return { n: canonName(s.name), lv: s.level || 1, set: weaponSetOf(s), sup: supportsSplit(s.supports).now.map(function (x) { return x.name; }).slice(0, 5), note: '' }; });
   if (d.cls) d.tree = treePlan(g).order.slice(0, 600);
   d.ascNodes = (g.ascendancy || []).map(function (a) { return txt(a.name, 60); }).filter(Boolean).slice(0, 8);
@@ -6211,7 +6210,7 @@ function crRender() {
       el('span', { class: 'crn', 'aria-hidden': 'true', text: done ? '✓' : String(i + 1) }), el('span', { class: 'crl', text: name }), el('span', { class: 'sr', text: done ? ' (done)' : '' })));
   });
   var on = nav.querySelector('.on'); if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
-  clear($('crTitle')).appendChild(el('span', { class: 'sr', text: 'Build Creator: ' })); $('crTitle').appendChild(document.createTextNode(cr.d.name ? cr.d.name : (cr.editing ? 'Edit my build' : 'Build Creator')));
+  clear($('crTitle')); if (cr.d.name || cr.editing) $('crTitle').appendChild(el('span', { class: 'sr', text: 'Build Creator: ' })); $('crTitle').appendChild(document.createTextNode(cr.d.name ? cr.d.name : (cr.editing ? 'Edit my build' : 'Build Creator')));
   var body = clear($('crBody'));
   [crStepBasics, crStepSkills, crStepTree, crStepAsc, crStepGear, crStepSave][cr.step](body);
   $('crBack').disabled = cr.step === 0;
@@ -6257,7 +6256,7 @@ function crStepBasics(body) {
   var row = el('div', { class: 'row' });
   row.appendChild(el('button', { type: 'button', class: 'small', 'data-ic': 'copy', text: 'Start from my current build', onclick: function () {
     if ((d.skills.length || d.tree.length) && !confirm('Replace this draft with a copy of ' + state.guide.meta.title + '?')) return;
-    cr.d = crDraftFromGuide(state.guide); cr.editing = ''; crChanged(true); showToast('Copied ' + state.guide.meta.title + '. Change anything you like.');
+    cr.d = crValidate(crDraftFromGuide(state.guide)); cr.editing = ''; crChanged(true); showToast('Copied ' + state.guide.meta.title + '. Change anything you like.');
   } }));
   row.appendChild(el('button', { type: 'button', class: 'small', 'data-ic': 'reset', text: 'Start over', onclick: function () {
     if (!confirm('Clear this draft and start a new build from scratch?')) return;
@@ -6481,7 +6480,7 @@ function crStepSave(body) {
   body.appendChild(el('div', { class: 'crsum' }, crest, el('div', null,
     el('b', { class: 'crsumt', text: d.name || 'Untitled build' }),
     el('p', { class: 'sm', text: [d.cls || 'No class', d.asc || 'ascendancy not chosen'].join(' • ') }),
-    el('p', { class: 'sm dim', text: plural(d.skills.length, 'skill gem', 'skill gems') + ' • ' + plural(d.skills.reduce(function (n, s) { return n + s.sup.length; }, 0), 'support', 'supports') + ' • ' + plural(d.tree.length, 'passive point', 'passive points') + ' • ' + plural(d.ascNodes.length, 'ascendancy point', 'ascendancy points') }))));
+    el('p', { class: 'sm dim', text: plural(d.skills.length, 'skill gem', 'skill gems') + ' • ' + plural(d.skills.reduce(function (n, s) { return n + s.sup.length; }, 0), 'support', 'supports') + ' • ' + plural(d.tree.length, 'passive point', 'passive points') + ' • ' + plural(d.ascNodes.length, 'ascendancy pick', 'ascendancy picks') + (d.asc && d.ascNodes.length ? ' (' + crAscRoute(d.asc, d.ascNodes).pts + ' of 8 points)' : '') }))));
   if (probs.length) body.appendChild(el('div', { class: 'callout warn' }, el('b', { text: 'Worth a look before you save:' }), el('ul', { class: 'plain sm' }, probs.slice(0, 8).map(function (t) { return el('li', { text: t }); }))));
   if (d.cls) body.appendChild(crLevelPlanEl(d));
   var ready = !!d.cls && d.skills.length > 0, msg = el('div', { 'aria-live': 'polite' });
