@@ -570,7 +570,8 @@ table.splits td.ahead{color:#9fe08a} table.splits td.behind{color:#ff9c94}
 .gemcard .gwhen{color:#e2b264}
 .gemcard.later{opacity:1}.gemcard.later .gname{color:#cdbb9c}.gemcard.later .gemico{filter:saturate(.45) brightness(.8)}
 #hudProg{color:#d8c9ae}
-@media (max-width:900px){ html{scroll-padding-bottom:100px;scroll-padding-top:var(--headh,170px)} }
+html{scroll-padding-top:var(--headh,170px)}
+@media (max-width:900px){ html{scroll-padding-bottom:100px} }
 .acts{scroll-snap-type:none!important}
 .hud .hbtns{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
 .hud .hbtns button{min-width:0;padding:0 8px;overflow:hidden}
@@ -995,13 +996,29 @@ html[data-ts="l"] .zhead{--zl:26px} html[data-ts="xl"] .zhead{--zl:28px}
 .gexpbtns>button{min-height:48px;font-size:1rem}
 #impCta .row>button,#crBtn,#impBtn,#gameBtn{flex:1 1 auto}
 @media (max-width:480px){#crBtn,#impBtn,#gameBtn{flex-basis:100%}}
-#dlgModal .sheethead{position:sticky;top:-14px;z-index:3;background:#211811;margin:-14px -14px 8px;padding:14px 14px 8px;border-radius:16px 16px 0 0}
+#dlgModal .sheethead{position:sticky;top:-14px;z-index:3;background:#211811;margin:-14px -14px 8px;padding:14px 14px 8px;border-radius:16px 16px 0 0;box-shadow:0 1px 0 var(--line)}
+#dlgModal .sheet{scroll-padding-top:5.5rem}
+@media (max-height:420px){#dlgModal .sheethead{padding-top:8px}}
 .sheet{background-color:#1a130e}
 .gexpmsg{min-height:0;margin:6px 0 2px}
 .gexpsteps{margin:4px 0 12px;padding-left:22px}
 .gexpsteps li{margin:0 0 10px}
 .gexppath{display:block;margin:6px 0;padding:8px 10px;background:#0f0c09;border:1px solid var(--line);border-radius:8px;font:.8125rem/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--text);overflow-wrap:anywhere;user-select:all}
 .gexpsteps .small{margin:2px 0 4px}
+/* ---------- 4.11 uncut gem helper ---------- */
+.uncut .uckinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:440px;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0;margin:0 0 8px}
+.uncut .uckinds button{min-width:0;padding:4px 8px;white-space:normal;line-height:1.15;text-align:center}
+.uncut .ucfield{max-width:280px}
+.uncut .ucfield select{width:100%}
+.ucout{margin-top:12px;padding:10px 12px;background:rgba(12,9,7,.5);border:1px solid var(--line);border-radius:12px}
+.ucout>:last-child{margin-bottom:0}
+.uctip:empty{display:none}
+.ucbest{margin:0 0 6px;font-size:1.0625rem}
+.ucbest b{font-family:var(--serif);font-size:1.125rem;font-weight:700}
+.ucwhy{display:block;font-size:.875rem;color:var(--dim);margin-top:2px}
+.ucalso{margin:0 0 6px}
+.ucwarn{color:#ffcf9a;display:flex;gap:8px;align-items:flex-start;margin:0 0 6px}
+.ucwarn::before{margin-top:.1em;flex:0 0 auto}
 .gexphint{display:block;margin-top:4px}
 .gexpname{margin:0 0 6px!important;overflow-wrap:anywhere}
 
@@ -1659,7 +1676,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.11.0';
+var APP_VERSION = '4.12.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -3252,6 +3269,114 @@ function myGemsCompare(g) {
   return out;
 }
 /* The few gem changes that matter right now, plus what the guide adds next. */
+/* ============================ UNCUT GEM HELPER ============================ */
+/* Which gem from your plan to cut. An Uncut Skill or Spirit Gem of level N can engrave a skill of that kind whose tier (its lowest level) is N or less,
+   and the new gem is level N; an Uncut Support Gem of level N can engrave supports of tier N or less. The level an uncut gem drops at follows the area
+   level (poe2wiki "Uncut gem" drop table); lower bounds are used for the default. */
+var UNCUT_SKILL_AT = [[1, 1], [4, 2], [7, 3], [11, 4], [15, 5], [19, 6], [23, 7], [27, 8], [32, 9], [37, 10], [42, 11], [47, 12], [53, 13], [58, 14], [70, 15], [74, 16], [78, 17], [82, 18], [86, 19]];
+var UNCUT_SUP_AT = [[1, 1], [16, 2], [33, 3], [45, 4], [55, 5]];
+var UNCUT_KINDS = [['skill', 'Skill gem', 'Uncut Skill Gem'], ['spirit', 'Spirit gem', 'Uncut Spirit Gem'], ['sup', 'Support gem', 'Uncut Support Gem']];
+var uncutPick = { kind: 'skill', lv: 0 };
+function uncutDefault(kind, L) { var v = 1; (kind === 'sup' ? UNCUT_SUP_AT : UNCUT_SKILL_AT).forEach(function (p) { if (L >= p[0]) v = p[1]; }); return kind === 'spirit' ? Math.max(4, v) : v; }
+function uncutLevels(kind) { var a = [], i; for (i = kind === 'spirit' ? 4 : 1; i <= (kind === 'sup' ? 5 : 20); i++) a.push(i); return a; }
+function isSpiritGem(gm) { return !!gm && !gm.support && /(^|,\s*)Persistent(\s*,|$)/.test(gm.tags || '') && [4, 8, 14].indexOf(gm.tier | 0) >= 0; }   // Spirit gems sit at levels 4, 8 and 14; persistent minions like Skeletal Sniper are skill gems
+function haveSkill(s, gm) { return !!state.checkedSkills[s.id] || myGems().some(function (m) { return sameGem(m.n, gm.name); }); }
+function haveSupport(sg) { return myGems().some(function (m) { return (m.s || []).some(function (x) { return sameGem(x, sg.name); }); }); }
+/* { cut: [{gm, why}], up: gm|null, nextTier: {gm, tier}|null } for an uncut gem of this kind and level */
+function uncutAdvice(g, kind, N) {
+  var cut = [], seen = Object.create(null), up = null, upLv = -1, nextTier = null, total = 0, owned = Object.create(null);
+  var skills = (g.skills || []).slice().sort(function (a, b) { return skLv(a) - skLv(b); });
+  skills.forEach(function (s) { var gm = gemFind(s.name); if (gm && haveSkill(s, gm)) owned[gm.key] = 1; });   // a gem listed twice counts as yours if either copy is
+  if (kind === 'sup') {
+    skills.forEach(function (s) {
+      var sp = supportsSplit(s.supports);
+      sp.now.concat(sp.later).forEach(function (sg) {
+        if (!sg || seen[sg.key] || sg.source !== 0 || !(sg.tier >= 1)) return;   // lineage and special supports can't be cut
+        seen[sg.key] = 1; total++;
+        if (haveSupport(sg)) return;
+        var t = sg.tier;
+        if (t <= N) cut.push({ gm: sg, why: 'Support for ' + s.name + (t > 1 ? ' (tier ' + t + ')' : ''), soon: skLv(s) <= state.level + 5 ? 1 : 0 });
+        else if (!nextTier || t < nextTier.tier) nextTier = { gm: sg, tier: t };
+      });
+    });
+    cut.sort(function (a, b) { return b.soon - a.soon || (b.gm.tier | 0) - (a.gm.tier | 0); });   // skills you have (or nearly have) first; then a rare high-level gem goes on the support that needs it; plan order on a tie
+    return { cut: cut, up: null, nextTier: nextTier, total: total };
+  }
+  skills.forEach(function (s) {
+    var gm = gemFind(s.name);
+    if (!gm || gm.support || gm.source > 1 || seen[gm.key] || isSpiritGem(gm) !== (kind === 'spirit')) return;
+    seen[gm.key] = 1;
+    var t = gm.tier || 1, need = skLv(s);
+    if (owned[gm.key]) {   // level your main skill: the newest damage attack or spell you have that this gem can still raise
+      if (t >= N) return;
+      var main = /^(Attack|Spell)$/.test(gm.type || '') && !/(^|,\s*)(Buff|Curse|Mark|Herald|Warcry|Minion)(\s*,|$)/.test(gm.tags || '');
+      var score = need + (main ? 1000 : 0);
+      if (score > upLv) { upLv = score; up = gm; }
+      return;
+    }
+    if (t <= N) cut.push({ gm: gm, why: 'Next in your plan, from character level ' + need });
+    else if (!nextTier || t < nextTier.tier) nextTier = { gm: gm, tier: t };
+  });
+  return { cut: cut, up: up, nextTier: nextTier, total: 0 };
+}
+function uncutCard(g) {
+  var card = el('div', { class: 'card uncut', id: 'uncutCard' }, el('h2', { 'data-ic': 'diamond', text: 'Found an uncut gem?' }),
+    el('p', { class: 'dim sm', text: 'Pick its kind and the level on it. You’ll see which gem from your plan to cut.' }));
+  var kinds = el('div', { class: 'fchips uckinds', role: 'group', 'aria-label': 'Kind of uncut gem' });
+  var sel = el('select', { id: 'ucLevel', 'data-cid': 'uc:lv' });
+  var out = el('div', { class: 'ucout' }), tip = el('p', { class: 'dim sm uctip' }), optsFor = '', sayT = 0;
+  function gemName(n) { return el('b', { class: prefs().colorText ? 'hl hl-gem' : '', text: n }); }
+  function say() { clearTimeout(sayT); sayT = setTimeout(function () { if (!document.contains(out)) return; var o = sel.options[sel.selectedIndex]; announce((o ? o.text + ': ' : '') + Array.prototype.map.call(out.querySelectorAll('.ucbest,.ucwarn'), function (x) { return x.textContent; }).join(' ')); }, 500); }
+  function fill(user) {
+    var k = uncutPick.kind, levels = uncutLevels(k), N = uncutPick.lv && levels.indexOf(uncutPick.lv) >= 0 ? uncutPick.lv : uncutDefault(k, state.level);
+    if (optsFor !== k) { optsFor = k; clear(sel); levels.forEach(function (i) { sel.appendChild(el('option', { value: String(i), text: 'Level ' + i })); }); }   // only when the kind changes, so a focused list isn't rebuilt under you
+    sel.value = String(N);
+    sel.setAttribute('aria-label', 'Level on the ' + UNCUT_KINDS.filter(function (x) { return x[0] === k; })[0][2]);
+    Array.prototype.forEach.call(kinds.children, function (b) { b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'); });
+    clear(out); tip.textContent = '';
+    if (!gemDb) {
+      if (gemFailed) {
+        out.appendChild(el('p', { class: 'dim sm', text: 'The gem list couldn’t load. It needs an internet connection the first time.' }));
+        out.appendChild(el('button', { class: 'small', type: 'button', 'data-cid': 'uc:retry', text: 'Try again', onclick: function () { gemFailed = false; loadGems().then(function () { renderSkillsKeep(); }, function () { renderSkillsKeep(); }); } }));
+        return;
+      }
+      out.appendChild(el('p', { class: 'dim sm', text: 'Loading the gem list…' }));
+      setTimeout(function () {   // after the tab has finished drawing, so the other cards get their own loading and retry states
+        loadGems().then(function () { if (document.contains(out)) fill(); }, function () { if (!$('tab-skills').classList.contains('hidden')) renderSkillsKeep(); else if (document.contains(out)) fill(); });
+      }, 0);
+      return;
+    }
+    var a = uncutAdvice(g, k, N), best = a.cut[0];
+    var req = GEM_TIER_LEVEL[Math.min(GEM_TIER_LEVEL.length - 1, N)];
+    var warn = k !== 'sup' && req > state.level ? el('p', { class: 'sm ucwarn', 'data-ic': 'warn', text: 'A level ' + N + ' gem needs character level ' + req + '. You’re ' + state.level + ', so you can’t use it until then.' }) : null;
+    var dot = el('span', { class: 'vh', text: '. ' });
+    if (best) {
+      out.appendChild(el('p', { class: 'ucbest' }, 'Cut ', gemName(best.gm.name), dot, el('span', { class: 'ucwhy', text: best.why + '.' })));
+      if (warn) out.appendChild(warn);
+      if (a.cut.length > 1) out.appendChild(el('p', { class: 'sm ucalso' }, 'Also possible: ', a.cut.slice(1, 5).map(function (c, i) { return [i ? ', ' : '', el('span', { class: prefs().colorText ? 'hl hl-gem' : '', text: c.gm.name })]; }), a.cut.length > 5 ? ' and ' + (a.cut.length - 5) + ' more' : '', '.'));
+    } else if (k !== 'sup' && a.up) {
+      out.appendChild(el('p', { class: 'ucbest' }, 'Level up ', gemName(a.up.name), dot, el('span', { class: 'ucwhy', text: 'Nothing new in your plan fits this gem, so use it to raise ' + a.up.name + ' to level ' + N + ' (if it’s lower now).' })));
+      if (warn) out.appendChild(warn);
+    } else {
+      out.appendChild(el('p', { class: 'ucbest' }, el('b', { text: 'Keep it for now' }), dot, el('span', { class: 'ucwhy', text: a.nextTier ? 'Your next ' + (k === 'sup' ? 'support' : 'gem') + ', ' + a.nextTier.gm.name + ', needs a Level ' + a.nextTier.tier + ' ' + (k === 'sup' ? 'Uncut Support Gem' : k === 'spirit' ? 'Uncut Spirit Gem' : 'Uncut Skill Gem') + ' or higher.'
+        : k === 'sup' ? (a.total ? 'Every support in your plan is already in My Gems.' : 'Your plan has no supports that can be cut from an Uncut Support Gem.') : 'Your plan has no ' + (k === 'spirit' ? 'Spirit' : 'skill') + ' gems left for this one to cut or raise.' })));
+    }
+    if (best && a.nextTier && k !== 'sup' && a.cut.length === 1) out.appendChild(el('p', { class: 'dim sm', text: 'After that: ' + a.nextTier.gm.name + ' needs Level ' + a.nextTier.tier + ' or higher.' }));
+    if (!myGems().length && !Object.keys(state.checkedSkills).length) tip.textContent = 'Tip: tick gems in Equip order, or fill in My Gems, so this knows what you already have.';
+    if (user) say();
+  }
+  UNCUT_KINDS.forEach(function (x) {
+    kinds.appendChild(el('button', { type: 'button', 'data-k': x[0], 'data-cid': 'uc:k:' + x[0], text: x[1], onclick: function () { if (uncutPick.kind !== x[0]) { uncutPick.kind = x[0]; uncutPick.lv = 0; fill(true); } } }));
+  });
+  sel.addEventListener('change', function () { uncutPick.lv = Number(sel.value) || 0; fill(true); });
+  card.appendChild(kinds);
+  card.appendChild(el('div', { class: 'field ucfield' }, el('label', { for: 'ucLevel', text: 'Level on the gem' }), sel));
+  card.appendChild(out);
+  card.appendChild(tip);
+  fill();
+  return card;
+}
+
 function nextChangesCard(g) {
   var L = state.level || 1, mine = myGems(), now = [], card = el('div', { class: 'card nextcard', id: 'nextCard' }, el('h2', { 'data-ic': 'gem', text: 'What to change next' }));
   if (!gemDb) { card.appendChild(el('p', { class: 'dim sm', text: !gemFailed ? 'Loading the gem list\u2026' : 'The gem list couldn\u2019t load, so this can\u2019t check your gems right now.' })); return card; }
@@ -3412,7 +3537,7 @@ function renderSkillsKeep() {
 function renderSkills() {
   updateSkillBadge();
   var g = state.guide, sec = clear($('tab-skills'));
-  var JUMPS = [['nextCard', 'What to change'], ['myGems', 'My Gems'], ['equipOrder', 'Equip order'], ['setsRot', 'Sets & rotations'], ['gemBrowser', 'All gems'], ['impCta', 'Create or import']];
+  var JUMPS = [['nextCard', 'What to change'], ['uncutCard', 'Uncut gem'], ['myGems', 'My Gems'], ['setsRot', 'Sets & rotations'], ['equipOrder', 'Equip order'], ['gemBrowser', 'All gems'], ['impCta', 'Create or import']];
   sec.appendChild(el('nav', { class: 'jumpnav', 'aria-label': 'Skills sections' }, JUMPS.map(function (j) {
     return el('button', { type: 'button', class: 'small', 'data-cid': 'jump:' + j[0], text: j[1], onclick: function () {
       var t = $(j[0]); if (!t) return; scrollUnderHeader(t);
@@ -3432,6 +3557,7 @@ function renderSkills() {
   if (g.controllerTip) rot.appendChild(el('div', { class: 'callout tip', text: g.controllerTip }));
   if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
   sec.appendChild(nextChangesCard(g));
+  sec.appendChild(uncutCard(g));
   sec.appendChild(myGemsCard(g));
   sec.appendChild(el('div', { class: 'grid2', id: 'setsRot' }, sets, rot));
   if (!gemDb && !gemLoading && !gemFailed && !$('tab-skills').classList.contains('hidden')) loadGems().then(renderSkillsKeep, renderSkillsKeep);
@@ -5165,7 +5291,9 @@ function openDialog(title, bodyNodes) {
   hideToast(); if ($('dlgModal').classList.contains('hidden')) dlgLast = document.activeElement;   // already open: keep the first opener
   dlgOpenedAt = Date.now();
   $('dlgTitle').textContent = title; appendKid(clear($('dlgBody')), bodyNodes);
+  var wasHidden = $('dlgModal').classList.contains('hidden');
   $('dlgModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true);
+  if (wasHidden) $('dlgModal').querySelector('.sheet').scrollTop = 0;   // a new dialog starts at its top, not where the last one was scrolled
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
 }
 var dlgAbort = null;
@@ -6812,7 +6940,6 @@ function openGameExport() {
 }
 function gameExportFill(g, body) {
   clear(body).appendChild(el('p', { class: 'dim', role: 'status', text: 'Getting the passive tree and gem list ready…' }));
-  body.setAttribute('aria-busy', 'true');
   Promise.all([loadTree(), loadGems(), loadGameIds()]).then(function () {
     if (!document.contains(body)) return;
     body.removeAttribute('aria-busy');
@@ -6866,8 +6993,8 @@ function gameExportFill(g, body) {
   }, function () {
     if (!document.contains(body)) return;
     body.removeAttribute('aria-busy');
-    clear(body).appendChild(el('p', { class: 'msg err', role: 'alert', text: 'The passive tree, gem list or game ids couldn’t load. This needs an internet connection the first time. Try again in a moment.' }));
-    var again = el('button', { class: 'small', 'data-cid': 'gx:retry', text: 'Try again', onclick: function () { gameExportFill(g, body); var c = $('dlgClose'); if (c) c.focus(); } });
+    clear(body).appendChild(el('p', { class: 'msg err', role: 'alert', id: 'gxErr', text: 'The passive tree, gem list or game ids couldn’t load. This needs an internet connection the first time. Try again in a moment.' }));
+    var again = el('button', { class: 'small', 'data-cid': 'gx:retry', 'aria-describedby': 'gxErr', text: 'Try again', onclick: function () { gameExportFill(g, body); var c = $('dlgClose'); if (c) c.focus(); } });
     body.appendChild(again); again.focus();
   });
 }
