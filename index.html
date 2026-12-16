@@ -1021,6 +1021,13 @@ html[data-ts="l"] .zhead{--zl:26px} html[data-ts="xl"] .zhead{--zl:28px}
 .ucwarn::before{margin-top:.1em;flex:0 0 auto}
 .gexphint{display:block;margin-top:4px}
 .gexpname{margin:0 0 6px!important;overflow-wrap:anywhere}
+.gexp .gexpwhere{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));width:100%;margin:2px 0 6px}
+.gexp .gexpwhere button{min-height:48px;padding:8px 10px;white-space:normal;line-height:1.25}
+.gexp .gexpwhere button+button{border-left:1px solid var(--line)}
+.gexpsent{color:var(--text)!important;opacity:.85}
+.btnlink{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 14px;margin:6px 0 4px;border:1px solid var(--line2);border-radius:var(--r);background:linear-gradient(180deg,#2a2018,#1c1510);color:var(--text);text-decoration:none;font-weight:700}
+.btnlink:hover{border-color:var(--gold)}
+@media (forced-colors:active){.btnlink{border-color:LinkText}}
 
 /* v4.6: combat rotation folds away */
 .rotdet{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:rgba(12,9,7,.5)}
@@ -1676,7 +1683,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.12.2';
+var APP_VERSION = '4.13.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -5451,6 +5458,7 @@ function renderProfiles() {
       p.id === 'main' || active ? null : el('button', { class: 'small danger', text: 'Delete', onclick: function () {
         if (!confirm('Delete ' + p.name + ' and all of its progress on this device? This cannot be undone.')) return;
         try { localStorage.removeItem(storeKey(p.id)); localStorage.removeItem(storeKey(p.id) + '_rejected_guide'); } catch (e) {}
+        var ui = loadJson(UI_KEY, null); if (ui && isObj(ui.gameSent) && ui.gameSent[p.id]) { delete ui.gameSent[p.id]; saveJson(UI_KEY, ui); }
         profiles.list = profiles.list.filter(function (x) { return x.id !== p.id; }); saveProfiles(); renderProfiles();
         setMsg($('profMsg'), 'ok', p.name + ' deleted.');
       } })));
@@ -6936,6 +6944,21 @@ function buildFileName(g) {
   return (t.replace(/[. ]+$/, '') || 'My build') + '.build';
 }
 var GAME_FOLDER = 'shell:Personal\\My Games\\Path of Exile 2\\BuildPlanner';   // shell:Personal is the real Documents folder, even when OneDrive moved it
+var DECK_FOLDER = '~/.local/share/Steam/steamapps/compatdata/2315204395/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2/BuildPlanner';   // the id in Grinding Gear Games' own docs
+var GAME_UPLOAD_URL = 'https://pathofexile2.com/my-account/builds/upload', GAME_BUILDS_URL = 'https://pathofexile2.com/my-account/builds';
+var GAME_PLACES = [['pc', 'Windows PC'], ['cloud', 'Cloud or console'], ['deck', 'Steam Deck']];
+var gamePlaceMem = '';   // kept here too, so the choice works even when the browser won't save
+function gamePlace() { var u = loadJson(UI_KEY, null) || {}, v = gamePlaceMem || u.gamePlace; return v === 'pc' || v === 'cloud' || v === 'deck' ? v : ''; }
+function setGamePlace(v) { if (v !== 'pc' && v !== 'cloud' && v !== 'deck') return; gamePlaceMem = v; setPref('gamePlace', v); }
+function gameSentGet() {   // the last build file downloaded for this character: { h: hash, at: 'YYYY-MM-DD', t: build name }
+  var u = loadJson(UI_KEY, null) || {}, s = isObj(u.gameSent) && Object.prototype.hasOwnProperty.call(u.gameSent, profiles.active) ? u.gameSent[profiles.active] : null;
+  return isObj(s) && isStr(s.h) && s.h.length < 40 && isoDay(s.at) ? { h: s.h, at: s.at, t: isStr(s.t) ? s.t.slice(0, 80) : '' } : null;
+}
+function gameSentSet(h, title) {
+  var u = loadJson(UI_KEY, null) || {}, m = isObj(u.gameSent) ? u.gameSent : {}, d = new Date();
+  m[profiles.active] = { h: h, at: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), t: String(title || '').slice(0, 80) };
+  u.gameSent = m; saveJson(UI_KEY, u);
+}
 function openGameExport() {
   var g = state.guide, body = el('div', { class: 'gexp' });
   openDialog('Send to the game', [body]);
@@ -6963,33 +6986,85 @@ function gameExportFill(g, body) {
     body.appendChild(el('ul', { class: 'plain sm gexpwhat', role: 'list' }, what.map(function (t) { return el('li', { text: t }); })));
     if (r.weapon.length) body.appendChild(el('p', { class: 'dim sm', text: 'Not included: ' + r.weapon.join(', ') + ', because ' + (r.weapon.length > 1 ? 'they come' : 'it comes') + ' with your weapon, shield or ascendancy, not from a gem.' }));
     if (r.missed.length) body.appendChild(el('p', { class: 'sm gexpmiss', id: 'gxMiss', 'data-ic': 'warn', text: 'Left out because the game data doesn’t have them: ' + r.missed.slice(0, 6).join(', ') + (r.missed.length > 6 ? ' and ' + (r.missed.length - 6) + ' more' : '') + '.' }));
-    var msg = el('div', { class: 'gexpmsg', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var file = null; try { file = new File([r.json], name, { type: 'application/octet-stream' }); } catch (e) {}   // not JSON's type, so phones don't add .json to the name
     var canShare = !!(file && navigator.canShare && navigator.share && (function () { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
-    body.appendChild(el('p', { class: 'dim sm gexpname', id: 'gxName', text: 'File name: ' + name }));
-    body.appendChild(el('div', { class: 'row gexpbtns' },
-      el('button', { class: 'gold', 'data-ic': 'download', 'data-cid': 'gx:dl', text: 'Download the build file', 'aria-describedby': (r.missed.length ? 'gxMiss ' : '') + 'gxName', onclick: function () {
-        if (!settled()) return;
-        var url = URL.createObjectURL(new Blob([r.json], { type: 'application/octet-stream' })), a = el('a', { href: url, download: name });
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        setMsg(msg, 'ok', 'Downloaded ' + name + '. Now move it into the BuildPlanner folder (below).');
-      } }),
-      canShare ? el('button', { 'data-ic': 'link', 'data-cid': 'gx:share', text: 'Share…', onclick: function () { navigator.share({ files: [file], title: name }).then(function () { setMsg(msg, 'ok', 'Sent. Save it into the BuildPlanner folder on your PC.'); }, function () {}); } }) : null,
-      el('button', { 'data-ic': 'copy', 'data-cid': 'gx:copy', text: 'Copy the file text', onclick: function () { if (!settled()) return; copyText(r.json).then(function (ok) { setMsg(msg, ok ? 'ok' : 'err', ok ? 'Copied. Paste it into Notepad, then Save as ' + name + ' with \u201cSave as type\u201d set to All files, so it doesn\u2019t end in .txt.' : 'Copy failed.'); }); } })));
-    body.appendChild(msg);
-    body.appendChild(el('h3', { text: 'Then, on your gaming PC' }));
-    var pathBox = el('code', { class: 'gexppath' });
-    GAME_FOLDER.split('\\').forEach(function (p, i, a) { pathBox.appendChild(document.createTextNode(p + (i < a.length - 1 ? '\\' : ''))); if (i < a.length - 1) pathBox.appendChild(document.createElement('wbr')); });
-    body.appendChild(el('ol', { class: 'sm gexpsteps' },
-      el('li', null, 'Open File Explorer, click the address bar at the top, paste this and press Enter:', pathBox,
-        el('button', { class: 'small', 'data-ic': 'copy', 'data-cid': 'gx:path', text: 'Copy the folder address', onclick: function () { if (!settled()) return; copyText(GAME_FOLDER).then(function (ok) { setMsg(msg, ok ? 'ok' : 'err', ok ? 'Folder address copied.' : 'Copy failed.'); }); } }),
-        el('span', { class: 'dim gexphint', text: 'If Windows says it can’t find it, paste just shell:Personal to open your Documents, go into My Games › Path of Exile 2, and make a new folder there called BuildPlanner.' })),
-      el('li', { text: 'Move ' + name + ' into that folder.' }),
-      el('li', { text: 'In the game, open the passive tree and click the Build Planner button at the top left. Pick ' + r.data.name + '.' })));
-    body.appendChild(el('p', { class: 'dim sm', text: 'Away from your PC? You can also upload the file to your account on pathofexile2.com and subscribe to it there; the game loads subscribed builds by itself. Whether this works on consoles isn\u2019t confirmed yet.' }));
-    body.appendChild(el('p', { class: 'dim sm', text: 'Steam Deck: the folder is inside steamapps/compatdata/2694490 (or 2315204395) › pfx › drive_c › users › steamuser › Documents › My Games › Path of Exile 2 › BuildPlanner.' }));
-    body.appendChild(el('p', { class: 'dim sm', text: 'Grinding Gear Games calls this file format experimental, so a game patch could change it. If the build doesn’t show up, download it again after the next app update.' }));
-    var dl = body.querySelector('[data-cid="gx:dl"]'), ae = document.activeElement, sh = body.closest('.sheet');
+    var hash = strHash(r.json), sent = gameSentGet(), sentNote = el('p', { class: 'dim sm gexpsent', id: 'gxSent' });
+    function showSent() {
+      sent = gameSentGet(); clear(sentNote);
+      if (!sent) { sentNote.hidden = true; return; }
+      sentNote.hidden = false;
+      sentNote.textContent = sent.t && sent.t !== r.data.name ? 'The last build file you downloaded for this character was ' + sent.t + ', on ' + niceDay(sent.at) + '.'
+        : sent.h === hash ? 'This is the same file you downloaded on ' + niceDay(sent.at) + '.'
+        : 'This file is different from the one you downloaded on ' + niceDay(sent.at) + ', because your plan or the game data changed. Send this new one' + (gamePlace() === 'pc' ? ' and replace the old file.' : '.');
+    }
+    function markSent() { gameSentSet(hash, r.data.name); showSent(); }
+    showSent(); body.appendChild(sentNote);
+    body.appendChild(el('h3', { id: 'gxWhereLbl', text: 'Where do you play?' }));
+    var where = el('div', { class: 'seg gexpwhere', role: 'group', 'aria-labelledby': 'gxWhereLbl', 'aria-describedby': 'gxWhereHint' });
+    GAME_PLACES.forEach(function (p) { where.appendChild(el('button', { type: 'button', 'data-place': p[0], 'aria-pressed': gamePlace() === p[0] ? 'true' : 'false', text: p[1] })); });
+    body.appendChild(where);
+    body.appendChild(el('p', { class: 'dim sm', id: 'gxWhereHint', text: 'Cloud: GeForce NOW, Boosteroid and the like. Console: PlayStation or Xbox.' }));
+    var region = el('div', { class: 'gexpregion' });
+    body.appendChild(region);
+    where.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-place]'); if (!b || !settled()) return;
+      setGamePlace(b.getAttribute('data-place'));
+      Array.prototype.forEach.call(where.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      fillRegion(); showSent();
+    });
+    function fillRegion() {
+      var place = gamePlace(), cloud = place === 'cloud';
+      var msg = el('div', { class: 'gexpmsg', 'aria-live': 'polite', 'aria-atomic': 'true' });
+      var next = { pc: 'Now move it into the BuildPlanner folder (below).', cloud: 'Now upload it on the Path of Exile website (below).', deck: 'Now upload it, or copy it into the folder (below).' }[place] || 'Pick where you play (above) to see the next step.';
+      clear(region);
+      region.appendChild(el('p', { class: 'dim sm gexpname', id: 'gxName', text: 'File name: ' + name }));
+      region.appendChild(el('div', { class: 'row gexpbtns' },
+        el('button', { class: 'gold', 'data-ic': 'download', 'data-cid': 'gx:dl', text: 'Download the build file', 'aria-describedby': (r.missed.length ? 'gxMiss ' : '') + 'gxName', onclick: function () {
+          if (!settled()) return;
+          var url = URL.createObjectURL(new Blob([r.json], { type: 'application/octet-stream' })), a = el('a', { href: url, download: name });
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          markSent(); setMsg(msg, 'ok', 'Downloaded ' + name + '. ' + next);
+        } }),
+        canShare ? el('button', { 'data-ic': 'link', 'data-cid': 'gx:share', text: 'Share…', onclick: function () { navigator.share({ files: [file], title: name }).then(function () { markSent(); setMsg(msg, 'ok', 'Sent. ' + next); }, function () {}); } }) : null,
+        cloud ? null : el('button', { 'data-ic': 'copy', 'data-cid': 'gx:copy', text: 'Copy the file text', onclick: function () { if (!settled()) return; copyText(r.json).then(function (ok) { if (ok) markSent(); setMsg(msg, ok ? 'ok' : 'err', ok ? 'Copied. Paste it into Notepad, then Save as ' + name + ' with “Save as type” set to All files, so it doesn’t end in .txt.' : 'Copy failed.'); }); } })));
+      region.appendChild(msg);
+      function pathBox(path, sep) { var box = el('code', { class: 'gexppath' }); path.split(sep).forEach(function (p, i, a) { box.appendChild(document.createTextNode(p + (i < a.length - 1 ? sep : ''))); if (i < a.length - 1) box.appendChild(document.createElement('wbr')); }); return box; }
+      function copyBtn(cid, label, val, done) { return el('button', { class: 'small', 'data-ic': 'copy', 'data-cid': cid, text: label, onclick: function () { if (!settled()) return; copyText(val).then(function (ok) { setMsg(msg, ok ? 'ok' : 'err', ok ? done : 'Copy failed.'); }); } }); }
+      function linkBtn(href, text, cid) { return el('a', { class: 'btnlink', href: href, target: '_blank', rel: 'noopener noreferrer', 'data-ic': 'upload', 'data-cid': cid }, text, el('span', { class: 'vh', text: ' (opens in a new tab)' })); }
+      var plannerStep = el('li', { text: 'In the game, open the passive tree, then open the Build Planner at its top left and pick ' + r.data.name + '.' });
+      var notShowing = el('p', { class: 'dim sm', text: 'Not showing up? Go back to character select, or restart the game, and look again.' });
+      if (!place) region.appendChild(el('p', { class: 'sm gexppick', text: 'Pick where you play (above) to see what to do with the file.' }));
+      else if (place === 'pc') {
+        region.appendChild(el('h3', { text: 'Then, on your gaming PC' }));
+        region.appendChild(el('ol', { class: 'sm gexpsteps' },
+          el('li', null, 'Open File Explorer, click the address bar at the top, paste this and press Enter:', pathBox(GAME_FOLDER, '\\'),
+            copyBtn('gx:path', 'Copy the folder address', GAME_FOLDER, 'Folder address copied.'),
+            el('span', { class: 'dim gexphint', text: 'If Windows says it can’t find it, paste just shell:Personal to open your Documents, go into My Games › Path of Exile 2, and make a new folder there called BuildPlanner.' })),
+          el('li', { text: 'Move ' + name + ' into that folder.' }), plannerStep));
+        region.appendChild(notShowing);
+      } else if (place === 'cloud' || place === 'deck') {
+        region.appendChild(el('h3', { text: cloud ? 'Then, on the Path of Exile website' : 'Then, the easy way: the Path of Exile website' }));
+        region.appendChild(el('ol', { class: 'sm gexpsteps' },
+          el('li', null, 'Open the upload page and sign in with the same account you play on' + (cloud ? ' (for example your Steam account if you play the Steam version on GeForce NOW, or your PlayStation or Xbox account on a console).' : '.'),
+            linkBtn(GAME_UPLOAD_URL, 'Open the upload page', 'gx:upload'),
+            el('span', { class: 'dim gexphint', text: 'If that page doesn’t open, go to My Account › Builds on pathofexile2.com and press Upload Build.' })),
+          el('li', { text: 'Choose ' + name + ' (it’s in your downloads) and submit it.' }), plannerStep));
+        region.appendChild(el('p', { class: 'dim sm' }, 'Changed your plan later? Upload the new file, then delete the old one on ', el('a', { href: GAME_BUILDS_URL, target: '_blank', rel: 'noopener noreferrer', text: 'your builds page' }, el('span', { class: 'vh', text: ' (opens in a new tab)' })), '.'));
+        region.appendChild(notShowing);
+        if (cloud) region.appendChild(el('p', { class: 'dim sm', text: 'Consoles should load builds this way too, but Grinding Gear Games’ own guide doesn’t say so yet.' }));
+        else {
+          region.appendChild(el('h3', { text: 'Or copy it into the folder' }));
+          region.appendChild(el('ol', { class: 'sm gexpsteps' },
+            el('li', null, 'In Desktop Mode, open the Dolphin file manager, press Ctrl+H to show hidden folders, and go to:', pathBox(DECK_FOLDER, '/'),
+              copyBtn('gx:deck', 'Copy the folder path', DECK_FOLDER, 'Folder path copied.'),
+              el('span', { class: 'dim gexphint', text: 'No 2315204395 folder? Look in compatdata/2694490 instead.' })),
+            el('li', { text: 'Move ' + name + ' into that folder, then pick it in the game’s Build Planner.' })));
+        }
+      }
+      region.appendChild(el('p', { class: 'dim sm', text: 'Grinding Gear Games calls this file format experimental, so a game patch could change it. If the build doesn’t show up, download it again after the next app update.' }));
+    }
+    fillRegion();
+    var dl = gamePlace() ? body.querySelector('[data-cid="gx:dl"]') : where.firstChild, ae = document.activeElement, sh = body.closest('.sheet');   // no place yet: start on the question
     if (dl && (!ae || ae === document.body || ae === $('dlgClose') || !$('dlgModal').contains(ae))) {   // don't pull focus away from something you're already reading
       if (sh) sh.scrollTop = 0;
       dl.focus({ preventScroll: true });
