@@ -234,7 +234,7 @@ kbd{background:#2a2014;border:1px solid var(--line);border-bottom-width:2px;bord
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1a1206;font-weight:800}
-.switch{display:flex;gap:10px;align-items:center;min-height:48px;cursor:pointer}
+.switch{display:flex;gap:10px;align-items:center;min-height:48px;cursor:pointer;padding:4px 0;line-height:1.3}
 .switch input{width:24px;height:24px;accent-color:var(--gold)}
 select{background:#0f0c09;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px;max-width:100%;color:var(--text);font-size:1rem}
 .logo{width:28px;height:28px;flex:0 0 28px;vertical-align:middle}
@@ -912,6 +912,80 @@ body.touring .toast{display:none}
 .step.tl-down::after{top:43px;bottom:-9px}
 .step.tl-up::before{top:-9px;height:21px}
 .step.done.tl-down::after,.step.tl-up.prevdone::before{background:linear-gradient(180deg,#b88a3c,#d6a24e)}
+/* ---------- 4.10 zone groups, route strip, colour-coded names ---------- */
+.hl{font-weight:650}
+.hl-boss{color:#ff8a7c} .hl-npc{color:#f7a8d8} .hl-place{color:#8fd3dc} .hl-gem{color:#bcc3ff;font-weight:inherit} .hl-reward{color:#f6ad6b}
+.step .d .hl{font-weight:inherit}
+.tag.boss{color:#ff8a7c;background:rgba(255,138,124,.12);border-color:rgba(255,138,124,.4)}
+.step.done .hl{color:inherit;font-weight:inherit}
+.focus .next .hl{font-weight:inherit}
+.focus .stage .fzone{color:#8fd3dc;font-family:var(--serif);margin-right:10px}
+.zroute{margin:2px 0 12px}
+.zrbar{list-style:none;margin:0;padding:0;display:flex;gap:3px}
+.zrbar li{flex:1 1 0;min-width:0}
+.zr{display:block;width:100%;min-height:30px;height:30px;padding:0;border:0;border-radius:6px;background:none;position:relative;box-shadow:none}
+.zr::before{content:"";position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:#2a2017;box-shadow:inset 0 0 0 1px #8a6a3d}
+.zr.done::before{background:linear-gradient(90deg,#a87a32,#d6a24e);box-shadow:none}
+.zr.here::before{top:9px;height:12px;background:#24170d;box-shadow:inset 0 0 0 2px var(--gold2),0 0 12px rgba(214,162,78,.5)}
+.zr:hover::before{box-shadow:inset 0 0 0 1px var(--gold)}
+.zr.done:hover::before{filter:brightness(1.15)}
+.zr:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.zrcap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;font-size:.8125rem;color:var(--dim);margin-top:2px}
+.zrcap .zrnext{flex:1 1 12em;min-width:0}
+.zrcap .zrn{margin-left:auto}
+.zrcap .nw,.zxp b{white-space:nowrap}
+.zrcap>span,.zxp{text-wrap:pretty}
+.zrcap b{color:var(--text);font-family:var(--serif);font-size:.9375rem;font-weight:600}
+.zrcap .zrn{font-variant-numeric:tabular-nums}
+.zxp{margin:4px 0 0;font-size:.8125rem;color:var(--dim)}
+.zxp b{color:#a9dc92;font-variant-numeric:tabular-nums}
+.zxp.past b{color:var(--dim)}
+.ckey{margin:-4px 0 10px;font-size:.8125rem;color:var(--dim)}
+.ckey summary{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;list-style:none;border-radius:8px;padding:0 6px;margin-left:-6px}
+.ckey summary::-webkit-details-marker{display:none}
+.ckey summary:hover{color:var(--text)}
+.ckey summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ckey[open] summary::after{transform:rotate(-135deg) translate(-1px,-1px)}
+.ckey summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.ckdots{display:inline-flex;gap:4px}
+.ckdots i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.ckbody{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:4px 0 2px}
+.ckbody .hl{font-size:.875rem}
+.ckbody .linkish{margin-left:4px}
+.zhead{position:relative;margin:10px 0 6px;font:inherit;color:inherit;letter-spacing:0;--zl:24px}
+html[data-ts="l"] .zhead{--zl:26px} html[data-ts="xl"] .zhead{--zl:28px}
+.zhead:first-child,.donefold+.zhead{margin-top:0}
+.zbtn{display:flex;align-items:flex-start;gap:17px;width:100%;min-height:44px;padding:10px 10px 8px 18px;border:0;border-radius:12px;background:none;box-shadow:none;text-align:left;color:var(--text)}
+.zbtn:hover{background:rgba(214,162,78,.06);border-color:transparent}
+.zbtn:focus-visible{outline:2px solid var(--gold2);outline-offset:0}
+.znode{flex:0 0 18px;width:18px;height:18px;margin-top:calc((var(--zl) - 18px) / 2);border-radius:50%;border:2px solid #8a6a3d;background:#18120e;position:relative;z-index:1}
+.znode::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#5a4632}
+.zhead.here .znode{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(214,162,78,.16),0 0 14px rgba(214,162,78,.45)}
+.zhead.here .znode::after{background:var(--gold2)}
+.zhead.done .znode{border-color:#d6a24e;background:linear-gradient(180deg,#e0b35d,#a87a32)}
+.zhead.done .znode::after{inset:4px 3px 5px 4px;border-radius:0;background:none;border:solid #20150a;border-width:0 2px 2px 0;transform:rotate(40deg) translate(-1px,-1px);width:5px;height:8px}
+.zt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.zname{font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--gold2);line-height:var(--zl)}
+.zhead.done .zname{color:#a8987f}
+.zmeta{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:.75rem;color:var(--dim)}
+.zlv{font-variant-numeric:tabular-nums}
+.zb{border:1px solid var(--line2);border-radius:999px;padding:0 7px;line-height:18px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.zb.trial{border-color:rgba(125,187,98,.5);color:#b9e6ab}
+.zb.xphi{border-color:rgba(224,87,77,.6);color:#ffb3ab}
+.zb.xplo{color:#a8987f;border-style:dashed}
+.zcnt{flex:0 0 auto;font-size:.8125rem;color:var(--dim);font-variant-numeric:tabular-nums;line-height:var(--zl)}
+.zhead.done .zcnt{color:#a9dc92;font-weight:700}
+.zchev{flex:0 0 12px;width:12px;height:var(--zl);position:relative}
+.zchev::before{content:"";position:absolute;left:2px;top:calc(var(--zl) / 2 - 5px);width:7px;height:7px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.zhead.shut .zchev::before{transform:rotate(-45deg);top:calc(var(--zl) / 2 - 4px);left:0}
+.zhead.tl-up::before,.zhead.tl-down::after{content:"";position:absolute;left:26px;width:2px;border-radius:1px;background:#5a4632;pointer-events:none}
+.zhead.tl-up::before{top:-17px;height:calc(27px + (var(--zl) - 18px) / 2)}
+.zhead.tl-down::after{top:calc(10px + (var(--zl) + 18px) / 2);bottom:-9px}
+.zhead.done.tl-down::after,.zhead.tl-up.prevdone::before{background:linear-gradient(180deg,#b88a3c,#d6a24e)}
+.zhead:first-child.tl-up::before,.donefold+.zhead.tl-up::before{top:-9px;height:calc(19px + (var(--zl) - 18px) / 2)}
+.zgrp[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.zchev::before{transition:none}}
+
 /* v4.6: combat rotation folds away */
 .rotdet{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:rgba(12,9,7,.5)}
 .rotdet > summary{border-radius:13px;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 14px;cursor:pointer;font-weight:700;color:var(--gold2);list-style:none}
@@ -1201,6 +1275,8 @@ html.calm #ambient{display:none}
           <label class="switch"><input type="checkbox" id="prefSound"> Sound effects</label>
           <div class="field" id="sfxVolRow"><label for="sfxVol">Sound volume <span id="sfxVolVal" class="dim"></span></label><input id="sfxVol" type="range" min="0.05" max="1" step="0.05" style="width:100%;min-height:44px"></div>
           <label class="switch"><input type="checkbox" id="prefAmbient"> Moving scenery and embers</label>
+          <label class="switch"><input type="checkbox" id="prefZones"> Group campaign steps by zone</label>
+          <label class="switch"><input type="checkbox" id="prefColorText"> Colour-code names in steps</label>
           <label class="switch"><input type="checkbox" id="prefAutoTimer"> Start the run timer on my first tick</label>
           <label class="switch"><input type="checkbox" id="prefHudWake"> Keep the screen awake in couch mode</label>
           <h3>Voice</h3>
@@ -1453,12 +1529,12 @@ var DEFAULT_GUIDE = {
       { id: "a1-15", title: "Defeat Count Geonor and enter Act 2", tag: "boss" }
     ]},
     { id: "act2", name: "Act 2", subtitle: "Vastiri", rewards: ["+4 Weapon Set Passives", "+10% Lightning Res", "+1 Charm Slot"], steps: [
-      { id: "a2-01", title: "Keth: kill Kabala, Constrictor Queen -> +2 Passives", detail: "Underground pit. Keep the Kabala Clan Relic she drops.", tag: "reward", gain: {passives: 2} },
       { id: "a2-02", title: "Traitor's Passage: beat Balbala to unlock the Trial of the Sekhemas" },
+      { id: "a2-01", title: "Keth: kill Kabala, Constrictor Queen -> +2 Passives", detail: "Underground pit. Keep the Kabala Clan Relic she drops.", tag: "reward", gain: {passives: 2} },
+      { id: "a2-06", title: "Valley of the Titans (Ancient Vows): +1 Charm Slot, pick 30% increased Charm Charges gained", detail: "Place the Sun Clan Relic and Kabala Clan Relic on the Relic Altar.", tag: "reward", gain: {charmSlots: 1} },
       { id: "a2-03", title: "Ascend Master-at-Arms: take Blood of the Arena", detail: "20% of physical hit damage becomes Blood Loss, plus leech when Blood Loss is consumed or the enemy dies.", tag: "asc" },
       { id: "a2-04", title: "Deshar: deliver the Final Letter to Shambrin -> +2 Passives", detail: "Loot it from Fallen Dekhara's corpse.", tag: "reward", gain: {passives: 2} },
       { id: "a2-05", title: "The Spires of Deshar: pray at the Sisters of Garukhan shrine -> +10% Lightning Resistance", tag: "reward", gain: {lightningRes: 10} },
-      { id: "a2-06", title: "Valley of the Titans (Ancient Vows): +1 Charm Slot, pick 30% increased Charm Charges gained", detail: "Place the Sun Clan Relic and Kabala Clan Relic on the Relic Altar.", tag: "reward", gain: {charmSlots: 1} },
       { id: "a2-07", title: "Add Skewer as your boss opener", tag: "gem" },
       { id: "a2-08", title: "Swap Rage I off Bloodied Blade for Brutality I", detail: "Only after Rage on Melee Hit is allocated on the passive tree.", tag: "gem" },
       { id: "a2-09", title: "Defeat Jamanra and advance to Act 3", tag: "boss" }
@@ -1466,8 +1542,8 @@ var DEFAULT_GUIDE = {
     { id: "act3", name: "Act 3", subtitle: "The Vaal jungle", rewards: ["+4 Weapon Set Passives", "+30 Spirit", "+10% Fire Res", "Venom Draught", "Reforging Bench"], steps: [
       { id: "a3-01", title: "Jungle Ruins: kill Mighty Silverfist -> +2 Passives", tag: "reward", gain: {passives: 2} },
       { id: "a3-02", title: "Venom Crypts: Venom Draught, pick 25% increased Stun Threshold", detail: "Bring the Corpse-snake Venom to Servi.", tag: "reward" },
-      { id: "a3-03", title: "Azak Bog: kill Ignagduk, the Bog Witch -> +30 Spirit", detail: "Use the Gemrot Skull.", tag: "reward", gain: {spirit: 30} },
       { id: "a3-04", title: "Jiquani's Machinarium: kill Blackjaw -> +10% Fire Resistance", detail: "Open his room with a Small Soul Core, then use the Flame Core.", tag: "reward", gain: {fireRes: 10} },
+      { id: "a3-03", title: "Azak Bog: kill Ignagduk, the Bog Witch -> +30 Spirit", detail: "Use the Gemrot Skull.", tag: "reward", gain: {spirit: 30} },
       { id: "a3-05", title: "Aggorat (in the past): Sacrificial Heart on the Blood Sacrifice altar -> +2 Passives", tag: "reward", gain: {passives: 2} },
       { id: "a3-06", title: "Unlock the Reforging Bench", tag: "reward" },
       { id: "a3-07", title: "Cut Blood Rage - it is under the SPEARS tab, not Swords", detail: "Supports: Charge Profusion I + Cooldown Recovery. It can be cut as early as Act 2.", tag: "warn" },
@@ -1564,7 +1640,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.9.0';
+var APP_VERSION = '4.10.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1851,7 +1927,7 @@ var BUILTIN_GUIDES = [
 var BUILTIN_STABLE = Object.create(null);
 BUILTIN_GUIDES.forEach(function (b) { BUILTIN_STABLE[b.id] = stableStringify(b.guide); });
 /* Guides saved by earlier versions of this app (the old built-in bleed guide). They upgrade to today's built-in. */
-var LEGACY_GUIDE_HASHES = { 'uw6u4m.15147': 'bleed-maa', 'mu5170.14664': 'bleed-maa', 'bdewye.18872': 'bleed-maa', 'r87gou.21280': 'la-deadeye', '1ws8dub.19143': 'bleed-maa', '1foxusb.21551': 'la-deadeye', '1x5fulp.20097': 'storm-sorc' };
+var LEGACY_GUIDE_HASHES = { '773f8n.22184': 'bleed-maa', '1nh8ft7.24644': 'la-deadeye', '16cxda0.23062': 'storm-sorc', 'uw6u4m.15147': 'bleed-maa', 'mu5170.14664': 'bleed-maa', 'bdewye.18872': 'bleed-maa', 'r87gou.21280': 'la-deadeye', '1ws8dub.19143': 'bleed-maa', '1foxusb.21551': 'la-deadeye', '1x5fulp.20097': 'storm-sorc' };
 function strHash(str) { var x = 5381, i; for (i = 0; i < str.length; i++) x = ((x << 5) + x + str.charCodeAt(i)) | 0; return (x >>> 0).toString(36) + '.' + str.length; }
 function builtinById(id) { return BUILTIN_GUIDES.filter(function (b) { return b.id === id; })[0] || null; }
 function builtinIdOf(g) { var s = stableStringify(g), k; for (k in BUILTIN_STABLE) if (BUILTIN_STABLE[k] === s) return k; return null; }
@@ -2154,6 +2230,7 @@ function setChecked(kind, id, on, label, quiet) {
   var map = state[MAPS[kind]], token = quiet ? 0 : pushUndo((on ? 'tick ' : 'untick ') + label), extra = '';
   if (on) map[id] = true; else delete map[id];
   if (kind === 'step' && on && !quiet && id !== lastTickedStep) { prevTickedStep = lastTickedStep; lastTickedStep = id; }
+  if (kind === 'step' && on) zoneShow = Object.create(null);
   fxNext = null;
   if (kind === 'step') extra = onStepChange(id, on);
   if (quiet) fxNext = null;
@@ -2193,7 +2270,7 @@ function fxAfterTick(kind, id) {
   if (!reduceMotion && node && node.tagName === 'INPUT' && node.animate) node.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.15)', offset: .6 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
   if (fxNext) { var f = fxNext; fxNext = null; if (kind === 'step' && f.act.steps.some(function (x) { return x.id === id; })) setTimeout(function () { actFanfare(f.act, f.sub, f.pb); }, 180); }
 }
-var tipOpen = Object.create(null), foldOpen = Object.create(null), lastTickedStep = '', prevTickedStep = '';
+var tipOpen = Object.create(null), foldOpen = Object.create(null), zoneOpen = Object.create(null), zoneShow = Object.create(null), zoneGuide = null, lastTickedStep = '', prevTickedStep = '';
 /* ============================ RENDER ============================ */
 function renderAll() {
   var ae = document.activeElement, key = ae && ae.dataset && ae.dataset.cid, sel = null;
@@ -2222,9 +2299,10 @@ function renderHeader() {
   $('progText').textContent = 'Campaign ' + pct + '% (' + done + '/' + total + ' steps)';
   var act = activeAct(), n = nextStep(act), st = stageFor(state.level);
   $('actText').textContent = act.name + ': ' + actDone(act) + '/' + act.steps.length;
-  $('focusStage').textContent = st.title;
+  var fz = null; if (n && prefs().zones) { var fzg = zoneGroups(act); if (fzg) fzg.forEach(function (g) { if (g.steps.indexOf(n) >= 0) fz = g.zone; }); }
+  var fsEl = clear($('focusStage')); if (fz) fsEl.appendChild(el('span', { class: 'fzone', text: fz.name })); fsEl.appendChild(el('span', { text: st.title }));
   var fd = $('focusDone');
-  if (n) { $('focusNext').textContent = pretty(n.title); fd.textContent = 'Done'; fd.disabled = false; }
+  if (n) { var fn = clear($('focusNext')); richText(pretty(stripZone(n.title, fz)), n.tag === 'gem').forEach(function (x) { appendKid(fn, x); }); fd.textContent = 'Done'; fd.disabled = false; }
   else {
     var nx = nextOpenAct(act);
     $('focusNext').textContent = act.name + ' complete.' + (nx ? ' ' + nx.name + ' still has steps left.' : ' Campaign finished! \u201cAfter the campaign\u201d in Act 6 has your first endgame steps.');
@@ -2270,12 +2348,250 @@ function updateJumpPill() {
 function queueJumpPill() { if (!jumpRaf) jumpRaf = requestAnimationFrame(updateJumpPill); }
 window.addEventListener('scroll', queueJumpPill, { passive: true });
 window.addEventListener('resize', queueJumpPill);
+function revealNextStep() {
+  var nx = document.querySelector('#actPanel .step.next'); if (nx) return nx;
+  var act = activeAct(), n = nextStep(act), zg = n && prefs().zones ? zoneGroups(act) : null;
+  if (!zg) return null;
+  zg.forEach(function (g) { if (g.steps.indexOf(n) >= 0) { delete zoneOpen[g.key]; zoneShow[g.key] = 1; } });
+  renderActPanel(); return document.querySelector('#actPanel .step.next');
+}
 $('jumpNext').addEventListener('click', function () {
-  var nx = document.querySelector('#actPanel .step.next'); if (!nx) return;
+  var nx = revealNextStep(); if (!nx) return;
   nx.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
   nx.classList.remove('flash'); void nx.offsetWidth; nx.classList.add('flash');
   var cb = nx.querySelector('input'); if (cb) cb.focus({ preventScroll: true });
 });
+/* ============================ ZONES, NAMES & XP ============================ */
+/* The 1.0 campaign route: name|area level|flags per zone (t town, w no waypoint, r trial). From metabot.gg's route, checked against poe2db. */
+var ZONE_TABLE = {
+  act1: 'Clearfell Encampment|1|t;The Riverbank|1|w;Clearfell|2;Mud Burrow|3|w;The Grelwood|4;The Red Vale|5;The Grim Tangle|6;Cemetery of the Eternals|7;Mausoleum of the Praetor|8;Tomb of the Consort|8;Hunting Grounds|10;Freythorn|11;Ogham Farmlands|12;Ogham Village|13;The Manor Ramparts|14;Root Hollow|15|w;Ogham Manor|15',
+  act2: 'The Ardura Caravan|16|t;Vastiri Outskirts|16;Mawdun Quarry|17;Mawdun Mine|18;Traitor’s Passage|19;The Halani Gates|20;Keth|21;Mastodon Badlands|21;Valley of the Titans|21;The Lost City|22;The Bone Pits|22;The Titan Grotto|22;Trial of the Sekhemas|22|r;Buried Shrines|23;Deshar|28;Path of Mourning|29;The Spires of Deshar|30;The Dreadnought’s Wake|30;Dreadnought|31',
+  act3: 'Ziggurat Encampment|33|t;Sandswept Marsh|33;Jungle Ruins|34;Infested Barrens|35;The Venom Crypts|35;Chimeral Wetlands|36;Jiquani’s Machinarium|37;Jiquani’s Sanctum|38;The Trial of Chaos|38|rw;The Temple of Chaos|38;The Matlan Waterways|39;The Azak Bog|40;The Drowned City|40;The Molten Vault|41;Apex of Filth|41;Temple of Kopec|42|w;Utzaal|43;Library of Kamasa|43;Aggorat|44;The Black Chambers|45',
+  act4: 'Kingsmarch|46|t;Isle of Kin|46;Kedge Bay|46;Whakapanu Island|46;Eye of Hinekora|46;Abandoned Prison|46;Shrike Island|46;Volcanic Warrens|47;Journey’s End|47;Singing Caverns|47;Halls of the Dead|47;Solitary Confinement|47;Trial of the Ancestors|51|r;Arastas|52;The Excavation|52;Isle of Decay|53;Ngakanu|53;Heart of the Tribe|53;Plunder’s Point|53;Brinerot Cove|53',
+  act5: 'The Hideaway|54|t;Oriath Harbour|54;Slums of Theopolis|54|w;The Cisterns|55;Plaza of Patrons|55;The Grand Arena|56;Eternal Pantheon|56;The Hallowed Tombs|56;Gardens of Cecilia|57;Fallen Estates|57;Blighted Crypt|58;Estate of the High Templar|58;The Undercroft|58;Den of Pleasure|59;Cradle of the Nine|59;The Procession Hall|59;Noble Terraces|60;Square of the Saviour|60',
+  act6: 'All That Remains|64|t;Corrupted Expanse|61;Asala’s Dream|61;Doryani’s Dream|61;Tavakai’s Dream|61;Oriana’s Dream|63;Domain of the Beast|64;Nexus of Nightmare|64;The Ziggurat Refuge|65|t'   // the Refuge is the endgame town you reach after The Beast
+};
+/* Bosses: names (first is the full one, the rest are short forms guides use)|zone. */
+var BOSS_TABLE = {
+  act1: 'The Bloated Miller|The Riverbank;Beira of the Rotten Pack/Beira|Clearfell;The Devourer|Mud Burrow;The Brambleghast|The Grelwood;The Rust King|The Red Vale;The Rotten Druid|The Grim Tangle;Lachlann of Endless Lament/Lachlann|Cemetery of the Eternals;Draven, the Eternal Praetor/Draven|Mausoleum of the Praetor;Asinia, the Praetor’s Consort/Asinia|Tomb of the Consort;The Crowbell/Crowbell|Hunting Grounds;The King in the Mists|Freythorn;The Executioner|Ogham Village;Candlemass, the Living Rite/Candlemass the Living Rite/Candlemass|Ogham Manor;Count Geonor/Geonor|Ogham Manor',
+  act2: 'Rathbreaker|Vastiri Outskirts;Rudja, the Dread Engineer/Rudja|Mawdun Mine;Balbala, the Traitor/Balbala|Traitor’s Passage;Jamanra, the Risen King/Jamanra|The Halani Gates;Kabala, Constrictor Queen/Kabala|Keth;Ekbab, Ancient Steed/Ekbab|The Bone Pits;Zalmarath, the Colossus/Zalmarath|The Titan Grotto;Azarian, the Forsaken Son/Azarian|Buried Shrines;Tor Gul, the Defiler/Tor Gul|The Spires of Deshar;Jamanra, the Abomination/Jamanra|Dreadnought',
+  act3: 'Rootdredge|Sandswept Marsh;Mighty Silverfist/Silverfist|Jungle Ruins;Xyclucian, the Chimera/Xyclucian|Chimeral Wetlands;Blackjaw, the Remnant/Blackjaw|Jiquani’s Machinarium;Zicoatl, Warden of the Core/Zicoatl|Jiquani’s Sanctum;Ignagduk, the Bog Witch/Ignagduk|The Azak Bog;Mektul, the Forgemaster/Mektul|The Molten Vault;The Queen of Filth|Apex of Filth;Ketzuli, High Priest of the Sun/Ketzuli|Temple of Kopec;Viper Napuatzi/Napuatzi|Utzaal;Doryani, Royal Thaumaturge/Doryani’s Triumph/~Doryani|The Black Chambers',
+  act4: 'The Blind Beast|Isle of Kin;The Great White One|Whakapanu Island;Scourge of the Skies|Shrike Island;Krutog, Lord of Kin/Krutog|Volcanic Warrens;Captain Hartlin/Hartlin|Journey’s End;Omniphobia, Fear Manifest/Omniphobia|Journey’s End;Diamora, the Song of Death/Diamora|Singing Caverns;Yama the White/Yama|Halls of the Dead;The Prisoner|Solitary Confinement;Benedictus, First Herald of Utopia/Benedictus|The Excavation;Tavakai, the Chieftain/Tavakai|Heart of the Tribe',
+  act5: 'Odyg, the Watch Sergeant/Odyg|Oriath Harbour;Ursea, Matron of the Slumborn/Ursea|Slums of Theopolis;The Vermin Lord|The Cisterns;The Profane Colossus|Plaza of Patrons;Thrax, Cyclops of Trarthus/Thrax|The Grand Arena;Phanos, Last Disciple of Auria/Phanos|Eternal Pantheon;Caelus, Blighted Knight/Caelus|The Hallowed Tombs;Heart of the Blight|Blighted Crypt;Siro, the Tortured Beast/Siro|Estate of the High Templar;Armando, the Showman/Armando|Den of Pleasure;Paulius, Protector of the Nine/Paulius|Cradle of the Nine;Nero, Pontifex of Utopia/Nero|The Procession Hall;Magnus, Gavel of the Saviour/Magnus|Noble Terraces;Lumerius, the Saviour/Lumerius|Square of the Saviour',
+  act6: 'Asala, the Divine Sekhema|Asala’s Dream;Doryani, the Prodigium|Doryani’s Dream;Tavakai, the Ngakuramakoi|Tavakai’s Dream;Oriana, the Fractured/Oriana|Oriana’s Dream;The Beast|Nexus of Nightmare'
+};
+/* People you talk to (not fights): the town NPCs of Acts 1-6 plus a few endgame ones. */
+var NPC_NAMES = ['Renly', 'Una', 'Finn', 'The Hooded One', 'Sekhema Asala', 'Shambrin', 'Zarka', 'Risu', 'Servi', 'Alva', 'Oswald', 'Dannig', 'Rog', 'Tujen', 'Ange', 'Kanu', 'Kaimana', 'Makoru', 'Cedrus', 'Elwynian', 'Kaladi', 'Hilda', 'Gwennen', 'Doryani'];
+var ZONES = null;
+function rxEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+/* Apostrophes in guides can be straight or curly; match both. */
+function nameRx(name) { return rxEsc(name.replace(/^The\s+/, '')).replace(/[’']/g, '[’\']'); }
+function zoneKey(s) { return String(s).replace(/^the\s+/i, '').replace(/[’']/g, '\'').toLowerCase(); }
+function loadZones() {
+  if (ZONES) return ZONES;
+  ZONES = { list: [], byKey: Object.create(null), bosses: [], byAct: Object.create(null) };
+  Object.keys(ZONE_TABLE).forEach(function (act, ai) {
+    ZONES.byAct[act] = [];
+    ZONE_TABLE[act].split(';').forEach(function (row, i) {
+      var p = row.split('|'), f = p[2] || '';
+      var z = { name: p[0], lv: Number(p[1]), act: act, actIndex: ai, order: i, town: f.indexOf('t') >= 0, noWp: f.indexOf('w') >= 0, trial: f.indexOf('r') >= 0 };
+      ZONES.list.push(z); ZONES.byAct[act].push(z); ZONES.byKey[zoneKey(z.name)] = z;
+    });
+  });
+  Object.keys(BOSS_TABLE).forEach(function (act) {
+    BOSS_TABLE[act].split(';').forEach(function (row) {   // a ~ name only places a step in its zone; it isn't coloured as a boss (Doryani is also a person you talk to)
+      var p = row.split('|'), all = p[0].split('/');
+      ZONES.bosses.push({ names: all.map(function (n) { return n.replace(/^~/, ''); }), hl: all.filter(function (n) { return n.charAt(0) !== '~'; }), zone: ZONES.byKey[zoneKey(p[1])] || null, act: act });
+    });
+  });
+  return ZONES;
+}
+/* Character level vs area level: full experience while the gap is at most 3 + level/16 (rounded down), the same rule as PoE 1. */
+function xpSafe(L) { return 3 + Math.floor(L / 16); }
+function xpGap(L, area) { var d = area - L, s = xpSafe(L); return d > s ? d - s : d < -s ? d + s : 0; }   // >0: area too high for you, <0: too low
+function fullXpBand(area) { var lo = 0, hi = 0, L; for (L = 1; L <= 100; L++) if (!xpGap(L, area)) { if (!lo) lo = L; hi = L; } return [lo, hi]; }
+
+/* Rich step text: finds bosses, people, places, gems and permanent rewards and returns text pieces + spans (never HTML). */
+var HL_TYPES = { boss: 'Boss', npc: 'Person', place: 'Place', gem: 'Gem', reward: 'Reward' };
+var hlCache = { sig: '', rx: null, map: null };
+function guideGemNames() {
+  var out = [], seen = Object.create(null), g = state.guide;
+  function add(n) { n = String(n || '').trim(); if (n.length < 3 || n === '-' || seen[n]) return; seen[n] = 1; out.push(n); }
+  function looksLikeName(n) { var w = n.split(/\s+/); return w.length <= 4 && w.every(function (x) { return /^(?:[A-Z][\w\u2019'-]*|of|the|[IVX]+)$/.test(x); }) && !/^(?:Act|Set|Level|Lv|Tier)$/.test(w[0]); }
+  (g.skills || []).forEach(function (s) { add(s.name); String(s.supports || '').split(/\s*(?:[,+;.():]|->|\u2192|\s-\s|\band\b|\bor\b)\s*/).forEach(function (x) { x = x.trim(); if (looksLikeName(x)) add(x); }); });
+  (g.weaponSets || []).forEach(function (w) { (w.items || []).forEach(function (i) { if (isStr(i)) add(i); }); });
+  return out;
+}
+function hlIndex() {
+  var Z = loadZones(), gems = guideGemNames(), sig = state.guide.meta.title + '|' + gems.join(',') + '|' + (gemDb ? gemDb.list.length : 0);
+  var ascN = Object.create(null); (state.guide.ascendancy || []).forEach(function (a) { if (a && isStr(a.name)) ascN[a.name] = 1; });
+  var more = gemDb ? gemDb.list.filter(function (g) { return g.name.length >= 4 && !/^[A-Z][a-z]+$/.test(g.name) && !ascN[g.name]; }).map(function (g) { return g.name; }) : [];   // one-word names only from the build, so "Return" or "Defeat" never light up
+  if (hlCache.sig === sig) return hlCache;
+  var map = Object.create(null), alts = [];
+  function put(name, type, ref) { var k = zoneKey(name); if (map[k]) return; map[k] = { type: type, ref: ref }; alts.push(nameRx(name)); }
+  Z.list.forEach(function (z) { put(z.name, 'place', z); });
+  Z.bosses.forEach(function (b) { b.hl.forEach(function (n) { put(n, 'boss', b); }); });
+  NPC_NAMES.forEach(function (n) { put(n, 'npc', null); });
+  gems.forEach(function (n) { put(n, 'gem', null); });
+  more.forEach(function (n) { put(n, 'gemx', null); });   // the wider gem list only counts in gem steps
+  alts.sort(function (a, b) { return b.length - a.length; });
+  hlCache = { sig: sig, map: map, rx: new RegExp('(^|[^A-Za-z0-9’\'])((?:[Tt]he\\s+)?(?:' + alts.join('|') + '))(?![A-Za-z0-9])', 'g')};
+  return hlCache;
+}
+var HL_PROPER = '((?:the\\s+)?[A-Z][\\w’\'-]*(?:(?:,\\s+|\\s+)(?:(?:of the|in the|of|the)\\s+)?[A-Z][\\w’\'-]*)*)';
+var HL_BOSS_RX = new RegExp('\\b(?:[Kk]ill|[Dd]efeat|[Bb]eat|[Ss]lay)\\s+' + HL_PROPER, 'g');
+var HL_NPC_RX = new RegExp('\\b(?:[Ss]peak|[Tt]alk)\\s+(?:to|with)\\s+' + HL_PROPER, 'g');
+var HL_REWARD_RX = /(?:\+\d+(?:\.\d+)?%?|\b\d+(?:\.\d+)?%\s+increased)(?:\s+[A-Z][\w’'-]*)+/g;
+var HL_NOT_NAMES = /^(?:Act|All|Any|Anything|Every|Everything|It|Them|Him|Her|Each|Both|One|Two|Three)\b/;
+function hlTokens(str, gemStep) {
+  var H = hlIndex(), toks = [], m;
+  function scan(rx, type, pri, grp) {
+    rx.lastIndex = 0;
+    while ((m = rx.exec(str))) {
+      var t = m[grp], at = m.index + m[0].length - t.length;
+      if (grp === 1) {
+        // "Kill Lachlann in the Cemetery of the Eternals": the fight is Lachlann, the rest is a place
+        var cut = /\s+(?:in|at|inside|near|on)\s+(?:the\s+)?([A-Z].*)$/.exec(t);
+        while (cut) { var hit = H.map[zoneKey(cut[1])]; if (hit && hit.type === 'place') { t = t.slice(0, cut.index); cut = /\s+(?:in|at|inside|near|on)\s+(?:the\s+)?([A-Z].*)$/.exec(t); } else cut = null; }
+        var bare = t.replace(/^the\s+/i, ''), known = H.map[zoneKey(t)];
+        if (HL_NOT_NAMES.test(bare) || (known && known.type !== type && known.type !== 'boss' && known.type !== 'npc')) t = '';
+      }
+      if (t) toks.push({ at: at, len: t.length, type: type, pri: pri });
+      if (!m[0].length) rx.lastIndex++;
+    }
+  }
+  scan(HL_BOSS_RX, 'boss', 2, 1); scan(HL_NPC_RX, 'npc', 3, 1); scan(HL_REWARD_RX, 'reward', 2, 0);
+  H.rx.lastIndex = 0;
+  while ((m = H.rx.exec(str))) {
+    var hit = H.map[zoneKey(m[2])], at = m.index + m[1].length, len = m[2].length, ty = hit && hit.type;
+    if (ty === 'gemx') ty = gemStep ? 'gem' : null;
+    if (ty === 'gem' || ty === 'npc') { var th = /^[Tt]he\s+/.exec(m[2]); if (th) { at += th[0].length; len -= th[0].length; } }   // "the Blood Sacrifice altar" is not a gem
+    if ((ty === 'boss' || ty === 'npc') && /^(?:[\u2019']s?)?\s+[A-Z]/.test(str.slice(at + len))) ty = null;   // "Kabala Clan Relic", "Una's Lute" and "Candlemass' Essence" are items
+    if (ty) toks.push({ at: at, len: len, type: ty, pri: 1 });
+    if (!m[0].length) H.rx.lastIndex++;
+  }
+  toks.sort(function (a, b) { return a.at - b.at || b.pri - a.pri || b.len - a.len; });
+  var out = [], end = 0; toks.forEach(function (t) { if (t.at >= end && t.len) { out.push(t); end = t.at + t.len; } });
+  return out;
+}
+function richText(str, gemStep) {
+  str = String(str == null ? '' : str);
+  if (!prefs().colorText) return [str];
+  var toks = hlTokens(str, gemStep), out = [], pos = 0;
+  toks.forEach(function (t) {
+    if (t.at > pos) out.push(str.slice(pos, t.at));
+    out.push(el('span', { class: 'hl hl-' + t.type, text: str.substr(t.at, t.len) }));
+    pos = t.at + t.len;
+  });
+  if (pos < str.length) out.push(str.slice(pos));
+  return out;
+}
+
+/* Zone groups: each step belongs to the zone its title names, else the zone of the fight it names, else the zone before it. */
+function stepZone(s, act) {
+  var Z = loadZones(), H = hlIndex(), t = String(s.title || ''), m, best = null;
+  H.rx.lastIndex = 0;
+  while ((m = H.rx.exec(t))) { var hit = H.map[zoneKey(m[2])]; if (hit && hit.type === 'place') { best = hit.ref; break; } if (!m[0].length) H.rx.lastIndex++; }
+  if (best) return best;
+  var actBosses = Z.bosses.filter(function (b) { return b.act === act.id; });
+  if (s.tag === 'boss' || /\b(?:kill|defeat|beat|slay)\s/i.test(t)) {
+    var found = [];
+    actBosses.forEach(function (b) { if (b.names.some(function (n) { return new RegExp('(^|[^A-Za-z0-9])(?:[Tt]he\\s+)?' + nameRx(n) + '(?![A-Za-z0-9])').test(t); })) found.push(b); });
+    if (found.length) { var b = s.tag === 'boss' ? found[found.length - 1] : found[0]; if (b.zone) return b.zone; }
+  }
+  if (s.tag === 'asc') { var tr = (Z.byAct[act.id] || []).filter(function (z) { return z.trial; })[0]; if (tr) return tr; }
+  return null;
+}
+function zoneGroups(act) {
+  if (!act || !act.steps || !act.steps.length) return null;
+  var groups = [], cur = null, any = false;
+  act.steps.forEach(function (s) {
+    var z = stepZone(s, act);
+    if (z) any = true;
+    if (!z && cur) z = cur.zone;
+    if (!cur || cur.zone !== z) { cur = { key: act.id + ':' + s.id, zone: z, steps: [] }; groups.push(cur); }
+    cur.steps.push(s);
+  });
+  return any ? groups : null;
+}
+/* "Clearfell: kill Beira" under a Clearfell heading reads "Kill Beira". */
+function stripZone(title, z) {
+  if (!z) return title;
+  var m = new RegExp('^(?:[Tt]he\\s+)?' + nameRx(z.name) + '(?:\\s*\\(([^()]*)\\))?\\s*:\\s*').exec(title);
+  if (!m) return title;
+  var rest = title.slice(m[0].length).replace(/^[\s:;,.-]+/, ''), note = (m[1] || '').trim();
+  if (!rest) return title;
+  if (note) rest = note.indexOf(',') < 0 ? note + ': ' + rest : rest + ' (' + note + ')';   // "Aggorat (in the past): X" reads "In the past: X"
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+function zoneName(g) { return g.zone ? g.zone.name : 'Start of the act'; }
+function zoneHead(g, it, cnt, tot, here, gid, onToggle) {
+  var z = g.zone, meta = [], L = state.level;
+  if (z && z.town) meta.push(el('span', { class: 'zb', text: 'Town' }));
+  else if (z) meta.push(el('span', { class: 'zlv', text: 'Area ' + z.lv }));
+  if (z && z.trial) meta.push(el('span', { class: 'zb trial', text: 'Trial' }));
+  if (z && z.noWp) meta.push(el('span', { class: 'zb', text: 'No waypoint' }));
+  if (z && !z.town && here) {
+    var gap = xpGap(L, z.lv);
+    if (gap > 0) meta.push(el('span', { class: 'zb xphi', text: (z.lv - L) + ' levels over you' }));
+    else if (gap < 0) meta.push(el('span', { class: 'zb xplo', text: 'Less XP for you' }));
+  }
+  var btn = el('button', { type: 'button', class: 'zbtn', 'data-cid': 'z:' + g.key, 'aria-expanded': it.open ? 'true' : 'false', 'aria-controls': gid, onclick: onToggle },
+    el('span', { class: 'znode', 'aria-hidden': 'true' }),
+    el('span', { class: 'zt' }, el('span', { class: 'zname', text: zoneName(g) }), meta.length ? el('span', { class: 'zmeta' }, meta.map(function (x) { return [el('span', { class: 'vh', text: ', ' }), x]; })) : null),
+    el('span', { class: 'zcnt', 'aria-hidden': 'true', text: cnt + '/' + tot }),
+    el('span', { class: 'vh', text: it.done ? ', done' : ', ' + cnt + ' of ' + tot + ' done' + (here ? ', your next step is here' : '') }),
+    el('span', { class: 'zchev', 'aria-hidden': 'true' }));
+  return el('h3', { class: 'zhead' + (it.done ? ' done' : '') + (here ? ' here' : '') + (it.open ? '' : ' shut') }, btn);
+}
+/* The act's route as a strip: one segment per zone, tap to jump. One tab stop; arrow keys move along it. */
+function zoneRoute(act, groups, n) {
+  var hereI = -1, doneN = 0;
+  groups.forEach(function (g, i) { if (g.steps.every(function (s) { return state.checkedSteps[s.id]; })) doneN++; else if (hereI < 0 && n && g.steps.indexOf(n) >= 0) hereI = i; });
+  var ol = el('ol', { class: 'zrbar' }), btns = [], cap = el('div', { class: 'zrcap' });
+  groups.forEach(function (g, i) {
+    var done = g.steps.every(function (s) { return state.checkedSteps[s.id]; });
+    var b = el('button', { type: 'button', class: 'zr' + (done ? ' done' : '') + (i === hereI ? ' here' : ''), tabindex: i === Math.max(0, hereI) ? '0' : '-1', 'data-cid': 'zr:' + g.key,
+      'aria-label': zoneName(g) + (g.zone && !g.zone.town ? ', area ' + g.zone.lv : '') + (done ? ', done' : i === hereI ? ', next' : ''), 'aria-current': i === hereI ? 'step' : null,
+      onfocus: function () { if (!b.matches(':focus-visible')) return; var c = cap.firstChild; if (!c._orig) c._orig = Array.prototype.slice.call(c.childNodes); clear(c); c.appendChild(document.createTextNode(i === hereI ? 'Next zone: ' : done ? 'Done: ' : 'Zone: ')); c.appendChild(el('b', { text: g.zone ? g.zone.name : 'start of the act' })); if (g.zone && !g.zone.town) c.appendChild(el('span', { class: 'nw', text: ', area ' + g.zone.lv })); },
+      onblur: function () { var c = cap.firstChild; if (c && c._orig) { clear(c); c._orig.forEach(function (x) { c.appendChild(x); }); c._orig = null; } },
+      onclick: function () { jumpToZone(act, g); },
+      onkeydown: function (e) {
+        var k = e.key, j = k === 'ArrowRight' || k === 'ArrowDown' ? i + 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? i - 1 : k === 'Home' ? 0 : k === 'End' ? btns.length - 1 : null;
+        if (j == null) return; e.preventDefault(); j = Math.max(0, Math.min(btns.length - 1, j));
+        btns.forEach(function (x, q) { x.tabIndex = q === j ? 0 : -1; }); btns[j].focus();
+      } });
+    btns.push(b); ol.appendChild(el('li', null, b));
+  });
+  var hg = hereI >= 0 ? groups[hereI] : null;
+  cap.appendChild(hg ? (hg.zone ? el('span', { class: 'zrnext' }, 'Next zone: ', el('b', { text: hg.zone.name }), hg.zone.town ? null : el('span', { class: 'nw', text: ', area ' + hg.zone.lv })) : el('span', { class: 'zrnext' }, 'Next: ', el('b', { text: 'start of the act' })))
+    : el('span', { class: 'zrnext', text: doneN === groups.length ? 'Every zone in ' + act.name + ' is done.' : 'Your next step is in another act.' }));
+  cap.appendChild(el('span', { class: 'zrn', text: doneN + ' of ' + groups.length + ' zones done' }));
+  var nav = el('nav', { class: 'zroute', 'aria-label': 'Zones in ' + act.name }, ol, cap);
+  var top = act.bossLevel || Math.max.apply(null, groups.map(function (g) { return g.zone && !g.zone.town ? g.zone.lv : 0; }));
+  if (top > 0) {
+    var band = fullXpBand(top), L = state.level, past = L > band[1];
+    nav.appendChild(el('p', { class: 'zxp' + (past ? ' past' : '') }, 'Full XP at this act’s boss (area ' + top + '): level ', el('b', { text: band[0] + '–' + band[1] }), '. ' + (past ? 'You’re ' + L + ', past it, so keep moving.' : L >= band[0] ? 'You’re ' + L + ', right in it.' : 'You’re ' + L + '.')));
+  }
+  return nav;
+}
+function jumpToZone(act, g) {
+  if (zoneOpen[g.key] === false) delete zoneOpen[g.key];
+  if (prefs().filter !== 'all') setPref('filter', 'all');   // a filter could hide every step in that zone
+  zoneShow = Object.create(null); zoneShow[g.key] = 1; renderActPanel();   // opened for now; it folds again once you move on
+  var b = document.querySelector('[data-cid="z:' + (window.CSS && CSS.escape ? CSS.escape(g.key) : g.key) + '"]');
+  if (!b) return;
+  b.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  var h = b.parentNode; h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash');
+  b.focus({ preventScroll: true });
+}
+function colourKey() {
+  return el('details', { class: 'ckey' },
+    el('summary', { 'data-cid': 'ckey' }, el('span', { text: 'Colour key' }), el('span', { class: 'ckdots', 'aria-hidden': 'true' }, Object.keys(HL_TYPES).map(function (k) { return el('i', { class: 'hl-' + k }); }))),
+    el('div', { class: 'ckbody' }, Object.keys(HL_TYPES).map(function (k) { return el('span', { class: 'hl hl-' + k, text: HL_TYPES[k] }); }),
+      el('button', { type: 'button', class: 'small linkish', 'data-cid': 'ckoff', text: 'Turn colours off', onclick: function () { setPref('colorText', false); renderAll(); fillPrefs(); var f = document.querySelector('#actPanel .fchips [aria-pressed=true]'); if (f) f.focus({ preventScroll: true }); showToast('Colours off. Turn them back on in Settings.'); } })));
+}
+
 function renderActs() {
   var box = clear($('acts'));
   state.guide.acts.forEach(function (a, i) {
@@ -2324,7 +2640,9 @@ function rotationCallout(st, noTitle) {
   parts.forEach(function (p, i) { seq.appendChild(el('span', { class: 'mvg' }, i ? el('span', { class: 'ar', 'aria-hidden': 'true', text: '\u2192' }) : null, el('span', { class: 'mv', text: p }))); });
   return el('div', { class: 'callout rot' }, noTitle ? null : el('b', { class: 'serif', text: st.title }), parts.length > 1 ? seq : el('div', { text: st.rotation }));
 }
+function resetZones(act) { var pre = act.id + ':'; Object.keys(zoneOpen).forEach(function (k) { if (k.indexOf(pre) === 0) delete zoneOpen[k]; }); zoneShow = Object.create(null); }
 function renderActPanel() {
+  if (zoneGuide !== state.guide) { zoneGuide = state.guide; zoneOpen = Object.create(null); zoneShow = Object.create(null); foldOpen = Object.create(null); }   // another character or build: start fresh
   var act = activeAct(), panel = $('actPanel'), st = stageFor(state.level), n = nextStep(act), filt = prefs().filter;
   var FILTERS = [['all', 'All'], ['todo', 'To do'], ['reward', 'Permanent rewards'], ['warn', 'Warnings & bosses']];
   var ai = state.guide.acts.indexOf(act), dn = actDone(act), pctA = act.steps.length ? Math.round(dn / act.steps.length * 100) : 0;
@@ -2348,12 +2666,15 @@ function renderActPanel() {
     banner.appendChild(abText);
     card = el('div', { class: 'card' }, banner); card._artAct = ai;
   }
-  [el('div', { class: 'rewards' }, (act.rewards || []).map(function (r) { return el('span', { class: 'chip', text: r }); })),
+  var zgs = prefs().zones ? zoneGroups(act) : null;
+  [zgs ? zoneRoute(act, zgs, n) : null,
+    el('div', { class: 'rewards' }, (act.rewards || []).map(function (r) { return el('span', { class: 'chip', text: r }); })),
     paceCallout(act),
     rotDetails(st),
     el('div', { class: 'fchips', role: 'group', 'aria-label': 'Show steps' }, FILTERS.map(function (f) {
       return el('button', { 'aria-pressed': f[0] === filt ? 'true' : 'false', 'data-cid': 'f:' + f[0], text: f[1], onclick: function () { setPref('filter', f[0]); renderAll(); } });
-    }))].forEach(function (n2) { if (n2) card.appendChild(n2); });
+    })),
+    prefs().colorText ? colourKey() : null].forEach(function (n2) { if (n2) card.appendChild(n2); });
   var missed = rewardTotals().missed;
   if (missed.length) card.insertBefore(el('div', { class: 'callout warn missed' }, el('b', { text: missed.length + ' permanent reward' + (missed.length > 1 ? 's' : '') + ' possibly missed in earlier acts. ' }),
     el('button', { class: 'small', text: 'Review', onclick: function () { showTab('run'); var t = $('tabbtn-run'); if (t) t.focus(); } })), card.querySelector('.fchips'));
@@ -2364,43 +2685,86 @@ function renderActPanel() {
     if (filt === 'warn' && s.tag !== 'warn' && s.tag !== 'boss') return false;
     return true;
   });
-  var shown = vis.length, prevStep = null, prevDone = false;
-  function addStep(s) {
+  var shown = vis.length, prevStep = null, prevDone = false, visSet = Object.create(null);
+  vis.forEach(function (s) { visSet[s.id] = 1; });
+  function link(node, done) {
+    if (prevStep) { prevStep.classList.add('tl-down'); node.classList.add('tl-up'); if (prevDone) node.classList.add('prevdone'); }
+    prevStep = node; prevDone = done;
+  }
+  function addStep(s, z, into) {
     var on = !!state.checkedSteps[s.id];
+    into = into || card;
     var cb = el('input', { type: 'checkbox', 'data-cid': 's:' + s.id, checked: on, onchange: function () { setChecked('step', s.id, cb.checked, s.title); } });
     var node = el('label', { 'data-sid': s.id, class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') + (s.tag === 'reward' ? ' reward' : '') + (n && n.id === s.id ? ' next' : '') }, cb,
       el('div', { class: 'st' },
-        el('div', { class: 't' }, pretty(s.title), ' ', s.tag ? el('span', { class: 'tag ' + s.tag, 'data-ic': TAG_ICON[s.tag], text: TAG_LABEL[s.tag] }) : null),
-        s.detail ? el('div', { class: 'd', text: pretty(s.detail) }) : null,
+        el('div', { class: 't' }, richText(pretty(stripZone(s.title, z)), s.tag === 'gem'), ' ', s.tag ? el('span', { class: 'tag ' + s.tag, 'data-ic': TAG_ICON[s.tag], text: TAG_LABEL[s.tag] }) : null),
+        s.detail ? el('div', { class: 'd' }, richText(pretty(s.detail), s.tag === 'gem')) : null,
         s.gain ? el('div', { class: 'd gainline', 'data-ic': 'star', text: gainText(s.gain) }) : null));
-    if (prevStep) { prevStep.classList.add('tl-down'); node.classList.add('tl-up'); if (prevDone) node.classList.add('prevdone'); }
-    card.appendChild(node);
-    prevStep = node; prevDone = on;
-    if (s.tip) { card.appendChild(el('details', { class: 'bosstip' + (on ? ' done' : ''), open: !!tipOpen[s.id], ontoggle: function (e) { tipOpen[s.id] = e.currentTarget.open; } }, el('summary', { 'data-cid': 't:' + s.id, 'data-ic': 'skull' }, 'Boss tips', el('span', { class: 'vh', text: ' for ' + pretty(s.title) })), el('p', { text: pretty(s.tip) }), el('p', { class: 'src', text: 'From community 1.0 guides. If the game disagrees, trust the game.' }))); prevStep = null; }
+    link(node, on);
+    into.appendChild(node);
+    if (s.tip) { into.appendChild(el('details', { class: 'bosstip' + (on ? ' done' : ''), open: !!tipOpen[s.id], ontoggle: function (e) { tipOpen[s.id] = e.currentTarget.open; } }, el('summary', { 'data-cid': 't:' + s.id, 'data-ic': 'skull' }, 'Boss tips', el('span', { class: 'vh', text: ' for ' + pretty(s.title) })), el('p', { text: pretty(s.tip) }), el('p', { class: 'src', text: 'From community 1.0 guides. If the game disagrees, trust the game.' }))); prevStep = null; }
   }
-  // Runs of 2+ finished steps fold into one line so the list starts near what's left. The step you just ticked stays in view.
+  // Runs of 2+ finished steps (or finished zones) fold into one line so the list starts near what's left. The step you just ticked stays in view.
   var keep = Object.create(null); if (lastTickedStep) keep[lastTickedStep] = 1; if (prevTickedStep && !state.checkedSteps[lastTickedStep]) keep[prevTickedStep] = 1;   // after an Undo, the step shown before stays shown
-  var doneCount = vis.filter(function (s) { return state.checkedSteps[s.id]; }).length, run = [];
-  var couldFold = false; (function () { var r = 0; vis.forEach(function (s) { if (state.checkedSteps[s.id] && !keep[s.id]) { r++; if (r >= 2) couldFold = true; } else r = 0; }); })();
-  var foldable = filt === 'all' && !foldOpen[act.id] && couldFold;
-  if (filt === 'all' && vis.length && doneCount === vis.length) card.appendChild(el('p', { class: 'actdone', text: '\u2713 Everything in ' + act.name + ' is ticked.' + (nextOpenAct(act) ? ' ' + nextOpenAct(act).name + ' still has steps left.' : '') }));
-  function flush() {
-    if (run.length >= 2) {
-      var ids = run.map(function (s) { return s.id; });
-      card.appendChild(el('button', { type: 'button', class: 'donefold', 'data-cid': 'fold:' + act.id + ':' + ids[0], 'aria-expanded': 'false',
-        onclick: function () { foldOpen[act.id] = true; renderActPanel(); var f = document.querySelector('[data-cid="s:' + (window.CSS && CSS.escape ? CSS.escape(ids[0]) : ids[0]) + '"]'); if (f) f.focus({ preventScroll: true }); } },
-        el('span', { class: 'dfk', 'aria-hidden': 'true', text: '\u2713' }), el('span', { text: plural(run.length, 'finished step', 'finished steps') }), el('span', { class: 'dfa', text: 'Show' })));
-      prevStep = null;
-    } else run.forEach(addStep);
-    run = [];
+  var doneCount = vis.filter(function (s) { return state.checkedSteps[s.id]; }).length, run = [], doneZones = 0;
+  var groups = zgs;
+  function foldBtn(items, ids, label) {
+    card.appendChild(el('button', { type: 'button', class: 'donefold', 'data-cid': 'fold:' + act.id + ':' + ids[0], 'aria-expanded': 'false',
+      onclick: function () { foldOpen[act.id] = true; resetZones(act); renderActPanel(); var f = document.querySelector('[data-cid="' + (groups ? 'z:' : 's:') + (window.CSS && CSS.escape ? CSS.escape(items) : items) + '"]'); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); } } },
+      el('span', { class: 'dfk', 'aria-hidden': 'true', text: '✓' }), el('span', { text: label }), el('span', { class: 'dfa', text: 'Show' })));
+    prevStep = null;
   }
-  if (filt === 'all' && foldOpen[act.id] && couldFold) card.appendChild(el('button', { type: 'button', class: 'donefold', 'data-cid': 'unfold:' + act.id, 'aria-expanded': 'true', onclick: function () { foldOpen[act.id] = false; renderActPanel(); var b = document.querySelector('#actPanel .donefold'); if (b) b.focus({ preventScroll: true }); } },
-    el('span', { class: 'dfk', 'aria-hidden': 'true', text: '\u2713' }), el('span', { text: 'Showing ' + plural(doneCount, 'finished step', 'finished steps') }), el('span', { class: 'dfa', text: 'Hide' })));
-  vis.forEach(function (s) {
-    if (foldable && state.checkedSteps[s.id] && !keep[s.id]) { run.push(s); return; }
-    flush(); addStep(s);
-  });
-  flush();
+  function unfoldBtn() {
+    card.appendChild(el('button', { type: 'button', class: 'donefold', 'data-cid': 'unfold:' + act.id, 'aria-expanded': 'true', onclick: function () { foldOpen[act.id] = false; resetZones(act); renderActPanel(); var b = document.querySelector('#actPanel .donefold'); if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); } } },
+      el('span', { class: 'dfk', 'aria-hidden': 'true', text: '✓' }), el('span', { text: 'Showing ' + (groups ? plural(doneZones, 'finished zone', 'finished zones') : plural(doneCount, 'finished step', 'finished steps')) }), el('span', { class: 'dfa', text: 'Hide' })));
+  }
+  if (filt === 'all' && vis.length && doneCount === vis.length) card.appendChild(el('p', { class: 'actdone', text: '✓ Everything in ' + act.name + ' is ticked.' + (nextOpenAct(act) ? ' ' + nextOpenAct(act).name + ' still has steps left.' : '') }));
+  if (groups) {
+    var items = groups.map(function (g, gi) {
+      var vs = g.steps.filter(function (s) { return visSet[s.id]; }), done = g.steps.every(function (s) { return state.checkedSteps[s.id]; });
+      var held = g.steps.some(function (s) { return keep[s.id]; }) || !!zoneShow[g.key], ex = zoneOpen[g.key];
+      return { g: g, i: gi, vs: vs, done: done, foldy: filt === 'all' && done && ex == null && !held, open: ex != null ? ex : (!done || held || filt !== 'all' || !!foldOpen[act.id]) };
+    }).filter(function (it) { return it.vs.length; });
+    doneZones = items.filter(function (it) { return it.done; }).length;
+    var couldFoldZ = false; (function () { var r = 0; items.forEach(function (it) { if (it.foldy) { r++; if (r >= 2) couldFoldZ = true; } else r = 0; }); })();
+    if (foldOpen[act.id] && couldFoldZ) unfoldBtn();
+    var zrun = [];
+    var zflush = function () {
+      if (zrun.length >= 2 && !foldOpen[act.id]) foldBtn(zrun[0].g.key, [zrun[0].g.key], plural(zrun.length, 'finished zone', 'finished zones'));
+      else zrun.forEach(addGroup);
+      zrun = [];
+    };
+    items.forEach(function (it) { if (it.foldy && !foldOpen[act.id]) { zrun.push(it); return; } zflush(); addGroup(it); });
+    zflush();
+  } else {
+    var couldFold = false; (function () { var r = 0; vis.forEach(function (s) { if (state.checkedSteps[s.id] && !keep[s.id]) { r++; if (r >= 2) couldFold = true; } else r = 0; }); })();
+    var foldable = filt === 'all' && !foldOpen[act.id] && couldFold;
+    var flush = function () {
+      if (run.length >= 2) foldBtn(run[0].id, run.map(function (s) { return s.id; }), plural(run.length, 'finished step', 'finished steps'));
+      else run.forEach(function (s) { addStep(s, null); });
+      run = [];
+    };
+    if (filt === 'all' && foldOpen[act.id] && couldFold) unfoldBtn();
+    vis.forEach(function (s) {
+      if (foldable && state.checkedSteps[s.id] && !keep[s.id]) { run.push(s); return; }
+      flush(); addStep(s, null);
+    });
+    flush();
+  }
+  function addGroup(it) {
+    var g = it.g, z = g.zone, cnt = g.steps.filter(function (s) { return state.checkedSteps[s.id]; }).length, tot = g.steps.length;
+    var here = !!(n && g.steps.indexOf(n) >= 0), gid = 'zg-' + g.key.replace(/[^A-Za-z0-9_-]/g, '_');
+    var head = zoneHead(g, it, cnt, tot, here, gid, function () {
+      zoneOpen[g.key] = !it.open; renderActPanel();
+      var b = document.querySelector('[data-cid="z:' + (window.CSS && CSS.escape ? CSS.escape(g.key) : g.key) + '"]'); if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
+    });
+    link(head, it.done);
+    card.appendChild(head);
+    var box = el('div', { class: 'zgrp', id: gid });
+    if (!it.open) box.hidden = true;
+    card.appendChild(box);
+    if (it.open) it.vs.forEach(function (s) { addStep(s, z, box); });
+  }
   requestAnimationFrame(updateJumpPill);
   if (!shown) card.appendChild(el('p', { class: 'dim', text: filt === 'todo' ? 'Everything in ' + act.name + ' is ticked. Nice.' : 'No steps of this kind in ' + act.name + '.' }));
   if (card.parentNode !== panel) panel.appendChild(card);
@@ -2506,8 +2870,8 @@ function renderEndgame(g) {
     var cb = el('input', { type: 'checkbox', 'data-cid': 's:' + s.id, checked: on, onchange: function () { setChecked('step', s.id, cb.checked, s.title); } });
     card.appendChild(el('label', { 'data-sid': s.id, class: 'step' + (on ? ' done' : '') + (s.tag === 'warn' ? ' warn' : '') }, cb,
       el('div', { class: 'st' },
-        el('div', { class: 't' }, pretty(s.title), ' ', s.tag ? el('span', { class: 'tag ' + s.tag, 'data-ic': TAG_ICON[s.tag], text: TAG_LABEL[s.tag] }) : null),
-        s.detail ? el('div', { class: 'd', text: pretty(s.detail) }) : null)));
+        el('div', { class: 't' }, richText(pretty(s.title)), ' ', s.tag ? el('span', { class: 'tag ' + s.tag, 'data-ic': TAG_ICON[s.tag], text: TAG_LABEL[s.tag] }) : null),
+        s.detail ? el('div', { class: 'd' }, richText(pretty(s.detail))) : null)));
   });
   if (Array.isArray(g.endgameTips) && g.endgameTips.length) card.appendChild(el('div', { class: 'callout tip' }, el('b', { text: 'Avoid these mistakes' }), el('ul', { class: 'plain sm' }, g.endgameTips.map(function (t) { return el('li', { text: pretty(t) }); }))));
   return card;
@@ -4463,7 +4827,9 @@ function prefs() {
     onboarded: u.onboarded === true,
     sound: u.sound !== false,
     sfxVol: (typeof u.sfxVol === 'number' && u.sfxVol >= 0.05 && u.sfxVol <= 1) ? u.sfxVol : 0.5,
-    ambient: u.ambient !== false
+    ambient: u.ambient !== false,
+    zones: u.zones !== false,
+    colorText: u.colorText !== false
   };
 }
 function getPref(k) { var u = loadJson(UI_KEY, null) || {}; return u[k]; }
@@ -4737,9 +5103,11 @@ function jumpToStep(id) {
   closeSearch(); closeHud();
   if (prefs().filter !== 'all') setPref('filter', 'all');
   foldOpen[act.id] = true;   // the step may be folded away with the finished ones
+  zoneShow = Object.create(null);
+  var zg = prefs().zones ? zoneGroups(act) : null; if (zg) zg.forEach(function (g) { if (g.steps.some(function (s) { return s.id === id; })) { zoneShow[g.key] = 1; if (zoneOpen[g.key] === false) delete zoneOpen[g.key]; } });
   state.activeActId = act.id; save(); showTab('campaign'); renderAll();
   var node = document.querySelector('[data-sid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
-  if (node) { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); var cb = node.querySelector('input'); if (cb) cb.focus({ preventScroll: true }); }
+  if (node) { node.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); var cb = node.querySelector('input'); if (cb) cb.focus({ preventScroll: true }); }
 }
 function jumpToTab(tab, sel) {
   closeSearch(); showTab(tab);
@@ -4975,6 +5343,7 @@ function fillPrefs() {
   var p = prefs();
   Array.prototype.forEach.call($('tsSeg').children, function (b) { b.setAttribute('aria-pressed', b.dataset.ts === p.ts ? 'true' : 'false'); });
   $('prefSound').checked = p.sound; $('sfxVol').value = String(p.sfxVol); $('sfxVolVal').textContent = Math.round(p.sfxVol * 100) + '%'; $('sfxVol').setAttribute('aria-valuetext', Math.round(p.sfxVol * 100) + '%'); $('sfxVolRow').classList.toggle('hidden', !p.sound); $('prefAmbient').checked = p.ambient;
+  $('prefZones').checked = p.zones; $('prefColorText').checked = p.colorText;
   $('prefHaptics').checked = p.haptics; $('prefAutoTimer').checked = p.autoTimer; $('prefHudWake').checked = p.hudWake; $('prefAutoRead').checked = p.autoRead;
   $('voiceRate').value = p.rate; $('voiceRateVal').textContent = p.rate.toFixed(2) + 'x';
   $('voiceNote').textContent = synth ? (Rec ? 'Voice commands work in couch mode (tap Voice, then speak).' : 'Read-aloud works here. Voice commands need Chrome on Android or desktop Chrome/Edge.') : 'This browser cannot read aloud.';
@@ -4986,6 +5355,8 @@ $('prefSound').addEventListener('change', function () { setPref('sound', this.ch
 $('sfxVol').addEventListener('input', function () { var v = Math.max(0.05, Math.min(1, Number(this.value) || 0.5)); setPref('sfxVol', v); $('sfxVolVal').textContent = Math.round(v * 100) + '%'; this.setAttribute('aria-valuetext', Math.round(v * 100) + '%'); });
 $('sfxVol').addEventListener('change', function () { sfx('tick'); });
 $('prefAmbient').addEventListener('change', function () { setPref('ambient', this.checked); applyCalm(); });
+$('prefZones').addEventListener('change', function () { setPref('zones', this.checked); renderAll(); });
+$('prefColorText').addEventListener('change', function () { setPref('colorText', this.checked); renderAll(); });
 [['prefHaptics', 'haptics'], ['prefAutoTimer', 'autoTimer'], ['prefHudWake', 'hudWake'], ['prefAutoRead', 'autoRead']].forEach(function (p) {
   $(p[0]).addEventListener('change', function () { setPref(p[1], this.checked); if (p[1] === 'haptics' && this.checked) haptic(30); });
 });
@@ -5227,7 +5598,9 @@ function guideFromBuild(b) {
   g.ascendancy = asc.map(function (x, i) { return { id: 'im-a' + (i + 1), name: x.name, when: ['Act 2 - Trial of the Sekhemas', 'Act 3 - Trial of Chaos', 'Trial at area level 60+', 'Trial at area level 75+'][Math.min(3, Math.floor(i / 2))], note: x.note || '' }; });
   for (var k = 0; k < 3; k++) {
     var pair = asc.slice(k * 2, k * 2 + 2).map(function (x) { return x.name; }), act = g.acts.filter(function (a) { return a.id === ascActs[k]; })[0];
-    if (pair.length && act) insertInAct(act, { id: 'im-asc' + (k + 1), title: (k === 0 ? 'Ascend ' + (b.ascendancy || '') + ': ' : k === 2 ? 'When you reach an area level 60+ trial: ' : 'Next ascendancy: ') + pair.join(', '), tag: 'asc' });
+    var vot = k === 0 && act ? act.steps.map(function (s) { return s.id; }).indexOf('a2-06') : -1;
+    if (pair.length && act && vot >= 0) act.steps.splice(vot + 1, 0, { id: 'im-asc1', title: 'Ascend ' + (b.ascendancy || '') + ': ' + pair.join(', '), tag: 'asc' });
+    else if (pair.length && act) insertInAct(act, { id: 'im-asc' + (k + 1), title: (k === 0 ? 'Ascend ' + (b.ascendancy || '') + ': ' : k === 2 ? 'When you reach an area level 60+ trial: ' : 'Next ascendancy: ') + pair.join(', '), tag: 'asc' });
   }
   g.acts[g.acts.length - 1].steps.unshift({ id: 'im-res', title: 'Before The Beast: cap all three resistances', tag: 'warn' });
   g.stages = (b.stages && b.stages.length ? b.stages : [{ min: 1, max: 100, title: 'Your build', rotation: (b.rotations && b.rotations[0] && b.rotations[0].text) || 'Follow the skill setups on the Skills tab.' }])
@@ -6671,7 +7044,7 @@ document.addEventListener('keydown', function (e) {
   var k = e.key.toLowerCase(), tabs = ['campaign', 'skills', 'passives', 'run', 'backup'];
   if (k === 'd') { e.preventDefault(); doneNext(); renderHud(); }
   else if (k === 'u') { e.preventDefault(); undoLast(); }
-  else if (k === 'n' && !hudOpen()) { e.preventDefault(); showTab('campaign'); var nxs = document.querySelector('#actPanel .step.next'); if (nxs) $('jumpNext').click(); }
+  else if (k === 'n' && !hudOpen()) { e.preventDefault(); showTab('campaign'); var nxs = revealNextStep(); if (nxs) $('jumpNext').click(); }
   else if (k === '+' || k === '=') { e.preventDefault(); setLevel(state.level + 1); }
   else if (k === '-' || k === '_') { e.preventDefault(); setLevel(state.level - 1); }
   else if (/^[1-5]$/.test(k) && !hudOpen()) { e.preventDefault(); showTab(tabs[Number(k) - 1]); }
@@ -6737,7 +7110,10 @@ loadState();
   registerSW();
   applyCalm(); applyActTint();
   setTimeout(function () { if (document.visibilityState !== 'hidden') warmMac('boot'); }, 2500);
-  setTimeout(function () { if (!gemDb && !gemLoading && !gemFailed) loadGems().catch(function () {}); }, 1800);   // gem levels feed the badge and level-up news
+  setTimeout(function () { if (!gemDb && !gemLoading && !gemFailed) loadGems().then(function () {
+    // Gem names now colour in the steps; redraw quietly unless you're in the middle of the list.
+    var ap = $('actPanel'); if (prefs().colorText && ap && !ap.contains(document.activeElement) && !$('tab-campaign').classList.contains('hidden')) { var y = scrollY; renderActPanel(); if (Math.abs(scrollY - y) > 1) scrollTo(0, y); }
+  }).catch(function () {}); }, 1800);   // gem levels feed the badge and level-up news
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') warmMac('boot'); });
   loadDataStatus().then(function (d) { if (d && d.treeChanged) renderPassives(); });
 })();
