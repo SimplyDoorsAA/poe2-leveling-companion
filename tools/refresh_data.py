@@ -28,7 +28,7 @@ def extract():
             return r.group(1) if r else None
         tags = re.search(r'tags = \{(.*?)\n\t\t\}', body, re.S)
         tagset = set(re.findall(r'(\w+) = true', tags.group(1))) if tags else set()
-        gems.append(dict(id=m.group(1), name=f('name'), base=f('baseTypeName'), eff=f('grantedEffectId'), gemType=f('gemType'), tagString=f('tagString'), weap=f('weaponRequirements'),
+        gems.append(dict(id=m.group(1), name=f('name'), base=f('baseTypeName'), eff=f('grantedEffectId'), gemType=f('gemType'), family=f('gemFamily'), tagString=f('tagString'), weap=f('weaponRequirements'),
                          s=int(f('reqStr', False) or 0), d=int(f('reqDex', False) or 0), i=int(f('reqInt', False) or 0), tier=f('Tier', False), tags=sorted(tagset)))
     eff = {}
     for fn in sorted(glob.glob(os.path.join(base, 'Skills', '*.lua'))):
@@ -61,7 +61,8 @@ def build(gems_raw, E):
         col = e['color'] if e['color'] in (1, 2, 3) else (1 if g['s'] >= max(g['d'], g['i']) and g['s'] > 0 else 2 if g['d'] >= g['i'] and g['d'] > 0 else 3 if g['i'] > 0 else 4)
         rec = [g['name'], 'u' if sup else 'k', col, g['tagString'] or '', int(g['tier'] or 0), e['desc'], g['weap'] or '',
                {'normal': 0, 'lineage': 1, 'item': 2, 'tier0': 3}[cat], g['gemType'], e['req'] if sup else e['types'],
-               e['excl'] if sup else [], e['add'] if sup else [], (1 if e['minion'] else 0) | (2 if e['nosup'] else 0)]
+               e['excl'] if sup else [], e['add'] if sup else [], (1 if e['minion'] else 0) | (2 if e['nosup'] else 0),
+               (g['family'] or '') if sup else '']
         k = g['name'].lower()
         if k in out:
             if out[k][7] > rec[7]:
@@ -83,7 +84,7 @@ def build(gems_raw, E):
         r[9] = [ti(x) for x in r[9]]
         r[10] = [ti(x) for x in r[10]]
         r[11] = [ti(x) for x in r[11]]
-    res = {'v': '1.0', 'fields': ['name', 'kind', 'color', 'tags', 'tier', 'desc', 'weapons', 'source', 'type', 'req_or_types', 'excl', 'adds', 'flags'],
+    res = {'v': '1.0', 'fields': ['name', 'kind', 'color', 'tags', 'tier', 'desc', 'weapons', 'source', 'type', 'req_or_types', 'excl', 'adds', 'flags', 'family'],
            'types': sorted(T, key=T.get), 'gems': gems}
     return json.dumps(res, separators=(',', ':'), ensure_ascii=False), len(gems)
 
