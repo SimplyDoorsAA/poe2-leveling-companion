@@ -1676,7 +1676,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.12.0';
+var APP_VERSION = '4.12.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -3331,7 +3331,6 @@ function uncutCard(g) {
     var k = uncutPick.kind, levels = uncutLevels(k), N = uncutPick.lv && levels.indexOf(uncutPick.lv) >= 0 ? uncutPick.lv : uncutDefault(k, state.level);
     if (optsFor !== k) { optsFor = k; clear(sel); levels.forEach(function (i) { sel.appendChild(el('option', { value: String(i), text: 'Level ' + i })); }); }   // only when the kind changes, so a focused list isn't rebuilt under you
     sel.value = String(N);
-    sel.setAttribute('aria-label', 'Level on the ' + UNCUT_KINDS.filter(function (x) { return x[0] === k; })[0][2]);
     Array.prototype.forEach.call(kinds.children, function (b) { b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'); });
     clear(out); tip.textContent = '';
     if (!gemDb) {
