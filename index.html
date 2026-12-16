@@ -985,6 +985,25 @@ html[data-ts="l"] .zhead{--zl:26px} html[data-ts="xl"] .zhead{--zl:28px}
 .zhead:first-child.tl-up::before,.donefold+.zhead.tl-up::before{top:-9px;height:calc(19px + (var(--zl) - 18px) / 2)}
 .zgrp[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.zchev::before{transition:none}}
+/* ---------- 4.11 send to the game ---------- */
+.gexp p{margin:0 0 10px}
+.gexpwhat{margin:0 0 12px;padding:0;list-style:none}
+.gexpwhat li{position:relative;padding:2px 0 2px 22px}
+.gexpwhat li::before{content:"";position:absolute;left:4px;top:.55em;width:7px;height:7px;transform:rotate(45deg);background:var(--gold);border-radius:1px}
+.gexpmiss{color:#ffcf9a;display:flex;gap:8px;align-items:flex-start}
+.gexpmiss::before{margin-top:.15em;flex:0 0 auto}
+.gexpbtns>button{min-height:48px;font-size:1rem}
+#impCta .row>button,#crBtn,#impBtn,#gameBtn{flex:1 1 auto}
+@media (max-width:480px){#crBtn,#impBtn,#gameBtn{flex-basis:100%}}
+#dlgModal .sheethead{position:sticky;top:-14px;z-index:3;background:#211811;margin:-14px -14px 8px;padding:14px 14px 8px;border-radius:16px 16px 0 0}
+.sheet{background-color:#1a130e}
+.gexpmsg{min-height:0;margin:6px 0 2px}
+.gexpsteps{margin:4px 0 12px;padding-left:22px}
+.gexpsteps li{margin:0 0 10px}
+.gexppath{display:block;margin:6px 0;padding:8px 10px;background:#0f0c09;border:1px solid var(--line);border-radius:8px;font:.8125rem/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--text);overflow-wrap:anywhere;user-select:all}
+.gexpsteps .small{margin:2px 0 4px}
+.gexphint{display:block;margin-top:4px}
+.gexpname{margin:0 0 6px!important;overflow-wrap:anywhere}
 
 /* v4.6: combat rotation folds away */
 .rotdet{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:rgba(12,9,7,.5)}
@@ -1264,7 +1283,7 @@ html.calm #ambient{display:none}
             <div class="row"><select id="buildSel" style="flex:1 1 200px;min-width:0;width:auto"></select><button id="buildApply">Switch build</button></div></div>
           <h3 class="sm" style="margin:14px 0 6px">New character</h3>
           <div class="row"><input id="profName" type="text" maxlength="40" placeholder="New character name" aria-label="New character name" style="flex:1 1 140px;min-width:0;width:auto"><select id="profBuild" aria-label="Build for the new character" style="flex:1 1 180px;min-width:0;width:auto"></select><button id="profNew" class="gold">Add</button></div>
-          <div class="row" style="margin-top:8px"><button id="crBtn" class="gold" data-ic="sliders">Create my own build</button><button id="impBtn" data-ic="download">Import someone else's build</button></div>
+          <div class="row" style="margin-top:8px"><button id="crBtn" class="gold" data-ic="sliders">Create my own build</button><button id="impBtn" data-ic="download">Import someone else's build</button><button id="gameBtn" data-ic="upload" aria-haspopup="dialog">Send to the game</button></div>
           <div id="profMsg"></div>
         </div>
         <div class="card">
@@ -1640,7 +1659,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.10.0';
+var APP_VERSION = '4.11.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -2857,7 +2876,7 @@ function renderReports() {
   var m = el('div');
   box.appendChild(el('div', { class: 'row' },
     el('button', { class: 'gold small', 'data-ic': 'copy', text: 'Copy all', onclick: function (e) { var b = e.currentTarget; copyText(reportsText(loadReports())).then(function (ok) { setMsg(m, ok ? 'ok' : 'err', ok ? 'Copied. Paste them into a message to Claude.' : 'Copy failed.'); }); } }),
-    navigator.share ? el('button', { class: 'small', 'data-ic': 'link', text: 'Share\u2026', onclick: function () { navigator.share({ title: 'PoE 2 guide mistake reports', text: reportsText(loadReports()) }).catch(function () {}); } }) : null,
+    navigator.share ? el('button', { class: 'small', 'data-ic': 'link', text: 'Share the build file\u2026', onclick: function () { navigator.share({ title: 'PoE 2 guide mistake reports', text: reportsText(loadReports()) }).catch(function () {}); } }) : null,
     el('button', { class: 'danger small', text: 'Delete all', onclick: function () { if (!confirm('Delete all ' + loadReports().length + ' mistake reports? This cannot be undone.')) return; try { localStorage.removeItem(REPORTS_KEY); } catch (e) {} renderReports(); } })), m);
 }
 function renderEndgame(g) {
@@ -2889,7 +2908,7 @@ var DATA_STATUS_KEY = 'poe2_companion_datastatus', dataStatus = null, dataStatus
 function isoDay(s) { if (!isStr(s) || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return ''; var d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ''; }
 function cleanStatus(d) {
   if (!isObj(d)) return null;
-  return { gemsHash: isStr(d.gemsHash) && /^[0-9a-f]{6,16}$/.test(d.gemsHash) ? d.gemsHash : '', gemsUpdated: isoDay(d.gemsUpdated), checked: isoDay(d.checked),
+  return { gemsHash: isStr(d.gemsHash) && /^[0-9a-f]{6,16}$/.test(d.gemsHash) ? d.gemsHash : '', idsHash: isStr(d.idsHash) && /^[0-9a-f]{6,16}$/.test(d.idsHash) ? d.idsHash : '', gemsUpdated: isoDay(d.gemsUpdated), checked: isoDay(d.checked),
     treeChanged: d.treeChanged === true, treeChangedSince: isoDay(d.treeChangedSince), treeVersion: isStr(d.treeVersion) ? d.treeVersion.replace(/[^0-9_]/g, '').slice(0, 8) : '' };
 }
 function loadDataStatus() {
@@ -2930,7 +2949,7 @@ function loadGems() {
       var c = v[2] | 0;
       var gm = { name: v[0].slice(0, 80), support: v[1] === 'u', color: c >= 1 && c <= 4 ? c : 4, tags: isStr(v[3]) ? v[3].slice(0, 200) : '', tier: (v[4] | 0) > 0 && (v[4] | 0) < 30 ? v[4] | 0 : 0,
         desc: isStr(v[5]) ? v[5].slice(0, 900) : '', weapons: isStr(v[6]) ? v[6].slice(0, 200) : '', source: (v[7] | 0) >= 0 && (v[7] | 0) <= 3 ? v[7] | 0 : 3, type: isStr(v[8]) ? v[8].slice(0, 30) : '' };
-      gm.adds = gm.support ? tys(v[11]) : []; gm.minion = !!((v[12] | 0) & 1); gm.nosup = !!((v[12] | 0) & 2); gm.family = gm.support && isStr(v[13]) ? v[13] : ''; gm.fams = gm.family ? gm.family.split(/\s*,\s*/).filter(Boolean) : [];
+      gm.adds = gm.support ? tys(v[11]) : []; gm.minion = !!((v[12] | 0) & 1); gm.nosup = !!((v[12] | 0) & 2); gm.family = gm.support && isStr(v[13]) ? v[13] : ''; gm.gameId = isStr(v[14]) && /^Metadata\/Items\/Gems\/\w{1,80}$/.test(v[14]) ? v[14] : ''; gm.fams = gm.family ? gm.family.split(/\s*,\s*/).filter(Boolean) : [];
       gm.req = gm.support ? tys(v[9]) : []; gm.types = gm.support ? [] : tys(v[9]); gm.excl = gm.support ? tys(v[10]) : [];
       gm.key = gemKey(gm.name); gm.search = (gm.name + ' ' + gm.tags + ' ' + gm.type).toLowerCase(); gm.dsearch = gm.desc.toLowerCase();
       if (byKey[gm.key]) return;
@@ -3402,7 +3421,8 @@ function renderSkills() {
   })));
   var impCta = el('div', { class: 'card impcta', id: 'impCta' }, el('p', { class: 'sm', text: isCustom() ? 'Following your own build: ' + g.meta.title + '.' : isImported() ? 'Following an imported build: ' + g.meta.title + '.' : 'Make your own build, or follow one someone else made.' }),
     el('div', { class: 'row' }, el('button', { class: 'small gold', 'data-ic': 'sliders', 'data-cid': 'cr:open', text: isCustom() ? 'Edit my build' : 'Create a build', onclick: function () { openCreator(isCustom() ? { edit: true } : {}); } }),
-      el('button', { class: 'small', 'data-ic': 'download', text: 'Import a build', onclick: function () { openImport(); } })));
+      el('button', { class: 'small', 'data-ic': 'download', text: 'Import a build', onclick: function () { openImport(); } }),
+      el('button', { class: 'small', 'data-ic': 'upload', 'data-cid': 'gx:open', 'aria-haspopup': 'dialog', text: 'Send to the game', onclick: function () { openGameExport(); } })));
   var sets = el('div', { class: 'card' }, el('h2', { 'data-ic': 'sword', text: 'Weapon Sets' }));
   g.weaponSets.forEach(function (w) { sets.appendChild(el('h3', { text: w.title })); sets.appendChild(el('ul', { class: 'plain' }, w.items.map(function (i) { return el('li', { text: pretty(i) }); }))); });
   var rot = el('div', { class: 'card' }, el('h2', { 'data-ic': 'skull', text: 'Combat Rotations' }));
@@ -5140,8 +5160,10 @@ $('searchIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') 
 
 /* ============================ GENERIC DIALOG ============================ */
 var dlgLast = null;
+var dlgOpenedAt = 0;
 function openDialog(title, bodyNodes) {
-  hideToast(); dlgLast = document.activeElement;
+  hideToast(); if ($('dlgModal').classList.contains('hidden')) dlgLast = document.activeElement;   // already open: keep the first opener
+  dlgOpenedAt = Date.now();
   $('dlgTitle').textContent = title; appendKid(clear($('dlgBody')), bodyNodes);
   $('dlgModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; setInert(true);
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
@@ -5149,7 +5171,14 @@ function openDialog(title, bodyNodes) {
 var dlgAbort = null;
 function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
 $('dlgClose').addEventListener('click', closeDialog);
-$('dlgModal').addEventListener('click', function (e) { if (e.target === this) closeDialog(); });
+$('dlgModal').addEventListener('click', function (e) { if (e.target === this && Date.now() - dlgOpenedAt > 500) closeDialog(); });   // the second half of a double-click shouldn't close it
+$('dlgModal').addEventListener('keydown', function (e) {   // Tab wraps inside the open dialog
+  if (e.key !== 'Tab') return;
+  var f = Array.prototype.filter.call(this.querySelectorAll('button, summary, select, textarea, input:not([type=file]), a[href], [tabindex="0"]'), function (n) { return !n.disabled && n.offsetParent !== null; });
+  if (!f.length) return;
+  if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  else if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+});
 
 /* ============================ VOICE (speak + commands) ============================ */
 var synth = window.speechSynthesis || null, voices = [];
@@ -5329,6 +5358,7 @@ function switchBuild(buildId) {
 }
 $('buildApply').addEventListener('click', function () { switchBuild($('buildSel').value); });
 $('impBtn').addEventListener('click', function () { openImport(); });
+$('gameBtn').addEventListener('click', function () { openGameExport(); });
 $('crBtn').addEventListener('click', function () { openCreator(isCustom() ? { edit: true } : {}); });
 $('impBtnTop').addEventListener('click', function () { openImport(); });
 $('profNew').addEventListener('click', function () {
@@ -5576,6 +5606,7 @@ function guideFromBuild(b) {
   var base = clone(DEFAULT_GUIDE), keep = Object.create(null), g;
   NEUTRAL_STEPS.forEach(function (id) { keep[id] = true; });
   g = { meta: { title: b.title || 'Imported build', className: b.className || '', patch: 'PoE 2 1.0', buildId: 'imported', note: b.note || 'Imported build.' } };
+  if (isStr(b.ascendancy) && b.ascendancy.trim()) g.meta.ascendancy = b.ascendancy.trim().slice(0, 40);
   g.acts = base.acts.map(function (a) { var c = clone(a); c.steps = c.steps.filter(function (s) { return keep[s.id]; }); return c; });
   g.acts.forEach(function (a) { a.steps.forEach(function (s) { if (s.id === 'a1-10') s.detail = 'Activate the Ritual Altars, then use the Gembloom Skull. Spend the Spirit on your build’s Spirit skill.'; if (s.id === 'a6-04') delete s.detail; }); });
   function bossIndex(a) { var i = -1; a.steps.forEach(function (s, k) { if (s.tag === 'boss') i = k; }); return i < 0 ? a.steps.length : i; }
@@ -6644,6 +6675,201 @@ function crDecode(code) {
   var bytes; try { bytes = b64urlToBytes(m[2]); } catch (e) { return Promise.reject(new Error('The build code is damaged. Copy it again.')); }
   var p = m[1] === '0' ? Promise.resolve(bytes) : (typeof DecompressionStream === 'undefined' ? Promise.reject(new Error('This browser can’t open build codes. Update iOS or try another browser.')) : inflateCapped(bytes, 512 * 1024));
   return p.then(function (out) { var o = JSON.parse(new TextDecoder().decode(out)); if (!isObj(o)) throw new Error('bad'); return crClean(o); }).catch(function (e) { throw new Error(e && /browser/.test(e.message) ? e.message : 'The build code is damaged. Copy it again.'); });
+}
+
+/* ============================ SEND TO THE GAME (in-game Build Planner) ============================ */
+/* Path of Exile 2 reads *.build files (JSON) from Documents/My Games/Path of Exile 2/BuildPlanner. Format: pathofexile.com/developer/docs/game, version 1 (experimental).
+   Passives and ascendancies use the game's own string ids (data/gameids-1.0.json, rebuilt weekly); gems use their Metadata ids from the gem list. */
+var gameIds = null, gameIdsLoading = null;
+function loadGameIds() {
+  if (gameIds) return Promise.resolve(gameIds);
+  if (gameIdsLoading) return gameIdsLoading;
+  gameIdsLoading = loadDataStatus().then(function () {
+    return fetch('data/gameids-1.0.json?v=' + (dataStatus && dataStatus.idsHash ? dataStatus.idsHash : APP_VERSION)).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); });
+  }).then(function (d) {
+    var nodes = Object.create(null), asc = Object.create(null), n = 0;
+    if (isObj(d) && isObj(d.nodes)) Object.keys(d.nodes).forEach(function (k) { var v = d.nodes[k]; if (/^\d{1,7}$/.test(k) && isStr(v) && /^[A-Za-z0-9_]{1,80}$/.test(v)) { nodes[k] = v; n++; } });
+    if (isObj(d) && isObj(d.asc)) Object.keys(d.asc).forEach(function (k) { var v = d.asc[k]; if (k.length <= 40 && isStr(v) && /^[A-Za-z]{2,20}\d[a-z]?$/.test(v)) asc[k] = v; });
+    if (n < 1000) throw new Error('bad ids');
+    gameIds = { nodes: nodes, asc: asc }; return gameIds;
+  });
+  gameIdsLoading.catch(function () { gameIdsLoading = null; });
+  return gameIdsLoading;
+}
+/* Text shown in the game's hover boxes. The game uses <tag>{...} markup, so those characters are dropped. */
+function planText(s, max) { return String(s == null ? '' : s).replace(/->/g, '→').replace(/[<>{}\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max || 300); }
+var GAME_SLOTS = [[/off.?hand|shield|buckler|focus|quiver/i, []], [/\b(weapon|sword|2h|1h|bow|staff|sceptre|wand|spear|mace|axe|crossbow|quarterstaff|flail|dagger|claw|talisman)s?\b/i, ['Weapon1']], [/body|chest/i, ['BodyArmour1']], [/helm/i, ['Helm1']],
+  [/glove/i, ['Gloves1']], [/boot/i, ['Boots1']], [/belt/i, ['Belt1']], [/amulet/i, ['Amulet1']], [/\bring\s*1\b/i, ['Ring1']], [/\bring\s*2\b/i, ['Ring2']], [/\brings\b/i, ['Ring1', 'Ring2']], [/\bring\b/i, ['Ring1']]];   // off-hands: the game's slot id isn't documented yet
+var ASC_TRIAL_LEVEL = [22, 38, 60, 75];   // about when each trial's points come: Act 2 Sekhemas, Act 3 Chaos, area 60+, area 75+
+/* Which ascendancy to write: the one the build names (tree, Build Creator or an "Ascend X:" step), else a guess that fits the class. */
+function exportAscName(g) {
+  var all = treeData.asc || {}, names = Object.keys(all), cls = String(g.tree && g.tree.cls || g.meta.className || '').trim().toLowerCase(), named = '';
+  function find(n) { n = ascLetters(n); return n ? names.filter(function (x) { return ascLetters(x) === n; })[0] || '' : ''; }   // "Master-at-Arms" is Master at Arms
+  [g.tree && g.tree.asc, g.creator && g.creator.asc, g.meta && g.meta.ascendancy].forEach(function (n) { if (!named && isStr(n) && n.trim()) named = n.trim(); });
+  if (!named) (g.acts || []).forEach(function (a) { (a.steps || []).forEach(function (s) { var m = !named && s.tag === 'asc' && /^Ascend\s+(.+?):/.exec(String(s.title || '')); if (m) named = m[1].trim(); }); });
+  var hit = named ? find(named) : ascFor(g);
+  if (named && !hit) return { bad: planText(named, 40) };
+  if (!hit) return null;
+  if (cls && all[hit].cls && all[hit].cls.toLowerCase() !== cls) return named ? { bad: hit + ' (not a ' + planText(g.tree && g.tree.cls || g.meta.className, 30) + ' ascendancy)' } : null;   // a title that mentions another class's ascendancy is not a pick
+  return hit;
+}
+function laterSupportLevel(text, sg, L) {   // "Brutality I replaces Rage I in Act 2", "Fork at level 41"
+  var parts = String(text || '').split(/[.;]\s+/), key = String(sg.name || '').toLowerCase(), lv = 0;
+  parts.forEach(function (p) {
+    if (lv || p.toLowerCase().indexOf(key) < 0) return;
+    var m = /\b(?:level|lv\.?)\s*(\d{1,3})\b/i.exec(p), a = /\bact\s*([1-6])\b/i.exec(p);
+    if (m) lv = +m[1];
+    else if (a) { var acts = state.guide.acts || [], prev = acts[+a[1] - 2]; lv = +a[1] === 1 ? 1 : prev && prev.bossLevel ? prev.bossLevel + 1 : 0; }
+  });
+  return Math.max(L, Math.min(100, lv || SUP_DROP_LEVEL[Math.min(5, sg.tier | 0)] || L));
+}
+function buildFileFor(g) {
+  var ids = gameIds, missed = [], sum = { passives: 0, notables: 0, asc: 0, ascName: '', skills: 0, supports: 0, gear: 0 };
+  var title = planText(g.meta.title || 'My build', 80) || 'My build';
+  var out = { name: title, author: 'PoE 2 Leveling Companion' };
+  var desc = planText(g.meta.note, 240); if (desc && !/[.!?]$/.test(desc)) desc += '.'; out.description = (desc ? desc + ' ' : '') + 'Leveling plan from PoE 2 Leveling Companion.';
+  // Ascendancy
+  var an = treeData ? exportAscName(g) : null;
+  if (an && an.bad) { missed.push('the ascendancy ' + an.bad); an = null; }
+  if (an && ids.asc[an]) { out.ascendancy = ids.asc[an]; sum.ascName = an; } else if (an) { missed.push('the ascendancy ' + an); an = null; }
+  // Passive points, in the order to take them, each from the level you'd have the point
+  var passives = [];
+  if (treeData) {
+    var plan = treePlan(g), lost = 0;
+    plan.order.forEach(function (id, i) {
+      var sid = ids.nodes[id], n = treeData.nodes[id]; if (!sid) { lost++; return; }
+      var L = crLevelForPoint(i + 1) || 100, p = { id: sid, level_interval: [Math.min(L, 100), 100] };
+      if (n && (n.t === 1 || n.t === 2)) { p.additional_text = 'Point ' + (i + 1) + ' of your plan, about level ' + L + '.'; sum.notables++; }
+      passives.push(p);
+    });
+    sum.passives = passives.length;
+    if (lost) missed.push(plural(lost, 'passive point', 'passive points'));
+    if (an && treeData.asc && treeData.asc[an]) {
+      var ap = ascPlan(g, an);
+      ap.order.forEach(function (id) {
+        var sid = ids.nodes[id], n = treeData.asc[an].nodes[id]; if (!sid) { missed.push('an ascendancy point'); return; }
+        var t = ap.trial ? ap.trial[id] | 0 : 0, p = { id: sid, level_interval: [ASC_TRIAL_LEVEL[Math.min(3, t)], 100] };
+        var txt = ['Ascendancy trial ' + (t + 1) + '.']; if (ap.picks[id]) txt.push('Choose: ' + planText(ap.picks[id], 80) + '.');
+        p.additional_text = txt.join(' ');
+        passives.push(p); sum.asc++;
+      });
+    }
+  }
+  if (passives.length) out.passives = passives;
+  // Skill gems with their supports
+  var skills = [], gotGem = Object.create(null), weaponSk = [];
+  (g.skills || []).forEach(function (s) {
+    var gm = gemFind(s.name);
+    if (gm && !gm.support && (gm.source === 2 || gm.source === 3)) { weaponSk.push(gm.name); return; }   // weapon, shield and ascendancy skills come with the item or class, not from a gem
+    if (gm && gm.support) { missed.push(gm.name + ' (a support listed as a skill)'); return; }
+    if (!gm || !gm.gameId) { missed.push(String(s.name || 'a gem')); return; }
+    var twin = gotGem[gm.gameId];
+    if (twin) {   // the same gem twice in the plan: keep one, with every support from both rows
+      supportsSplit(s.supports).now.concat(supportsSplit(s.supports).later).forEach(function (sg) { if (sg.gameId && !twin.support_skills) twin.support_skills = []; if (sg.gameId && !twin.support_skills.some(function (x) { return x.id === sg.gameId; })) { twin.support_skills.push({ id: sg.gameId, level_interval: [Math.max(twin.level_interval[0], skLv(s) | 0 || 1), 100] }); sum.supports++; } });
+      return;
+    }
+    var L = Math.max(1, Math.min(100, skLv(s) | 0 || 1)), sk = { id: gm.gameId, level_interval: [L, 100] };
+    var note = planText([s.when && !/^(lv\s*\d+|from the build)$/i.test(String(s.when).trim()) ? s.when : '', s.note].filter(Boolean).join('. '), 240); if (note) sk.additional_text = note;
+    gotGem[gm.gameId] = sk;
+    var split = supportsSplit(s.supports), sups = [], seen = Object.create(null);
+    split.now.concat(split.later).forEach(function (sg, i) {
+      if (!sg.gameId || seen[sg.gameId]) { if (!sg.gameId) missed.push(sg.name); return; }
+      seen[sg.gameId] = 1;
+      var later = i >= split.now.length, sp = { id: sg.gameId, level_interval: [later ? laterSupportLevel(s.supports, sg, L) : L, 100] };   // a later support: when the guide says, else when its tier starts dropping
+      if (later) sp.additional_text = 'Swap this in later in the campaign.';
+      sups.push(sp); sum.supports++;
+    });
+    if (sups.length) sk.support_skills = sups;
+    skills.push(sk);
+  });
+  sum.skills = skills.length;
+  if (skills.length) out.skills = skills;
+  // Gear tips on the matching slots
+  var slots = [], used = Object.create(null);
+  (g.gear || []).forEach(function (r) {
+    var txt = planText(r.targets, 280); if (!txt) return;
+    String(r.slot || '').split(/\s*(?:,|\band\b|&|\/)\s*/).forEach(function (part) {
+      var hit = GAME_SLOTS.filter(function (m) { return m[0].test(part); })[0];
+      [hit].forEach(function (m) { if (m) m[1].forEach(function (inv) { if (used[inv]) return; used[inv] = 1; slots.push({ inventory_id: inv, additional_text: planText(r.slot, 40) + ': ' + txt }); }); });
+    });
+  });
+  sum.gear = slots.length;
+  if (slots.length) out.inventory_slots = slots;
+  var uniq = []; missed.forEach(function (m) { if (uniq.indexOf(m) < 0) uniq.push(m); });
+  return { data: out, json: JSON.stringify(out, null, 2), sum: sum, missed: uniq, weapon: weaponSk };
+}
+function buildFileName(g) {
+  var t = planText(g.meta.title || 'My build', 200).replace(/[\\/:*?"|\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(t.replace(/[. ]+$/, ''))) t += ' build';   // names Windows won't save
+  if (t.length > 60) t = t.slice(0, 61).replace(/\s+\S*$/, '') || t.slice(0, 60);   // cut at a word, not in the middle of one
+  return (t.replace(/[. ]+$/, '') || 'My build') + '.build';
+}
+var GAME_FOLDER = 'shell:Personal\\My Games\\Path of Exile 2\\BuildPlanner';   // shell:Personal is the real Documents folder, even when OneDrive moved it
+function openGameExport() {
+  var g = state.guide, body = el('div', { class: 'gexp' });
+  openDialog('Send to the game', [body]);
+  gameExportFill(g, body);
+}
+function gameExportFill(g, body) {
+  clear(body).appendChild(el('p', { class: 'dim', role: 'status', text: 'Getting the passive tree and gem list ready…' }));
+  body.setAttribute('aria-busy', 'true');
+  Promise.all([loadTree(), loadGems(), loadGameIds()]).then(function () {
+    if (!document.contains(body)) return;
+    body.removeAttribute('aria-busy');
+    var r = buildFileFor(g), name = buildFileName(g), s = r.sum, readyAt = Date.now();
+    function settled() { return Date.now() - readyAt > 450; }   // a double press on the opener mustn't download or copy
+    clear(body);
+    if (!s.passives && !s.asc && !s.skills && !s.gear) {
+      body.appendChild(el('p', { class: 'msg err', role: 'alert', text: 'Nothing to send yet: ' + g.meta.title + ' has no skill gems, passive tree or gear tips the game can use.' }));
+      body.appendChild(el('p', { class: 'dim sm', text: isCustom() ? 'Add skills or passive points in the Build Creator (Edit my build), then come back.' : 'Pick another build in Settings, or make one with the Build Creator.' }));
+      return;
+    }
+    body.appendChild(el('p', null, 'This puts ', el('b', { text: g.meta.title }), ' into Path of Exile 2’s own Build Planner, so the game shows which passives, gems and gear to go for, right on the passive tree.'));
+    var what = [];
+    if (s.passives) what.push(plural(s.passives, 'passive point', 'passive points') + ' in order, each with the level you’ll have it');
+    if (s.asc) what.push(plural(s.asc, 'ascendancy point', 'ascendancy points') + (s.ascName ? ' (' + s.ascName + ')' : ''));
+    if (s.skills) what.push(plural(s.skills, 'skill gem', 'skill gems') + (s.supports ? ' with ' + plural(s.supports, 'support', 'supports') : ''));
+    if (s.gear) what.push(plural(s.gear, 'gear tip', 'gear tips'));
+    body.appendChild(el('ul', { class: 'plain sm gexpwhat', role: 'list' }, what.map(function (t) { return el('li', { text: t }); })));
+    if (r.weapon.length) body.appendChild(el('p', { class: 'dim sm', text: 'Not included: ' + r.weapon.join(', ') + ', because ' + (r.weapon.length > 1 ? 'they come' : 'it comes') + ' with your weapon, shield or ascendancy, not from a gem.' }));
+    if (r.missed.length) body.appendChild(el('p', { class: 'sm gexpmiss', id: 'gxMiss', 'data-ic': 'warn', text: 'Left out because the game data doesn’t have them: ' + r.missed.slice(0, 6).join(', ') + (r.missed.length > 6 ? ' and ' + (r.missed.length - 6) + ' more' : '') + '.' }));
+    var msg = el('div', { class: 'gexpmsg', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    var file = null; try { file = new File([r.json], name, { type: 'application/octet-stream' }); } catch (e) {}   // not JSON's type, so phones don't add .json to the name
+    var canShare = !!(file && navigator.canShare && navigator.share && (function () { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
+    body.appendChild(el('p', { class: 'dim sm gexpname', id: 'gxName', text: 'File name: ' + name }));
+    body.appendChild(el('div', { class: 'row gexpbtns' },
+      el('button', { class: 'gold', 'data-ic': 'download', 'data-cid': 'gx:dl', text: 'Download the build file', 'aria-describedby': (r.missed.length ? 'gxMiss ' : '') + 'gxName', onclick: function () {
+        if (!settled()) return;
+        var url = URL.createObjectURL(new Blob([r.json], { type: 'application/octet-stream' })), a = el('a', { href: url, download: name });
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        setMsg(msg, 'ok', 'Downloaded ' + name + '. Now move it into the BuildPlanner folder (below).');
+      } }),
+      canShare ? el('button', { 'data-ic': 'link', 'data-cid': 'gx:share', text: 'Share…', onclick: function () { navigator.share({ files: [file], title: name }).then(function () { setMsg(msg, 'ok', 'Sent. Save it into the BuildPlanner folder on your PC.'); }, function () {}); } }) : null,
+      el('button', { 'data-ic': 'copy', 'data-cid': 'gx:copy', text: 'Copy the file text', onclick: function () { if (!settled()) return; copyText(r.json).then(function (ok) { setMsg(msg, ok ? 'ok' : 'err', ok ? 'Copied. Paste it into Notepad, then Save as ' + name + ' with \u201cSave as type\u201d set to All files, so it doesn\u2019t end in .txt.' : 'Copy failed.'); }); } })));
+    body.appendChild(msg);
+    body.appendChild(el('h3', { text: 'Then, on your gaming PC' }));
+    var pathBox = el('code', { class: 'gexppath' });
+    GAME_FOLDER.split('\\').forEach(function (p, i, a) { pathBox.appendChild(document.createTextNode(p + (i < a.length - 1 ? '\\' : ''))); if (i < a.length - 1) pathBox.appendChild(document.createElement('wbr')); });
+    body.appendChild(el('ol', { class: 'sm gexpsteps' },
+      el('li', null, 'Open File Explorer, click the address bar at the top, paste this and press Enter:', pathBox,
+        el('button', { class: 'small', 'data-ic': 'copy', 'data-cid': 'gx:path', text: 'Copy the folder address', onclick: function () { if (!settled()) return; copyText(GAME_FOLDER).then(function (ok) { setMsg(msg, ok ? 'ok' : 'err', ok ? 'Folder address copied.' : 'Copy failed.'); }); } }),
+        el('span', { class: 'dim gexphint', text: 'If Windows says it can’t find it, open Documents › My Games › Path of Exile 2 yourself and make a new folder there called BuildPlanner.' })),
+      el('li', { text: 'Move ' + name + ' into that folder.' }),
+      el('li', { text: 'In the game, open the passive tree and click the Build Planner button at the top left. Pick ' + r.data.name + '.' })));
+    body.appendChild(el('p', { class: 'dim sm', text: 'Works on PC (and Steam Deck), not consoles. Grinding Gear Games calls this file format experimental, so a game patch could change it. If the build doesn’t show up, download it again after the next app update.' }));
+    var dl = body.querySelector('[data-cid="gx:dl"]'), ae = document.activeElement, sh = body.closest('.sheet');
+    if (dl && (!ae || ae === document.body || ae === $('dlgClose') || !$('dlgModal').contains(ae))) {   // don't pull focus away from something you're already reading
+      if (sh) sh.scrollTop = 0;
+      dl.focus({ preventScroll: true });
+      if (sh && dl.getBoundingClientRect().bottom > sh.getBoundingClientRect().bottom) dl.scrollIntoView({ block: 'nearest' });
+    }
+  }, function () {
+    if (!document.contains(body)) return;
+    body.removeAttribute('aria-busy');
+    clear(body).appendChild(el('p', { class: 'msg err', role: 'alert', text: 'The passive tree, gem list or game ids couldn’t load. This needs an internet connection the first time. Try again in a moment.' }));
+    var again = el('button', { class: 'small', 'data-cid': 'gx:retry', text: 'Try again', onclick: function () { gameExportFill(g, body); var c = $('dlgClose'); if (c) c.focus(); } });
+    body.appendChild(again); again.focus();
+  });
 }
 
 function openCreator(opts) {

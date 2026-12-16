@@ -4,6 +4,8 @@ Reads a Path of Building (PoE 2) checkout and:
   1. rebuilds data/gems-1.0.json from src/Data/Gems.lua + src/Data/Skills/*.lua
   2. checks whether the passive tree (src/TreeData/<newest>/tree.lua) changed since the
      tree in data/tree-1.0.json was built, and records that in data/status.json.
+  3. rebuilds data/gameids-1.0.json: the game's own ids for passives and ascendancies,
+     which the in-game Build Planner (.build files) needs.
 Usage: python tools/refresh_data.py <path-to-PathOfBuilding-PoE2> [pob-commit]
 Only writes files when something actually changed, so a quiet week makes no commit.
 """
@@ -62,7 +64,7 @@ def build(gems_raw, E):
         rec = [g['name'], 'u' if sup else 'k', col, g['tagString'] or '', int(g['tier'] or 0), e['desc'], g['weap'] or '',
                {'normal': 0, 'lineage': 1, 'item': 2, 'tier0': 3}[cat], g['gemType'], e['req'] if sup else e['types'],
                e['excl'] if sup else [], e['add'] if sup else [], (1 if e['minion'] else 0) | (2 if e['nosup'] else 0),
-               (g['family'] or '') if sup else '']
+               (g['family'] or '') if sup else '', g['id'] if re.match(r'^Metadata/Items/Gems/\w+$', g['id']) else '']
         k = g['name'].lower()
         if k in out:
             if out[k][7] > rec[7]:
@@ -84,7 +86,7 @@ def build(gems_raw, E):
         r[9] = [ti(x) for x in r[9]]
         r[10] = [ti(x) for x in r[10]]
         r[11] = [ti(x) for x in r[11]]
-    res = {'v': '1.0', 'fields': ['name', 'kind', 'color', 'tags', 'tier', 'desc', 'weapons', 'source', 'type', 'req_or_types', 'excl', 'adds', 'flags', 'family'],
+    res = {'v': '1.0', 'fields': ['name', 'kind', 'color', 'tags', 'tier', 'desc', 'weapons', 'source', 'type', 'req_or_types', 'excl', 'adds', 'flags', 'family', 'gameId'],
            'types': sorted(T, key=T.get), 'gems': gems}
     return json.dumps(res, separators=(',', ':'), ensure_ascii=False), len(gems)
 
@@ -99,6 +101,22 @@ def newest_tree():
         if best is None or key > best[0]:
             best = (key, ver, p)
     return best
+
+
+def game_ids(path, ver):
+    t = open(path, encoding='utf-8').read()
+    i = t.find('\n\tnodes={')
+    j = t.find('\n\t},', i)
+    nodes = {}
+    for n, b in re.findall(r'\n\t\t\[(\d+)\]=\{\n(.*?)\n\t\t\}', t[i:j], re.S):
+        m = re.search(r'\n\t\t\tstringId="([A-Za-z0-9_]+)"', '\n' + b)
+        if m:
+            nodes[n] = m.group(1)
+    asc = {}
+    for b in re.findall(r'\{\n\t+background=\{[^}]*\},\n(\t+id="[^"]*",\n\t+internalId="[^"]*",\n\t+name="[^"]*")', t):
+        name = re.search(r'name="([^"]*)"', b).group(1)
+        asc[name] = re.search(r'internalId="([^"]*)"', b).group(1)
+    return json.dumps({'v': '1.0', 'tree': ver, 'nodes': dict(sorted(nodes.items(), key=lambda kv: int(kv[0]))), 'asc': dict(sorted(asc.items()))}, separators=(',', ':')), len(nodes), len(asc)
 
 
 def sha(b):
@@ -135,6 +153,17 @@ if t:
     status['treeChanged'] = bool(stale)
     if not stale:
         status.pop('treeChangedSince', None)
+
+    ids_json, nn, na = game_ids(t[2], t[1])
+    if nn > 3000 and na >= 20:
+        IDS_OUT = os.path.join(ROOT, 'data', 'gameids-1.0.json')
+        old_ids = open(IDS_OUT, encoding='utf-8').read() if os.path.exists(IDS_OUT) else ''
+        if ids_json != old_ids:
+            open(IDS_OUT, 'w', encoding='utf-8').write(ids_json)
+            changed.append('game ids (%d passives, %d ascendancies)' % (nn, na))
+        status['idsHash'] = sha(ids_json.encode('utf-8'))
+    else:
+        print('Game id extraction looks broken (%d passives, %d ascendancies); kept the old file.' % (nn, na))
 
 status['source'] = 'Path of Building Community (PoE 2)'
 if COMMIT:
