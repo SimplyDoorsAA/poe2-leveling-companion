@@ -120,7 +120,9 @@ ul.plain li{margin:4px 0}
 
 /* Toast */
 .toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(16px + env(safe-area-inset-bottom));background:#2a2014;border:1px solid var(--gold);border-radius:var(--r);padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;z-index:60;max-width:calc(100vw - 24px);box-shadow:0 6px 24px #000a}
-.toast span{flex:1 1 auto;min-width:0;font-size:0.875rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.toast{flex-wrap:wrap}
+.toast span{flex:1 1 14em;min-width:0;font-size:0.875rem;display:block;overflow-wrap:anywhere}
+.toast button{flex:0 0 auto;white-space:nowrap;margin-left:auto}
 
 /* Modal */
 .modal{position:fixed;inset:0;background:#000c;z-index:50;display:flex;align-items:flex-end;justify-content:center}
@@ -966,6 +968,18 @@ body.hudOn .jumppill{display:none}
 .crascpips i.on { background: radial-gradient(circle at 35% 35%, var(--gold2), var(--gold) 70%); box-shadow: 0 0 6px rgba(240,197,106,.45); }
 .crascmeter .bad { color: var(--blood2); font-weight: 600; }
 .crcost { margin: 4px 0 0; color: var(--gold2); }
+.nextpts .nextptlist { margin: 6px 0 8px; padding-left: 0; }
+.nextpts .nextptlist li { display: flex; flex-wrap: wrap; column-gap: 12px; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.05); }
+.nextpts .nextptlist li:first-child { border-top: 0; }
+.nextpts .nextptlist li > span:last-child { flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; }
+.nextpts .nextptlist li.ptbig > span:last-child { color: var(--gold2); font-weight: 600; }
+.nextpts .ptlv { min-width: 6.5em; color: var(--dim); font-variant-numeric: tabular-nums; }
+.skfix { display: block; color: #ffb3ab; }
+.nextpts h2[tabindex="-1"]:focus, .treecard h2[tabindex="-1"]:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .crsteps { scroll-behavior: auto; } }
+.crfrom { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; margin: 4px 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.crfrom > :first-child { flex: 1 1 16rem; margin: 0; min-width: 0; }
+.crfrom select { width: 100%; }
 /* v4.8: Build Creator */
 .creator{position:fixed;inset:0;z-index:55;background:rgba(6,4,3,.82);display:flex;align-items:stretch;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .creator.hidden{display:none}
@@ -1322,14 +1336,14 @@ html.calm #ambient{display:none}
   <div class="crsheet">
     <div class="crhead"><h2 id="crTitle">Build Creator</h2><button id="crClose" class="small" type="button" data-ic="close">Close</button></div>
     <nav class="crsteps" id="crSteps" aria-label="Build Creator steps"></nav>
-    <div class="crbody" id="crBody"></div>
+    <div class="crbody" id="crBody"></div><div id="crLive" class="sr" role="status" aria-live="polite"></div>
     <div class="crfoot"><button id="crBack" type="button">Back</button><button id="crNext" type="button" class="gold">Next</button></div>
   </div>
 </div>
 <div id="actTint" aria-hidden="true"></div><canvas id="ambient" aria-hidden="true"></canvas>
 <button id="jumpNext" class="jumppill hidden" type="button" aria-label="Scroll to your next step"><span class="ar" id="jumpArrow" aria-hidden="true">&#8595;</span><span>Next step</span></button>
 
-<div id="toast" class="toast hidden" role="status"><span id="toastMsg"></span><button id="toastUndo" class="gold small">Undo</button></div>
+<div id="toast" class="toast hidden"><span id="toastMsg"></span><button id="toastUndo" class="gold small">Undo</button></div><div id="srLive" class="sr" role="status" aria-live="polite"></div>
 
 <div id="hud" class="hud hidden" role="dialog" aria-modal="true" aria-label="Couch mode">
   <div class="hudart" id="hudArt" aria-hidden="true"></div>
@@ -1550,7 +1564,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.8.1';
+var APP_VERSION = '4.9.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1980,7 +1994,7 @@ function normalize(raw) {
     var seenG = Object.create(null);
     s.mygems = raw.mygems.filter(function (m) { if (!isObj(m) || !isStr(m.n) || !m.n.trim()) return false; var k = m.n.trim().toLowerCase(); if (seenG[k]) return false; seenG[k] = true; return true; }).slice(0, 12).map(function (m) {
       var seenS = Object.create(null);
-      return { n: m.n.trim().slice(0, 60), set: m.set === 'I' || m.set === 'II' ? m.set : '', s: (Array.isArray(m.s) ? m.s : []).filter(function (x) { if (!isStr(x) || !x.trim()) return false; var k = x.trim().toLowerCase(); if (seenS[k]) return false; seenS[k] = true; return true; }).slice(0, 5).map(function (x) { return x.trim().slice(0, 60); }) };
+      return { n: m.n.trim().slice(0, 60), set: SETS_OK(m.set), s: (Array.isArray(m.s) ? m.s : []).filter(function (x) { if (!isStr(x) || !x.trim()) return false; var k = x.trim().toLowerCase(); if (seenS[k]) return false; seenS[k] = true; return true; }).slice(0, 5).map(function (x) { return x.trim().slice(0, 60); }) };
     });
   }
   if (isObj(raw.attrs)) ['str', 'dex', 'int'].forEach(function (k) { var v = raw.attrs[k]; if (typeof v === 'number' && Math.round(v) === v && v >= 0 && v <= 999) s.attrs[k] = v; });
@@ -2074,7 +2088,9 @@ function actDone(act) { return act.steps.filter(function (s) { return state.chec
 var toastTimer = null, toastUndo = null;
 function showToast(msg, undoFn, btnLabel) {
   if (typeof hudOpen === 'function' && hudOpen() && !btnLabel) { $('hudHeard').textContent = msg; hideToast(); return; }   // couch mode has its own Undo; keep its buttons clear
-  $('toastMsg').textContent = msg;
+  $('toastMsg').textContent = msg; toastKind = '';
+  var ae = document.activeElement; if (ae && ae !== document.body && !$('toast').contains(ae)) toastBack = ae;
+  announce(msg);
   toastUndo = undoFn || null;
   $('toastUndo').textContent = btnLabel || 'Undo';
   $('toastUndo').classList.toggle('hidden', !undoFn);
@@ -2084,7 +2100,22 @@ function showToast(msg, undoFn, btnLabel) {
   toastTimer = setTimeout(hideToast, btnLabel ? 15000 : (msg.length > 60 ? 6000 : 4000));
   queueJumpPill();
 }
-function hideToast() { queueJumpPill(); var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); document.documentElement.style.scrollPaddingBottom = ''; toastUndo = null; clearTimeout(toastTimer); if (had) $('focusDone').focus(); }
+var toastBack = null, toastKind = '', toastHold = false;
+function announce(msg) {   // polite screen reader message that works even inside the Build Creator dialog
+  var box = cr && $('crLive') ? $('crLive') : $('srLive'); if (!box) return;
+  box.textContent = ''; setTimeout(function () { box.textContent = msg; }, 60);
+}
+function hideToast() {
+  queueJumpPill(); var had = $('toast').contains(document.activeElement); $('toast').classList.add('hidden'); document.documentElement.style.scrollPaddingBottom = ''; toastUndo = null; toastKind = ''; clearTimeout(toastTimer);
+  if (had) { var b = toastBack; if (b && document.contains(b) && b.offsetParent !== null && !b.disabled && !b.closest('[inert]')) b.focus(); else $('focusDone').focus(); }
+  toastBack = null;
+}
+function toastPause(on) { if (on) { toastHold = true; clearTimeout(toastTimer); } else if (toastHold) { toastHold = false; clearTimeout(toastTimer); if (!$('toast').classList.contains('hidden')) toastTimer = setTimeout(hideToast, 6000); } }
+$('toast').addEventListener('mouseenter', function () { toastPause(true); });
+$('toast').addEventListener('mouseleave', function () { if (!$('toast').contains(document.activeElement)) toastPause(false); });
+$('toast').addEventListener('focusin', function () { toastPause(true); });
+$('toast').addEventListener('focusout', function (e) { if (!$('toast').contains(e.relatedTarget)) toastPause(false); });
+$('toast').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideToast(); } });
 var undoFocusFromToast = false;
 $('tourBtn') && $('tourBtn').addEventListener('click', function () { startTour(); });
 $('toastUndo').addEventListener('click', function () { var f = toastUndo; undoFocusFromToast = $('toast').contains(document.activeElement); hideToast(); if (f) f(); undoFocusFromToast = false; });
@@ -2482,7 +2513,7 @@ function renderEndgame(g) {
   return card;
 }
 function updateSkillBadge() {
-  var n = state.guide.skills.filter(function (x) { return x.level <= state.level && !state.checkedSkills[x.id]; }).length, b = $('tabbtn-skills');
+  var n = state.guide.skills.filter(function (x) { return skLv(x) <= state.level && !state.checkedSkills[x.id]; }).length, b = $('tabbtn-skills');
   var bd = b.querySelector('.badge'); if (!bd) { bd = el('span', { class: 'badge', 'aria-hidden': 'true' }); b.appendChild(bd); }
   var vh = b.querySelector('.full .vh'); if (!vh) { vh = el('span', { class: 'vh' }); b.querySelector('.full').appendChild(vh); }
   bd.textContent = n ? String(n) : ''; bd.classList.toggle('hidden', !n); vh.textContent = n ? ' (' + n + ' ready to socket)' : '';
@@ -2535,7 +2566,7 @@ function loadGems() {
       var c = v[2] | 0;
       var gm = { name: v[0].slice(0, 80), support: v[1] === 'u', color: c >= 1 && c <= 4 ? c : 4, tags: isStr(v[3]) ? v[3].slice(0, 200) : '', tier: (v[4] | 0) > 0 && (v[4] | 0) < 30 ? v[4] | 0 : 0,
         desc: isStr(v[5]) ? v[5].slice(0, 900) : '', weapons: isStr(v[6]) ? v[6].slice(0, 200) : '', source: (v[7] | 0) >= 0 && (v[7] | 0) <= 3 ? v[7] | 0 : 3, type: isStr(v[8]) ? v[8].slice(0, 30) : '' };
-      gm.adds = gm.support ? tys(v[11]) : []; gm.minion = !!((v[12] | 0) & 1); gm.nosup = !!((v[12] | 0) & 2);
+      gm.adds = gm.support ? tys(v[11]) : []; gm.minion = !!((v[12] | 0) & 1); gm.nosup = !!((v[12] | 0) & 2); gm.family = gm.support && isStr(v[13]) ? v[13] : ''; gm.fams = gm.family ? gm.family.split(/\s*,\s*/).filter(Boolean) : [];
       gm.req = gm.support ? tys(v[9]) : []; gm.types = gm.support ? [] : tys(v[9]); gm.excl = gm.support ? tys(v[10]) : [];
       gm.key = gemKey(gm.name); gm.search = (gm.name + ' ' + gm.tags + ' ' + gm.type).toLowerCase(); gm.dsearch = gm.desc.toLowerCase();
       if (byKey[gm.key]) return;
@@ -2549,7 +2580,7 @@ function loadGems() {
     try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(gUrl); }).catch(function () {}); } catch (e) {}
     return gemDb;
   });
-  gemLoading.then(function () { gemFailed = false; if ($('tab-skills').classList.contains('hidden')) renderSkills(); }, function () { gemLoading = null; gemFailed = true; });
+  gemLoading.then(function () { gemFailed = false; if ($('tab-skills').classList.contains('hidden')) renderSkills(); updateSkillBadge(); }, function () { gemLoading = null; gemFailed = true; });
   return gemLoading;
 }
 /* Can this support go on this skill? Uses the game's skill-type rules (written in reverse Polish: AND, OR, NOT). null = can't tell. */
@@ -2569,7 +2600,18 @@ function canSupportTypes(sup, has) {
   if (sup.excl.length && typeExpr(sup.excl, has)) return false;
   return !sup.req.length || typeExpr(sup.req, has);
 }
-function supportFits(sup, skill, others) {
+function famGroups(gms) {   // supports that share a family, grouped (a gem in two families can be in two groups)
+  var by = Object.create(null), order = [];
+  (gms || []).forEach(function (g) { if (!g || !g.support || !g.fams) return; g.fams.forEach(function (f) { if (!by[f]) { by[f] = []; order.push(f); } if (by[f].indexOf(g) < 0) by[f].push(g); }); });
+  return order.filter(function (f) { return by[f].length > 1; }).map(function (f) { return { fam: f, gems: by[f] }; });
+}
+function famTwin(g, groups) { for (var i = 0; i < groups.length; i++) if (groups[i].gems.indexOf(g) >= 0) return groups[i].gems.filter(function (x) { return x !== g; })[0].name; return ''; }
+function famMsg(gr) { var n = gr.gems.map(function (g) { return g.name; }); return (n.length === 2 ? n[0] + ' and ' + n[1] + ' are both ' : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ' are all ') + gr.fam + ' supports. A skill can only hold one support from each family, so the game won\u2019t let you socket ' + (n.length === 2 ? 'both' : 'them together') + '.'; }
+function supportFits(sup, skill, others, noFam) {
+  if (!noFam && sup && sup.support && sup.family && skill && !skill.support) {   // the game allows one support from each family on a skill
+    var shared = '', twin = (others || []).filter(function (o) { if (!o || o === sup || !o.support || !o.fams || o.name === sup.name) return false; var c = o.fams.filter(function (f) { return sup.fams.indexOf(f) >= 0; })[0]; if (c && !shared) shared = c; return !!c; })[0];
+    if (twin) return { ok: false, fam: twin.name, why: sup.name + ' and ' + twin.name + ' are both ' + shared + ' supports. A skill can only hold one support from each family, so the game won\u2019t let you socket both.' };
+  }
   if (!sup || !skill || !sup.support || skill.support || !skill.types.length || skill.minion) return null;
   if (skill.nosup) return { ok: false, why: skill.name + ' can\u2019t take support gems.' };
   var has = Object.create(null), all = [sup].concat((others || []).filter(function (o) { return o && o.support && o !== sup; })), changed = true, guard = 0;
@@ -2589,6 +2631,8 @@ function supportFits(sup, skill, others) {
   return { ok: true };
 }
 function gemFind(name) { return gemDb ? gemDb.byKey[gemKey(name)] || null : null; }
+function gemNeedLevel(name) { var gm = gemFind(name); return gm && !gm.support && gm.tier && gm.source <= 1 ? GEM_TIER_LEVEL[Math.min(GEM_TIER_LEVEL.length - 1, gm.tier)] : 1; }
+function skLv(s) { return Math.max(s.level || 1, gemNeedLevel(s.name)); }   // when a guide lists a gem earlier than the game allows, use the game's level
 /* Support gems named in a guide's free-text "supports" line, in the order they appear. Skips ones written as "Not X". */
 /* A supports line often says what to use now, then later swaps ("Act 3: ..."). The first sentence is now; the rest is later. */
 function supportsSplit(text) {
@@ -2619,14 +2663,20 @@ function supportsIn(text) {
 function gemUsage(gm) {
   var g = state.guide, out = [];
   g.skills.forEach(function (s) {
-    if (!gm.support && gemKey(s.name) === gm.key) out.push('Skill in this guide: ' + (s.when || 'Lv ' + s.level));
+    if (!gm.support && gemKey(s.name) === gm.key) out.push('Skill in this guide: ' + (s.when && !/^lv\s*\d+$/i.test(s.when.trim()) ? s.when + ', ' : '') + 'Lv ' + skLv(s));
     if (gm.support && supportsIn(s.supports).indexOf(gm) >= 0) out.push('Supports ' + s.name + ' in this guide');
   });
   return out;
 }
 function weaponSetOf(s) {
-  var m = /\b(?:weapon\s+)?set\s+(I{1,2}|1|2)\b/i.exec((s.note || '') + ' ' + (s.when || ''));
-  return m ? (/^(II|2)$/i.test(m[1]) ? 'II' : 'I') : '';
+  var m = /\b(?:weapon\s+)?set\s+(I{1,3}|1|2|3)\b/i.exec((s.note || '') + ' ' + (s.when || ''));
+  return m ? (/^(III|3)$/i.test(m[1]) ? 'III' : /^(II|2)$/i.test(m[1]) ? 'II' : 'I') : '';
+}
+function SETS_OK(v) { return v === 'I' || v === 'II' || v === 'III' ? v : ''; }
+function threeSets(g) {   // Master at Arms' Manifold Master gives a third weapon set
+  if (!g) return false;
+  var t = [g.meta && g.meta.className, g.meta && g.meta.title, g.tree && g.tree.asc, g.creator && g.creator.asc].concat((g.ascendancy || []).map(function (a) { return a.name; })).join(' ');
+  return /master[\s-]+at[\s-]+arms|manifold master/i.test(t) || (g.skills || []).some(function (x) { return weaponSetOf(x) === 'III'; });
 }
 function gemOrb(color, big) {
   var o = el('span', { class: 'gorb gorb' + (GEM_COLOR_KIND[color] || 'w') + (big ? ' big' : ''), 'aria-hidden': 'true' });
@@ -2654,7 +2704,7 @@ function openGemInfo(gm, extra) {
 function skillGemRows(g) {
   var wrap = el('div', { class: 'skrows', role: 'list', 'aria-label': 'Skill gems in equip order' });
   g.skills.forEach(function (s) {
-    var got = !!state.checkedSkills[s.id], avail = s.level <= state.level, gm = gemFind(s.name), set = weaponSetOf(s);
+    var got = !!state.checkedSkills[s.id], need = skLv(s), avail = need <= state.level, gm = gemFind(s.name), set = weaponSetOf(s);
     var color = gm ? gm.color : ({ r: 1, g: 2, b: 3 })[gemKind(s.name)];
     var cb = el('input', { type: 'checkbox', 'data-cid': 'k:' + s.id, checked: got, onchange: function () { setChecked('skill', s.id, cb.checked, s.name); } });
     var tile = el('span', { class: 'sktile', 'aria-hidden': 'true', style: '--gc:' + GEM_COLOR_VAR[color] });
@@ -2662,11 +2712,12 @@ function skillGemRows(g) {
     if (set) tile.appendChild(el('span', { class: 'skset', text: set }));
     var split = supportsSplit(s.supports), sups = split.now, supText = String(s.supports || '').trim();
     var sockets = el('div', { class: 'sksocks' });
-    var gwarn = [];
+    var gwarn = [], fgroups = famGroups(sups);
     sups.forEach(function (sg) {
-      var fit = supportFits(sg, gm, sups); if (fit && !fit.ok) gwarn.push(fit.why);
-      sockets.appendChild(el('button', { class: 'sksock' + (fit && !fit.ok ? ' bad' : ''), type: 'button', 'data-cid': 'ks:' + s.id + ':' + sg.key, 'aria-label': sg.name + ', ' + (GEM_COLOR_NAME[sg.color] || '') + ' support. Show details', onclick: function () { openGemInfo(sg, gemUsage(sg)); } }, gemOrb(sg.color), el('span', { text: sg.name })));
+      var fit = supportFits(sg, gm, sups, true), bad = (fit && !fit.ok) || !!famTwin(sg, fgroups); if (fit && !fit.ok) gwarn.push(fit.why);
+      sockets.appendChild(el('button', { class: 'sksock' + (bad ? ' bad' : ''), type: 'button', 'data-cid': 'ks:' + s.id + ':' + sg.key, 'aria-label': sg.name + ', ' + (GEM_COLOR_NAME[sg.color] || '') + ' support. Show details', onclick: function () { openGemInfo(sg, gemUsage(sg)); } }, gemOrb(sg.color), el('span', { text: sg.name })));
     });
+    fgroups.forEach(function (gr) { gwarn.push(famMsg(gr)); });
     split.later.forEach(function (sg) {
       sockets.appendChild(el('button', { class: 'sksock later', type: 'button', 'data-cid': 'ks:' + s.id + ':' + sg.key, 'aria-label': 'Later: ' + sg.name + ', ' + (GEM_COLOR_NAME[sg.color] || '') + ' support. Show details', onclick: function () { openGemInfo(sg, gemUsage(sg)); } }, gemOrb(sg.color), el('span', { text: 'Later: ' + sg.name })));
     });
@@ -2683,8 +2734,8 @@ function skillGemRows(g) {
     wrap.appendChild(el('div', { class: 'skrow ' + (got ? 'got' : avail ? 'now' : 'later'), 'data-sk': s.id, role: 'listitem' },
       tile,
       el('div', { class: 'skmain' },
-        el('div', { class: 'skhead' }, el('span', { class: 'sklvl', text: 'Lv ' + s.level }), nameBtn, set ? el('span', { class: 'vh', text: ', weapon set ' + set }) : null),
-        el('div', { class: 'skwhen', text: [s.when && !/^lv\s*\d+$/i.test(s.when.trim()) ? s.when : '', got ? 'acquired' : avail ? 'available now' : 'from level ' + s.level].filter(Boolean).join(' • ') }),
+        el('div', { class: 'skhead' }, el('span', { class: 'sklvl', text: 'Lv ' + need }), nameBtn, set ? el('span', { class: 'vh', text: ', weapon set ' + set }) : null),
+        el('div', { class: 'skwhen', text: [s.when && !/^lv\s*\d+$/i.test(s.when.trim()) ? s.when : '', got ? 'acquired' : avail ? 'available now' : 'from level ' + need].filter(Boolean).join(' • ') }, need > s.level ? el('span', { class: 'skfix', text: 'The guide says level ' + s.level + ', but this gem needs level ' + need + '.' }) : null),
         sockets,
         gwarn.length ? el('div', { class: 'sm warnline', role: 'note' }, gwarn.map(function (w) { return el('span', { style: 'display:block', text: '⚠ ' + w + ' Check the guide.' }); })) : null,
         extraNote ? el('div', { class: 'gnote', text: 'Supports: ' + pretty(extraNote) }) : null,
@@ -2699,7 +2750,7 @@ function supportCapacity(g) {
   var used = { 1: [], 2: [], 3: [] }, fromMine = myGems().length > 0;
   if (fromMine) myGems().forEach(function (m) { m.s.forEach(function (n) { var sg = gemFind(n); if (sg && used[sg.color]) used[sg.color].push(sg.name); }); });
   else g.skills.forEach(function (s) {
-    if (s.level > state.level) return;
+    if (skLv(s) > state.level) return;
     supportsSplit(s.supports).now.forEach(function (sg) { if (used[sg.color]) used[sg.color].push(sg.name); });
   });
   var a = state.attrs || {}, hasAttrs = ['str', 'dex', 'int'].some(function (k) { return typeof a[k] === 'number'; });
@@ -2798,16 +2849,16 @@ function suggestRow(target, list, pick) {
   }));
 }
 function myGemsFromGuide(g) {
-  return g.skills.filter(function (s) { return s.level <= state.level; }).slice(0, MYGEMS_MAX).map(function (s) {
+  return g.skills.filter(function (s) { return skLv(s) <= state.level; }).slice(0, MYGEMS_MAX).map(function (s) {
     return { n: canonName(s.name).slice(0, 60), set: weaponSetOf(s), s: supportsSplit(s.supports).now.slice(0, MYSUPS_MAX).map(function (x) { return x.name; }) };
   });
 }
 /* How the real setup compares with what the guide wants at this level. */
 function myGemsCompare(g) {
-  var mine = myGems(), out = [], avail = g.skills.filter(function (s) { return s.level <= state.level; });
+  var mine = myGems(), out = [], avail = g.skills.filter(function (s) { return skLv(s) <= state.level; });
   avail.forEach(function (s) {
     var m = mine.filter(function (x) { return sameGem(x.n, s.name); })[0], want = supportsSplit(s.supports).now;
-    if (!m) { out.push({ k: 'miss', t: s.name + ': not socketed yet. The guide has it from level ' + s.level + '.' }); return; }
+    if (!m) { out.push({ k: 'miss', t: s.name + ': not socketed yet. The guide has it from level ' + skLv(s) + '.' }); return; }
     var missing = want.filter(function (w) { return !m.s.some(function (x) { return sameGem(x, w.name); }); });
     if (missing.length) out.push({ k: 'part', t: s.name + ': the guide also links ' + missing.map(function (x) { return x.name; }).join(', ') + '.' });
     else out.push({ k: 'ok', t: s.name + ': matches the guide.' });
@@ -2821,11 +2872,11 @@ function myGemsCompare(g) {
 function nextChangesCard(g) {
   var L = state.level || 1, mine = myGems(), now = [], card = el('div', { class: 'card nextcard', id: 'nextCard' }, el('h2', { 'data-ic': 'gem', text: 'What to change next' }));
   if (!gemDb) { card.appendChild(el('p', { class: 'dim sm', text: !gemFailed ? 'Loading the gem list\u2026' : 'The gem list couldn\u2019t load, so this can\u2019t check your gems right now.' })); return card; }
-  var avail = g.skills.filter(function (s) { return s.level <= L; });
+  var avail = g.skills.filter(function (s) { return skLv(s) <= L; });
   if (mine.length) {
     avail.forEach(function (s) {
       var m = mine.filter(function (x) { return sameGem(x.n, s.name); })[0], want = supportsSplit(s.supports).now;
-      if (!m) { now.push({ k: 'miss', name: s.name, t: 'Socket ' + s.name + (weaponSetOf(s) ? ' on weapon set ' + weaponSetOf(s) : '') + '.', why: 'The guide uses it from level ' + s.level + '.' }); return; }
+      if (!m) { now.push({ k: 'miss', name: s.name, t: 'Socket ' + s.name + (weaponSetOf(s) ? ' on weapon set ' + weaponSetOf(s) : '') + '.', why: 'The guide uses it from level ' + skLv(s) + '.' }); return; }
       var missing = want.filter(function (w) { return !m.s.some(function (x) { return sameGem(x, w.name); }); });
       var wantSet = weaponSetOf(s);
       if (wantSet && m.set && m.set !== wantSet) now.push({ k: 'set', name: s.name, t: 'Move ' + s.name + ' to weapon set ' + wantSet + '.', why: 'You have it on set ' + m.set + '.' });
@@ -2848,10 +2899,13 @@ function nextChangesCard(g) {
     var sp = supportsSplit(s.supports);
     if (sp.later.length && mine.some(function (m) { return sameGem(m.n, s.name); })) later.push(s.name + ': ' + sp.later.map(function (x) { return x.name; }).join(', ') + '.');
   });
-  var lv = g.skills.map(function (s) { return s.level; }).filter(function (x) { return x > L; }).sort(function (a, b) { return a - b; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 2);
-  if (lv.length || later.length) {
+  var lv = g.skills.map(function (s) { return skLv(s); }).filter(function (x) { return x > L; }).sort(function (a, b) { return a - b; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 2);
+  var nb = null;
+  if (g.tree && g.tree.ordered && treeData) { var ord = treePlan(g).order; for (var q = Math.min(ord.length, treeLevelPoints(L)); q < ord.length; q++) { var qn = treeData.nodes[ord[q]]; if (qn.t === 1 || qn.t === 2) { nb = { n: qn, lv: crLevelForPoint(q + 1) }; break; } } }
+  if (lv.length || later.length || nb) {
     var up = el('ul', { class: 'plain sm nextup' });
-    lv.forEach(function (x) { up.appendChild(el('li', null, el('b', { text: 'Level ' + x + ' (' + plural(x - L, 'level', 'levels') + ' away): ' }), g.skills.filter(function (s) { return s.level === x; }).map(function (s) { return s.name; }).join(', '))); });
+    if (nb && nb.lv) up.appendChild(el('li', null, el('b', { text: 'Level ' + nb.lv + (nb.lv > L ? ' (' + plural(nb.lv - L, 'level', 'levels') + ' away)' : '') + ': ' }), nb.n.name + ', your next passive ' + (nb.n.t === 2 ? 'keystone' : 'notable') + '.'));
+    lv.forEach(function (x) { up.appendChild(el('li', null, el('b', { text: 'Level ' + x + ' (' + plural(x - L, 'level', 'levels') + ' away): ' }), g.skills.filter(function (s) { return skLv(s) === x; }).map(function (s) { return s.name; }).join(', '))); });
     later.slice(0, 3).forEach(function (t) { up.appendChild(el('li', { class: 'dim', text: 'Later supports for ' + t.replace(/\.$/, '') + ' (its note below says when).' })); });
     card.appendChild(el('h3', { text: 'Coming up' })); card.appendChild(up);
   } else if (!now.length) card.appendChild(el('p', { class: 'dim sm', text: 'No more new gems in this guide.' }));
@@ -2880,16 +2934,17 @@ function myGemsCard(g) {
     var gm = gemFind(m.n), color = gm ? gm.color : 4, tile = el('span', { class: 'sktile', 'aria-hidden': 'true', style: '--gc:' + GEM_COLOR_VAR[color] });
     tile.innerHTML = gemSvg(GEM_COLOR_KIND[color]);
     if (m.set) tile.appendChild(el('span', { class: 'skset', text: m.set }));
-    var socks = el('div', { class: 'sksocks' }), warns = [];
+    var socks = el('div', { class: 'sksocks' }), warns = [], mgroups = famGroups(m.s.map(gemFind));
     m.s.forEach(function (sn, j) {
-      var sg = gemFind(sn), fit = supportFits(sg, gm, m.s.map(gemFind));
+      var sg = gemFind(sn), fit = supportFits(sg, gm, m.s.map(gemFind), true), twin = sg ? famTwin(sg, mgroups) : '';
       if (fit && !fit.ok) warns.push(fit.why);
       if (sg && !sg.support) warns.push(sn + ' is a skill gem, not a support. Remove it here.');
-      socks.appendChild(el('span', { class: 'mysock' + (fit && !fit.ok ? ' bad' : '') },
-        el('button', { class: 'sksock', type: 'button', 'data-cid': 'my:s:' + i + ':' + j, 'aria-label': sn + (sg ? ', ' + GEM_COLOR_NAME[sg.color] + ' support' : ', not in the gem list') + (fit && !fit.ok ? ', won’t work here' : '') + '. Show details', onclick: function () { if (sg) openGemInfo(sg, gemUsage(sg)); else openDialog(sn, [el('p', { text: 'This name isn’t in the gem list. Check the spelling against the game.' })]); } }, sg ? gemOrb(sg.color) : el('span', { class: 'gorb gorbe', 'aria-hidden': 'true' }), el('span', { text: sn })),
+      socks.appendChild(el('span', { class: 'mysock' + ((fit && !fit.ok) || twin ? ' bad' : '') },
+        el('button', { class: 'sksock', type: 'button', 'data-cid': 'my:s:' + i + ':' + j, 'aria-label': sn + (sg ? ', ' + GEM_COLOR_NAME[sg.color] + ' support' : ', not in the gem list') + (fit && !fit.ok ? ', won’t work here' : twin ? ', same family as ' + twin : '') + '. Show details', onclick: function () { if (sg) openGemInfo(sg, gemUsage(sg)); else openDialog(sn, [el('p', { text: 'This name isn’t in the gem list. Check the spelling against the game.' })]); } }, sg ? gemOrb(sg.color) : el('span', { class: 'gorb gorbe', 'aria-hidden': 'true' }), el('span', { text: sn })),
         myEdit !== i ? null : el('button', { class: 'sockx', type: 'button', 'data-cid': 'my:x:' + i + ':' + j, 'aria-label': 'Remove ' + sn + ' from ' + m.n, onclick: function () {
           var list = clone(mine); list[i].s.splice(j, 1); setMyGems(list, 'Removed ' + sn + ' from ' + m.n + '.', ['my:add:' + i, 'my:edit:' + i], ['my:x:' + i + ':' + j, 'my:edit:' + i]);
         } }, el('span', { 'aria-hidden': 'true', text: '\u00d7' }))));
+      if (j === m.s.length - 1) mgroups.forEach(function (gr) { warns.push(famMsg(gr)); });
     });
     if (m.s.length < 2) socks.appendChild(el('span', { class: 'sksock empty' }, el('span', { class: 'gorb gorbe', 'aria-hidden': 'true' }), el('span', { text: m.s.length ? '1 empty socket' : '2 empty sockets' })));
     var addBox = null;
@@ -2918,7 +2973,7 @@ function myGemsCard(g) {
       addBox = el('div', null, el('div', { class: 'row myadd' }, supIn, el('button', { class: 'small', type: 'button', 'data-cid': 'my:addbtn:' + i, text: 'Add support', onclick: addSup })), suggestRow('my:add:' + i, null, function (nm) { supIn.value = nm; addSup(); }));
     } else addBox = el('p', { class: 'dim sm', text: 'All 5 support sockets are full.' });
     var setSel = el('select', { 'data-cid': 'my:set:' + i, 'aria-label': 'Weapon set for ' + m.n, onchange: function () { var list = clone(mine); list[i].set = setSel.value; state.mygems = list; save(); renderSkillsKeep(); } },
-      el('option', { value: '', text: 'Both sets' }), el('option', { value: 'I', text: 'Set I' }), el('option', { value: 'II', text: 'Set II' }));
+      el('option', { value: '', text: 'Any set' }), el('option', { value: 'I', text: 'Set I' }), el('option', { value: 'II', text: 'Set II' }), threeSets(state.guide) || m.set === 'III' ? el('option', { value: 'III', text: 'Set III' }) : null);
     setSel.value = m.set || '';
     rows.appendChild(el('div', { class: 'skrow now', role: 'listitem' }, tile,
       el('div', { class: 'skmain' },
@@ -3013,9 +3068,31 @@ function treeCardFor(g) {
   if (treeCardEl && treeCardEl._key === key) return treeCardEl;
   treeCardEl = renderTreeCard(g); treeCardEl._key = key; return treeCardEl;
 }
+function capFirst(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+function fillNextPoints(box, g) {
+  clear(box).appendChild(el('h2', { 'data-ic': 'tree', text: 'Your next passive points' }));
+  if (!treeData) {
+    box.appendChild(el('p', { class: 'dim sm', text: box._tried ? 'The passive tree couldn\u2019t load, so your next points can\u2019t show.' : 'Loading the tree\u2026' }));
+    if (box._tried) box.appendChild(el('button', { type: 'button', class: 'small', 'data-ic': 'reset', text: 'Try again', onclick: function () { box._tried = false; fillNextPoints(box, g); } }));
+    if (!box._tried) { box._tried = true; var again = function () { if (document.contains(box)) fillNextPoints(box, g); }; loadTree().then(again, again); }
+    return;
+  }
+  var L = state.level || 1, order = treePlan(g).order, have = Math.min(order.length, treeLevelPoints(L));
+  if (!order.length) { box.appendChild(el('p', { class: 'dim sm', text: 'Your plan has no passive points yet. Use Edit my tree to add some.' })); return; }
+  box.appendChild(el('p', { class: 'sm' }, el('b', { text: 'Level ' + L + ': ' }), have >= order.length ? 'every point in your plan is unlocked (' + plural(order.length, 'point', 'points') + ').' : have === 0 ? 'no passive points yet. Your first comes at level 2.' : have === 1 ? 'take point 1 of your ' + order.length + '-point plan.' : 'take points 1–' + have + ' of your ' + order.length + '-point plan.'));
+  if (have < order.length) {
+    var ul = el('ul', { class: 'plain nextptlist' }), shown = 0, notable = null;
+    for (var k = have; k < order.length && shown < 4; k++, shown++) { var n = treeData.nodes[order[k]], lv = crLevelForPoint(k + 1); ul.appendChild(el('li', { class: n.t === 1 || n.t === 2 ? 'ptbig' : '' }, el('span', { class: 'ptlv', text: lv ? 'Level ' + lv : 'Past level 100' }), el('span', { text: capFirst(ptLabel(n)) }))); }
+    for (k = have; k < order.length; k++) { var m = treeData.nodes[order[k]]; if (m.t === 1 || m.t === 2) { notable = { n: m, lv: crLevelForPoint(k + 1) }; break; } }
+    box.appendChild(ul);
+    if (notable && order.indexOf(notable.n.id) >= have + 4) box.appendChild(el('p', { class: 'dim sm', text: 'Next notable: ' + notable.n.name + (notable.lv ? ' at level ' + notable.lv : '') + '.' }));
+  }
+  box.appendChild(el('p', { class: 'dim sm', text: 'Levels count one point per level. Weapon set points from quests can put you ahead.' }));
+}
 function renderPassives() {
   var g = state.guide, sec = clear($('tab-passives'));
   if (isCustom()) sec.appendChild(el('div', { class: 'card impcta' }, el('p', { class: 'sm', text: 'This is your own build. Change the tree, gems or ascendancy any time.' }), el('button', { class: 'small gold', 'data-ic': 'sliders', text: 'Edit my tree', onclick: function () { openCreator({ edit: true, step: 2 }); } })));
+  if (g.tree && g.tree.ordered) { var np = el('div', { class: 'card nextpts', id: 'nextPts' }); sec.appendChild(np); fillNextPoints(np, g); }
   if (dataStatus && dataStatus.treeChanged) sec.appendChild(el('div', { class: 'callout warn', role: 'note' }, el('b', { text: 'The game\u2019s passive tree changed' + (dataStatus.treeChangedSince ? ' around ' + niceDay(dataStatus.treeChangedSince) : '') + '. ' }), 'The map below may be slightly out of date until it\u2019s rebuilt. Node names in the search order still work in the game\u2019s search box; trust the in-game tree if they differ.'));
   if (cr || ($('tab-passives').classList.contains('hidden') && !treeCardEl)) sec.appendChild(el('div', { id: 'treeSlot' }));
   else sec.appendChild(treeCardFor(g));
@@ -3074,9 +3151,42 @@ $('tabs').addEventListener('keydown', function (e) {
   e.preventDefault(); showTab(list[n].dataset.tab); list[n].focus();
 });
 function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } var delta = v - state.level, old = state.level; pushUndo('level change', 'level'); state.level = v; save(); renderAll(); levelFx(delta);
-  if (delta > 0) { var fresh = state.guide.skills.filter(function (x) { return x.level > old && x.level <= v && !state.checkedSkills[x.id]; });
-    if (fresh.length) { var msg = 'Level ' + v + ': ' + fresh.map(function (x) { return x.name; }).join(', ') + (fresh.length > 1 ? ' are' : ' is') + ' ready.';
-      if (hudOpen()) $('hudHeard').textContent = msg; else showToast(msg, function () { showTab('skills'); var c = document.querySelector('[data-cid="k:' + fresh[0].id + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); var card = c.closest('.skrow'); if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); } } }, 'Show gems'); } } }
+  if (delta > 0) levelUpNews(old, v); else if (toastKind === 'lvl') hideToast(); }
+/* What a level-up gives you: gems that are now usable and, for your own build, the passive points to spend. */
+function ptLabel(n) { return n.t === 1 ? n.name + ' (notable)' : n.t === 2 ? n.name + ' (keystone)' : n.t === 3 ? 'a jewel socket' : n.t === 4 ? 'an attribute point' : n.name || 'a small point'; }
+function duePoints(g, from, to) {   // ordered plan points unlocked between two levels
+  if (!g.tree || !g.tree.ordered || !treeData) return null;
+  var order = treePlan(g).order, a = Math.min(order.length, treeLevelPoints(from)), b = Math.min(order.length, treeLevelPoints(to));
+  if (b <= a) return { ids: [], next: null, total: order.length };
+  var ids = order.slice(a, b), next = null;
+  if (!ids.some(function (id) { var t = treeData.nodes[id].t; return t === 1 || t === 2; })) for (var k = b; k < order.length; k++) { var nn = treeData.nodes[order[k]]; if (nn.t === 1 || nn.t === 2) { next = nn; break; } }
+  return { ids: ids, next: next, first: a + 1, total: order.length };
+}
+function pointsSentence(d) {
+  if (!d || !d.ids.length) return '';
+  var names = [], cnt = [];
+  d.ids.forEach(function (id) { var nm = ptLabel(treeData.nodes[id]), j = names.indexOf(nm); if (j >= 0 && j === names.length - 1) cnt[j]++; else { names.push(nm); cnt.push(1); } });
+  names = names.map(function (nm, j) { return cnt[j] > 1 ? cnt[j] + '× ' + nm : nm; });
+  var shownPts = cnt.slice(0, 3).reduce(function (a, b) { return a + b; }, 0);
+  return (d.ids.length === 1 ? 'Passive point ' + d.first + ': ' + names[0] : plural(d.ids.length, 'passive point', 'passive points') + ': ' + names.slice(0, 3).join(', ') + (d.ids.length > shownPts ? ' and ' + plural(d.ids.length - shownPts, 'more', 'more') : '')) + (d.next ? ', on the way to ' + d.next.name : '') + '.';
+}
+var hudNewsStamp = 0;
+function levelUpNews(old, v) {
+  var g = state.guide, wait = [], fresh = [];
+  function go() {
+    if (state.level !== v || state.guide !== g) return;   // the level moved on (or the build changed) while the data loaded
+    fresh = g.skills.filter(function (x) { var L = skLv(x); return L > old && L <= v && !state.checkedSkills[x.id]; });
+    var pts = pointsSentence(duePoints(g, old, v)), gemMsg = fresh.length ? fresh.map(function (x) { return x.name; }).join(', ') + (fresh.length > 1 ? ' are' : ' is') + ' ready.' : '';
+    if (!gemMsg && !pts) return;
+    var msg = 'Level ' + v + ': ' + [gemMsg, pts].filter(Boolean).join(' ');
+    if (hudOpen()) { $('hudHeard').textContent = msg; hudNewsStamp++; return; }
+    if (!fresh.length) { showToast(msg, function () { showTab('passives'); var c = $('nextPts') || $('treeCard'); if (c) { scrollUnderHeader(c); var h = c.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } }, 'Show on tree'); toastKind = 'lvl'; return; }
+    showToast(msg, function () { showTab('skills'); var c = document.querySelector('[data-cid="k:' + fresh[0].id + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); var card = c.closest('.skrow'); if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); } } }, 'Show gems'); toastKind = 'lvl';
+  }
+  if (!gemDb) wait.push(loadGems());
+  if (g.tree && g.tree.ordered && !treeData) wait.push(loadTree());
+  if (wait.length) Promise.all(wait.map(function (w) { return w.catch(function () {}); })).then(go); else go();
+}
 $('lvDown').addEventListener('click', function () { setLevel(state.level - 1); });
 $('lvUp').addEventListener('click', function () { setLevel(state.level + 1); });
 $('lvInput').addEventListener('change', function () {
@@ -3629,7 +3739,7 @@ function renderSkillsReview(o) {
     skipped.length = 0;
     var lv0 = state.level;
     chosen.forEach(function (p) { if (p.apply() !== false) done++; });
-    save(); renderAll(); closeScan(); if (state.level > lv0) levelFx(state.level - lv0);
+    save(); renderAll(); closeScan(); if (state.level > lv0) { levelFx(state.level - lv0); var lvTo = state.level; setTimeout(function () { if (state.level === lvTo) levelUpNews(lv0, lvTo); }, 2200); }
     showToast('Applied ' + done + ' change' + (done === 1 ? '' : 's') + '.' + (skipped.length ? ' My Gems is full (' + MYGEMS_MAX + '), so ' + skipped.length + ' weren\u2019t added: ' + skipped.slice(0, 4).join(', ') + '.' : ' See My Gems on the Skills tab.'), function () { state.mygems = before.g; state.attrs = before.a; state.level = before.l; save(); renderAll(); }, 'Undo');
     resetScanPicture();
   } })));
@@ -3719,7 +3829,7 @@ function renderZoneReview(o) {
     applyExtra = '';
     var lv1 = state.level;
     chosen.forEach(function (p) { p.apply(); });
-    if (state.level > lv1) setTimeout(function () { levelFx(state.level - lv1); }, 50);
+    if (state.level > lv1) { var lvTo1 = state.level; setTimeout(function () { levelFx(state.level - lv1); }, 50); setTimeout(function () { if (state.level === lvTo1) levelUpNews(lv1, lvTo1); }, 2200); }
     if (fxNext) { var fxq = fxNext; fxNext = null; setTimeout(function () { actFanfare(fxq.act, fxq.sub, fxq.pb); }, 250); }
     save(); renderAll(); closeScan(); resetScanPicture();
     showToast('Applied ' + chosen.length + ' change' + (chosen.length > 1 ? 's' : '') + applyExtra, function () {
@@ -4739,7 +4849,7 @@ function startListening() {
     rec.onresult = function (ev) {
       var alts = ev.results[0], best = alts[0].transcript, i;
       for (i = 0; i < alts.length; i++) if (/\b(done|undo|level|read|timer|scan|next)\b/i.test(alts[i].transcript)) { best = alts[i].transcript; break; }
-      $('hudHeard').textContent = handleCommand(best) || '';
+      var st0 = hudNewsStamp, said = handleCommand(best) || ''; if (hudNewsStamp === st0) $('hudHeard').textContent = said;
     };
     rec.onerror = function (ev) { $('hudHeard').textContent = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Microphone blocked. Allow it in the browser’s site settings.' : ev.error === 'no-speech' ? 'Didn’t catch that. Tap Voice and try again.' : 'Voice error: ' + ev.error; };
     rec.onend = function () { recOn = false; $('hudMic').classList.remove('on'); $('hudMic').setAttribute('aria-pressed', 'false'); };
@@ -6038,7 +6148,7 @@ function crClean(raw) {
   function lv(x) { var n = Math.round(Number(x)); return isFinite(n) ? Math.max(1, Math.min(100, n)) : 1; }
   var seen = Object.create(null);
   d.skills = (Array.isArray(raw.skills) ? raw.skills : []).filter(isObj).map(function (s) {
-    return { n: txt(s.n, 60), lv: lv(s.lv), set: s.set === 'I' || s.set === 'II' ? s.set : '', note: txt(s.note, 160),
+    return { n: txt(s.n, 60), lv: lv(s.lv), set: SETS_OK(s.set), note: txt(s.note, 160),
       sup: (Array.isArray(s.sup) ? s.sup : []).map(function (x) { return txt(x, 60); }).filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 5) };
   }).filter(function (s) { if (!s.n || seen[s.n.toLowerCase()]) return false; seen[s.n.toLowerCase()] = 1; return true; }).slice(0, 30);
   var ts = Object.create(null);
@@ -6070,6 +6180,11 @@ function crValidate(d) {
     d.ascNodes = picks;
   }
   d.tree = d.tree.filter(function (id) { return !!treeData.nodes[id]; }); crPrune(d);
+  if (d.asc !== 'Master at Arms') d.skills.forEach(function (x) { if (x.set === 'III') x.set = ''; });
+  if (gemDb) d.skills.forEach(function (x) {
+    var k = gemFind(x.n); if (k) x.n = k.name;
+    var seen = Object.create(null); x.sup = x.sup.map(function (n) { var g2 = gemFind(n); return g2 ? g2.name : n; }).filter(function (n) { var key = n.toLowerCase(); if (seen[key]) return false; seen[key] = 1; return true; });
+  });
   return d;
 }
 function crClasses() {
@@ -6116,8 +6231,8 @@ function crDraftFromGuide(g) {
   var d = crBlank(), clsNames = crClasses().map(function (c) { return c.name; });
   var cls = String(g.tree && g.tree.cls || g.meta.className || '').trim(); cls = cls.charAt(0).toUpperCase() + cls.slice(1).toLowerCase();
   d.cls = clsNames.indexOf(cls) >= 0 ? cls : ''; d.asc = d.cls ? (ascFor(g) || '') : ''; if (d.asc && treeData.asc[d.asc] && treeData.asc[d.asc].cls !== d.cls) d.asc = '';
-  var t0 = txt(g.meta.title, 40); d.name = t0.length <= 28 ? t0 + ' (my version)' : t0;
-  d.skills = (g.skills || []).slice(0, 30).map(function (s) { return { n: canonName(s.name), lv: s.level || 1, set: weaponSetOf(s), sup: supportsSplit(s.supports).now.map(function (x) { return x.name; }).slice(0, 5), note: '' }; });
+  var t0 = txt(g.meta.title, 40); d.name = t0.length <= 28 ? t0 + ' (my version)' : 'My ' + txt(t0, 37);
+  d.skills = (g.skills || []).slice(0, 30).map(function (s) { return { n: canonName(s.name), lv: Math.max(s.level || 1, gemNeedLevel(s.name)), set: weaponSetOf(s), sup: supportsSplit(s.supports).now.map(function (x) { return x.name; }).slice(0, 5), note: '' }; });
   if (d.cls) d.tree = treePlan(g).order.slice(0, 600);
   d.ascNodes = (g.ascendancy || []).map(function (a) { return txt(a.name, 60); }).filter(Boolean).slice(0, 8);
   d.gear = clone(g.gear && g.gear.length ? g.gear : GENERIC_GEAR);
@@ -6126,7 +6241,7 @@ function crDraftFromGuide(g) {
   return crClean(d);
 }
 function crToGuide(d) {
-  var sets = { I: [], II: [] };
+  var sets = { I: [], II: [], III: [] };
   d.skills.forEach(function (s) { if (s.set) sets[s.set].push(s.n); });
   var notables = [];
   if (treeData) { var lvAt = 1; d.tree.forEach(function (id, i) { var n = treeData.nodes[id]; if (n && (n.t === 1 || n.t === 2) && n.name) notables.push({ term: n.name, note: 'Point ' + (i + 1) + (crLevelForPoint(i + 1) ? ', about level ' + crLevelForPoint(i + 1) : '') }); }); }
@@ -6134,7 +6249,7 @@ function crToGuide(d) {
     skills: d.skills.slice().sort(function (x, y) { return x.lv - y.lv; }).map(function (s) { return { name: s.n, level: s.lv, supports: s.sup.length ? s.sup.join(', ') : '-', note: (s.set ? 'Weapon set ' + s.set + '. ' : '') + s.note }; }),
     passives: notables.slice(0, 40), ascendancyNodes: d.ascNodes.map(function (n) { return { name: n, note: '' }; }), gear: d.gear,
     rotations: d.rotation ? [{ title: 'How to play', text: d.rotation }] : [], stages: d.rotation ? [{ min: 1, max: 100, title: 'Your build', rotation: d.rotation }] : [],
-    weaponSets: ['I', 'II'].filter(function (k) { return sets[k].length; }).map(function (k) { return { title: 'Weapon set ' + k, items: sets[k].slice(0, 8) }; }),
+    weaponSets: ['I', 'II', 'III'].filter(function (k) { return sets[k].length; }).map(function (k) { return { title: 'Weapon set ' + k, items: sets[k].slice(0, 8) }; }),
     skipGems: d.skip, treeNodes: d.tree };
   var g = guideFromBuild(b), TR = ['Act 2 - Trial of the Sekhemas', 'Act 3 - Trial of Chaos', 'Trial at area level 60+', 'Trial at area level 75+'];
   if (treeData && treeData.asc && Array.isArray(g.ascendancy)) { var tr = crAscRoute(d.asc, d.ascNodes).trial; g.ascendancy.forEach(function (a, i) { if (tr[i] != null) a.when = TR[tr[i]]; }); }
@@ -6224,6 +6339,18 @@ function crField(label, input, hint) { var id = 'crf' + Math.random().toString(3
 function crStepBasics(body) {
   var d = cr.d;
   body.appendChild(el('h3', { text: 'Who are you playing?' }));
+  var from = el('select', { 'data-cid': 'cr:from', onchange: function () { cr.fromSel = from.value; } }, el('option', { value: 'cur', text: 'My current build: ' + txt(state.guide.meta.title, 40) }),
+    BUILTIN_GUIDES.filter(function (b) { return b.id !== builtinIdOf(state.guide); }).map(function (b) { return el('option', { value: b.id, text: b.label + ': ' + txt(b.guide.meta.title, 40) }); }));
+  if (cr.fromSel && [].some.call(from.options, function (o) { return o.value === cr.fromSel; })) from.value = cr.fromSel;
+  var copyBtn = el('button', { type: 'button', class: 'small', 'data-ic': 'copy', 'data-cid': 'cr:copy', 'aria-label': 'Copy the chosen build into the Build Creator', text: 'Copy it in', onclick: function () {
+    var b = from.value === 'cur' ? null : builtinById(from.value), src = b ? clone(b.guide) : state.guide, title = src.meta.title;
+    if ((d.name || d.note || d.skills.length || d.tree.length || d.cls) && !confirm('Replace everything in this draft with a copy of ' + title + '?')) return;
+    var raw = crDraftFromGuide(src), before = raw.ascNodes.slice(), nd = crValidate(raw);
+    var dropped = before.filter(function (n) { return !nd.ascNodes.some(function (x) { return ascNorm(x) === ascNorm(String(n).replace(/\s*\(or [^)]*\)/i, '')); }); });
+    cr.d = nd; cr.fromSel = from.value; crChanged(true, 'cr:copy');
+    showToast('Copied ' + title + '.' + (dropped.length ? ' Left out ' + plural(dropped.length, 'ascendancy pick', 'ascendancy picks') + ' that ' + (dropped.length > 1 ? 'aren\u2019t' : 'isn\u2019t') + ' in the current game: ' + dropped.join(', ') + '.' : ' Change anything you like.'));
+  } });
+  body.appendChild(el('div', { class: 'crfrom' }, crField('Start from an existing build (optional)', from), copyBtn));
   var name = el('input', { type: 'text', maxlength: '40', value: d.name, placeholder: 'e.g. Spear Amazon', oninput: function () { d.name = name.value.slice(0, 40); $('crTitle').textContent = d.name || 'Build Creator'; crChanged(); } });
   body.appendChild(crField('Build name', name));
   var classes = crClasses(), grid = el('div', { class: 'crclasses', role: 'group', 'aria-label': 'Class' });
@@ -6254,10 +6381,6 @@ function crStepBasics(body) {
   var note = el('textarea', { rows: '2', maxlength: '300', placeholder: 'e.g. Spear thrower that freezes packs, then shatters bosses', value: d.note, oninput: function () { d.note = note.value.slice(0, 300); crChanged(); } });
   body.appendChild(crField('In one line, how does it play? (optional)', note));
   var row = el('div', { class: 'row' });
-  row.appendChild(el('button', { type: 'button', class: 'small', 'data-ic': 'copy', text: 'Start from my current build', onclick: function () {
-    if ((d.skills.length || d.tree.length) && !confirm('Replace this draft with a copy of ' + state.guide.meta.title + '?')) return;
-    cr.d = crValidate(crDraftFromGuide(state.guide)); cr.editing = ''; crChanged(true); showToast('Copied ' + state.guide.meta.title + '. Change anything you like.');
-  } }));
   row.appendChild(el('button', { type: 'button', class: 'small', 'data-ic': 'reset', text: 'Start over', onclick: function () {
     if (!confirm('Clear this draft and start a new build from scratch?')) return;
     cr.d = crBlank(); cr.editing = ''; crChanged(true);
@@ -6299,16 +6422,18 @@ function crSkillCard(s, i) {
   var d = cr.d, gm = gemFind(s.n), card = el('div', { class: 'crskill', role: 'group', 'aria-label': s.n });
   card.appendChild(el('div', { class: 'crskh' }, crGemDot(gm), el('b', { text: s.n }), gm ? null : el('span', { class: 'dim sm', text: ' (not in the gem list)' })));
   var lv = el('input', { type: 'number', min: '1', max: '100', inputmode: 'numeric', value: String(s.lv), onchange: function () { var v = Math.round(Number(lv.value)); s.lv = isFinite(v) ? Math.max(1, Math.min(100, v)) : 1; lv.value = String(s.lv); crChanged(); } });
-  var set = el('select', { onchange: function () { s.set = set.value; crChanged(); } }, [['', 'Both / any'], ['I', 'Set I'], ['II', 'Set II']].map(function (o) { return el('option', { value: o[0], selected: s.set === o[0], text: o[1] }); }));
+  var set = el('select', { onchange: function () { s.set = set.value; crChanged(); } }, [['', 'Any set'], ['I', 'Set I'], ['II', 'Set II']].concat(d.asc === 'Master at Arms' || s.set === 'III' ? [['III', 'Set III']] : []).map(function (o) { return el('option', { value: o[0], selected: s.set === o[0], text: o[1] }); }));
   card.appendChild(el('div', { class: 'crskrow' }, crField('Take it at level', lv), crField('Weapon set', set)));
-  var supBox = el('div', { class: 'crsups' }), others = s.sup.map(gemFind).filter(Boolean);
+  var supBox = el('div', { class: 'crsups' }), others = s.sup.map(gemFind).filter(Boolean), cgroups = famGroups(others), whys = [];
   s.sup.forEach(function (sn, k) {
-    var sg = gemFind(sn), fit = sg && gm ? supportFits(sg, gm, others) : null;
-    supBox.appendChild(el('span', { class: 'crsup' + (fit && !fit.ok ? ' bad' : '') }, crGemDot(sg), el('span', { text: sn }),
-      fit ? el('span', { class: 'crfit', 'aria-hidden': 'true', text: fit.ok ? ' ✓' : ' ✗' }) : null, fit ? el('span', { class: 'sr', text: fit.ok ? ' (works with ' + s.n + ')' : ' (won’t work on ' + s.n + ')' }) : null,
+    var sg = gemFind(sn), fit = sg && gm ? supportFits(sg, gm, others, true) : null, twin = sg ? famTwin(sg, cgroups) : '', bad = (fit && !fit.ok) || !!twin;
+    supBox.appendChild(el('span', { class: 'crsup' + (bad ? ' bad' : '') }, crGemDot(sg), el('span', { text: sn }),
+      fit || twin ? el('span', { class: 'crfit', 'aria-hidden': 'true', text: bad ? ' ⚠' : ' ✓' }) : null, fit || twin ? el('span', { class: 'sr', text: twin ? ' (same family as ' + twin + ')' : fit.ok ? ' (works with ' + s.n + ')' : ' (won’t work on ' + s.n + ')' }) : null,
       el('button', { type: 'button', class: 'crx', 'data-cid': 'crsup:' + i + ':' + k, 'aria-label': 'Remove ' + sn + ' from ' + s.n, text: '×', onclick: function () { s.sup.splice(k, 1); crChanged(true, s.sup.length ? 'crsup:' + i + ':' + Math.min(k, s.sup.length - 1) : 'crsupq:' + i); } })));
-    if (fit && !fit.ok) supBox.appendChild(el('p', { class: 'crwhy', text: fit.why }));
+    if (fit && !fit.ok) whys.push(fit.why);
   });
+  cgroups.forEach(function (gr) { whys.push(famMsg(gr)); });
+  whys.forEach(function (w) { supBox.appendChild(el('p', { class: 'crwhy', text: w })); });
   card.appendChild(el('p', { class: 'sm', text: 'Supports (' + s.sup.length + ' of 5)' }));
   card.appendChild(supBox);
   if (s.sup.length < 5) {
@@ -6320,7 +6445,7 @@ function crSkillCard(s, i) {
       if (!hits.length) { sres.appendChild(el('p', { class: 'dim sm', text: 'No support matches.' })); return; }
       hits.forEach(function (h) {
         sres.appendChild(el('button', { type: 'button', class: 'crhit' + (h.fit && !h.fit.ok ? ' bad' : ''), onclick: function () { s.sup.push(h.gm.name); crChanged(true); var c2 = document.querySelectorAll('.crskill')[i]; var inp = c2 && c2.querySelector('input[type=search]'); if (inp) inp.focus(); } },
-          crGemDot(h.gm), el('span', { text: h.gm.name }), el('small', { class: h.fit && !h.fit.ok ? 'warnline' : 'dim', text: h.fit ? (h.fit.ok ? 'works' : 'won’t work on ' + s.n) : '' })));
+          crGemDot(h.gm), el('span', { text: h.gm.name }), el('small', { class: h.fit && !h.fit.ok ? 'warnline' : 'dim', text: h.fit ? (h.fit.ok ? 'works' : h.fit.fam ? 'same family as ' + h.fit.fam : 'won’t work on ' + s.n) : '' })));
       });
     });
     card.appendChild(sq); card.appendChild(sres);
@@ -6468,8 +6593,9 @@ function crProblems(d) {
   var p = [];
   if (!d.cls) p.push('No class chosen.');
   if (!d.skills.length) p.push('No skill gems yet.');
-  d.skills.forEach(function (s) { var gm = gemFind(s.n), others = s.sup.map(gemFind).filter(Boolean); s.sup.forEach(function (sn) { var sg = gemFind(sn), f = sg && gm ? supportFits(sg, gm, others) : null; if (f && !f.ok) p.push(f.why.split('. The game')[0] + '.'); }); });
+  d.skills.forEach(function (s) { var gm = gemFind(s.n), others = s.sup.map(gemFind).filter(Boolean); others.forEach(function (sg) { var f = gm ? supportFits(sg, gm, others, true) : null; if (f && !f.ok) p.push(f.why.split('. The game')[0].replace(/\.$/, '') + '.'); }); famGroups(others).forEach(function (gr) { p.push('On ' + s.n + ': ' + famMsg(gr)); }); });
   if (d.cls && !d.tree.length) p.push('No passive points planned (the Passives tab will be empty).');
+  if (d.asc !== 'Master at Arms') d.skills.forEach(function (x) { if (x.set === 'III') p.push(x.n + ' is on weapon set III, but only Master at Arms gets a third set.'); });
   if (d.asc && d.ascNodes.length && treeData && treeData.asc) { var ap = crAscRoute(d.asc, d.ascNodes).pts; if (ap > 8) p.push('Your ascendancy picks need ' + ap + ' points, but you only get 8.'); }
   return p;
 }
@@ -6611,6 +6737,7 @@ loadState();
   registerSW();
   applyCalm(); applyActTint();
   setTimeout(function () { if (document.visibilityState !== 'hidden') warmMac('boot'); }, 2500);
+  setTimeout(function () { if (!gemDb && !gemLoading && !gemFailed) loadGems().catch(function () {}); }, 1800);   // gem levels feed the badge and level-up news
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') warmMac('boot'); });
   loadDataStatus().then(function (d) { if (d && d.treeChanged) renderPassives(); });
 })();
