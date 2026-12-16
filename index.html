@@ -1686,7 +1686,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.13.0';
+var APP_VERSION = '4.13.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -7058,9 +7058,9 @@ function gameExportFill(g, body) {
         region.appendChild(el('ol', { class: 'sm gexpsteps' },
           el('li', null, 'Open the upload page and sign in with the Path of Exile account you play on, using the same login as in the game (Steam, Epic, PlayStation, Xbox, or the email for Grinding Gear Games’ own launcher).' + (cloud ? ' On GeForce NOW and Boosteroid that’s the login of the version you play there.' : ''),
             linkBtn(GAME_UPLOAD_URL, 'Open the upload page', 'gx:upload'),
-            el('span', { class: 'dim gexphint', text: 'If that page doesn’t open, go to My Account › Builds on pathofexile2.com and look for the upload button there.' })),
-          el('li', { text: 'Choose ' + name + ' (it’s in your downloads) and submit it.' }), plannerStep));
-        region.appendChild(el('p', { class: 'dim sm' }, 'Changed your plan later? Upload the new file too. Your uploads are listed on ', el('a', { href: GAME_BUILDS_URL, target: '_blank', rel: 'noopener noreferrer', text: 'your builds page' }, el('span', { class: 'vh', text: ' (opens in a new tab)' })), '.'));
+            el('span', { class: 'dim gexphint', text: 'If that page doesn’t open, go to My Account › Builds › Upload Build on pathofexile2.com.' })),
+          el('li', { text: 'Choose ' + name + ' (it’s in your downloads) and press Submit. That subscribes you to it straight away.' }), plannerStep));
+        region.appendChild(el('p', { class: 'dim sm' }, 'Changed your plan later? Upload the new file too. Your uploads are under ', el('a', { href: GAME_BUILDS_URL, target: '_blank', rel: 'noopener noreferrer', text: 'My Builds' }, el('span', { class: 'vh', text: ' (opens in a new tab)' })), '.'));
         region.appendChild(notShowing);
         if (cloud) region.appendChild(el('p', { class: 'dim sm', text: 'This works on PS5 and Xbox too: Grinding Gear Games says builds from the website reach both PC and consoles.' }));
         else {
