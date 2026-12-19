@@ -1276,8 +1276,10 @@ html.calm #ambient{display:none}
 .wkview .seslist li{margin:6px 0}
 .wkcard .wksum{margin:4px 0 10px}
 .hwk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
-.hud #hudWeek{min-height:48px;min-width:44px;font-size:1.0625rem}
-.hud #hudWeekHint{font-size:1rem}
+.hud #hudWeek{min-height:48px;min-width:9.5em;font-size:1.0625rem}
+.hud #hudWeekHint{font-size:1rem;color:#d8c9ae;flex:1 1 0;min-width:8em}
+.wkcard .row > button{flex:1 1 13em}
+@media (max-height:500px){.hud #hudWeekHint{display:none}.hwk{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -8021,12 +8023,12 @@ function openWeek() {
 function weekCard() {
   try {
     var r = weekRecap(), card = el('div', { class: 'card wkcard', id: 'wkCard' });
-    card.appendChild(el('h2', { 'data-ic': 'book', text: 'Your week' }));
+    card.appendChild(el('h2', { 'data-ic': 'timer', text: 'Your week' }));
     if (!r.n) { card.appendChild(el('p', { class: 'dim', text: 'No play in the last 7 days yet. Once you play, a summary of your week shows here, and you can listen to it.' })); return card; }
     card.appendChild(el('p', { class: 'wksum', text: weekLines(r, true).join(' ') }));
     card.appendChild(el('div', { class: 'row' },
-      el('button', { type: 'button', class: 'gold', 'data-ic': weekReading ? 'pause' : 'speaker', 'data-wk': 'Read my full week', 'data-cid': 'wk:read', text: weekReading ? 'Stop reading' : 'Read my full week', onclick: function () { readWeek(false, 'card'); } }),
-      el('button', { type: 'button', 'data-ic': 'book', 'data-cid': 'wk:full', text: 'See my full week', onclick: openWeek })));
+      el('button', { type: 'button', 'data-ic': weekReading ? 'pause' : 'speaker', 'data-wk': 'Read my full week', 'data-cid': 'wk:read', text: weekReading ? 'Stop reading' : 'Read my full week', onclick: function () { readWeek(false, 'card'); } }),
+      el('button', { type: 'button', 'data-cid': 'wk:full', text: 'See my full week', onclick: openWeek })));
     return card;
   } catch (e) { return el('div', { class: 'card', id: 'wkCard' }, el('h2', { text: 'Your week' }), el('p', { class: 'dim', text: 'Your week couldn\u2019t be shown.' })); }
 }
