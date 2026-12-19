@@ -1,0 +1,8 @@
+{
+  "name": "poe2-companion-tests",
+  "private": true,
+  "type": "module",
+  "description": "Automated checks for the PoE 2 Leveling Companion. Run: npm ci && node run.mjs",
+  "scripts": { "test": "node run.mjs" },
+  "dependencies": { "jsdom": "26.1.0" }
+}

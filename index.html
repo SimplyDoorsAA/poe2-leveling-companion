@@ -1256,6 +1256,21 @@ html.calm #ambient{display:none}
   .actbanner svg.art .ember,.hud .hudart .ember{opacity:0}
 }
 
+
+/* 4.14: welcome back card, session recap, safety copy */
+.wb{margin:0 0 12px;border-color:rgba(224,179,93,.55)}
+.wb .wbh{font-size:1.05rem;margin:0 0 6px}
+.wb .wbl{margin:4px 0}
+.seslist{margin:6px 0 10px;padding-left:20px}
+.seslist li{margin:4px 0}
+.sessteps{margin:6px 0 10px}
+.sessteps summary{cursor:pointer;min-height:48px;display:flex;align-items:center}.sessteps summary::before{content:'\25B8';margin-right:8px}.sessteps[open] summary::before{content:'\25BE'}
+.hud #hudEnd{min-height:48px}
+.sesnext{margin:8px 0 12px}
+.sespast{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.sespast button{width:100%;text-align:left;justify-content:flex-start;min-height:48px}
+.safety{margin-top:8px}
+#hudLast{margin-top:8px;font-size:clamp(.9rem,2.6vw,1.1rem)}
 </style>
 </head>
 <body>
@@ -1292,7 +1307,7 @@ html.calm #ambient{display:none}
 </div></nav>
 
 <main>
-  <section role="tabpanel" aria-labelledby="tabbtn-campaign" id="tab-campaign"><div class="camp"><aside class="acts" id="acts"></aside><div id="actPanel"></div></div></section>
+  <section role="tabpanel" aria-labelledby="tabbtn-campaign" id="tab-campaign"><div id="welcomeBack" class="card wb hidden" role="region" aria-labelledby="wbHead"></div><div class="camp"><aside class="acts" id="acts"></aside><div id="actPanel"></div></div></section>
   <section role="tabpanel" aria-labelledby="tabbtn-skills" id="tab-skills" class="hidden"></section>
   <section role="tabpanel" aria-labelledby="tabbtn-passives" id="tab-passives" class="hidden"></section>
 
@@ -1357,6 +1372,8 @@ html.calm #ambient{display:none}
           </div>
           <p class="dim sm">Import accepts a full backup or a guide-only file. A guide-only file keeps your checkmarks wherever the step IDs still match.</p>
           <div id="bkMsg"></div>
+          <p class="dim sm" id="bkLast"></p>
+          <div id="safetyLine" class="safety hidden"></div>
         </div>
         <div class="card">
           <h2 data-ic="link">Cloud Sync Links</h2>
@@ -1483,7 +1500,9 @@ html.calm #ambient{display:none}
   <div class="hstat">
     <div class="stepper" role="group" aria-label="Character level (couch mode)"><span>LVL</span><button id="hudLvDown" aria-label="Level down" data-ic="minus"></button><b id="hudLv" style="min-width:48px;text-align:center;font-size:1.375rem"></b><button id="hudLvUp" aria-label="Level up" data-ic="plus"></button></div>
     <span class="dim sm" id="hudProg"></span>
+    <button id="hudEnd" class="small hidden" data-ic="hourglass">End session</button>
   </div>
+  <div class="hdet hidden" id="hudLast"></div>
   <div class="heard" id="hudHeard" aria-live="polite"></div>
   <div class="hfoot">
   <div class="hbtns">
@@ -1585,13 +1604,13 @@ var DEFAULT_GUIDE = {
       { id: "a2-08", title: "Swap Rage I off Bloodied Blade for Brutality I", detail: "Only after Rage on Melee Hit is allocated on the passive tree.", tag: "gem" },
       { id: "a2-09", title: "Defeat Jamanra and advance to Act 3", tag: "boss" }
     ]},
-    { id: "act3", name: "Act 3", subtitle: "The Vaal jungle", rewards: ["+4 Weapon Set Passives", "+30 Spirit", "+10% Fire Res", "Venom Draught", "Reforging Bench"], steps: [
+    { id: "act3", name: "Act 3", subtitle: "The Vaal jungle", rewards: ["+4 Weapon Set Passives", "+30 Spirit", "+10% Fire Res", "Venom Draught", "Forgemaster's Bench"], steps: [
       { id: "a3-01", title: "Jungle Ruins: kill Mighty Silverfist -> +2 Passives", tag: "reward", gain: {passives: 2} },
       { id: "a3-02", title: "Venom Crypts: Venom Draught, pick 25% increased Stun Threshold", detail: "Bring the Corpse-snake Venom to Servi.", tag: "reward" },
       { id: "a3-04", title: "Jiquani's Machinarium: kill Blackjaw -> +10% Fire Resistance", detail: "Open his room with a Small Soul Core, then use the Flame Core.", tag: "reward", gain: {fireRes: 10} },
       { id: "a3-03", title: "Azak Bog: kill Ignagduk, the Bog Witch -> +30 Spirit", detail: "Use the Gemrot Skull.", tag: "reward", gain: {spirit: 30} },
       { id: "a3-05", title: "Aggorat (in the past): Sacrificial Heart on the Blood Sacrifice altar -> +2 Passives", tag: "reward", gain: {passives: 2} },
-      { id: "a3-06", title: "Unlock the Reforging Bench", tag: "reward" },
+      { id: "a3-06", title: "Unlock the Forgemaster's Bench", tag: "reward" },
       { id: "a3-07", title: "Cut Blood Rage - it is under the SPEARS tab, not Swords", detail: "Supports: Charge Profusion I + Cooldown Recovery. It can be cut as early as Act 2.", tag: "warn" },
       { id: "a3-08", title: "Tier 9 gem: Echoing Strikes", detail: "Supports: Heightened Charges + Cooldown Recovery.", tag: "gem" },
       { id: "a3-09", title: "Trial of Chaos (Xyclucian, Chimeral Wetlands): take Manifold Master", tag: "asc" },
@@ -1614,7 +1633,7 @@ var DEFAULT_GUIDE = {
       { id: "a5-02", title: "The Grand Arena: kill Thrax -> +2 Passives", detail: "Pick up Veronica, then take the Book of Specialisation from Cedrus or Elwynian.", tag: "reward", gain: {passives: 2} },
       { id: "a5-03", title: "Blighted Crypt: destroy the Heart of the Blight -> +40 Spirit", detail: "Consume the Gemcrust Skull.", tag: "reward", gain: {spirit: 40} },
       { id: "a5-04", title: "Den of Pleasure: kill Armando, the Showman -> +2 Passives", detail: "Read the Book of Specialisation he leaves.", tag: "reward", gain: {passives: 2} },
-      { id: "a5-05", title: "Activate Berserk (Spirit skill)", detail: "Only once Spirit and Blood of the Arena leech can sustain its cost.", tag: "gem" },
+      { id: "a5-05", title: "Activate Berserk (Spirit skill)", detail: "Needs level 58. Only once Spirit and Blood of the Arena leech can sustain its cost.", tag: "gem" },
       { id: "a5-06", title: "2H sword upgrade: Greater Essence of Abrasion", detail: "Also check Armour/Evasion and Elemental Resistances." },
       { id: "a5-07", title: "Defeat Lumerius and advance to Act 6", tag: "boss" }
     ]},
@@ -1645,10 +1664,10 @@ var DEFAULT_GUIDE = {
     { id: "sk-herald", level: 10, when: "After Freythorn", name: "Herald of Blood", supports: "Magnified Area I", note: "Uses the +30 Spirit." },
     { id: "sk-perf", level: 14, when: "Lv 14 (Tier 5) - 1st", name: "Perforate", supports: "Crescendo I + Rapid Attacks I. Act 3: Crescendo I -> Deep Cuts I or Close Combat I.", note: "3rd drill hit bleeds." },
     { id: "sk-dash", level: 14, when: "Lv 14 (Tier 5) - 2nd", name: "Rending Dash", supports: "Concentrated Area + Brutality I. Act 3: add Pin.", note: "Frenzy generator and finisher." },
-    { id: "sk-skewer", level: 18, when: "Act 2", name: "Skewer", supports: "-", note: "Boss opener." },
+    { id: "sk-skewer", level: 22, when: "Mid Act 2", name: "Skewer", supports: "-", note: "Boss opener." },
     { id: "sk-echo", level: 31, when: "Tier 9", name: "Echoing Strikes", supports: "Heightened Charges + Cooldown Recovery", note: "" },
     { id: "sk-rage", level: 32, when: "Act 3", name: "Blood Rage", supports: "Charge Profusion I + Cooldown Recovery", note: "WARNING: listed under SPEARS, not Swords." },
-    { id: "sk-berserk", level: 48, when: "Act 5", name: "Berserk", supports: "-", note: "Spirit skill. Wait until leech sustains it." }
+    { id: "sk-berserk", level: 58, when: "Late Act 5", name: "Berserk", supports: "-", note: "Spirit skill. Wait until leech sustains it." }
   ],
   skipGems: ["Haemorrhage", "Rain of Steel", "Shock and Awe", "Sand Blast", "Gladiator's Prowess"],
   passives: [
@@ -1686,7 +1705,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.13.1';
+var APP_VERSION = '4.14.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -1776,7 +1795,7 @@ DEFAULT_GUIDE.endgame = [
 DEFAULT_GUIDE.endgameTips = ['Dying in a map costs an entry portal; lose them all and the map\u2019s extra objectives are gone.', 'Don\u2019t push Waystone tiers faster than your build survives: deaths cost Waystones.', 'Save your highest Waystones for maps with a powerful boss.'];
 DEFAULT_GUIDE.crafts = [
   { level: 36, title: 'Act 4: two-handed sword with Essence of Abrasion (needs level 36)', text: 'Find a magic (blue) two-handed sword with high % increased physical damage. Use an Essence of Abrasion on it: it becomes rare with guaranteed flat physical damage. Then Exalted Orbs until it has six modifiers.' },
-  { level: 48, title: 'Level 48+: Greater Essence of Abrasion', text: 'Same craft on a better sword base. Greater essences only drop from about area level 60, so make one from three normal Essences of Abrasion at the Reforging Bench. Also check armour, evasion and your elemental resistances.' }
+  { level: 48, title: 'Level 48+: Greater Essence of Abrasion', text: 'Same craft on a better sword base. Greater essences only drop from about area level 60, so make one from three normal Essences of Abrasion at the Forgemaster\u2019s Bench. Also check armour, evasion and your elemental resistances.' }
 ];
 
 /* ============================ SECOND BUILD: LIGHTNING ARROW DEADEYE ============================ */
@@ -1835,9 +1854,9 @@ var DEADEYE_GUIDE = (function () {
     { id: 'de-la', level: 1, when: 'Lv 1', name: 'Lightning Arrow', supports: 'Rapid Attacks I + Elemental Armament I. Later Concentrated Area and a second Elemental Armament I. Fork at level 41.', note: 'Main skill. Chains through packs and into your rods.' },
     { id: 'de-rod', level: 1, when: 'Act 1 - first new gem', name: 'Lightning Rod', supports: 'Concentrated Area + Elemental Armament I (Multishot I optional)', note: 'Single target: shoot Lightning Arrow into the rods.' },
     { id: 'de-fb', level: 1, when: 'Act 1 - Clearfell camp chest', name: 'Frost Bomb', supports: '-', note: 'Lowers boss resistances by about 20%. Drop it mid Act 2.' },
-    { id: 'de-hot', level: 8, when: 'After Freythorn (+30 Spirit)', name: 'Herald of Thunder', supports: '-', note: 'Spirit gem. Some guides swap to Herald of Ice at level 31.' },
+    { id: 'de-hot', level: 10, when: 'After Freythorn (+30 Spirit)', name: 'Herald of Thunder', supports: '-', note: 'Spirit gem. Some guides swap to Herald of Ice at level 31.' },
     { id: 'de-ea', level: 14, when: 'Lv 14', name: 'Electrocuting Arrow', supports: '-', note: 'Boss skill. An electrocuted boss stops acting for a few seconds.' },
-    { id: 'de-ita', level: 18, when: 'Optional, any time before bosses', name: 'Ice-Tipped Arrows', supports: '-', note: 'Lasts long enough to cast just before a boss fight.' },
+    { id: 'de-ita', level: 31, when: 'Optional, from level 31 (end of Act 2)', name: 'Ice-Tipped Arrows', supports: '-', note: 'Lasts long enough to cast just before a boss fight.' },
     { id: 'de-vm', level: 22, when: 'Lv 22', name: 'Voltaic Mark', supports: '-', note: 'Weapon set II. Cast it after Electrocuting Arrow.' },
     { id: 'de-bar', level: 28, when: 'Lv 28', name: 'Barrage', supports: '-', note: 'Burst once your rods are down.' },
     { id: 'de-wd', level: 28, when: 'Lv 28', name: 'Wind Dancer', supports: '-', note: 'Defence. Drop it if you run short of Spirit.' },
@@ -1932,7 +1951,7 @@ var SORC_GUIDE = (function () {
     { id: 'so-oos', level: 14, when: 'Lv 14 (tier 5)', name: 'Orb of Storms', supports: 'Unleash; Overabundance II from Act 4. Not Controlled Destruction.', note: 'Place it first; Arc picks up its infusions.' },
     { id: 'so-arc', level: 14, when: 'Lv 14', name: 'Arc', supports: '-', note: 'Main pack clear from level 14.' },
     { id: 'so-ef', level: 14, when: 'Lv 14 - Act 2', name: 'Ember Fusillade', supports: '-', note: 'Boss damage: cast it inside your orbs.' },
-    { id: 'so-ew', level: 18, when: 'Act 2', name: 'Elemental Weakness', supports: '-', note: 'Boss curse.' },
+    { id: 'so-ew', level: 22, when: 'Act 2', name: 'Elemental Weakness', supports: '-', note: 'Boss curse.' },
     { id: 'so-mt', level: 22, when: 'Lv 22', name: 'Mana Tempest', supports: '-', note: 'For big packs and bosses.' },
     { id: 'so-sop', level: 25, when: 'Lv 25', name: 'Sigil of Power', supports: '-', note: 'Boss buff on weapon set II.' },
     { id: 'so-aa', level: 33, when: 'Act 3', name: 'Arctic Armour', supports: '-', note: 'Second buff.' },
@@ -1973,7 +1992,7 @@ var BUILTIN_GUIDES = [
 var BUILTIN_STABLE = Object.create(null);
 BUILTIN_GUIDES.forEach(function (b) { BUILTIN_STABLE[b.id] = stableStringify(b.guide); });
 /* Guides saved by earlier versions of this app (the old built-in bleed guide). They upgrade to today's built-in. */
-var LEGACY_GUIDE_HASHES = { '773f8n.22184': 'bleed-maa', '1nh8ft7.24644': 'la-deadeye', '16cxda0.23062': 'storm-sorc', 'uw6u4m.15147': 'bleed-maa', 'mu5170.14664': 'bleed-maa', 'bdewye.18872': 'bleed-maa', 'r87gou.21280': 'la-deadeye', '1ws8dub.19143': 'bleed-maa', '1foxusb.21551': 'la-deadeye', '1x5fulp.20097': 'storm-sorc' };
+var LEGACY_GUIDE_HASHES = { '773f8n.22184': 'bleed-maa', '1nh8ft7.24644': 'la-deadeye', '16cxda0.23062': 'storm-sorc', 'uw6u4m.15147': 'bleed-maa', 'mu5170.14664': 'bleed-maa', 'bdewye.18872': 'bleed-maa', 'r87gou.21280': 'la-deadeye', '1ws8dub.19143': 'bleed-maa', '1foxusb.21551': 'la-deadeye', '1x5fulp.20097': 'storm-sorc', '1s1y5c7.22184': 'bleed-maa', 'shndl7.24644': 'la-deadeye', 'r19j94.23062': 'storm-sorc' };   // 4.13.x copies
 function strHash(str) { var x = 5381, i; for (i = 0; i < str.length; i++) x = ((x << 5) + x + str.charCodeAt(i)) | 0; return (x >>> 0).toString(36) + '.' + str.length; }
 function builtinById(id) { return BUILTIN_GUIDES.filter(function (b) { return b.id === id; })[0] || null; }
 function builtinIdOf(g) { var s = stableStringify(g), k; for (k in BUILTIN_STABLE) if (BUILTIN_STABLE[k] === s) return k; return null; }
@@ -2147,7 +2166,7 @@ function loadState() {
       var raw = JSON.parse(t); state = normalize(raw);
       if (state.guideRejected) { try { localStorage.setItem(storeKey() + '_rejected_guide', JSON.stringify(raw.guide)); } catch (e1) {} guideRejectedNotice = true; }
       delete state.guideRejected;
-    } catch (eParse) { state = freshState(); damagedNotice = true; }   // corrupt JSON: start fresh, storage itself is fine
+    } catch (eParse) { state = freshState(); damagedNotice = true; try { localStorage.setItem(storeKey() + '_damaged', t); } catch (eD) {} }   // keep the unreadable text aside before the next save overwrites it   // corrupt JSON: start fresh, storage itself is fine
   }
   try { localStorage.setItem('poe2_companion_probe', '1'); localStorage.removeItem('poe2_companion_probe'); } catch (e2) { storageOk = false; }
   showBanner();
@@ -2279,6 +2298,7 @@ function setChecked(kind, id, on, label, quiet) {
   if (kind === 'step' && on) zoneShow = Object.create(null);
   fxNext = null;
   if (kind === 'step') extra = onStepChange(id, on);
+  if (on && !quiet) sessionNote(kind === 'step' ? 'step' : kind === 'skill' ? 'gem' : 'other', id);
   if (quiet) fxNext = null;
   // Keep the row under your finger where it was, even when finished steps fold above it.
   var esc = window.CSS && CSS.escape ? CSS.escape(id) : id, anchorSel = kind === 'step' ? '#actPanel [data-sid="' + esc + '"]' : null, anchorTop = null, hadFocus = document.activeElement;
@@ -2321,7 +2341,7 @@ var tipOpen = Object.create(null), foldOpen = Object.create(null), zoneOpen = Ob
 function renderAll() {
   var ae = document.activeElement, key = ae && ae.dataset && ae.dataset.cid, sel = null;
   if (key && ae.tagName === 'TEXTAREA') sel = [ae.selectionStart, ae.selectionEnd];
-  renderHeader(); renderActs(); renderActPanel(); renderSkills(); renderPassives(); renderRun(); renderHud(); updateTimerViews();
+  renderHeader(); renderWelcomeBack(); renderActs(); renderActPanel(); renderSkills(); renderPassives(); renderRun(); renderHud(); updateTimerViews();
   if (key) {
     var f = document.querySelector('[data-cid="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
     if (f && (f !== ae || document.activeElement !== f)) { f.focus({ preventScroll: true }); if (sel && f.setSelectionRange) f.setSelectionRange(sel[0], sel[1]); }
@@ -3669,7 +3689,7 @@ $('tabs').addEventListener('keydown', function (e) {
   if (n === null) return;
   e.preventDefault(); showTab(list[n].dataset.tab); list[n].focus();
 });
-function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } var delta = v - state.level, old = state.level; pushUndo('level change', 'level'); state.level = v; save(); renderAll(); levelFx(delta);
+function setLevel(n) { var v = clampLevel(n); if (v === state.level) { renderAll(); return; } var delta = v - state.level, old = state.level; pushUndo('level change', 'level'); sessionNote('level', old); state.level = v; save(); renderAll(); levelFx(delta);
   if (delta > 0) levelUpNews(old, v); else if (toastKind === 'lvl') hideToast(); }
 /* What a level-up gives you: gems that are now usable and, for your own build, the passive points to spend. */
 function ptLabel(n) { return n.t === 1 ? n.name + ' (notable)' : n.t === 2 ? n.name + ' (keystone)' : n.t === 3 ? 'a jewel socket' : n.t === 4 ? 'an attribute point' : n.name || 'a small point'; }
@@ -3819,28 +3839,21 @@ function decodeSync(code) {
 $('syncGen').addEventListener('click', function () {
   encodeSync($('syncPlain').checked).then(function (code) {
     $('syncOut').value = code;
-    return copyText(code).then(function (ok) { setMsg($('syncMsg'), 'ok', (ok ? 'Copied. ' : 'Select the code above and copy it. ') + code.length + ' characters.'); });
+    return copyText(code).then(function (ok) { if (ok) markBackup(); setMsg($('syncMsg'), 'ok', (ok ? 'Copied. ' : 'Select the code above and copy it. ') + code.length + ' characters.'); });
   }).catch(function () { setMsg($('syncMsg'), 'err', 'Could not build a code. Try Compatibility mode.'); });
 });
 $('syncRestore').addEventListener('click', function () {
   decodeSync($('syncIn').value).then(function (s) {
-    if (!confirm('Replace the progress on THIS device with the code? This cannot be undone.')) return;
+    if (!confirm('Replace ' + profileName() + ' on this device with the code? You can undo this right after.')) return;
+    if (!keepSafetyCopy('restoring a sync code')) return;
     state = s; save(); renderAll(); fillSettings(); $('syncIn').value = '';
     setMsg($('syncMsg'), 'ok', 'Restored. Level ' + state.level + ', ' + Object.keys(state.checkedSteps).length + ' steps checked.');
+    afterReplace('Restored from the sync code');
   }).catch(function (e) { setMsg($('syncMsg'), 'err', e.message); });
 });
 
 /* ============================ BACKUP FILE ============================ */
-$('bkDown').addEventListener('click', function () {
-  var data = { app: 'poe2-leveling-companion', version: 1, exportedAt: new Date().toISOString(),
-    progress: { level: state.level, activeActId: state.activeActId, checkedSteps: state.checkedSteps, checkedSkills: state.checkedSkills, checkedPassives: state.checkedPassives, actNotes: state.actNotes, cloudLinks: state.cloudLinks,
-      timer: { accum: elapsed(), running: false, splits: state.timer.splits, finished: state.timer.finished }, runs: state.runs, pb: state.pb, gold: state.gold, res: state.res, attrs: state.attrs, mygems: state.mygems, characterName: profileName() },
-    guide: state.guide };   // vision key is deliberately absent
-  var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  var a = el('a', { href: url, download: 'poe2-companion-backup.json' });
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  setMsg($('bkMsg'), 'ok', 'Backup downloaded.');
-});
+$('bkDown').addEventListener('click', function () { quickBackup(function (msg) { setMsg($('bkMsg'), 'ok', msg); }); });
 $('bkImportBtn').addEventListener('click', function () { $('bkFile').click(); });
 $('bkFile').addEventListener('change', function () {
   var f = this.files && this.files[0]; this.value = '';
@@ -3857,11 +3870,13 @@ $('bkFile').addEventListener('change', function () {
     if (!guide) { setMsg($('bkMsg'), 'err', 'That file is neither a backup nor a guide.'); return; }
     var errs = validateGuide(guide);
     if (errs.length) { setMsg($('bkMsg'), 'err', 'Guide check failed: ' + errs.join('; ')); return; }
-    if (!confirm(isFull ? 'Restore this full backup? Progress on this device will be replaced.' : 'Load this guide? Your checkmarks are kept where step IDs match.')) return;
+    if (!confirm(isFull ? 'Restore this full backup into ' + profileName() + '? Its progress on this device will be replaced. You can undo this right after.' : 'Load this guide for ' + profileName() + '? Your checkmarks are kept where step IDs match. You can undo this right after.')) return;
+    if (!keepSafetyCopy(isFull ? 'restoring a backup' : 'loading a guide file')) return;
     var src = isFull ? obj.progress : state;
     state = normalize({ level: src.level, activeActId: src.activeActId, checkedSteps: src.checkedSteps, checkedSkills: src.checkedSkills, checkedPassives: src.checkedPassives, actNotes: src.actNotes, cloudLinks: src.cloudLinks, guide: guide, timer: src.timer, runs: src.runs, pb: src.pb, gold: src.gold, res: src.res, attrs: src.attrs, mygems: src.mygems });
     save(); renderAll(); fillSettings();
     setMsg($('bkMsg'), 'ok', isFull ? 'Backup restored.' : 'Guide loaded. Matching checkmarks kept.');
+    afterReplace(isFull ? 'Backup restored' : 'Guide loaded');
   };
   r.readAsText(f);
 });
@@ -3876,6 +3891,7 @@ function renderLinkBtns() {
   if (!box.firstChild) box.appendChild(el('span', { class: 'dim sm', text: 'Paste a full https:// link above and an Open button appears here.' }));
 }
 function fillSettings() {
+  renderBackupLine(); renderSafetyLine();
   $('crBtn').textContent = isCustom() ? 'Edit my build' : 'Create my own build';
   $('linkBuild').value = state.cloudLinks.build; $('linkFilter').value = state.cloudLinks.filter; renderLinkBtns();
   var c = visionCfg(); $('vKey').value = c.gemKey; $('vModel').value = c.model; $('vUrl').value = c.macUrl; showProv(c.provider); $('vWarm').checked = warmPref();
@@ -3930,19 +3946,22 @@ $('gApply').addEventListener('click', function () {
   try { g = JSON.parse($('gJson').value); } catch (e) { setMsg($('gMsg'), 'err', 'Not valid JSON: ' + e.message); return; }
   var errs = validateGuide(g);
   if (errs.length) { setMsg($('gMsg'), 'err', 'Not applied. Fix these first: ' + errs.join('; ')); return; }
+  if (!keepSafetyCopy('using the guide editor')) return;
   var s = clone(state); s.guide = g; state = normalize(s); save(); renderAll();
-  setMsg($('gMsg'), 'ok', 'Guide applied. Checkmarks kept where IDs match.');
+  setMsg($('gMsg'), 'ok', 'Guide applied. Checkmarks kept where IDs match.'); afterReplace('Guide applied');
 });
 $('gReload').addEventListener('click', function () { $('gJson').value = JSON.stringify(state.guide, null, 2); setMsg($('gMsg'), 'ok', 'Editor reloaded from the current guide.'); });
 $('rProgress').addEventListener('click', function () {
-  if (!confirm('Clear your level, all checkmarks and notes? The guide and cloud links stay. This cannot be undone.')) return;
+  if (!confirm('Clear your level, all checkmarks and notes? The guide and cloud links stay. You can undo this right after.')) return;
+  if (!keepSafetyCopy('clearing progress')) return;
   var g = state.guide, links = state.cloudLinks; state = freshState(); state.guide = g; state.activeActId = g.acts[0].id; state.cloudLinks = links;
-  save(); renderAll(); fillSettings(); setMsg($('gMsg'), 'ok', 'Progress cleared.');
+  save(); renderAll(); fillSettings(); setMsg($('gMsg'), 'ok', 'Progress cleared.'); afterReplace('Progress cleared');
 });
 $('rFactory').addEventListener('click', function () {
-  if (!confirm(isImported() ? 'This character follows an imported build. Resetting replaces it with the built-in Duelist guide, and the import can\u2019t be brought back (export a backup first if you want to keep it). Continue?' : 'Throw away your edited guide and go back to the built-in one? Checkmarks are kept where IDs match. This cannot be undone.')) return;
+  if (!confirm(isImported() ? 'This character follows an imported build. Resetting replaces it with the built-in Duelist guide, and you can only bring it back with Undo right after, or from a backup. Continue?' : 'Throw away your edited guide and go back to the built-in one? Checkmarks are kept where IDs match. You can undo this right after.')) return;
+  if (!keepSafetyCopy('resetting the guide')) return;
   var s = clone(state); s.guide = clone((builtinById(currentBuildId()) || BUILTIN_GUIDES[0]).guide); state = normalize(s);
-  save(); renderAll(); fillSettings(); setMsg($('gMsg'), 'ok', 'Built-in guide restored.');
+  save(); renderAll(); fillSettings(); setMsg($('gMsg'), 'ok', 'Built-in guide restored.'); afterReplace('Built-in guide restored');
 });
 
 /* ============================ CAMERA SCAN ============================ */
@@ -5136,6 +5155,7 @@ function renderRun() {
         el('div', { class: 'row' }, el('button', { class: 'gold big-cta', 'data-ic': 'play', text: 'Start the timer', onclick: function () { toggleTimer(); var b = document.querySelector('#tab-run [data-ic="pause"]'); if (b) b.focus(); } }),
           el('span', { class: 'dim sm', text: prefs().autoTimer ? 'Or just tick your first step: the timer starts on its own.' : '' })))));
   }
+  sec.appendChild(sessionCard());
   sec.appendChild(el('div', { class: 'grid2' },
     el('div', { class: 'card' },
       el('h2', { 'data-ic': 'timer', text: 'Run Timer' }),
@@ -5306,7 +5326,7 @@ function openDialog(title, bodyNodes) {
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
 }
 var dlgAbort = null;
-function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
+function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (synth && $('dlgBody').querySelector('.sesview')) try { synth.cancel(); } catch (eS) {} if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
 $('dlgClose').addEventListener('click', closeDialog);
 $('dlgModal').addEventListener('click', function (e) { if (e.target === this && Date.now() - dlgOpenedAt > 500) closeDialog(); });   // the second half of a double-click shouldn't close it
 $('dlgModal').addEventListener('keydown', function (e) {   // Tab wraps inside the open dialog
@@ -5432,11 +5452,13 @@ function renderHud() {
   $('hudLv').textContent = state.level; $('hudLvDown').disabled = state.level <= 1; $('hudLvUp').disabled = state.level >= 100;
   $('hudProg').textContent = 'Campaign ' + (total ? Math.round(done / total * 100) : 0) + '%';
   $('hudUndo').disabled = !undoStack.length;
+  var hs = sesLoad(), hw = welcomeSession(); $('hudEnd').classList.toggle('hidden', !hs.cur); $('hudLast').classList.toggle('hidden', !hw); $('hudLast').textContent = hw ? 'Last time: ' + sesLines(hw).slice(0, 3).join(' ') : '';
   $('hudMic').classList.toggle('hidden', !Rec);
   updateTimerViews();
 }
 $('hudBtn').addEventListener('click', openHud);
 $('hudClose').addEventListener('click', closeHud);
+$('hudEnd').addEventListener('click', endSession);
 $('hudDone').addEventListener('click', function () { doneNext(); $('hud').scrollTop = 0; $('hudDone').focus({ preventScroll: true }); });
 $('hudTipMore').addEventListener('click', function () { $('hudTip').classList.toggle('full'); renderHud(); $('hudTipMore').focus(); });
 $('hudUndo').addEventListener('click', function () { undoLast(); });
@@ -5460,7 +5482,7 @@ function renderProfiles() {
       } }),
       p.id === 'main' || active ? null : el('button', { class: 'small danger', text: 'Delete', onclick: function () {
         if (!confirm('Delete ' + p.name + ' and all of its progress on this device? This cannot be undone.')) return;
-        try { localStorage.removeItem(storeKey(p.id)); localStorage.removeItem(storeKey(p.id) + '_rejected_guide'); } catch (e) {}
+        try { ['', '_rejected_guide', '_safety', '_sessions', '_damaged'].forEach(function (suf) { localStorage.removeItem(storeKey(p.id) + suf); }); } catch (e) {}
         var ui = loadJson(UI_KEY, null); if (ui && isObj(ui.gameSent) && ui.gameSent[p.id]) { delete ui.gameSent[p.id]; saveJson(UI_KEY, ui); }
         profiles.list = profiles.list.filter(function (x) { return x.id !== p.id; }); saveProfiles(); renderProfiles();
         setMsg($('profMsg'), 'ok', p.name + ' deleted.');
@@ -5476,9 +5498,11 @@ function createProfile(name, initialState) {
   return id;
 }
 function switchProfile(id) {
+  var paused = '';
+  if (state.timer.running) { state.timer.accum = elapsed(); state.timer.running = false; state.timer.startedAt = 0; paused = profileName(); }   // one clock at a time
   save(); profiles.active = id; saveProfiles(); undoStack = [];
-  loadState(); renderAll(); fillSettings(); renderProfiles();
-  showToast('Switched to ' + profileName());
+  loadState(); sesExpire(); renderAll(); fillSettings(); renderProfiles();
+  showToast('Switched to ' + profileName() + (paused ? '. ' + paused + '\u2019s run timer is paused.' : ''));
 }
 function buildOptions(sel, value) {
   clear(sel); if (value === 'imported') sel.appendChild(el('option', { value: 'imported', text: (isCustom() ? 'My build: ' : 'Imported: ') + txt(state.guide.meta.title, 40) }));
@@ -5489,10 +5513,11 @@ function freshStateFor(buildId) { var st = freshState(), b = builtinById(buildId
 function switchBuild(buildId) {
   var b = builtinById(buildId); if (!b) return;
   if (buildId === builtinIdOf(state.guide)) { setMsg($('profMsg'), 'ok', profileName() + ' already uses ' + b.guide.meta.title + '.'); return; }
-  if (!confirm(isImported() ? 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? This replaces the imported build, and its own gem steps and ticks are lost. Level, notes and run times stay. Export a backup first if you want to keep it. This cannot be undone.' : 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? Campaign ticks, level, notes and run times stay. Skill and passive ticks reset, and any edits to this character\u2019s guide are replaced. This cannot be undone.')) { $('buildSel').value = currentBuildId(); return; }
+  if (!confirm(isImported() ? 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? This replaces the imported build, and its own gem steps and ticks are lost. Level, notes and run times stay. Export a backup first if you want to keep it. You can undo this right after.' : 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? Campaign ticks, level, notes and run times stay. Skill and passive ticks reset, and any edits to this character\u2019s guide are replaced. You can undo this right after.')) { $('buildSel').value = currentBuildId(); return; }
+  if (!keepSafetyCopy('switching the build')) { $('buildSel').value = currentBuildId(); return; }
   var s = clone(state); s.guide = clone(b.guide); state = normalize(s); undoStack = []; save(); renderAll(); fillSettings(); renderProfiles();
   setMsg($('profMsg'), 'ok', profileName() + ' now follows ' + b.guide.meta.title + '.');
-  showToast('Build switched to ' + b.guide.meta.title + '.');
+  afterReplace('Build switched to ' + b.guide.meta.title);
 }
 $('buildApply').addEventListener('click', function () { switchBuild($('buildSel').value); });
 $('impBtn').addEventListener('click', function () { openImport(); });
@@ -5552,7 +5577,7 @@ $('qrMake').addEventListener('click', function () {
     }
   }).catch(function () { setMsg($('qrBox'), 'err', 'Could not build a link. Try the sync code instead.'); });
 });
-$('linkCopy').addEventListener('click', function () { var b = this; copyText(lastLink).then(function (ok) { b.textContent = ok ? 'Link copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy link'; }, 1400); }); });
+$('linkCopy').addEventListener('click', function () { var b = this; copyText(lastLink).then(function (ok) { if (ok) markBackup(); b.textContent = ok ? 'Link copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy link'; }, 1400); }); });
 $('linkShare').addEventListener('click', function () { if (navigator.share) navigator.share({ title: 'PoE 2 Companion progress', url: lastLink }).catch(function () {}); });
 function handleHashSync() {
   var h = location.hash || '';
@@ -5570,9 +5595,9 @@ function handleHashSync() {
           var id = createProfile('Synced ' + new Date().toLocaleDateString(), incoming); closeDialog(); if (id) switchProfile(id);
         } }),
         el('button', { class: 'danger', text: 'Replace ' + profileName(), onclick: function () {
-          pushUndo('load from link'); var keep = { actNotes: state.actNotes };
+          if (!keepSafetyCopy('loading progress from a link')) return; var keep = { actNotes: state.actNotes };
           state = incoming; if (!Object.keys(state.actNotes).length) state.actNotes = keep.actNotes;
-          save(); renderAll(); fillSettings(); closeDialog(); showToast('Progress loaded from link.', function () { undoLast(true); });
+          save(); renderAll(); fillSettings(); closeDialog(); afterReplace('Progress loaded from the link');
         } }),
         el('button', { text: 'Cancel', onclick: closeDialog }))]);
   }).catch(function (e) {
@@ -5598,8 +5623,9 @@ $('gUrlLoad').addEventListener('click', function () {
     if (isObj(g) && isObj(g.guide) && !Array.isArray(g.acts)) g = g.guide;
     var errs = validateGuide(g); if (errs.length) throw new Error('Guide check failed: ' + errs.join('; '));
     if (!confirm('Load "' + g.meta.title + '" for ' + profileName() + '? Your checkmarks are kept where step IDs match.')) { setMsg($('gMsg')); return; }
+    if (!keepSafetyCopy('loading a guide from a link')) { setMsg($('gMsg')); return; }
     var s2 = JSON.parse(JSON.stringify(state)); s2.guide = g; state = normalize(s2); save(); renderAll(); fillSettings();
-    setMsg($('gMsg'), 'ok', 'Loaded "' + g.meta.title + '".');
+    setMsg($('gMsg'), 'ok', 'Loaded "' + g.meta.title + '".'); afterReplace('Guide loaded');
   }).catch(function (e) {
     setMsg($('gMsg'), 'err', e.name === 'AbortError' ? 'The download took too long.' : (e instanceof TypeError ? 'Could not download that link. The site may block apps from reading it (CORS) - raw.githubusercontent.com and gist links work.' : e.message));
   }).then(function () { clearTimeout(timer); btn.disabled = false; });
@@ -7432,8 +7458,9 @@ function crStepSave(body) {
   body.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', class: 'gold', 'data-cid': 'cr:use', disabled: !ready, text: editingHere ? 'Save changes to ' + profileName() : 'Use it for ' + profileName(), onclick: function () {
     var g = crToGuide(d), errs = validateGuide(g); if (errs.length) { setMsg(msg, 'err', 'Couldn’t save: ' + errs.slice(0, 2).join('; ')); return; }
     if (!editingHere && !confirm('Switch ' + profileName() + ' to ' + g.meta.title + '? Its campaign gem steps change to your build. Your level, notes, run times and step ticks for steps that stay are kept.')) return;
+    if (!keepSafetyCopy(editingHere ? 'saving your build changes' : 'switching to ' + txt(g.meta.title, 40))) return;
     var s = clone(state); crRemapTicks(s, state.guide, g); s.guide = g; state = normalize(s); undoStack = []; save();
-    var nm = g.meta.title, back = cr.fromTab === 'passives' ? 'passives' : 'skills'; closeCreator(true); renderAll(); fillSettings(); renderProfiles(); showTab(back); sfx('act'); showToast((editingHere ? 'Saved ' : 'Now following ') + nm + '.');
+    var nm = g.meta.title, back = cr.fromTab === 'passives' ? 'passives' : 'skills'; closeCreator(true); renderAll(); fillSettings(); renderProfiles(); showTab(back); sfx('act'); afterReplace((editingHere ? 'Saved ' : 'Now following ') + nm);
   } })));
   var nn = el('input', { type: 'text', maxlength: '40', value: (d.name || d.asc || d.cls || 'New character').slice(0, 40) });
   body.appendChild(el('div', { class: 'crnew' }, crField('Or start a new character with it', nn), el('button', { type: 'button', disabled: !ready, 'data-cid': 'cr:new', text: 'Create new character', onclick: function () {
@@ -7480,7 +7507,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cr
 document.addEventListener('keydown', function (e) {
   if (tourOpen()) return;
   if (e.key === 'Escape') { if (!$('searchModal').classList.contains('hidden')) closeSearch(); else if (!$('dlgModal').classList.contains('hidden')) closeDialog(); else if (hudOpen() && $('scanModal').classList.contains('hidden')) closeHud(); return; }
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;   // holding a key down must not tick several steps
   var tag = (e.target && e.target.tagName) || '';
   if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && !/^(checkbox|radio|button|range)$/.test(e.target.type)) || (e.target && e.target.isContentEditable)) return;
   var modalOpen = !$('scanModal').classList.contains('hidden') || !$('searchModal').classList.contains('hidden') || !$('dlgModal').classList.contains('hidden') || !$('creator').classList.contains('hidden');
@@ -7534,9 +7561,283 @@ function registerSW() {
   }).catch(function () {});
 }
 
+/* ============================ 4.14: SAFETY COPIES, BACKUP REMINDER, OTHER TABS ============================ */
+/* Before any big replace (restore, load a guide, switch build...) the whole character is copied aside, so one Undo puts it back. */
+function safetyKey(id) { return storeKey(id) + '_safety'; }
+var safetyKept = false, SAFETY_DAYS = 14;
+function keepSafetyCopy(label) {   // returns false only if you chose not to go ahead
+  sessionClose();   // finish the play session with the data it was recorded on, before anything is replaced
+  var rec = JSON.stringify({ at: Date.now(), label: String(label).slice(0, 60), data: JSON.stringify(state) });
+  try { localStorage.setItem(safetyKey(), rec); safetyKept = true; return true; } catch (e) {}
+  try { localStorage.removeItem(safetyKey()); localStorage.setItem(safetyKey(), rec); safetyKept = true; return true; } catch (e2) {}
+  safetyKept = false;
+  return confirm('There isn\u2019t room on this device for an undo copy, so this change can\u2019t be undone. Go ahead anyway?');
+}
+function safetyCopy(id) {
+  var v = loadJson(safetyKey(id), null); if (!(v && isStr(v.data) && numOk(v.at, 1e15) && isStr(v.label))) return null;
+  if (Date.now() - v.at > SAFETY_DAYS * 864e5) { try { localStorage.removeItem(safetyKey(id)); } catch (e) {} return null; }   // old copies are dropped after two weeks
+  return v;
+}
+function restoreSafetyCopy() {
+  var v = safetyCopy(); if (!v) { showToast('There is nothing to put back.'); return false; }
+  var raw; try { raw = JSON.parse(v.data); } catch (e) { showToast('The safety copy is damaged, so nothing changed.'); return false; }
+  sessionClose();
+  state = normalize(raw); undoStack = [];
+  if (state.guideRejected) { try { localStorage.setItem(storeKey() + '_rejected_guide', JSON.stringify(raw.guide)); } catch (e1) {} guideRejectedNotice = true; showBanner(); }
+  delete state.guideRejected; save();
+  try { localStorage.removeItem(safetyKey()); } catch (e) {}
+  renderAll(); fillSettings(); renderProfiles(); renderSafetyLine();
+  showToast('Put back what you had before ' + v.label + '.');
+  return true;
+}
+function afterReplace(label) {   // call right after a replace that kept a safety copy
+  undoStack = []; renderSafetyLine();
+  if (!storageOk) { showToast(label + ', but this browser couldn\u2019t save it. See the message at the top.'); return; }
+  if (safetyKept) showToast(label + '. Tap Undo to put back what you had.', restoreSafetyCopy, 'Undo'); else showToast(label + '.');
+}
+function renderSafetyLine() {
+  var box = $('safetyLine'); if (!box) return; clear(box);
+  var v = safetyCopy(); if (!v) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.appendChild(el('p', { class: 'dim sm', text: 'Saved copy of ' + profileName() + ' from before ' + v.label + ' (' + agoText(v.at) + '). It\u2019s kept for two weeks.' }));
+  box.appendChild(el('button', { type: 'button', 'data-ic': 'undo', text: 'Put it back', onclick: function () { if (confirm('Put back ' + profileName() + ' as it was before ' + v.label + '? What you have now will be replaced.') && restoreSafetyCopy()) $('bkDown').focus(); } }));
+}
+function agoText(t) {
+  var m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now'; if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+  var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  var d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago');
+}
+
+/* Backups: remember when each character was last backed up, nudge once in a while, and ask the browser to keep our storage. */
+var BKLOG_KEY = 'poe2_companion_backups';
+function lastBackupAt(id) { var b = loadJson(BKLOG_KEY, null) || {}; var v = b[id || profiles.active]; return numOk(v, 1e15) ? v : 0; }
+function markBackup() { var b = loadJson(BKLOG_KEY, null) || {}; b[profiles.active] = Date.now(); saveJson(BKLOG_KEY, b); renderBackupLine(); }
+function hasProgress() { return Object.keys(state.checkedSteps).length >= 5 || state.level >= 5; }
+function isIosBrowser() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); }
+function isInstalled() { try { return navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } }
+function backupData() {
+  return { app: 'poe2-leveling-companion', version: 1, exportedAt: new Date().toISOString(),
+    progress: { level: state.level, activeActId: state.activeActId, checkedSteps: state.checkedSteps, checkedSkills: state.checkedSkills, checkedPassives: state.checkedPassives, actNotes: state.actNotes, cloudLinks: state.cloudLinks,
+      timer: { accum: elapsed(), running: false, splits: state.timer.splits, finished: state.timer.finished }, runs: state.runs, pb: state.pb, gold: state.gold, res: state.res, attrs: state.attrs, mygems: state.mygems, characterName: profileName() },
+    guide: state.guide };   // AI key is deliberately absent
+}
+function backupFileName() { return 'poe2-companion-' + (profileName().replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').slice(0, 30) || 'character') + '-' + new Date().toISOString().slice(0, 10) + '.json'; }
+/* Share sheet when the device has one (works in the Home Screen app on iPhone), otherwise a normal download. */
+function quickBackup(done) {   // done(message) replaces the toast, e.g. to show the message inside Settings
+  var text = JSON.stringify(backupData(), null, 2), name = backupFileName(), file = null;
+  function tell(msg) { markBackup(); if (done) done(msg); else showToast(msg); }
+  try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
+  if (file && navigator.canShare && isIosBrowser() && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'PoE 2 Companion backup' }).then(function () { tell('Backup saved. Keep the file somewhere safe, like iCloud Drive.'); }).catch(function () {});
+    return;
+  }
+  var url = URL.createObjectURL(new Blob([text], { type: 'application/json' })), a = el('a', { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  tell('Backup file saved. Look in your Downloads folder.');
+}
+function renderBackupLine() {
+  var box = $('bkLast'); if (!box) return;
+  var t = lastBackupAt(), parts = [t ? 'Last backup of ' + profileName() + ': ' + agoText(t) + '.' : 'No backup of ' + profileName() + ' yet on this device.'];
+  if (isIosBrowser() && !isInstalled()) parts.push('On iPhone and iPad, Safari can clear a website\u2019s saved data after about 7 days of using Safari without opening this app. A backup file or a Sync Code keeps your ticks safe. If you add the app to your Home Screen, it starts with its own empty storage, so copy a Sync Code here first and paste it into the Home Screen app.');
+  box.textContent = parts.join(' ');
+}
+function maybeRemindBackup() {
+  if (!prefs().onboarded || !hasProgress() || hudOpen() || tourOpen() || !$('dlgModal').classList.contains('hidden') || !$('toast').classList.contains('hidden')) return;
+  var week = 7 * 864e5, last = lastBackupAt(), shown = Number(getPref('bkNudgeAt')) || 0;
+  if (Date.now() - last < week || Date.now() - shown < 3 * 864e5) return;
+  setPref('bkNudgeAt', Date.now());
+  showToast(last ? 'Your last backup of ' + profileName() + ' was ' + agoText(last) + '. A fresh one keeps your ticks safe.' : 'Keep your ticks safe: back up ' + profileName() + ' once in a while.', quickBackup, 'Back up now');
+}
+var persistAsked = false;
+function askPersist() {
+  if (persistAsked) return; persistAsked = true;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function (p) { if (!p) return navigator.storage.persist(); }).catch(function () {}); } catch (e) {}
+}
+document.addEventListener('pointerup', function () { if (hasProgress()) askPersist(); });
+
+/* Another tab or window changed this character: load its version instead of overwriting it later. */
+var otherTabPending = false;
+window.addEventListener('storage', function (e) {
+  if (e.storageArea && e.storageArea !== localStorage) return;
+  if (e.key !== null && e.key !== PROFILES_KEY && e.key !== storeKey()) return;
+  otherTabPending = true; applyOtherTab();
+});
+function busyHere() {
+  var ae = document.activeElement, tag = ae && ae.tagName;
+  return tag === 'TEXTAREA' || (tag === 'INPUT' && !/^(checkbox|radio|button|range)$/.test(ae.type)) || !$('dlgModal').classList.contains('hidden') || !$('creator').classList.contains('hidden') || !$('scanModal').classList.contains('hidden');
+}
+function applyOtherTab() {
+  if (!otherTabPending || document.visibilityState === 'hidden') return;
+  if (busyHere()) { setTimeout(applyOtherTab, 3000); return; }
+  otherTabPending = false;
+  var before = profiles.active; loadProfiles();
+  if (profiles.active !== before && !profiles.list.some(function (x) { return x.id === before; })) profiles.active = 'main';
+  else profiles.active = before;   // each tab keeps the character it shows
+  loadState(); undoStack = []; renderAll(); fillSettings(); renderProfiles();
+  showToast('Updated with changes made in another tab or window.');
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') return; applyOtherTab(); var o = sesLoad(); if (o.cur && Date.now() - o.cur.last > SES_GAP) { sesExpire(); renderWelcomeBack(); renderRun(); renderHud(); } });
+document.addEventListener('focusout', function () { if (otherTabPending) setTimeout(applyOtherTab, 400); });
+
+/* ============================ 4.14: PLAY SESSIONS AND RECAP ============================ */
+/* A session starts with your first tick or level change, and ends when you tap End session or after 90 minutes with no activity.
+   Stored per character beside the progress (not in sync codes or backups). */
+var SES_GAP = 90 * 60000, SES_COUNT_GAP = 30 * 60000, SES_GREET_AFTER = 4 * 3600000;
+function sesKey(id) { return storeKey(id) + '_sessions'; }
+function sesLoad() {
+  var v = loadJson(sesKey(), null) || {}, o = { cur: null, past: [] };
+  if (isObj(v.cur) && numOk(v.cur.start, 1e15) && numOk(v.cur.last, 1e15)) o.cur = { start: v.cur.start, last: v.cur.last, lv0: clampLevel(v.cur.lv0), play: numOk(v.cur.play) ? v.cur.play : 0, steps: Array.isArray(v.cur.steps) ? v.cur.steps.filter(isStr).slice(0, 300) : [], gems: Array.isArray(v.cur.gems) ? v.cur.gems.filter(isStr).slice(0, 100) : [] };
+  function strs(a, n) { return Array.isArray(a) ? a.filter(isStr).slice(0, n).map(function (x) { return x.slice(0, 80); }) : []; }
+  if (Array.isArray(v.past)) o.past = v.past.filter(function (p) { return isObj(p) && numOk(p.start, 1e15) && numOk(p.end, 1e15); }).slice(0, 20).map(function (p) {
+    var gain = null; if (isObj(p.gain)) Object.keys(p.gain).forEach(function (k) { if (GAIN_LABELS[k] && numOk(p.gain[k], 1e6)) { gain = gain || {}; gain[k] = p.gain[k]; } });
+    return { start: p.start, end: p.end, play: numOk(p.play) ? p.play : 0, lv0: clampLevel(p.lv0), lv1: clampLevel(p.lv1), gain: gain, gems: strs(p.gems, 20), ready: strs(p.ready, 8), next: isStr(p.next) ? p.next.slice(0, 220) : '',
+      steps: (Array.isArray(p.steps) ? p.steps : []).filter(function (x) { return isObj(x) && isStr(x.t); }).slice(0, 60).map(function (x) { return { t: x.t.slice(0, 160), a: isStr(x.a) ? x.a.slice(0, 40) : '' }; }) };
+  });
+  o.greeted = numOk(v.greeted, 1e15) ? v.greeted : 0;
+  return o;
+}
+function sesSave(o) { saveJson(sesKey(), o); }
+function sesFinish(o, endAt) {   // turn the open session into a summary
+  var c = o.cur; if (!c) return null;
+  var sum = sesSummary(c, endAt || c.last);
+  o.cur = null;
+  if (sum.steps.length || sum.lv1 !== sum.lv0 || sum.gems.length) o.past.unshift(sum);
+  o.past = o.past.slice(0, 20);
+  return sum;
+}
+function sesSummary(c, endAt) {
+  var g = state.guide, byId = Object.create(null), gain = Object.create(null), skById = Object.create(null);
+  g.acts.forEach(function (a) { a.steps.forEach(function (s) { byId[s.id] = { s: s, act: a }; }); });
+  g.skills.forEach(function (k) { skById[k.id] = k; });
+  var seen = Object.create(null), steps = c.steps.filter(function (id) { if (seen[id] || !byId[id] || !state.checkedSteps[id]) return false; seen[id] = true; return true; }).map(function (id) {
+    var s = byId[id].s; if (isObj(s.gain)) Object.keys(s.gain).forEach(function (k) { if (GAIN_LABELS[k]) gain[k] = (gain[k] || 0) + s.gain[k]; });
+    return { t: pretty(s.title).slice(0, 160), a: byId[id].act.name };
+  });
+  var gems = c.gems.filter(function (id) { return skById[id] && state.checkedSkills[id]; }).map(function (id) { return skById[id].name; });
+  var lv1 = state.level, ready = g.skills.filter(function (k) { var L = skLv(k); return L > c.lv0 && L <= lv1 && !state.checkedSkills[k.id]; }).map(function (k) { return k.name; }).slice(0, 8);
+  return { start: c.start, end: endAt, play: c.play, lv0: c.lv0, lv1: lv1, steps: steps.slice(0, 60), gain: Object.keys(gain).length ? gain : null, gems: gems.slice(0, 20), ready: ready, next: sesNextText() };
+}
+function sesNextText() {
+  var act = activeAct(), n = nextStep(act);
+  if (!n) { var nx = nextOpenAct(act); return nx ? (nextStep(nx) ? pretty(nextStep(nx).title) + ' (' + nx.name + ')' : nx.name) : ''; }
+  var z = stepZone(n, act), title = pretty(n.title);
+  if (z && z.name && title.toLowerCase().indexOf(z.name.toLowerCase() + ':') === 0) title = title.slice(z.name.length + 1).trim().replace(/^./, function (ch) { return ch.toUpperCase(); });   // the zone is named after it anyway
+  return title + ' (' + act.name + (z && z.name ? ', ' + z.name : '') + ')';
+}
+/* Record activity: kind 'step' or 'gem' with an id, or 'level'. */
+function sessionNote(kind, id) {
+  try {
+    var o = sesLoad(), now = Date.now();
+    if (o.cur && now - o.cur.last > SES_GAP) sesFinish(o, o.cur.last);
+    if (!o.cur) { o.cur = { start: now, last: now, lv0: kind === 'level' && typeof id === 'number' ? clampLevel(id) : state.level, play: 0, steps: [], gems: [] }; o.greeted = now; }
+    else { var gap = now - o.cur.last; if (gap <= SES_COUNT_GAP) o.cur.play += gap; o.cur.last = now; }
+    if (kind === 'step' && isStr(id) && o.cur.steps.indexOf(id) < 0) o.cur.steps.push(id);
+    if (kind === 'gem' && isStr(id) && o.cur.gems.indexOf(id) < 0) o.cur.gems.push(id);
+    sesSave(o);
+  } catch (e) {}
+}
+function sessionClose() {   // close quietly (guide replaced, restore...) so old steps don't mix with new ones
+  var o = sesLoad(); if (!o.cur) return; sesFinish(o, o.cur.last); sesSave(o);
+}
+function sesExpire() { var o = sesLoad(); if (o.cur && Date.now() - o.cur.last > SES_GAP) { sesFinish(o, o.cur.last); sesSave(o); } }
+function fmtPlay(ms) { var m = Math.max(1, Math.round(ms / 60000)); if (m < 60) return m + ' min'; var h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); }
+function sesDay(t) { var d = new Date(t), now = new Date(), y = new Date(now.getTime() - 864e5); var tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return 'today at ' + tm; if (d.toDateString() === y.toDateString()) return 'yesterday at ' + tm;
+  return d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' at ' + tm; }
+function sesLines(s) {   // short facts, in the order they are shown and read
+  var L = [];
+  if (s.play >= 60000) L.push('Played about ' + fmtPlay(s.play) + '.');
+  if (s.lv1 !== s.lv0) L.push('Level ' + s.lv0 + ' to ' + s.lv1 + '.');
+  L.push(s.steps.length ? s.steps.length + (s.steps.length === 1 ? ' step done.' : ' steps done.') : 'No steps ticked.');
+  if (s.gain) L.push('Permanent rewards: ' + gainText(s.gain) + '.');
+  if (s.gems.length) L.push('Gems socketed: ' + s.gems.join(', ') + '.');
+  if (s.ready.length) L.push('Ready to socket now: ' + s.ready.join(', ') + '.');
+  return L;
+}
+function sesSpeech(s, lead) {   // "Next up" goes first after the lead so it is never cut off; symbols and short forms become words
+  var txt = (lead ? lead + ' ' : '') + (s.next ? 'Next up: ' + s.next + '. ' : '') + sesLines(s).join(' ');
+  return txt.replace(/\s*\u2192\s*(?=\+)/g, ', for ').replace(/\s*\u2192\s*/g, ', then ').replace(/ \+ /g, ' and ')
+    .replace(/(\d+) h\b/g, function (m, n) { return n + (n === '1' ? ' hour' : ' hours'); }).replace(/(\d+) min\b/g, function (m, n) { return n + (n === '1' ? ' minute' : ' minutes'); })
+    .replace(/\bRes\b/g, 'Resistance').replace(/\+(\d+)%/g, 'plus $1 percent').replace(/\+(\d+)/g, 'plus $1');
+}
+function sesView(s, lead) {
+  var box = el('div', { class: 'sesview' });
+  box.appendChild(el('ul', { class: 'seslist' }, sesLines(s).map(function (t) { return el('li', { text: t }); })));
+  if (s.steps.length) box.appendChild(el('details', { class: 'sessteps' }, el('summary', { text: 'Steps you did' }), el('ul', null, s.steps.map(function (x) { return el('li', { text: x.t + ' (' + x.a + ')' }); }))));
+  if (s.next) box.appendChild(el('p', { class: 'sesnext' }, el('b', { text: 'Next up: ' }), el('span', { text: s.next })));
+  box.appendChild(el('div', { class: 'row' },
+    el('button', { type: 'button', 'data-ic': 'speaker', text: 'Read it to me', onclick: function () { if (!speak(sesSpeech(s, lead))) showToast('This browser can\u2019t read aloud.'); } }),
+    el('button', { type: 'button', class: 'gold', text: 'Done', onclick: function () { closeDialog(); if (sesFromHud) { sesFromHud = false; openHud(); } } })));
+  return box;
+}
+var sesFromHud = false;
+function endSession() {
+  var o = sesLoad(); if (!o.cur) { showToast('No session is open. One starts when you tick a step.'); return; }
+  var stale = Date.now() - o.cur.last > SES_GAP, s = sesFinish(o, stale ? o.cur.last : Date.now()); o.greeted = Date.now(); sesSave(o);
+  if (!s) return;
+  sesFromHud = hudOpen(); if (sesFromHud) closeHud();
+  openDialog('Session recap', [el('p', { class: 'dim sm', text: 'Started ' + sesDay(s.start) + '.' }), sesView(s, 'This session.')]);
+  renderRun(); renderWelcomeBack();
+  dlgLast = sesFromHud ? $('hudBtn') : ($('sesCard') && $('sesCard').querySelector('h2')) || $('focusDone');   // the End session button is gone now
+  if (dlgLast && dlgLast.tagName === 'H2') dlgLast.setAttribute('tabindex', '-1');
+}
+function openPastSession(s) { openDialog('Session from ' + sesDay(s.start), [sesView(s, '')]); }
+/* "Last time" card: shown when the last session ended at least 4 hours ago and you haven't started playing again. */
+function welcomeSession() {
+  var o = sesLoad(); if (o.cur) return null;
+  var s = o.past[0]; if (!s || Date.now() - s.end < SES_GREET_AFTER || o.greeted > s.end + 1000) return null;
+  return s;
+}
+var wbShown = '';
+function renderWelcomeBack() {
+  var box = $('welcomeBack'); if (!box) return;
+  try {
+    var s = welcomeSession(), sig = s ? profiles.active + ':' + s.start : '';
+    if (sig === wbShown && sig) return;   // already showing this card: don't rebuild it on every tick
+    wbShown = sig; clear(box); box.classList.toggle('hidden', !s); if (!s) return;
+    var when = 'Last time (' + sesDay(s.start) + '):';
+    box.appendChild(el('h2', { class: 'wbh', id: 'wbHead', text: 'Welcome back' }));
+    box.appendChild(el('p', { class: 'wbl', text: when + ' ' + sesLines(s).slice(0, 3).join(' ') }));
+    box.appendChild(el('p', { class: 'wbl' }, el('b', { text: 'Next up: ' }), el('span', { text: s.next || sesNextText() })));
+    box.appendChild(el('div', { class: 'row' },
+      el('button', { type: 'button', 'data-ic': 'speaker', text: 'Read it to me', onclick: function () { if (!speak(sesSpeech(s, 'Welcome back. ' + when))) showToast('This browser can\u2019t read aloud.'); } }),
+      el('button', { type: 'button', text: 'Full recap', onclick: function () { openPastSession(s); } }),
+      el('button', { type: 'button', class: 'gold', text: 'Got it', onclick: function () {
+        var o = sesLoad(); o.greeted = Date.now(); sesSave(o); renderWelcomeBack(); renderHud();
+        var h = document.querySelector('#actPanel h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      } })));
+  } catch (e) { clear(box); box.classList.add('hidden'); wbShown = ''; }
+}
+function sessionCard() {
+  try { return sessionCardInner(); } catch (e) { return el('div', { class: 'card', id: 'sesCard' }, el('h2', { text: 'This session' }), el('p', { class: 'dim', text: 'Sessions couldn\u2019t be shown.' })); }
+}
+function sessionCardInner() {
+  var o = sesLoad(), c = o.cur && Date.now() - o.cur.last <= SES_GAP ? o.cur : null, card = el('div', { class: 'card', id: 'sesCard' });
+  card.appendChild(el('h2', { 'data-ic': 'timer', text: 'This session' }));
+  if (c) {
+    var s = sesSummary(c, Date.now());
+    card.appendChild(el('p', { text: 'Started ' + sesDay(c.start) + '. ' + sesLines(s).slice(0, 3).join(' ') }));
+    card.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', class: 'gold', 'data-ic': 'hourglass', text: 'End session and recap', onclick: endSession })));
+  } else card.appendChild(el('p', { class: 'dim', text: 'A session starts when you tick a step or level up. When you stop, tap End session and recap to see what you did and what\u2019s next.' }));
+  var past = o.past.slice(0, 10);
+  if (past.length) {
+    card.appendChild(el('h3', { class: 'sm', text: 'Earlier sessions' }));
+    card.appendChild(el('ul', { class: 'sespast' }, past.map(function (p) {
+      return el('li', null, el('button', { type: 'button', class: 'small', onclick: function () { openPastSession(p); },
+        text: sesDay(p.start).replace(/^./, function (ch) { return ch.toUpperCase(); }) + ': ' + (p.play >= 60000 ? fmtPlay(p.play) + ', ' : '') + p.steps.length + (p.steps.length === 1 ? ' step' : ' steps') + (p.lv1 !== p.lv0 ? ', level ' + p.lv0 + ' to ' + p.lv1 : '') }));
+    })));
+  }
+  return card;
+}
+
 /* ============================ BOOT ============================ */
 loadProfiles();
 loadState();
+(function () {   // a key saved by the old OpenRouter version (3.x) is no longer used: remove it
+  var c = loadJson(VISION_KEY, null); if (c && isStr(c.key) && /^sk-or/.test(c.key)) { delete c.key; saveJson(VISION_KEY, c); }
+})();
+sesExpire();
 (function () {
   var ui = (loadJson(UI_KEY, null) || {});
   document.documentElement.setAttribute('data-ts', prefs().ts);
@@ -7552,6 +7853,7 @@ loadState();
   if (!fromLink && !prefs().onboarded && fresh) openWelcome(false);
   else if (!fromLink) { var uiT = loadJson(UI_KEY, null) || {}; if (!uiT.toured && !uiT.tourOffered) { setTimeout(function () { if (!tourOpen() && $('dlgModal').classList.contains('hidden') && !hudOpen() && $('toast').classList.contains('hidden')) { setPref('tourOffered', true); showToast('New: a one-minute tour of every feature.', startTour, 'Take the tour'); } }, 900); } }
   registerSW();
+  setTimeout(function () { if (document.visibilityState !== 'hidden') maybeRemindBackup(); }, 6000);
   applyCalm(); applyActTint();
   setTimeout(function () { if (document.visibilityState !== 'hidden') warmMac('boot'); }, 2500);
   setTimeout(function () { if (!gemDb && !gemLoading && !gemFailed) loadGems().then(function () {

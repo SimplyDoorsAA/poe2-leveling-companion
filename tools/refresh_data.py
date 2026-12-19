@@ -129,9 +129,33 @@ changed = []
 
 gems_raw, eff = extract()
 gem_json, n = build(gems_raw, eff)
+# Safety checks run before anything is written, so a bad week never reaches the live app.
 if n < 300:
     sys.exit('Gem extraction looks broken (only %d gems); not touching the data.' % n)
 old = open(GEMS_OUT, encoding='utf-8').read() if os.path.exists(GEMS_OUT) else ''
+old_n = len(json.loads(old)['gems']) if old else 0
+if old_n and n < old_n * 0.95:
+    sys.exit('Gem count dropped from %d to %d (more than 5%%); not touching the data. Check Path of Building by hand.' % (old_n, n))
+
+t = newest_tree()
+ids_json = None
+if t:
+    th = sha(open(t[2], 'rb').read())
+    # Game ids come from the tree the app's passive map was built from, so a next-league tree can't sneak in early.
+    built_ver = status.get('treeBuiltVersion')
+    ids_path = os.path.join(POB, 'src', 'TreeData', built_ver, 'tree.lua') if built_ver else t[2]
+    ids_ver = built_ver if built_ver and os.path.exists(ids_path) else t[1]
+    if not os.path.exists(ids_path):
+        print('Warning: tree %s is not in Path of Building any more; game ids come from the newest tree %s.' % (built_ver, t[1]))
+        ids_path = t[2]
+    ids_json, nn, na = game_ids(ids_path, ids_ver)
+    IDS_OUT = os.path.join(ROOT, 'data', 'gameids-1.0.json')
+    old_ids = open(IDS_OUT, encoding='utf-8').read() if os.path.exists(IDS_OUT) else ''
+    old_nn = len(json.loads(old_ids)['nodes']) if old_ids else 0
+    if nn <= 3000 or na < 20 or (old_nn and nn < old_nn * 0.95):
+        print('Game id extraction looks broken (%d passives, %d ascendancies, was %d); kept the old file.' % (nn, na, old_nn))
+        ids_json = None
+
 if gem_json != old:
     open(GEMS_OUT, 'w', encoding='utf-8').write(gem_json)
     status['gemsUpdated'] = today
@@ -139,9 +163,7 @@ if gem_json != old:
 status['gemsHash'] = sha(gem_json.encode('utf-8'))
 status['gemCount'] = n
 
-t = newest_tree()
 if t:
-    th = sha(open(t[2], 'rb').read())
     status['treeVersion'] = t[1]
     if 'treeBuiltHash' not in status:
         status['treeBuiltHash'] = th          # first run: the current tree is the one the app was built from
@@ -153,17 +175,11 @@ if t:
     status['treeChanged'] = bool(stale)
     if not stale:
         status.pop('treeChangedSince', None)
-
-    ids_json, nn, na = game_ids(t[2], t[1])
-    if nn > 3000 and na >= 20:
-        IDS_OUT = os.path.join(ROOT, 'data', 'gameids-1.0.json')
-        old_ids = open(IDS_OUT, encoding='utf-8').read() if os.path.exists(IDS_OUT) else ''
+    if ids_json is not None:
         if ids_json != old_ids:
             open(IDS_OUT, 'w', encoding='utf-8').write(ids_json)
             changed.append('game ids (%d passives, %d ascendancies)' % (nn, na))
         status['idsHash'] = sha(ids_json.encode('utf-8'))
-    else:
-        print('Game id extraction looks broken (%d passives, %d ascendancies); kept the old file.' % (nn, na))
 
 status['source'] = 'Path of Building Community (PoE 2)'
 if COMMIT:

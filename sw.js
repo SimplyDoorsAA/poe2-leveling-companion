@@ -1,6 +1,6 @@
 /* Offline support: app shell is cached; network-first for the page so updates arrive, cache fallback when offline.
    Never touches any other site. The passive tree data is cached the first time it loads. */
-var CACHE = 'poe2-companion-v4.13.1';
+var CACHE = 'poe2-companion-v4.14.0';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -14,10 +14,15 @@ self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   if (req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname)) {
-    e.respondWith(fetch(req).then(function (res) {
+    var net = fetch(req).then(function (res) {
       if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }
       return res;
-    }).catch(function () { return caches.match('./index.html').then(function (r) { return r || caches.match('./'); }); }));
+    });
+    function saved() { return caches.match('./index.html').then(function (r) { return r || caches.match('./'); }); }
+    // On weak Wi-Fi, open the saved copy after 4 seconds instead of waiting; the download still finishes and updates the saved copy.
+    var slow = new Promise(function (resolve) { setTimeout(function () { saved().then(function (r) { if (r) resolve(r); }); }, 4000); });
+    e.respondWith(Promise.race([net.catch(function () { return saved(); }), slow]).then(function (r) { return r || net; }));
+    e.waitUntil(net.then(function () {}, function () {}));   // keep the worker alive until the new copy is saved
     return;
   }
   if (/\/data\/status\.json$/.test(url.pathname)) {   // weekly data status: always ask the network, fall back to the last copy offline
