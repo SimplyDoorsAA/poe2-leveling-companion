@@ -1276,7 +1276,8 @@ html.calm #ambient{display:none}
 .wkview .seslist li{margin:6px 0}
 .wkcard .wksum{margin:4px 0 10px}
 .hwk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
-.hud #hudWeek{min-height:48px;min-width:44px}
+.hud #hudWeek{min-height:48px;min-width:44px;font-size:1.0625rem}
+.hud #hudWeekHint{font-size:1rem}
 </style>
 </head>
 <body>
@@ -1508,7 +1509,7 @@ html.calm #ambient{display:none}
     <span class="dim sm" id="hudProg"></span>
     <button id="hudEnd" class="small hidden" data-ic="hourglass">End session</button>
   </div>
-  <div class="hwk hidden" id="hudWeekRow"><button id="hudWeek" class="small" data-ic="speaker" data-wk="My week" data-cid="wk:hud" aria-describedby="hudWeekHint">My week</button><span class="dim sm" id="hudWeekHint">Hear your last 7 days</span></div>
+  <div class="hwk hidden" id="hudWeekRow"><button id="hudWeek" class="small" data-ic="speaker" data-wk="My week" data-cid="wk:hud" aria-describedby="hudWeekHint">My week</button><span class="dim" id="hudWeekHint">Hear your last 7 days</span></div>
   <div class="hdet hidden" id="hudLast"></div>
   <div class="heard" id="hudHeard" aria-live="polite"></div>
   <div class="hfoot">
@@ -5171,7 +5172,7 @@ function renderRun() {
       el('div', { class: 'rh-text' },
         el('h2', { class: 'serif', text: 'Start your run' }),
         el('p', { text: 'Start the clock when you load into Act 1. Each act boss you tick becomes a split, and your first full run sets your personal best.' }),
-        el('div', { class: 'row' }, el('button', { class: 'gold big-cta', 'data-ic': 'play', text: 'Start the timer', onclick: function () { toggleTimer(); var b = document.querySelector('#tab-run [data-ic="pause"]'); if (b) b.focus(); } }),
+        el('div', { class: 'row' }, el('button', { class: 'gold big-cta', 'data-ic': 'play', text: 'Start the timer', onclick: function () { toggleTimer(); var b = document.querySelector('[data-cid="run:toggle"]'); if (b) b.focus(); } }),
           el('span', { class: 'dim sm', text: prefs().autoTimer ? 'Or just tick your first step: the timer starts on its own.' : '' })))));
   }
   sec.appendChild(sessionCard());
@@ -5182,7 +5183,7 @@ function renderRun() {
       el('div', { class: 'big', id: 'runBig', text: fmtTime(elapsed()) }),
       el('p', { class: 'dim sm', text: status + '. Splits are taken automatically when you tick each act’s final boss.' + (state.pb ? ' Personal best: ' + fmtTime(state.pb.total) + '.' : '') + (sob != null ? ' Sum of best segments: ' + fmtTime(sob) + '.' : '') }),
       el('div', { class: 'row' },
-        el('button', { class: t.running ? '' : 'gold', 'data-ic': t.running ? 'pause' : 'play', text: t.running ? 'Pause' : (t.accum ? 'Resume' : 'Start'), disabled: t.finished, onclick: toggleTimer }),
+        el('button', { class: t.running ? '' : 'gold', 'data-ic': t.running ? 'pause' : 'play', 'data-cid': 'run:toggle', text: t.running ? 'Pause' : (t.accum ? 'Resume' : 'Start'), disabled: t.finished, onclick: toggleTimer }),
         el('button', { class: 'danger', 'data-ic': 'reset', text: 'Reset timer', onclick: resetTimer }),
         el('button', { 'data-ic': 'copy', text: 'Copy run summary', onclick: function (e) { var b = e.currentTarget; copyText(runSummary()).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy run summary'; }, 1400); }); } })),
       el('table', { class: 'splits' }, el('thead', null, el('tr', null, el('th', { text: 'Act' }), el('th', { class: 'num', text: 'vs PB' }), el('th', { class: 'num', text: 'Time' }))), tb),
@@ -5346,7 +5347,7 @@ function openDialog(title, bodyNodes) {
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
 }
 var dlgAbort = null;
-function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if ($('dlgBody').querySelector('.sesview, .wkview')) stopSpeech(); if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
+function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (weekReading ? weekFrom === 'dialog' && $('dlgBody').querySelector('.wkview') : $('dlgBody').querySelector('.sesview')) stopSpeech(); if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
 $('dlgClose').addEventListener('click', closeDialog);
 $('dlgModal').addEventListener('click', function (e) { if (e.target === this && Date.now() - dlgOpenedAt > 500) closeDialog(); });   // the second half of a double-click shouldn't close it
 $('dlgModal').addEventListener('keydown', function (e) {   // Tab wraps inside the open dialog
@@ -5386,7 +5387,7 @@ function speak(text) {
 /* 4.16: long texts (the weekly recap) are read as a queue of short parts. One long utterance gets cut off at 600
    characters here, and Chrome can stop a long one after about 15 seconds. Every new speak/stop bumps speechGen, so
    late events from an older queue are ignored; a poll is the fallback because some browsers never send onend after cancel. */
-var speechGen = 0, speechKeep = [], speechWatch = null, speechDone = null;
+var speechGen = 0, speechKeep = [], speechWatch = null, speechDone = null, speechFailed = false;
 function stopSpeech() {
   var f = speechDone; speechDone = null; speechGen++; clearInterval(speechWatch); speechKeep = [];
   if (synth) try { synth.cancel(); } catch (e) {}
@@ -5413,16 +5414,17 @@ function speakParts(parts, onDone) {
   if (!synth || !parts || !parts.length) return false;
   try {
     stopSpeech();
-    var gen = ++speechGen, v = pickVoice(), rate = prefs().rate, started = Date.now();
+    var gen = ++speechGen, v = pickVoice(), rate = prefs().rate, started = Date.now(), heard = false; speechFailed = false;
     speechDone = onDone || null;
     parts.forEach(function (p, i) {
-      var u = new SpeechSynthesisUtterance(p); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = rate;
+      var u = new SpeechSynthesisUtterance(p); u.onstart = function () { heard = true; }; if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = rate;
       if (i === parts.length - 1) { u.onend = function () { speechFinish(gen); }; u.onerror = function () { speechFinish(gen); }; }
       speechKeep.push(u); synth.speak(u);   // kept in a list so the browser can't throw them away before they finish
     });
     speechWatch = setInterval(function () {
       if (gen !== speechGen) { clearInterval(speechWatch); return; }
-      if (Date.now() - started > 2500 && !synth.speaking && !synth.pending) speechFinish(gen);
+      if (synth.speaking) heard = true;
+      if (Date.now() - started > 2500 && !synth.speaking && !synth.pending) { if (!heard) speechFailed = true; speechFinish(gen); }
     }, 1000);
     return true;
   } catch (e) { speechDone = null; return false; }
@@ -5445,7 +5447,7 @@ function handleCommand(raw) {
   var t = String(raw || '').toLowerCase().trim(), msg = '';
   if (!t) return;
   if (/^(stop|stop reading|quiet|be quiet|hush|silence)$/.test(t)) { stopSpeech(); return 'Stopped reading.'; }
-  if (/\bweek(ly)?\b/.test(t)) { if (weekReading) stopSpeech(); readWeek(true); return weekReading ? 'Reading your week.' : 'This browser cannot read aloud.'; }   // first, so "read my week" or "next week" don't tick a step
+  if (/\bweek(ly)?\b/.test(t)) { if (weekReading) stopSpeech(); readWeek(true, 'hud'); return weekReading ? 'Reading your week.' : 'This browser cannot read aloud.'; }   // first, so "read my week" or "next week" don't tick a step
   if (/\b(undo|go back|oops)\b/.test(t)) { undoLast(); msg = 'Undid the last change.'; }
   else if (/\blevel\s*(up|\+)/.test(t)) { setLevel(state.level + 1); msg = 'Level ' + state.level + '.'; }
   else if (/\blevel\s*down\b/.test(t)) { setLevel(state.level - 1); msg = 'Level ' + state.level + '.'; }
@@ -5495,7 +5497,7 @@ function closeHud() {
   if (!hudOpen()) return;
   $('hud').classList.add('hidden'); document.body.classList.remove('hudOn'); document.body.style.overflow = ''; setInert(false);
   if (recOn) try { rec.stop(); } catch (e) {}
-  if (weekReading) stopSpeech();
+  if (weekReading && weekFrom === 'hud') stopSpeech();
   if (hudWakeTaken) { hudWakeTaken = false; wakeWanted = false; if (wakeSentinel) wakeSentinel.release().catch(function () {}); wakeSentinel = null; wakeUi('Awake: off', false); }
   try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
   if (hudLast && hudLast !== document.body && hudLast.focus && document.contains(hudLast) && hudLast.offsetParent !== null) hudLast.focus(); else $('hudBtn').focus();
@@ -5534,7 +5536,7 @@ $('hudTipMore').addEventListener('click', function () { $('hudTip').classList.to
 $('hudUndo').addEventListener('click', function () { undoLast(); });
 $('hudRead').addEventListener('click', function () { if (!synth) { $('hudHeard').textContent = 'This browser cannot read aloud.'; return; } speakNext(); });
 $('hudMic').addEventListener('click', startListening);
-$('hudWeek').addEventListener('click', function () { readWeek(true); if (!synth) $('hudHeard').textContent = 'This browser cannot read aloud.'; });
+$('hudWeek').addEventListener('click', function () { readWeek(true, 'hud'); if (!synth) $('hudHeard').textContent = 'This browser cannot read aloud.'; });
 $('hudScan').addEventListener('click', function () { closeHud(); openScan(); });
 $('hudLvDown').addEventListener('click', function () { setLevel(state.level - 1); });
 $('hudLvUp').addEventListener('click', function () { setLevel(state.level + 1); });
@@ -5570,6 +5572,7 @@ function createProfile(name, initialState) {
 }
 function switchProfile(id) {
   var paused = '';
+  if (weekReading) stopSpeech();   // the week being read belongs to the character you're leaving
   if (state.timer.running) { state.timer.accum = elapsed(); state.timer.running = false; state.timer.startedAt = 0; paused = profileName(); }   // one clock at a time
   save(); profiles.active = id; saveProfiles(); undoStack = [];
   loadState(); sesExpire(); renderAll(); fillSettings(); renderProfiles();
@@ -7834,6 +7837,7 @@ function speechWords(txt) {   // symbols and short forms become words, so the vo
   return String(txt).replace(/\s*\u2192\s*(?=\+)/g, ', for ').replace(/\s*\u2192\s*/g, ', then ').replace(/ \+ /g, ' and ')
     .replace(/(\d+) h\b/g, function (m, n) { return n + (n === '1' ? ' hour' : ' hours'); }).replace(/(\d+) min\b/g, function (m, n) { return n + (n === '1' ? ' minute' : ' minutes'); })
     .replace(/\bRes\b/g, 'Resistance').replace(/\+(\d+)%/g, 'plus $1 percent').replace(/\+(\d+)/g, 'plus $1').replace(/(\d+)%/g, '$1 percent')
+    .replace(/(\d+)\+/g, '$1 plus').replace(/ % /g, ' percent ').replace(/\b2H\b/g, 'two-handed')
     .replace(/([A-Z][a-z]+) (III|II|I)(?=\s*(?:and\b|,|\.|\)|$))/g, function (m, w, n) { return w + ' ' + { I: '1', II: '2', III: '3' }[n]; });   // gem tiers: "Rage I" reads "Rage 1", not "Rage eye"
 }
 function sesView(s, lead) {
@@ -7909,7 +7913,7 @@ function sessionCardInner() {
 /* ============================ 4.16: YOUR WEEK (last 7 days, read aloud) ============================ */
 /* Built on demand from the play sessions above; nothing new is stored. "The last 7 days" = today and the 6 days
    before it, from local midnight, so it never spans 8 calendar days. */
-var WEEK_DAYS = 7, weekReading = false, weekShort = false;
+var WEEK_DAYS = 7, weekReading = false, weekFrom = '', weekWake = null;
 function weekStart(now) { var d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (WEEK_DAYS - 1)); return d.getTime(); }
 function listJoin(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 function weekOf(o, from, now) {   // sessions in the window, newest first; damaged or future-dated ones are left out
@@ -7918,14 +7922,17 @@ function weekOf(o, from, now) {   // sessions in the window, newest first; damag
 function weekRecap(now) {
   now = now || Date.now();
   try { sesExpire(); } catch (e) {}   // a session left open past 90 quiet minutes is closed first, so it isn't lost
-  var from = weekStart(now), o = sesLoad(), list = weekOf(o, from, now);
-  if (o.cur && now - o.cur.last <= SES_GAP && o.cur.last >= from) list.unshift(sesSummary(o.cur, now));
-  var r = { from: from, n: list.length, days: 0, play: 0, lv0: null, lv1: state.level, steps: 0, atLeast: false, acts: [], gain: null, gems: [], longest: null, capped: false, others: [] };
+  var from = weekStart(now), o = sesLoad(), list = weekOf(o, from, now), r0open = false;
+  if (o.cur && now - o.cur.last <= SES_GAP && o.cur.last >= from) {
+    var cs = sesSummary(o.cur, now); if (cs.steps.length || cs.lv1 !== cs.lv0 || cs.gems.length) { list.unshift(cs); r0open = true; }   // same rule as a saved session
+  }
+  var r = { from: from, n: list.length, open: r0open, days: 0, play: 0, lv0: null, lv1: state.level, steps: 0, atLeast: false, acts: [], gain: null, gems: [], longest: null, capped: false, others: [] };
   var days = Object.create(null), seen = Object.create(null), acts = Object.create(null), gems = Object.create(null), gain = Object.create(null);
   list.forEach(function (p) {
     days[new Date(Math.max(p.start, from)).toDateString()] = true;
     r.play += p.play || 0;
     if (!r.longest || (p.play || 0) > r.longest.play) r.longest = p;
+    if (p.lv1 > r.lv1) r.lv1 = p.lv1;   // highest level reached this week (a reset or new build later doesn't hide it)
     p.steps.forEach(function (x) { var k = x.a + '\u0001' + x.t; if (!seen[k]) { seen[k] = true; r.steps++; } acts[x.a] = true; });
     if (p.steps.length >= 60) r.atLeast = true;
     if (p.gain) Object.keys(p.gain).forEach(function (k) { if (GAIN_LABELS[k]) gain[k] = (gain[k] || 0) + p.gain[k]; });
@@ -7937,6 +7944,7 @@ function weekRecap(now) {
   r.acts = names.filter(function (n) { return acts[n]; }).concat(Object.keys(acts).filter(function (n) { return names.indexOf(n) < 0; }));
   if (Object.keys(gain).length) { r.gain = {}; Object.keys(GAIN_LABELS).forEach(function (k) { if (gain[k]) r.gain[k] = gain[k]; }); }
   r.capped = o.past.length >= 20 && o.past[o.past.length - 1].end >= from;
+  if (r.capped) r.atLeast = true;
   var total = 0, done = 0; state.guide.acts.forEach(function (a) { total += a.steps.length; done += actDone(a); });
   r.pct = total ? Math.round(done / total * 100) : 0;
   r.next = sesNextText();
@@ -7946,7 +7954,7 @@ function weekRecap(now) {
     try {
       var oo = sesLoad(pr.id), l2 = weekOf(oo, from, now), n = l2.length, play = 0;
       l2.forEach(function (p) { play += p.play || 0; });
-      if (oo.cur && oo.cur.last >= from && oo.cur.last <= now + 60000) { n++; play += oo.cur.play || 0; }
+      if (oo.cur && oo.cur.last >= from && oo.cur.last <= now + 60000 && now - oo.cur.last <= SES_GAP && (oo.cur.steps.length || oo.cur.gems.length)) { n++; play += oo.cur.play || 0; }
       if (n) r.others.push({ name: pr.name, n: n, play: play });
     } catch (e) {}
   });
@@ -7956,7 +7964,7 @@ function weekLines(r, short) {   // plain sentences, in the order they are shown
   var L = [];
   if (!r.n) L.push('No play sessions in the last 7 days yet.');
   else {
-    L.push('You played ' + plural(r.n, 'session', 'sessions') + ' on ' + plural(r.days, 'day', 'days') + (r.play >= 60000 ? ', about ' + fmtPlay(r.play) + ' in all' : '') + '.');
+    L.push('You played ' + (r.atLeast ? 'at least ' : '') + plural(r.n, 'session', 'sessions') + (r.n > 1 ? ' on ' + plural(r.days, 'day', 'days') : '') + (r.play >= 60000 ? ', about ' + fmtPlay(r.play) + (r.n > 1 ? ' in all' : '') : '') + '.');
     if (r.lv0 != null && r.lv1 > r.lv0) L.push('You went from level ' + r.lv0 + ' to level ' + r.lv1 + '.');
     L.push(r.steps ? 'You ticked ' + (r.atLeast ? 'at least ' : '') + plural(r.steps, 'step', 'steps') + (r.acts.length ? ' in ' + listJoin(r.acts) : '') + '.' : 'You didn\u2019t tick any steps.');
     if (!short && r.gain) L.push('Permanent rewards: ' + gainText(r.gain) + '.');
@@ -7966,7 +7974,7 @@ function weekLines(r, short) {   // plain sentences, in the order they are shown
   L.push('The campaign is ' + r.pct + '% done.');
   if (!short && r.ready.length) L.push('Ready to socket now: ' + listJoin(r.ready.length > 4 ? r.ready.slice(0, 3).concat([(r.ready.length - 3) + ' more']) : r.ready) + '.');
   if (!short) r.others.forEach(function (x) { L.push('You also played ' + x.name + ': ' + plural(x.n, 'session', 'sessions') + (x.play >= 60000 ? ', about ' + fmtPlay(x.play) : '') + '.'); });
-  if (!short && r.capped) L.push('This counts your last 20 sessions.');
+  if (!short && r.capped) L.push('Only your last 20 saved sessions are kept, so the real totals may be higher.');
   return L;
 }
 function weekSpeech(r, short) {   // "Next up" goes last: it's the thing to remember when you pick the controller up
@@ -7977,13 +7985,22 @@ function weekButtons() {   // labels come from weekReading, so redraws and other
     var want = weekReading ? 'Stop reading' : b.dataset.wk; if (b.textContent !== want) b.textContent = want;
     b.setAttribute('data-ic', weekReading ? 'pause' : 'speaker');
   });
+  var hint = $('hudWeekHint'); if (hint) { var ht = weekReading ? 'Reading your week' : 'Hear your last 7 days'; if (hint.textContent !== ht) hint.textContent = ht; }
 }
-function readWeek(short) {
+function weekWakeSet(on) {   // keep the screen on while the week is read, so a phone locking itself doesn't cut it off
+  try {
+    if (on && !weekWake && 'wakeLock' in navigator && !wakeSentinel) navigator.wakeLock.request('screen').then(function (w) { if (weekReading && !weekWake) weekWake = w; else w.release().catch(function () {}); }).catch(function () {});
+    if (!on && weekWake) { weekWake.release().catch(function () {}); weekWake = null; }
+  } catch (e) {}
+}
+function readWeek(short, from) {
   if (weekReading) { stopSpeech(); return; }
-  var r = weekRecap();
-  weekShort = !!short;
-  var ok = speakParts(speechChunks(weekSpeech(r, short)), function () { weekReading = false; weekButtons(); });
-  weekReading = ok; weekButtons();
+  var r; try { r = weekRecap(); } catch (e) { showToast('Your week couldn\u2019t be read.'); return; }
+  var ok = speakParts(speechChunks(weekSpeech(r, short)), function () {
+    weekReading = false; weekFrom = ''; weekWakeSet(false); weekButtons();
+    if (speechFailed) { var m = 'Your week couldn\u2019t be read aloud. Check the voice in Settings.'; if (hudOpen()) $('hudHeard').textContent = m; else showToast(m); }
+  });
+  weekReading = ok; weekFrom = ok ? (from || (hudOpen() ? 'hud' : 'card')) : ''; weekButtons(); if (ok) weekWakeSet(true);
   if (!ok && !short) showToast('This browser can\u2019t read aloud.');
 }
 function weekView(r) {
@@ -7991,14 +8008,15 @@ function weekView(r) {
   box.appendChild(el('ul', { class: 'seslist' }, weekLines(r, false).map(function (t) { return el('li', { text: t }); })));
   if (r.next) box.appendChild(el('p', { class: 'sesnext' }, el('b', { text: 'Next up: ' }), el('span', { text: r.next })));
   box.appendChild(el('div', { class: 'row' },
-    el('button', { type: 'button', class: 'gold', 'data-ic': 'speaker', 'data-wk': 'Read my week', 'data-cid': 'wk:dread', text: 'Read my week', onclick: function () { readWeek(false); } }),
-    el('button', { type: 'button', text: 'Done', onclick: closeDialog })));
+    el('button', { type: 'button', 'data-ic': 'speaker', 'data-wk': 'Read my week', 'data-cid': 'wk:dread', text: 'Read my week', onclick: function () { readWeek(false, 'dialog'); } }),
+    el('button', { type: 'button', class: 'gold', text: 'Done', onclick: closeDialog })));
   return box;
 }
 function openWeek() {
   var r = weekRecap(), d = new Date(r.from);
   openDialog('Your week', [el('p', { class: 'dim sm', text: 'Since ' + d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (the last 7 days) for ' + profileName() + '.' }), weekView(r)]);
   weekButtons();
+  var t = $('dlgTitle'); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); $('dlgModal').querySelector('.sheet').scrollTop = 0;   // start at the summary, not the buttons below it
 }
 function weekCard() {
   try {
@@ -8007,8 +8025,8 @@ function weekCard() {
     if (!r.n) { card.appendChild(el('p', { class: 'dim', text: 'No play in the last 7 days yet. Once you play, a summary of your week shows here, and you can listen to it.' })); return card; }
     card.appendChild(el('p', { class: 'wksum', text: weekLines(r, true).join(' ') }));
     card.appendChild(el('div', { class: 'row' },
-      el('button', { type: 'button', class: 'gold', 'data-ic': weekReading ? 'pause' : 'speaker', 'data-wk': 'Read my week', 'data-cid': 'wk:read', text: weekReading ? 'Stop reading' : 'Read my week', onclick: function () { readWeek(false); } }),
-      el('button', { type: 'button', 'data-ic': 'book', 'data-cid': 'wk:full', text: 'Full week', onclick: openWeek })));
+      el('button', { type: 'button', class: 'gold', 'data-ic': weekReading ? 'pause' : 'speaker', 'data-wk': 'Read my full week', 'data-cid': 'wk:read', text: weekReading ? 'Stop reading' : 'Read my full week', onclick: function () { readWeek(false, 'card'); } }),
+      el('button', { type: 'button', 'data-ic': 'book', 'data-cid': 'wk:full', text: 'See my full week', onclick: openWeek })));
     return card;
   } catch (e) { return el('div', { class: 'card', id: 'wkCard' }, el('h2', { text: 'Your week' }), el('p', { class: 'dim', text: 'Your week couldn\u2019t be shown.' })); }
 }

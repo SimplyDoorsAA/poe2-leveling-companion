@@ -264,10 +264,10 @@ await check('week: the read button turns into Stop, stops, and resets when readi
   const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
   const btn = () => a.$('wkCard').querySelector('[data-wk]');
   btn().click(); eq(btn().textContent, 'Stop reading'); a.run('renderAll()'); eq(btn().textContent, 'Stop reading', 'label survives a redraw');
-  const c0 = a.w.speechSynthesis.cancels; btn().click(); ok(a.w.speechSynthesis.cancels > c0, 'speech cancelled'); eq(btn().textContent, 'Read my week');
-  await new Promise(r => setTimeout(r, 20)); eq(btn().textContent, 'Read my week', 'late cancel events ignored');
-  btn().click(); a.w.__finishSpeech(); eq(btn().textContent, 'Read my week', 'reset when finished');
-  btn().click(); a.run(`speak('Next: something')`); eq(btn().textContent, 'Read my week', 'another read (e.g. Done with auto-read) resets it'); a.close();
+  const c0 = a.w.speechSynthesis.cancels; btn().click(); ok(a.w.speechSynthesis.cancels > c0, 'speech cancelled'); eq(btn().textContent, 'Read my full week');
+  await new Promise(r => setTimeout(r, 20)); eq(btn().textContent, 'Read my full week', 'late cancel events ignored');
+  btn().click(); a.w.__finishSpeech(); eq(btn().textContent, 'Read my full week', 'reset when finished');
+  btn().click(); a.run(`speak('Next: something')`); eq(btn().textContent, 'Read my full week', 'another read (e.g. Done with auto-read) resets it'); a.close();
 });
 await check('week: full week dialog, and closing it stops the reading', async () => {
   const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
@@ -297,6 +297,38 @@ await check('week: damaged session data does not break the week card', async () 
 });
 await check('gem tiers are read as numbers, and the pronoun I is left alone', async () => {
   const a = await boot(); eq(a.run(`speechWords('Socket Rage I and Impaling Blade II. Then I go.')`), 'Socket Rage 1 and Impaling Blade 2. Then I go.'); a.close();
+});
+
+await check('week: switching character stops the reading; an Earlier sessions dialog does not', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.$('wkCard').querySelector('[data-wk]').click(); ok(a.run('weekReading'), 'reading');
+  a.run(`openPastSession(sesLoad().past[0])`); a.run('closeDialog()'); ok(a.run('weekReading'), 'still reading after closing another dialog');
+  a.run(`switchProfile(profiles.list[1].id)`); ok(!a.run('weekReading'), 'stopped on character switch'); a.close();
+});
+await check('week: an open session with nothing done yet is not counted; highest level is used', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.run(`var o = sesLoad(); o.cur = { start: Date.now() - 60000, last: Date.now(), lv0: state.level, play: 60000, steps: [], gems: [] }; sesSave(o);`);
+  eq(a.run('weekRecap().n'), 2, 'empty open session left out');
+  a.run(`state.level = 15; save();`); eq(a.run('weekRecap().lv1'), 16, 'highest level reached'); a.close();
+});
+await check('week: one session reads naturally', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a, 'o.past.splice(1, 1);');
+  const L = a.run(`weekLines(weekRecap(), true)[0]`); eq(L, 'You played 1 session, about 50 min.'); a.close();
+});
+await check('week: a voice that never starts gives a message and resets the button', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.run(`speechSynthesis.speak = function () {};`);   // engine there, but silent
+  a.$('wkCard').querySelector('[data-wk]').click(); ok(a.run('weekReading'), 'started');
+  await new Promise(r => setTimeout(r, 3800));
+  ok(!a.run('weekReading'), 'reset'); ok(/couldn\u2019t be read aloud/.test(a.$('toast').textContent), a.$('toast').textContent); a.close();
+});
+await check('Start the timer moves focus to the timer button, not another Pause-looking button', async () => {
+  const a = await boot({ storage: onboarded }); a.run(`showTab('run')`);
+  const b = Array.from(a.w.document.querySelectorAll('#tab-run button')).find(x => x.textContent === 'Start the timer'); b.click();
+  eq(a.w.document.activeElement && a.w.document.activeElement.getAttribute('data-cid'), 'run:toggle'); a.close();
+});
+await check('speech words: plus, percent and two-handed', async () => {
+  const a = await boot(); eq(a.run(`speechWords('a high % Physical at level 60+ with a 2H sword')`), 'a high percent Physical at level 60 plus with a two-handed sword'); a.close();
 });
 
 console.log(results.join('\n'));
