@@ -1,0 +1,21 @@
+# Runs the app's automated checks on every pull request, so a change is tested before it can go live.
+# It only reads the code; it never publishes anything.
+name: App checks
+on:
+  pull_request: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test tools
+        run: cd tests && npm ci
+      - name: Run the checks
+        run: cd tests && node run.mjs

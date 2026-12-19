@@ -28,6 +28,14 @@ jobs:
           echo "POB_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Rebuild and compare
         run: python tools/refresh_data.py /tmp/pob "$POB_COMMIT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the app still works with the new data (stops here if not, so nothing is published)
+        run: |
+          cd tests
+          npm ci
+          node run.mjs
       - name: Commit if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
