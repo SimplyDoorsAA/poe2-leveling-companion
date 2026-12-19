@@ -201,7 +201,15 @@ await check('act buttons under the steps move between acts and stop at the ends'
 await check('couch mode shows how many steps this session', async () => {
   const a = await boot({ storage: fixture });
   a.run(`var n = nextStep(activeAct()); setChecked('step', n.id, true, n.title); openHud();`);
-  ok(/1 this session/.test(a.$('hudProg').textContent), a.$('hudProg').textContent); a.close();
+  ok(/1 step this session/.test(a.$('hudProg').textContent), a.$('hudProg').textContent); a.close();
+});
+
+await check('focus stays on the act buttons and heading after the page redraws', async () => {
+  const a = await boot({ storage: fixture });
+  const nx = a.w.document.querySelector('#actPanel .actnav .next'); nx.focus(); a.run('renderAll()');
+  eq(a.w.document.activeElement && a.w.document.activeElement.getAttribute('data-cid'), 'an:next', 'button keeps focus');
+  a.w.document.querySelector('#actPanel .actnav .next').click(); a.run('renderAll()');
+  ok(/^ah:/.test(a.w.document.activeElement && a.w.document.activeElement.getAttribute('data-cid') || ''), 'heading keeps focus'); a.close();
 });
 
 console.log(results.join('\n'));
