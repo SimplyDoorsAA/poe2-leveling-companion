@@ -22,6 +22,7 @@ self.addEventListener('fetch', function (e) {
     // On weak Wi-Fi, open the saved copy after 4 seconds instead of waiting; the download still finishes and updates the saved copy.
     var slow = new Promise(function (resolve) { setTimeout(function () { saved().then(function (r) { if (r) resolve(r); }); }, 4000); });
     e.respondWith(Promise.race([net.catch(function () { return saved(); }), slow]).then(function (r) { return r || net; }));
+    e.waitUntil(net.then(function () {}, function () {}));   // keep the worker alive until the new copy is saved
     return;
   }
   if (/\/data\/status\.json$/.test(url.pathname)) {   // weekly data status: always ask the network, fall back to the last copy offline

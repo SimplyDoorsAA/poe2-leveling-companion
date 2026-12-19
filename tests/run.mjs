@@ -150,7 +150,44 @@ await check('session: replacing the guide closes the open session', async () => 
 await check('session: couch mode shows End session', async () => {
   const a = await boot({ storage: fixture });
   a.run(`var n = nextStep(activeAct()); setChecked('step', n.id, true, n.title); openHud();`);
-  ok(!a.$('hudEnd').disabled, 'enabled'); a.$('hudEnd').click(); ok(!a.$('dlgModal').classList.contains('hidden'), 'recap open'); a.close();
+  ok(!a.$('hudEnd').classList.contains('hidden'), 'shown'); a.$('hudEnd').click(); ok(!a.$('dlgModal').classList.contains('hidden'), 'recap open'); a.close();
+});
+
+await check('session: clearing progress records the session as it was, before the clear', async () => {
+  const a = await boot({ storage: fixture });
+  a.run(`setLevel(18); var n = nextStep(activeAct()); setChecked('step', n.id, true, n.title);`);
+  a.$('rProgress').click();
+  const p = JSON.parse(a.run('JSON.stringify(sesLoad().past[0])')); eq(p.lv0, 17); eq(p.lv1, 18); eq(p.steps.length, 1);
+  a.$('toastUndo').click(); eq(a.run('sesLoad().past.length'), 1, 'still one session after Undo'); a.close();
+});
+await check('with no room for a safety copy, you can still choose to go ahead (no Undo offered)', async () => {
+  const a = await boot({ storage: fixture });
+  a.run(`var _set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/_safety$/.test(k)) throw new Error('QuotaExceededError'); return _set.call(this, k, v); };`);
+  a.$('rProgress').click();
+  eq(a.run('Object.keys(state.checkedSteps).length'), 0, 'cleared after you said yes'); ok(a.$('toastUndo').classList.contains('hidden'), 'no Undo button'); a.close();
+});
+await check('a damaged saved session does not break the app', async () => {
+  const bad = { ...fixture, poe2_companion_state_v1_sessions: JSON.stringify({ past: [{ start: Date.now() - 6 * 3600e3, end: Date.now() - 5 * 3600e3 }, { start: 'x' }], greeted: 0 }) };
+  const a = await boot({ storage: bad });
+  eq(a.errors.length, 0, a.errors.join(' / ')); ok(a.$('acts').children.length >= 6, 'acts drawn'); ok(!a.$('welcomeBack').classList.contains('hidden'), 'card still shown'); a.close();
+});
+await check('session: coming back to a tab left open closes the old session', async () => {
+  const a = await boot({ storage: fixture });
+  a.run(`var n = nextStep(activeAct()); setChecked('step', n.id, true, n.title); var o = sesLoad(); o.cur.start -= 6 * 3600000; o.cur.last -= 6 * 3600000; o.greeted -= 6 * 3600000; sesSave(o);`);
+  a.w.document.dispatchEvent(new a.w.Event('visibilitychange'));
+  eq(a.run('sesLoad().cur'), null, 'closed'); ok(!a.$('welcomeBack').classList.contains('hidden'), 'welcome back shown'); a.close();
+});
+await check('session: the read-aloud recap uses words, not symbols, and starts with what is next', async () => {
+  const a = await boot({ storage: fixture });
+  const txt = a.run(`sesSpeech({ start: 0, end: 0, play: 80 * 60000, lv0: 10, lv1: 12, steps: [{ t: 'a', a: 'Act 1' }], gain: { spirit: 30, coldRes: 10 }, gems: [], ready: [], next: 'Kill Beira \u2192 +10% Cold Resistance (Act 1)' }, 'This session.')`);
+  ok(/^This session\. Next up:/.test(txt), txt); ok(!/[\u2192+%]| h\b| min\b/.test(txt), txt); ok(/1 hour 20 minutes/.test(txt), txt); a.close();
+});
+await check('session: ending from couch mode goes back to couch mode after Done', async () => {
+  const a = await boot({ storage: fixture });
+  a.run(`var n = nextStep(activeAct()); setChecked('step', n.id, true, n.title); openHud();`);
+  a.$('hudEnd').click(); ok(!a.run('hudOpen()'), 'couch mode closed for the recap');
+  Array.from(a.$('dlgBody').querySelectorAll('button')).find(b => b.textContent === 'Done').click();
+  ok(a.run('hudOpen()'), 'back in couch mode'); a.close();
 });
 
 console.log(results.join('\n'));

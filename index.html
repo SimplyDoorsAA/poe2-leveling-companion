@@ -1264,7 +1264,8 @@ html.calm #ambient{display:none}
 .seslist{margin:6px 0 10px;padding-left:20px}
 .seslist li{margin:4px 0}
 .sessteps{margin:6px 0 10px}
-.sessteps summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.sessteps summary{cursor:pointer;min-height:48px;display:flex;align-items:center}.sessteps summary::before{content:'\25B8';margin-right:8px}.sessteps[open] summary::before{content:'\25BE'}
+.hud #hudEnd{min-height:48px}
 .sesnext{margin:8px 0 12px}
 .sespast{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
 .sespast button{width:100%;text-align:left;justify-content:flex-start;min-height:48px}
@@ -1306,7 +1307,7 @@ html.calm #ambient{display:none}
 </div></nav>
 
 <main>
-  <section role="tabpanel" aria-labelledby="tabbtn-campaign" id="tab-campaign"><div id="welcomeBack" class="card wb hidden" role="region" aria-label="Last time you played" aria-live="polite"></div><div class="camp"><aside class="acts" id="acts"></aside><div id="actPanel"></div></div></section>
+  <section role="tabpanel" aria-labelledby="tabbtn-campaign" id="tab-campaign"><div id="welcomeBack" class="card wb hidden" role="region" aria-labelledby="wbHead"></div><div class="camp"><aside class="acts" id="acts"></aside><div id="actPanel"></div></div></section>
   <section role="tabpanel" aria-labelledby="tabbtn-skills" id="tab-skills" class="hidden"></section>
   <section role="tabpanel" aria-labelledby="tabbtn-passives" id="tab-passives" class="hidden"></section>
 
@@ -1499,7 +1500,7 @@ html.calm #ambient{display:none}
   <div class="hstat">
     <div class="stepper" role="group" aria-label="Character level (couch mode)"><span>LVL</span><button id="hudLvDown" aria-label="Level down" data-ic="minus"></button><b id="hudLv" style="min-width:48px;text-align:center;font-size:1.375rem"></b><button id="hudLvUp" aria-label="Level up" data-ic="plus"></button></div>
     <span class="dim sm" id="hudProg"></span>
-    <button id="hudEnd" class="small" data-ic="check">End session</button>
+    <button id="hudEnd" class="small hidden" data-ic="hourglass">End session</button>
   </div>
   <div class="hdet hidden" id="hudLast"></div>
   <div class="heard" id="hudHeard" aria-live="polite"></div>
@@ -1663,7 +1664,7 @@ var DEFAULT_GUIDE = {
     { id: "sk-herald", level: 10, when: "After Freythorn", name: "Herald of Blood", supports: "Magnified Area I", note: "Uses the +30 Spirit." },
     { id: "sk-perf", level: 14, when: "Lv 14 (Tier 5) - 1st", name: "Perforate", supports: "Crescendo I + Rapid Attacks I. Act 3: Crescendo I -> Deep Cuts I or Close Combat I.", note: "3rd drill hit bleeds." },
     { id: "sk-dash", level: 14, when: "Lv 14 (Tier 5) - 2nd", name: "Rending Dash", supports: "Concentrated Area + Brutality I. Act 3: add Pin.", note: "Frenzy generator and finisher." },
-    { id: "sk-skewer", level: 22, when: "Late Act 2", name: "Skewer", supports: "-", note: "Boss opener." },
+    { id: "sk-skewer", level: 22, when: "Mid Act 2", name: "Skewer", supports: "-", note: "Boss opener." },
     { id: "sk-echo", level: 31, when: "Tier 9", name: "Echoing Strikes", supports: "Heightened Charges + Cooldown Recovery", note: "" },
     { id: "sk-rage", level: 32, when: "Act 3", name: "Blood Rage", supports: "Charge Profusion I + Cooldown Recovery", note: "WARNING: listed under SPEARS, not Swords." },
     { id: "sk-berserk", level: 58, when: "Late Act 5", name: "Berserk", supports: "-", note: "Spirit skill. Wait until leech sustains it." }
@@ -1855,7 +1856,7 @@ var DEADEYE_GUIDE = (function () {
     { id: 'de-fb', level: 1, when: 'Act 1 - Clearfell camp chest', name: 'Frost Bomb', supports: '-', note: 'Lowers boss resistances by about 20%. Drop it mid Act 2.' },
     { id: 'de-hot', level: 10, when: 'After Freythorn (+30 Spirit)', name: 'Herald of Thunder', supports: '-', note: 'Spirit gem. Some guides swap to Herald of Ice at level 31.' },
     { id: 'de-ea', level: 14, when: 'Lv 14', name: 'Electrocuting Arrow', supports: '-', note: 'Boss skill. An electrocuted boss stops acting for a few seconds.' },
-    { id: 'de-ita', level: 31, when: 'Optional, from level 31 (Act 3)', name: 'Ice-Tipped Arrows', supports: '-', note: 'Lasts long enough to cast just before a boss fight.' },
+    { id: 'de-ita', level: 31, when: 'Optional, from level 31 (end of Act 2)', name: 'Ice-Tipped Arrows', supports: '-', note: 'Lasts long enough to cast just before a boss fight.' },
     { id: 'de-vm', level: 22, when: 'Lv 22', name: 'Voltaic Mark', supports: '-', note: 'Weapon set II. Cast it after Electrocuting Arrow.' },
     { id: 'de-bar', level: 28, when: 'Lv 28', name: 'Barrage', supports: '-', note: 'Burst once your rods are down.' },
     { id: 'de-wd', level: 28, when: 'Lv 28', name: 'Wind Dancer', supports: '-', note: 'Defence. Drop it if you run short of Spirit.' },
@@ -3838,7 +3839,7 @@ function decodeSync(code) {
 $('syncGen').addEventListener('click', function () {
   encodeSync($('syncPlain').checked).then(function (code) {
     $('syncOut').value = code;
-    markBackup(); return copyText(code).then(function (ok) { setMsg($('syncMsg'), 'ok', (ok ? 'Copied. ' : 'Select the code above and copy it. ') + code.length + ' characters.'); });
+    return copyText(code).then(function (ok) { if (ok) markBackup(); setMsg($('syncMsg'), 'ok', (ok ? 'Copied. ' : 'Select the code above and copy it. ') + code.length + ' characters.'); });
   }).catch(function () { setMsg($('syncMsg'), 'err', 'Could not build a code. Try Compatibility mode.'); });
 });
 $('syncRestore').addEventListener('click', function () {
@@ -3852,7 +3853,7 @@ $('syncRestore').addEventListener('click', function () {
 });
 
 /* ============================ BACKUP FILE ============================ */
-$('bkDown').addEventListener('click', function () { quickBackup(); setMsg($('bkMsg'), 'ok', 'Backup made for ' + profileName() + '.'); });
+$('bkDown').addEventListener('click', function () { quickBackup(function (msg) { setMsg($('bkMsg'), 'ok', msg); }); });
 $('bkImportBtn').addEventListener('click', function () { $('bkFile').click(); });
 $('bkFile').addEventListener('change', function () {
   var f = this.files && this.files[0]; this.value = '';
@@ -3945,7 +3946,7 @@ $('gApply').addEventListener('click', function () {
   try { g = JSON.parse($('gJson').value); } catch (e) { setMsg($('gMsg'), 'err', 'Not valid JSON: ' + e.message); return; }
   var errs = validateGuide(g);
   if (errs.length) { setMsg($('gMsg'), 'err', 'Not applied. Fix these first: ' + errs.join('; ')); return; }
-  if (!keepSafetyCopy('applying the guide editor')) return;
+  if (!keepSafetyCopy('using the guide editor')) return;
   var s = clone(state); s.guide = g; state = normalize(s); save(); renderAll();
   setMsg($('gMsg'), 'ok', 'Guide applied. Checkmarks kept where IDs match.'); afterReplace('Guide applied');
 });
@@ -5127,7 +5128,6 @@ function gainText(gain) { return Object.keys(gain).map(function (k) { var l = GA
 function renderRun() {
   var sec = $('tab-run'); if (!sec) return;
   clear(sec);
-  sec.appendChild(sessionCard());
   var g = state.guide, t = state.timer, rt = rewardTotals();
   // timer card
   var tb = el('tbody'), prevMine = 0, prevPb = 0, sob = sumOfBest();
@@ -5155,6 +5155,7 @@ function renderRun() {
         el('div', { class: 'row' }, el('button', { class: 'gold big-cta', 'data-ic': 'play', text: 'Start the timer', onclick: function () { toggleTimer(); var b = document.querySelector('#tab-run [data-ic="pause"]'); if (b) b.focus(); } }),
           el('span', { class: 'dim sm', text: prefs().autoTimer ? 'Or just tick your first step: the timer starts on its own.' : '' })))));
   }
+  sec.appendChild(sessionCard());
   sec.appendChild(el('div', { class: 'grid2' },
     el('div', { class: 'card' },
       el('h2', { 'data-ic': 'timer', text: 'Run Timer' }),
@@ -5325,7 +5326,7 @@ function openDialog(title, bodyNodes) {
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
 }
 var dlgAbort = null;
-function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
+function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (synth && $('dlgBody').querySelector('.sesview')) try { synth.cancel(); } catch (eS) {} if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
 $('dlgClose').addEventListener('click', closeDialog);
 $('dlgModal').addEventListener('click', function (e) { if (e.target === this && Date.now() - dlgOpenedAt > 500) closeDialog(); });   // the second half of a double-click shouldn't close it
 $('dlgModal').addEventListener('keydown', function (e) {   // Tab wraps inside the open dialog
@@ -5451,7 +5452,7 @@ function renderHud() {
   $('hudLv').textContent = state.level; $('hudLvDown').disabled = state.level <= 1; $('hudLvUp').disabled = state.level >= 100;
   $('hudProg').textContent = 'Campaign ' + (total ? Math.round(done / total * 100) : 0) + '%';
   $('hudUndo').disabled = !undoStack.length;
-  var hs = sesLoad(), hw = welcomeSession(); $('hudEnd').disabled = !hs.cur; $('hudLast').classList.toggle('hidden', !hw); $('hudLast').textContent = hw ? 'Last time: ' + sesLines(hw).slice(0, 3).join(' ') : '';
+  var hs = sesLoad(), hw = welcomeSession(); $('hudEnd').classList.toggle('hidden', !hs.cur); $('hudLast').classList.toggle('hidden', !hw); $('hudLast').textContent = hw ? 'Last time: ' + sesLines(hw).slice(0, 3).join(' ') : '';
   $('hudMic').classList.toggle('hidden', !Rec);
   updateTimerViews();
 }
@@ -5513,7 +5514,7 @@ function switchBuild(buildId) {
   var b = builtinById(buildId); if (!b) return;
   if (buildId === builtinIdOf(state.guide)) { setMsg($('profMsg'), 'ok', profileName() + ' already uses ' + b.guide.meta.title + '.'); return; }
   if (!confirm(isImported() ? 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? This replaces the imported build, and its own gem steps and ticks are lost. Level, notes and run times stay. Export a backup first if you want to keep it. You can undo this right after.' : 'Switch ' + profileName() + ' to ' + b.guide.meta.title + '? Campaign ticks, level, notes and run times stay. Skill and passive ticks reset, and any edits to this character\u2019s guide are replaced. You can undo this right after.')) { $('buildSel').value = currentBuildId(); return; }
-  if (!keepSafetyCopy('switching the build')) return;
+  if (!keepSafetyCopy('switching the build')) { $('buildSel').value = currentBuildId(); return; }
   var s = clone(state); s.guide = clone(b.guide); state = normalize(s); undoStack = []; save(); renderAll(); fillSettings(); renderProfiles();
   setMsg($('profMsg'), 'ok', profileName() + ' now follows ' + b.guide.meta.title + '.');
   afterReplace('Build switched to ' + b.guide.meta.title);
@@ -7563,31 +7564,43 @@ function registerSW() {
 /* ============================ 4.14: SAFETY COPIES, BACKUP REMINDER, OTHER TABS ============================ */
 /* Before any big replace (restore, load a guide, switch build...) the whole character is copied aside, so one Undo puts it back. */
 function safetyKey(id) { return storeKey(id) + '_safety'; }
-function keepSafetyCopy(label) {
-  try { localStorage.setItem(safetyKey(), JSON.stringify({ at: Date.now(), label: String(label).slice(0, 60), data: JSON.stringify(state) })); return true; }
-  catch (e) { showToast('This device is out of room for a safety copy, so nothing was changed. Download a backup in Settings first.'); return false; }
+var safetyKept = false, SAFETY_DAYS = 14;
+function keepSafetyCopy(label) {   // returns false only if you chose not to go ahead
+  sessionClose();   // finish the play session with the data it was recorded on, before anything is replaced
+  var rec = JSON.stringify({ at: Date.now(), label: String(label).slice(0, 60), data: JSON.stringify(state) });
+  try { localStorage.setItem(safetyKey(), rec); safetyKept = true; return true; } catch (e) {}
+  try { localStorage.removeItem(safetyKey()); localStorage.setItem(safetyKey(), rec); safetyKept = true; return true; } catch (e2) {}
+  safetyKept = false;
+  return confirm('There isn\u2019t room on this device for an undo copy, so this change can\u2019t be undone. Go ahead anyway?');
 }
-function safetyCopy(id) { var v = loadJson(safetyKey(id), null); return v && isStr(v.data) && numOk(v.at, 1e15) && isStr(v.label) ? v : null; }
+function safetyCopy(id) {
+  var v = loadJson(safetyKey(id), null); if (!(v && isStr(v.data) && numOk(v.at, 1e15) && isStr(v.label))) return null;
+  if (Date.now() - v.at > SAFETY_DAYS * 864e5) { try { localStorage.removeItem(safetyKey(id)); } catch (e) {} return null; }   // old copies are dropped after two weeks
+  return v;
+}
 function restoreSafetyCopy() {
   var v = safetyCopy(); if (!v) { showToast('There is nothing to put back.'); return false; }
   var raw; try { raw = JSON.parse(v.data); } catch (e) { showToast('The safety copy is damaged, so nothing changed.'); return false; }
   sessionClose();
-  state = normalize(raw); delete state.guideRejected; undoStack = []; save();
+  state = normalize(raw); undoStack = [];
+  if (state.guideRejected) { try { localStorage.setItem(storeKey() + '_rejected_guide', JSON.stringify(raw.guide)); } catch (e1) {} guideRejectedNotice = true; showBanner(); }
+  delete state.guideRejected; save();
   try { localStorage.removeItem(safetyKey()); } catch (e) {}
   renderAll(); fillSettings(); renderProfiles(); renderSafetyLine();
   showToast('Put back what you had before ' + v.label + '.');
   return true;
 }
 function afterReplace(label) {   // call right after a replace that kept a safety copy
-  undoStack = []; sessionClose(); renderSafetyLine();
-  showToast(label + '. Tap Undo to put back what you had.', restoreSafetyCopy, 'Undo');
+  undoStack = []; renderSafetyLine();
+  if (!storageOk) { showToast(label + ', but this browser couldn\u2019t save it. See the message at the top.'); return; }
+  if (safetyKept) showToast(label + '. Tap Undo to put back what you had.', restoreSafetyCopy, 'Undo'); else showToast(label + '.');
 }
 function renderSafetyLine() {
   var box = $('safetyLine'); if (!box) return; clear(box);
   var v = safetyCopy(); if (!v) { box.classList.add('hidden'); return; }
   box.classList.remove('hidden');
-  box.appendChild(el('p', { class: 'dim sm', text: 'A safety copy from before ' + v.label + ' (' + agoText(v.at) + ') is kept for ' + profileName() + '.' }));
-  box.appendChild(el('button', { type: 'button', 'data-ic': 'undo', text: 'Put it back', onclick: function () { if (confirm('Put back ' + profileName() + ' as it was before ' + v.label + '? What you have now will be replaced.')) restoreSafetyCopy(); } }));
+  box.appendChild(el('p', { class: 'dim sm', text: 'Saved copy of ' + profileName() + ' from before ' + v.label + ' (' + agoText(v.at) + '). It\u2019s kept for two weeks.' }));
+  box.appendChild(el('button', { type: 'button', 'data-ic': 'undo', text: 'Put it back', onclick: function () { if (confirm('Put back ' + profileName() + ' as it was before ' + v.label + '? What you have now will be replaced.') && restoreSafetyCopy()) $('bkDown').focus(); } }));
 }
 function agoText(t) {
   var m = Math.round((Date.now() - t) / 60000);
@@ -7611,21 +7624,22 @@ function backupData() {
 }
 function backupFileName() { return 'poe2-companion-' + (profileName().replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').slice(0, 30) || 'character') + '-' + new Date().toISOString().slice(0, 10) + '.json'; }
 /* Share sheet when the device has one (works in the Home Screen app on iPhone), otherwise a normal download. */
-function quickBackup() {
+function quickBackup(done) {   // done(message) replaces the toast, e.g. to show the message inside Settings
   var text = JSON.stringify(backupData(), null, 2), name = backupFileName(), file = null;
+  function tell(msg) { markBackup(); if (done) done(msg); else showToast(msg); }
   try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
   if (file && navigator.canShare && isIosBrowser() && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file], title: 'PoE 2 Companion backup' }).then(function () { markBackup(); showToast('Backup saved. Keep the file somewhere safe, like iCloud Drive.'); }).catch(function () {});
+    navigator.share({ files: [file], title: 'PoE 2 Companion backup' }).then(function () { tell('Backup saved. Keep the file somewhere safe, like iCloud Drive.'); }).catch(function () {});
     return;
   }
   var url = URL.createObjectURL(new Blob([text], { type: 'application/json' })), a = el('a', { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  markBackup(); showToast('Backup download started: ' + name);
+  tell('Backup file saved. Look in your Downloads folder.');
 }
 function renderBackupLine() {
   var box = $('bkLast'); if (!box) return;
-  var t = lastBackupAt(), parts = [t ? 'Last backup of ' + profileName() + ' started ' + agoText(t) + '.' : 'No backup of ' + profileName() + ' yet on this device.'];
-  if (isIosBrowser() && !isInstalled()) parts.push('On iPhone and iPad, Safari can clear a website\u2019s saved data after about a week without a visit. A backup file or a Sync Code keeps your ticks safe. If you add the app to your Home Screen, it starts with its own empty storage, so copy a Sync Code here first and paste it into the Home Screen app.');
+  var t = lastBackupAt(), parts = [t ? 'Last backup of ' + profileName() + ': ' + agoText(t) + '.' : 'No backup of ' + profileName() + ' yet on this device.'];
+  if (isIosBrowser() && !isInstalled()) parts.push('On iPhone and iPad, Safari can clear a website\u2019s saved data after about 7 days of using Safari without opening this app. A backup file or a Sync Code keeps your ticks safe. If you add the app to your Home Screen, it starts with its own empty storage, so copy a Sync Code here first and paste it into the Home Screen app.');
   box.textContent = parts.join(' ');
 }
 function maybeRemindBackup() {
@@ -7663,7 +7677,7 @@ function applyOtherTab() {
   loadState(); undoStack = []; renderAll(); fillSettings(); renderProfiles();
   showToast('Updated with changes made in another tab or window.');
 }
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') applyOtherTab(); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') return; applyOtherTab(); var o = sesLoad(); if (o.cur && Date.now() - o.cur.last > SES_GAP) { sesExpire(); renderWelcomeBack(); renderRun(); renderHud(); } });
 document.addEventListener('focusout', function () { if (otherTabPending) setTimeout(applyOtherTab, 400); });
 
 /* ============================ 4.14: PLAY SESSIONS AND RECAP ============================ */
@@ -7674,7 +7688,12 @@ function sesKey(id) { return storeKey(id) + '_sessions'; }
 function sesLoad() {
   var v = loadJson(sesKey(), null) || {}, o = { cur: null, past: [] };
   if (isObj(v.cur) && numOk(v.cur.start, 1e15) && numOk(v.cur.last, 1e15)) o.cur = { start: v.cur.start, last: v.cur.last, lv0: clampLevel(v.cur.lv0), play: numOk(v.cur.play) ? v.cur.play : 0, steps: Array.isArray(v.cur.steps) ? v.cur.steps.filter(isStr).slice(0, 300) : [], gems: Array.isArray(v.cur.gems) ? v.cur.gems.filter(isStr).slice(0, 100) : [] };
-  if (Array.isArray(v.past)) o.past = v.past.filter(function (p) { return isObj(p) && numOk(p.start, 1e15) && numOk(p.end, 1e15); }).slice(0, 20);
+  function strs(a, n) { return Array.isArray(a) ? a.filter(isStr).slice(0, n).map(function (x) { return x.slice(0, 80); }) : []; }
+  if (Array.isArray(v.past)) o.past = v.past.filter(function (p) { return isObj(p) && numOk(p.start, 1e15) && numOk(p.end, 1e15); }).slice(0, 20).map(function (p) {
+    var gain = null; if (isObj(p.gain)) Object.keys(p.gain).forEach(function (k) { if (GAIN_LABELS[k] && numOk(p.gain[k], 1e6)) { gain = gain || {}; gain[k] = p.gain[k]; } });
+    return { start: p.start, end: p.end, play: numOk(p.play) ? p.play : 0, lv0: clampLevel(p.lv0), lv1: clampLevel(p.lv1), gain: gain, gems: strs(p.gems, 20), ready: strs(p.ready, 8), next: isStr(p.next) ? p.next.slice(0, 220) : '',
+      steps: (Array.isArray(p.steps) ? p.steps : []).filter(function (x) { return isObj(x) && isStr(x.t); }).slice(0, 60).map(function (x) { return { t: x.t.slice(0, 160), a: isStr(x.a) ? x.a.slice(0, 40) : '' }; }) };
+  });
   o.greeted = numOk(v.greeted, 1e15) ? v.greeted : 0;
   return o;
 }
@@ -7731,10 +7750,15 @@ function sesLines(s) {   // short facts, in the order they are shown and read
   L.push(s.steps.length ? s.steps.length + (s.steps.length === 1 ? ' step done.' : ' steps done.') : 'No steps ticked.');
   if (s.gain) L.push('Permanent rewards: ' + gainText(s.gain) + '.');
   if (s.gems.length) L.push('Gems socketed: ' + s.gems.join(', ') + '.');
-  if (s.ready.length) L.push('Ready to use now: ' + s.ready.join(', ') + '.');
+  if (s.ready.length) L.push('Ready to socket now: ' + s.ready.join(', ') + '.');
   return L;
 }
-function sesSpeech(s, lead) { return (lead ? lead + ' ' : '') + sesLines(s).join(' ') + (s.next ? ' Next up: ' + s.next + '.' : ''); }
+function sesSpeech(s, lead) {   // "Next up" goes first after the lead so it is never cut off; symbols and short forms become words
+  var txt = (lead ? lead + ' ' : '') + (s.next ? 'Next up: ' + s.next + '. ' : '') + sesLines(s).join(' ');
+  return txt.replace(/\s*\u2192\s*(?=\+)/g, ', for ').replace(/\s*\u2192\s*/g, ', then ').replace(/ \+ /g, ' and ')
+    .replace(/(\d+) h\b/g, function (m, n) { return n + (n === '1' ? ' hour' : ' hours'); }).replace(/(\d+) min\b/g, function (m, n) { return n + (n === '1' ? ' minute' : ' minutes'); })
+    .replace(/\bRes\b/g, 'Resistance').replace(/\+(\d+)%/g, 'plus $1 percent').replace(/\+(\d+)/g, 'plus $1');
+}
 function sesView(s, lead) {
   var box = el('div', { class: 'sesview' });
   box.appendChild(el('ul', { class: 'seslist' }, sesLines(s).map(function (t) { return el('li', { text: t }); })));
@@ -7742,16 +7766,19 @@ function sesView(s, lead) {
   if (s.next) box.appendChild(el('p', { class: 'sesnext' }, el('b', { text: 'Next up: ' }), el('span', { text: s.next })));
   box.appendChild(el('div', { class: 'row' },
     el('button', { type: 'button', 'data-ic': 'speaker', text: 'Read it to me', onclick: function () { if (!speak(sesSpeech(s, lead))) showToast('This browser can\u2019t read aloud.'); } }),
-    el('button', { type: 'button', class: 'gold', text: 'Done', onclick: function () { if (synth) try { synth.cancel(); } catch (e) {} closeDialog(); } })));
+    el('button', { type: 'button', class: 'gold', text: 'Done', onclick: function () { closeDialog(); if (sesFromHud) { sesFromHud = false; openHud(); } } })));
   return box;
 }
+var sesFromHud = false;
 function endSession() {
   var o = sesLoad(); if (!o.cur) { showToast('No session is open. One starts when you tick a step.'); return; }
-  var s = sesFinish(o, Date.now()); o.greeted = Date.now(); sesSave(o);
+  var stale = Date.now() - o.cur.last > SES_GAP, s = sesFinish(o, stale ? o.cur.last : Date.now()); o.greeted = Date.now(); sesSave(o);
   if (!s) return;
-  if (hudOpen()) closeHud();
+  sesFromHud = hudOpen(); if (sesFromHud) closeHud();
   openDialog('Session recap', [el('p', { class: 'dim sm', text: 'Started ' + sesDay(s.start) + '.' }), sesView(s, 'This session.')]);
   renderRun(); renderWelcomeBack();
+  dlgLast = sesFromHud ? $('hudBtn') : ($('sesCard') && $('sesCard').querySelector('h2')) || $('focusDone');   // the End session button is gone now
+  if (dlgLast && dlgLast.tagName === 'H2') dlgLast.setAttribute('tabindex', '-1');
 }
 function openPastSession(s) { openDialog('Session from ' + sesDay(s.start), [sesView(s, '')]); }
 /* "Last time" card: shown when the last session ended at least 4 hours ago and you haven't started playing again. */
@@ -7760,25 +7787,37 @@ function welcomeSession() {
   var s = o.past[0]; if (!s || Date.now() - s.end < SES_GREET_AFTER || o.greeted > s.end + 1000) return null;
   return s;
 }
+var wbShown = '';
 function renderWelcomeBack() {
-  var box = $('welcomeBack'); if (!box) return; clear(box);
-  var s = welcomeSession(); box.classList.toggle('hidden', !s); if (!s) return;
-  box.appendChild(el('h2', { class: 'wbh', text: 'Welcome back. Last time, ' + sesDay(s.start) + ':' }));
-  box.appendChild(el('p', { class: 'wbl', text: sesLines(s).slice(0, 3).join(' ') }));
-  box.appendChild(el('p', { class: 'wbl' }, el('b', { text: 'Next up: ' }), el('span', { text: s.next || sesNextText() })));
-  box.appendChild(el('div', { class: 'row' },
-    el('button', { type: 'button', 'data-ic': 'speaker', text: 'Read it to me', onclick: function () { if (!speak(sesSpeech(s, 'Welcome back. Last time:'))) showToast('This browser can\u2019t read aloud.'); } }),
-    el('button', { type: 'button', text: 'Full recap', onclick: function () { openPastSession(s); } }),
-    el('button', { type: 'button', class: 'gold', text: 'Got it', onclick: function () { var o = sesLoad(); o.greeted = Date.now(); sesSave(o); renderWelcomeBack(); renderHud(); var f = $('focusDone'); if (f) f.focus({ preventScroll: true }); } })));
+  var box = $('welcomeBack'); if (!box) return;
+  try {
+    var s = welcomeSession(), sig = s ? profiles.active + ':' + s.start : '';
+    if (sig === wbShown && sig) return;   // already showing this card: don't rebuild it on every tick
+    wbShown = sig; clear(box); box.classList.toggle('hidden', !s); if (!s) return;
+    var when = 'Last time (' + sesDay(s.start) + '):';
+    box.appendChild(el('h2', { class: 'wbh', id: 'wbHead', text: 'Welcome back' }));
+    box.appendChild(el('p', { class: 'wbl', text: when + ' ' + sesLines(s).slice(0, 3).join(' ') }));
+    box.appendChild(el('p', { class: 'wbl' }, el('b', { text: 'Next up: ' }), el('span', { text: s.next || sesNextText() })));
+    box.appendChild(el('div', { class: 'row' },
+      el('button', { type: 'button', 'data-ic': 'speaker', text: 'Read it to me', onclick: function () { if (!speak(sesSpeech(s, 'Welcome back. ' + when))) showToast('This browser can\u2019t read aloud.'); } }),
+      el('button', { type: 'button', text: 'Full recap', onclick: function () { openPastSession(s); } }),
+      el('button', { type: 'button', class: 'gold', text: 'Got it', onclick: function () {
+        var o = sesLoad(); o.greeted = Date.now(); sesSave(o); renderWelcomeBack(); renderHud();
+        var h = document.querySelector('#actPanel h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      } })));
+  } catch (e) { clear(box); box.classList.add('hidden'); wbShown = ''; }
 }
 function sessionCard() {
+  try { return sessionCardInner(); } catch (e) { return el('div', { class: 'card', id: 'sesCard' }, el('h2', { text: 'This session' }), el('p', { class: 'dim', text: 'Sessions couldn\u2019t be shown.' })); }
+}
+function sessionCardInner() {
   var o = sesLoad(), c = o.cur && Date.now() - o.cur.last <= SES_GAP ? o.cur : null, card = el('div', { class: 'card', id: 'sesCard' });
   card.appendChild(el('h2', { 'data-ic': 'timer', text: 'This session' }));
   if (c) {
     var s = sesSummary(c, Date.now());
     card.appendChild(el('p', { text: 'Started ' + sesDay(c.start) + '. ' + sesLines(s).slice(0, 3).join(' ') }));
     card.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', class: 'gold', 'data-ic': 'check', text: 'End session and recap', onclick: endSession })));
-  } else card.appendChild(el('p', { class: 'dim', text: 'A session starts when you tick a step or level up. When you stop, tap End session for a short recap of what you did and what\u2019s next.' }));
+  } else card.appendChild(el('p', { class: 'dim', text: 'A session starts when you tick a step or level up. When you stop, tap End session and recap to see what you did and what\u2019s next.' }));
   var past = o.past.slice(0, 10);
   if (past.length) {
     card.appendChild(el('h3', { class: 'sm', text: 'Earlier sessions' }));

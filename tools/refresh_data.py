@@ -146,6 +146,7 @@ if t:
     ids_path = os.path.join(POB, 'src', 'TreeData', built_ver, 'tree.lua') if built_ver else t[2]
     ids_ver = built_ver if built_ver and os.path.exists(ids_path) else t[1]
     if not os.path.exists(ids_path):
+        print('Warning: tree %s is not in Path of Building any more; game ids come from the newest tree %s.' % (built_ver, t[1]))
         ids_path = t[2]
     ids_json, nn, na = game_ids(ids_path, ids_ver)
     IDS_OUT = os.path.join(ROOT, 'data', 'gameids-1.0.json')
