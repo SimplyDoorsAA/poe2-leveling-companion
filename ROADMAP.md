@@ -1,0 +1,53 @@
+# Roadmap
+
+One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
+
+**Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
+**Last updated:** December 19, 2026 (version 4.16.0)
+
+## How releases work now
+
+- Every change goes through a pull request, and the *App checks* (51 automated tests) must pass before it's merged.
+- Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
+- Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
+
+## Done
+
+| Version | What it added |
+|---|---|
+| **4.16** (Dec 19) | **Your week:** a recap of your last 7 days (sessions, play time, levels, steps, rewards, gems, what's next) on the Run tab, with **Read my full week**. Couch mode has a **My week** button and the voice commands "my week" and "stop". Long read-alouds now play in short parts, so they no longer get cut off. |
+| 4.15 (Dec 19) | Previous/next act buttons under the steps. Couch mode shows the steps done this session. |
+| 4.14 (Dec 19) | Corrected 5 gem levels and the Forgemaster's Bench name. A safety copy with Undo before every big replace. Backup reminder. Play sessions with a recap and a Welcome back card. First saved automated tests. |
+| 4.13 (Dec 16) | Send to the game asks where you play. Upload route for cloud and console, and Steam Deck steps. |
+| 4.12 (Dec 15–16) | "Found an uncut gem?" helper. The game's own gem and passive ids in the .build file. |
+| 4.11 (Dec 15) | Send your build to the game's Build Planner as a .build file. |
+| 4.10 (Dec 15) | Campaign steps grouped by zone with area levels. Colour-coded bosses, people, places, gems and rewards. |
+| 4.9 (Dec 15) | One-support-per-family check, weapon set III, real gem levels, level-up passive point news. |
+| 4.8 (Dec 15) | Build Creator: class, skills and supports, passive plan, ascendancy, gear, share codes. |
+| 4.7 (Dec 15) | Painted act scenes, act colours, drifting embers, level-up effects, sound effects. |
+| 4.6 (Dec 15) | Steps first on phones, finished steps fold away, Next step button, quest trail. |
+| 4.5 (Dec 15) | "What to change next" card, paste a picture, weekly game data refresh job. |
+| 4.0–4.4 (Dec 13–15) | Passive tree map, My Gems, support checks, Scan Screen with your Mac's AI. |
+| 3.x (Dec 13) | Redesign, three built-in builds, guided tour, Import a build, crafting help, endgame checklist. Google Gemini replaced OpenRouter. |
+| 2.0 (Dec 13) | Characters, run timer with act splits, rewards tracker, couch mode with voice, search, QR sync, works offline. |
+| 1.0 (Dec 13) | First version: act checklists for the campaign. |
+
+## Next (best first)
+
+1. **Watch the first real weekly data job.** It runs on Mondays and has never run with real new data since 4.14. Check that the app still opens and the gem list looks right afterwards.
+2. **Loot filter help card.** A short "How to get a loot filter on GeForce NOW" card. A filter file can't be dropped into the game there, but a filter you **follow** on the Path of Exile website, or sync from FilterBlade, does work. It needs your website login, so the app would only show the steps.
+3. **"Send to the game" button inside the Build Creator,** so a build you make there goes straight to a .build file.
+4. **Week compared with last week** ("about 1 hour more than last week"). This needs a small weekly history, because only the last 20 sessions are kept.
+5. **New README screenshot.** The current one is from an older version.
+
+## Skipped, and why
+
+- **A loot filter maker inside the app.** It would be a big build, and FilterBlade already makes build-specific filters that sync to your account. The help card in *Next* covers the real need. (An earlier note said filters can't be used on cloud gaming. That was wrong: followed or synced filters work on GeForce NOW. Only local filter files don't.)
+- **Scanning the passive tree from a screenshot.** There's no reliable way to read the tree from a picture yet, so results would often be wrong.
+- **Boss resistance tags** (which element each boss resists). There's no reliable source for the 1.0 numbers.
+- **Swiping between acts.** Swapped for previous/next buttons, which can't be triggered by accident while scrolling.
+
+## Waiting on real-world use
+
+- **The Welcome back card** after a real break of 4 hours or more. It's covered by tests, but hasn't been seen in real play.
+- **The first Monday data job** (see *Next*, item 1).

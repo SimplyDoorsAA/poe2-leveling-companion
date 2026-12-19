@@ -22,7 +22,13 @@ export async function boot(opts = {}) {
       w.HTMLCanvasElement.prototype.toDataURL = () => 'data:,';
       w.scrollTo = () => {}; w.scrollBy = () => {}; w.Element.prototype.scrollIntoView = function () {};
       w.confirm = () => (opts.confirm !== undefined ? opts.confirm : true); w.alert = () => {}; w.prompt = () => null;
-      w.speechSynthesis = { speak(u) { (w.__spoken = w.__spoken || []).push(u.text); }, cancel() {}, getVoices: () => [], addEventListener() {}, pause() {}, resume() {}, speaking: false };
+      // Fake speech: keeps a queue; a test calls w.__finishSpeech() to end it, cancel() fires 'canceled' errors like Chrome.
+      const sy = { _q: [], cancels: 0, get speaking() { return this._q.length > 0; }, get pending() { return this._q.length > 1; },
+        speak(u) { (w.__spoken = w.__spoken || []).push(u.text); this._q.push(u); },
+        cancel() { this.cancels++; const q = this._q; this._q = []; q.forEach(u => u.onerror && setTimeout(() => u.onerror({ error: 'canceled' }), 0)); },
+        getVoices: () => [], addEventListener() {}, pause() {}, resume() {} };
+      w.speechSynthesis = sy;
+      w.__finishSpeech = () => { const q = sy._q; sy._q = []; q.forEach(u => u.onend && u.onend({})); };
       w.SpeechSynthesisUtterance = function (t) { this.text = t; };
       w.URL.createObjectURL = () => 'blob:x'; w.URL.revokeObjectURL = () => {};
       w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;

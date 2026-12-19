@@ -14,6 +14,7 @@ A phone-first campaign companion for **Path of Exile 2 (1.0)**. It's built for p
 - **Next Up bar.** It shows the next step and your current combat rotation. One tap marks the step done, and every tick can be undone.
 - **Couch mode.** Huge text and one big Done button. It reads steps aloud and takes voice commands ("done", "undo", "level 34"), and it keeps the screen awake.
 - **Play sessions (new in 4.14).** The app notices when you start playing. Tap **End session** for a recap of the time played, levels gained, steps done, permanent rewards and new gems, plus what's next. Tap **Read it to me** to hear it. When you come back 4 or more hours later, a *Welcome back* card tells you where you left off. Couch mode shows how many steps you've done this session.
+- **Your week (new in 4.16).** The Run tab sums up your last 7 days: sessions, play time, levels gained, steps, permanent rewards, gems and what's next. Tap **Read my full week** to hear it. In couch mode, tap **My week** or say "my week" (say "stop" to stop).
 - **Run timer with act splits**, personal best, best segments and run history.
 - **Three built-in builds:** Explosive Bleed Master at Arms (Duelist), Lightning Arrow Deadeye (Ranger) and Storm Sorceress. You can also make your own with the **Build Creator**, or import a Path of Building code or guide text.
 - **Skills tab:** a "What to change next" card, a support-family check (one per family), and **"Found an uncut gem?"**, which tells you what to cut.
@@ -56,7 +57,7 @@ The app is plain static files with no build step:
 - saved progress from older versions carries over
 - every safety copy can be undone
 - gem levels match the game data
-- the session recap works
+- the session recap and the weekly recap work, including reading aloud
 - the AI key never leaks into backups or sync codes
 
 ```
@@ -75,5 +76,9 @@ Open **Settings & Sync → Guide JSON Editor** to see the schema in use. Steps c
 - a `gain` object: `passives`, `spirit`, `fireRes`, `coldRes`, `lightningRes`, `life`, `lifePct`, `manaPct` or `charmSlots`
 
 Each act's split is taken at the last `boss` step.
+
+## Roadmap
+
+What's done, what's next and what was skipped: see [ROADMAP.md](ROADMAP.md).
 
 *Not affiliated with Grinding Gear Games.*
