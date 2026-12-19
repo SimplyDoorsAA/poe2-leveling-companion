@@ -10,10 +10,10 @@ A phone-first campaign companion for **Path of Exile 2 (1.0)**. It's built for p
 
 ## What it does
 
-- **Act checklists for Acts 1–6**, grouped by zone with area levels. They include every permanent quest reward: 24 Weapon Set passives, 100 Spirit, resistances, life, mana and a charm slot. Filter to *To do*, *Permanent rewards* or *Warnings & bosses*.
+- **Act checklists for Acts 1–6**, grouped by zone with area levels. They include every permanent quest reward: 24 Weapon Set passives, 100 Spirit, resistances, life, mana and a charm slot. Filter to *To do*, *Permanent rewards* or *Warnings & bosses*. Buttons under the steps take you to the act before or after.
 - **Next Up bar.** It shows the next step and your current combat rotation. One tap marks the step done, and every tick can be undone.
 - **Couch mode.** Huge text and one big Done button. It reads steps aloud and takes voice commands ("done", "undo", "level 34"), and it keeps the screen awake.
-- **Play sessions (new in 4.14).** The app notices when you start playing. Tap **End session** for a recap of the time played, levels gained, steps done, permanent rewards and new gems, plus what's next. Tap **Read it to me** to hear it. When you come back 4 or more hours later, a *Welcome back* card tells you where you left off.
+- **Play sessions (new in 4.14).** The app notices when you start playing. Tap **End session** for a recap of the time played, levels gained, steps done, permanent rewards and new gems, plus what's next. Tap **Read it to me** to hear it. When you come back 4 or more hours later, a *Welcome back* card tells you where you left off. Couch mode shows how many steps you've done this session.
 - **Run timer with act splits**, personal best, best segments and run history.
 - **Three built-in builds:** Explosive Bleed Master at Arms (Duelist), Lightning Arrow Deadeye (Ranger) and Storm Sorceress. You can also make your own with the **Build Creator**, or import a Path of Building code or guide text.
 - **Skills tab:** a "What to change next" card, a support-family check (one per family), and **"Found an uncut gem?"**, which tells you what to cut.
