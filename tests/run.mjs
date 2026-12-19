@@ -212,6 +212,93 @@ await check('focus stays on the act buttons and heading after the page redraws',
   ok(/^ah:/.test(a.w.document.activeElement && a.w.document.activeElement.getAttribute('data-cid') || ''), 'heading keeps focus'); a.close();
 });
 
+
+// ---------- 4.16: your week ----------
+const H = 3600e3;
+function seedWeek(a, extra = '') {
+  const now = Date.now();
+  a.run(`var o = sesLoad(); o.past = [
+    { start: ${now} - 26 * ${H}, end: ${now} - 25 * ${H}, play: 50 * 60000, lv0: 14, lv1: 16, steps: [{ t: 'Kill Crowbell', a: 'Act 1' }, { t: 'Step B', a: 'Act 2' }], gain: { passives: 2 }, gems: ['Skewer'], ready: [], next: '' },
+    { start: ${now} - 50 * ${H}, end: ${now} - 48 * ${H}, play: 110 * 60000, lv0: 12, lv1: 14, steps: [{ t: 'Kill Crowbell', a: 'Act 1' }], gain: { passives: 1, spirit: 30 }, gems: ['Skewer', 'Berserk'], ready: [], next: '' },
+    { start: ${now} - 240 * ${H}, end: ${now} - 239 * ${H}, play: 60 * 60000, lv0: 5, lv1: 12, steps: [{ t: 'Old step', a: 'Act 1' }], gain: { spirit: 30 }, gems: ['Old gem'], ready: [], next: '' }];
+    o.cur = null; ${extra} sesSave(o); renderAll();`);
+}
+await check('week: totals count only the last 7 days, with no double counting', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.run(`var o = sesLoad(); o.past.unshift({ start: Date.now() + 5 * ${H}, end: Date.now() + 6 * ${H}, play: 3600000, lv0: 1, lv1: 2, steps: [], gain: null, gems: [], ready: [], next: '' }); sesSave(o);`);   // clock-skewed, ignored
+  const r = JSON.parse(a.run('JSON.stringify(weekRecap())'));
+  eq(r.n, 2, 'sessions'); eq(r.days, 2, 'days'); eq(r.play, 160 * 60000, 'play time'); eq(r.lv0, 12, 'start level'); eq(r.lv1, 17, 'level now');
+  eq(r.steps, 2, 'Kill Crowbell counted once'); eq(JSON.stringify(r.acts), '["Act 1","Act 2"]'); eq(JSON.stringify(r.gain), '{"passives":3,"spirit":30}'); eq(JSON.stringify(r.gems), '["Skewer","Berserk"]');
+  const L = a.run(`weekLines(weekRecap(), false).join(' ')`);
+  ok(/You played 2 sessions on 2 days, about 2 h 40 min in all\./.test(L), L); ok(/from level 12 to level 17/.test(L), L); ok(!/Old step|Old gem/.test(L), 'old week left out');
+  a.close();
+});
+await check('week: a session left open past 90 quiet minutes is still counted', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.run(`var n = nextStep(activeAct()); setChecked('step', n.id, true, n.title); var o = sesLoad(); o.cur.start -= 3 * ${H}; o.cur.last -= 3 * ${H}; o.cur.play = 40 * 60000; sesSave(o);`);
+  const r = JSON.parse(a.run('JSON.stringify(weekRecap())')); eq(r.n, 3, 'old open session counted'); eq(a.run('sesLoad().cur'), null, 'and closed');
+  a.close();
+});
+await check('week: the card on the Run tab, and an empty week', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } });
+  ok(/No play in the last 7 days yet/.test(a.$('wkCard').textContent), 'empty text'); ok(!a.$('wkCard').querySelector('[data-wk]'), 'no read button when empty');
+  seedWeek(a); const c = a.$('wkCard'); ok(/You played 2 sessions/.test(c.textContent), c.textContent); ok(!/Permanent rewards/.test(c.textContent), 'card is the short version');
+  ok(a.w.document.querySelector('#tab-run #sesCard + #wkCard'), 'right after This session'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+});
+await check('week: other characters get one line each (read only)', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  const alt = a.run('profiles.list[1].id'), key = 'poe2_companion_state_v1__' + alt + '_sessions';
+  const before = JSON.stringify({ past: [{ start: Date.now() - 5 * H, end: Date.now() - 4 * H, play: 70 * 60000, lv0: 25, lv1: 26, steps: [], gems: [], ready: [], next: '' }], greeted: 0 });
+  a.w.localStorage.setItem(key, before);
+  const L = a.run(`weekLines(weekRecap(), false).join(' ')`); ok(/You also played Bow alt: 1 session, about 1 h 10 min\./.test(L), L);
+  eq(a.w.localStorage.getItem(key), before, 'other character\u2019s sessions untouched'); a.close();
+});
+await check('week: read aloud as short parts in words, with Next up last', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.w.__spoken = []; a.$('wkCard').querySelector('[data-wk]').click();
+  const parts = a.w.__spoken; ok(parts.length >= 6, 'several parts: ' + parts.length); ok(parts.every(p => p.length <= 221), 'all parts short');
+  ok(/^Here\u2019s your week\./.test(parts[0]), parts[0]); ok(/^Next up:/.test(parts[parts.length - 1]), parts[parts.length - 1]);
+  const all = parts.join(' '); ok(!/[\u2192+%]| h\b| min\b/.test(all), all); ok(/2 hours 40 minutes/.test(all) && /plus 30 Spirit/.test(all), all); a.close();
+});
+await check('week: the read button turns into Stop, stops, and resets when reading ends', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  const btn = () => a.$('wkCard').querySelector('[data-wk]');
+  btn().click(); eq(btn().textContent, 'Stop reading'); a.run('renderAll()'); eq(btn().textContent, 'Stop reading', 'label survives a redraw');
+  const c0 = a.w.speechSynthesis.cancels; btn().click(); ok(a.w.speechSynthesis.cancels > c0, 'speech cancelled'); eq(btn().textContent, 'Read my week');
+  await new Promise(r => setTimeout(r, 20)); eq(btn().textContent, 'Read my week', 'late cancel events ignored');
+  btn().click(); a.w.__finishSpeech(); eq(btn().textContent, 'Read my week', 'reset when finished');
+  btn().click(); a.run(`speak('Next: something')`); eq(btn().textContent, 'Read my week', 'another read (e.g. Done with auto-read) resets it'); a.close();
+});
+await check('week: full week dialog, and closing it stops the reading', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.$('wkCard').querySelectorAll('button')[1].click(); ok(!a.$('dlgModal').classList.contains('hidden'), 'open');
+  ok(/Permanent rewards: \+3 Weapon Set Passives, \+30 Spirit\./.test(a.$('dlgBody').textContent), a.$('dlgBody').textContent);
+  a.$('dlgBody').querySelector('[data-wk]').click(); ok(a.run('weekReading'), 'reading');
+  a.run('closeDialog()'); ok(!a.run('weekReading'), 'stopped on close'); a.close();
+});
+await check('week: couch mode button and voice command read the week without ticking a step', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a); a.run('openHud()');
+  ok(!a.$('hudWeekRow').classList.contains('hidden'), 'button shown');
+  a.w.__spoken = []; a.$('hudWeek').click(); ok(/^Here\u2019s your week/.test(a.w.__spoken[0]), 'reads'); ok(!/Permanent rewards/.test(a.w.__spoken.join(' ')), 'couch version is short'); eq(a.$('hudWeek').textContent, 'Stop reading');
+  a.$('hudWeek').click(); eq(a.$('hudWeek').textContent, 'My week');
+  const ticks = a.run('Object.keys(state.checkedSteps).length');
+  eq(a.run(`handleCommand('read my week')`), 'Reading your week.'); a.run('stopSpeech()'); a.run(`handleCommand('next week')`);
+  eq(a.run('Object.keys(state.checkedSteps).length'), ticks, 'no step ticked');
+  a.run(`handleCommand('my week')`); ok(a.run('weekReading'), 'a second "my week" starts again, not stops');
+  eq(a.run(`handleCommand('stop')`), 'Stopped reading.'); ok(!a.run('weekReading'), '"stop" stops'); a.run(`handleCommand('my week')`); a.run('closeHud()'); ok(!a.run('weekReading'), 'closing couch mode stops it'); a.close();
+});
+await check('week: couch button hidden for a character that has never played', async () => {
+  const a = await boot({ storage: onboarded }); a.run('openHud()'); ok(a.$('hudWeekRow').classList.contains('hidden'), 'hidden'); a.close();
+});
+await check('week: damaged session data does not break the week card', async () => {
+  const bad = { ...fixture, ...onboarded, poe2_companion_state_v1_sessions: JSON.stringify({ past: [{ start: Date.now() - 2 * H, end: Date.now() - H, steps: 'x', gems: 5, gain: { spirit: 'lots' } }, null, 7], cur: { start: 'x' } }) };
+  const a = await boot({ storage: bad }); eq(a.errors.length, 0, a.errors.join(' / '));
+  ok(/You played 1 session/.test(a.$('wkCard').textContent), a.$('wkCard').textContent); a.close();
+});
+await check('gem tiers are read as numbers, and the pronoun I is left alone', async () => {
+  const a = await boot(); eq(a.run(`speechWords('Socket Rage I and Impaling Blade II. Then I go.')`), 'Socket Rage 1 and Impaling Blade 2. Then I go.'); a.close();
+});
+
 console.log(results.join('\n'));
 console.log(failed ? '\n' + failed + ' check(s) failed.' : '\nAll ' + results.length + ' checks passed.');
 process.exit(failed ? 1 : 0);

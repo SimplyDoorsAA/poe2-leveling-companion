@@ -1272,6 +1272,11 @@ html.calm #ambient{display:none}
 .safety{margin-top:8px}
 .actnav{display:flex;justify-content:space-between;gap:8px;margin:0 0 12px}.actnav button{min-height:48px;max-width:48%;overflow-wrap:anywhere}.actnav .prev{text-align:start}.actnav .next{text-align:end}
 #hudLast{margin-top:8px;font-size:clamp(.9rem,2.6vw,1.1rem)}
+/* 4.16: your week */
+.wkview .seslist li{margin:6px 0}
+.wkcard .wksum{margin:4px 0 10px}
+.hwk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.hud #hudWeek{min-height:48px;min-width:44px}
 </style>
 </head>
 <body>
@@ -1503,6 +1508,7 @@ html.calm #ambient{display:none}
     <span class="dim sm" id="hudProg"></span>
     <button id="hudEnd" class="small hidden" data-ic="hourglass">End session</button>
   </div>
+  <div class="hwk hidden" id="hudWeekRow"><button id="hudWeek" class="small" data-ic="speaker" data-wk="My week" data-cid="wk:hud" aria-describedby="hudWeekHint">My week</button><span class="dim sm" id="hudWeekHint">Hear your last 7 days</span></div>
   <div class="hdet hidden" id="hudLast"></div>
   <div class="heard" id="hudHeard" aria-live="polite"></div>
   <div class="hfoot">
@@ -1706,7 +1712,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.15.0';
+var APP_VERSION = '4.16.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -5169,6 +5175,7 @@ function renderRun() {
           el('span', { class: 'dim sm', text: prefs().autoTimer ? 'Or just tick your first step: the timer starts on its own.' : '' })))));
   }
   sec.appendChild(sessionCard());
+  sec.appendChild(weekCard());
   sec.appendChild(el('div', { class: 'grid2' },
     el('div', { class: 'card' },
       el('h2', { 'data-ic': 'timer', text: 'Run Timer' }),
@@ -5339,7 +5346,7 @@ function openDialog(title, bodyNodes) {
   var f = $('dlgBody').querySelector('button, input, select'); (f || $('dlgClose')).focus();
 }
 var dlgAbort = null;
-function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if (synth && $('dlgBody').querySelector('.sesview')) try { synth.cancel(); } catch (eS) {} if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
+function closeDialog() { queueJumpPill(); if ($('dlgModal').classList.contains('hidden')) return; if ($('dlgBody').querySelector('.sesview, .wkview')) stopSpeech(); if (dlgAbort) { try { dlgAbort(); } catch (e) {} dlgAbort = null; } if ($('dlgModal').dataset.kind === 'welcome') setPref('onboarded', true); $('dlgModal').dataset.kind = ''; $('dlgModal').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); clear($('dlgBody')); if (dlgLast && dlgLast.focus && document.contains(dlgLast)) dlgLast.focus(); }
 $('dlgClose').addEventListener('click', closeDialog);
 $('dlgModal').addEventListener('click', function (e) { if (e.target === this && Date.now() - dlgOpenedAt > 500) closeDialog(); });   // the second half of a double-click shouldn't close it
 $('dlgModal').addEventListener('keydown', function (e) {   // Tab wraps inside the open dialog
@@ -5370,11 +5377,55 @@ function pickVoice() {
 function speak(text) {
   if (!synth || !text) return false;
   try {
-    synth.cancel();
+    stopSpeech();
     var u = new SpeechSynthesisUtterance(String(text).replace(/\s*->\s*(?=\+)/g, ', for ').replace(/\s*->\s*/g, ', then ').slice(0, 600));
     var v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = prefs().rate;
     synth.speak(u); return true;
   } catch (e) { return false; }
+}
+/* 4.16: long texts (the weekly recap) are read as a queue of short parts. One long utterance gets cut off at 600
+   characters here, and Chrome can stop a long one after about 15 seconds. Every new speak/stop bumps speechGen, so
+   late events from an older queue are ignored; a poll is the fallback because some browsers never send onend after cancel. */
+var speechGen = 0, speechKeep = [], speechWatch = null, speechDone = null;
+function stopSpeech() {
+  var f = speechDone; speechDone = null; speechGen++; clearInterval(speechWatch); speechKeep = [];
+  if (synth) try { synth.cancel(); } catch (e) {}
+  if (f) try { f(); } catch (e) {}
+}
+function speechFinish(gen) {
+  if (gen !== speechGen) return;
+  var f = speechDone; speechDone = null; speechGen++; clearInterval(speechWatch); speechKeep = [];
+  if (f) try { f(); } catch (e) {}
+}
+function speechChunks(text) {   // sentences, and long sentences split at commas (about 200 characters each)
+  var out = [];
+  (String(text).match(/[^.!?]+(?:[.!?]+|$)/g) || []).forEach(function (sen) {
+    sen = sen.trim(); if (!sen) return;
+    while (sen.length > 220) {
+      var cut = sen.lastIndexOf(', ', 200); if (cut < 60) cut = sen.lastIndexOf(' ', 200); if (cut < 60) cut = 200;
+      out.push(sen.slice(0, cut).trim() + ','); sen = sen.slice(cut + 1).trim();
+    }
+    if (sen) out.push(sen);
+  });
+  return out;
+}
+function speakParts(parts, onDone) {
+  if (!synth || !parts || !parts.length) return false;
+  try {
+    stopSpeech();
+    var gen = ++speechGen, v = pickVoice(), rate = prefs().rate, started = Date.now();
+    speechDone = onDone || null;
+    parts.forEach(function (p, i) {
+      var u = new SpeechSynthesisUtterance(p); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = rate;
+      if (i === parts.length - 1) { u.onend = function () { speechFinish(gen); }; u.onerror = function () { speechFinish(gen); }; }
+      speechKeep.push(u); synth.speak(u);   // kept in a list so the browser can't throw them away before they finish
+    });
+    speechWatch = setInterval(function () {
+      if (gen !== speechGen) { clearInterval(speechWatch); return; }
+      if (Date.now() - started > 2500 && !synth.speaking && !synth.pending) speechFinish(gen);
+    }, 1000);
+    return true;
+  } catch (e) { speechDone = null; return false; }
 }
 function speakNext() {
   var act = activeAct(), n = nextStep(act);
@@ -5393,6 +5444,8 @@ function wordsToNum(t) {
 function handleCommand(raw) {
   var t = String(raw || '').toLowerCase().trim(), msg = '';
   if (!t) return;
+  if (/^(stop|stop reading|quiet|be quiet|hush|silence)$/.test(t)) { stopSpeech(); return 'Stopped reading.'; }
+  if (/\bweek(ly)?\b/.test(t)) { if (weekReading) stopSpeech(); readWeek(true); return weekReading ? 'Reading your week.' : 'This browser cannot read aloud.'; }   // first, so "read my week" or "next week" don't tick a step
   if (/\b(undo|go back|oops)\b/.test(t)) { undoLast(); msg = 'Undid the last change.'; }
   else if (/\blevel\s*(up|\+)/.test(t)) { setLevel(state.level + 1); msg = 'Level ' + state.level + '.'; }
   else if (/\blevel\s*down\b/.test(t)) { setLevel(state.level - 1); msg = 'Level ' + state.level + '.'; }
@@ -5403,7 +5456,7 @@ function handleCommand(raw) {
   else if (/\b(read|repeat|what'?s next|say it)\b/.test(t)) { speakNext(); return 'Reading the next step.'; }
   else if (/\b(done|check|tick|next|finished|complete)\b/.test(t)) { var before = nextStep(activeAct()); doneNext(); msg = before ? 'Done: ' + before.title : 'Moved on.'; }
   else if (/\bscan\b/.test(t)) { closeHud(); openScan(); return 'Opening the camera scan.'; }
-  else return 'Heard “' + t + '”. Try: done, undo, read, level up, level 34.';
+  else return 'Heard “' + t + '”. Try: done, undo, read, my week, level up, level 34.';
   if (prefs().autoRead && /^Done/.test(msg)) return msg;   // setChecked already reads the next step
   speak(msg);
   return msg;
@@ -5411,11 +5464,12 @@ function handleCommand(raw) {
 function startListening() {
   if (!Rec) { $('hudHeard').textContent = 'Voice commands need Chrome on Android or desktop Chrome/Edge.'; return; }
   if (recOn) { try { rec.stop(); } catch (e) {} return; }
+  stopSpeech();   // the microphone must not hear the app reading ("next up", "done") and act on it
   try {
     rec = new Rec(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
     rec.onresult = function (ev) {
       var alts = ev.results[0], best = alts[0].transcript, i;
-      for (i = 0; i < alts.length; i++) if (/\b(done|undo|level|read|timer|scan|next)\b/i.test(alts[i].transcript)) { best = alts[i].transcript; break; }
+      for (i = 0; i < alts.length; i++) if (/\b(done|undo|level|read|timer|scan|next|week|weekly)\b/i.test(alts[i].transcript)) { best = alts[i].transcript; break; }
       var st0 = hudNewsStamp, said = handleCommand(best) || ''; if (hudNewsStamp === st0) $('hudHeard').textContent = said;
     };
     rec.onerror = function (ev) { $('hudHeard').textContent = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Microphone blocked. Allow it in the browser’s site settings.' : ev.error === 'no-speech' ? 'Didn’t catch that. Tap Voice and try again.' : 'Voice error: ' + ev.error; };
@@ -5441,6 +5495,7 @@ function closeHud() {
   if (!hudOpen()) return;
   $('hud').classList.add('hidden'); document.body.classList.remove('hudOn'); document.body.style.overflow = ''; setInert(false);
   if (recOn) try { rec.stop(); } catch (e) {}
+  if (weekReading) stopSpeech();
   if (hudWakeTaken) { hudWakeTaken = false; wakeWanted = false; if (wakeSentinel) wakeSentinel.release().catch(function () {}); wakeSentinel = null; wakeUi('Awake: off', false); }
   try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
   if (hudLast && hudLast !== document.body && hudLast.focus && document.contains(hudLast) && hudLast.offsetParent !== null) hudLast.focus(); else $('hudBtn').focus();
@@ -5468,6 +5523,7 @@ function renderHud() {
   $('hudUndo').disabled = !undoStack.length;
   var hs = sesLoad(), hw = welcomeSession(); $('hudEnd').classList.toggle('hidden', !(hs.cur && Date.now() - hs.cur.last <= SES_GAP)); $('hudLast').classList.toggle('hidden', !hw); $('hudLast').textContent = hw ? 'Last time: ' + sesLines(hw).slice(0, 3).join(' ') : '';
   $('hudMic').classList.toggle('hidden', !Rec);
+  $('hudWeekRow').classList.toggle('hidden', !(hs.cur || hs.past.length)); weekButtons();
   updateTimerViews();
 }
 $('hudBtn').addEventListener('click', openHud);
@@ -5478,6 +5534,7 @@ $('hudTipMore').addEventListener('click', function () { $('hudTip').classList.to
 $('hudUndo').addEventListener('click', function () { undoLast(); });
 $('hudRead').addEventListener('click', function () { if (!synth) { $('hudHeard').textContent = 'This browser cannot read aloud.'; return; } speakNext(); });
 $('hudMic').addEventListener('click', startListening);
+$('hudWeek').addEventListener('click', function () { readWeek(true); if (!synth) $('hudHeard').textContent = 'This browser cannot read aloud.'; });
 $('hudScan').addEventListener('click', function () { closeHud(); openScan(); });
 $('hudLvDown').addEventListener('click', function () { setLevel(state.level - 1); });
 $('hudLvUp').addEventListener('click', function () { setLevel(state.level + 1); });
@@ -7691,7 +7748,7 @@ function applyOtherTab() {
   loadState(); undoStack = []; renderAll(); fillSettings(); renderProfiles();
   showToast('Updated with changes made in another tab or window.');
 }
-document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') return; applyOtherTab(); var o = sesLoad(); if (o.cur && Date.now() - o.cur.last > SES_GAP) { sesExpire(); renderWelcomeBack(); renderRun(); renderHud(); } });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') { if (weekReading) stopSpeech(); return; } applyOtherTab(); var o = sesLoad(); if (o.cur && Date.now() - o.cur.last > SES_GAP) { sesExpire(); renderWelcomeBack(); renderRun(); renderHud(); } });
 document.addEventListener('focusout', function () { if (otherTabPending) setTimeout(applyOtherTab, 400); });
 
 /* ============================ 4.14: PLAY SESSIONS AND RECAP ============================ */
@@ -7699,8 +7756,8 @@ document.addEventListener('focusout', function () { if (otherTabPending) setTime
    Stored per character beside the progress (not in sync codes or backups). */
 var SES_GAP = 90 * 60000, SES_COUNT_GAP = 30 * 60000, SES_GREET_AFTER = 4 * 3600000;
 function sesKey(id) { return storeKey(id) + '_sessions'; }
-function sesLoad() {
-  var v = loadJson(sesKey(), null) || {}, o = { cur: null, past: [] };
+function sesLoad(id) {   // id: another character's sessions (read only); none = the character you're on
+  var v = loadJson(sesKey(id), null) || {}, o = { cur: null, past: [] };
   if (isObj(v.cur) && numOk(v.cur.start, 1e15) && numOk(v.cur.last, 1e15)) o.cur = { start: v.cur.start, last: v.cur.last, lv0: clampLevel(v.cur.lv0), play: numOk(v.cur.play) ? v.cur.play : 0, steps: Array.isArray(v.cur.steps) ? v.cur.steps.filter(isStr).slice(0, 300) : [], gems: Array.isArray(v.cur.gems) ? v.cur.gems.filter(isStr).slice(0, 100) : [] };
   function strs(a, n) { return Array.isArray(a) ? a.filter(isStr).slice(0, n).map(function (x) { return x.slice(0, 80); }) : []; }
   if (Array.isArray(v.past)) o.past = v.past.filter(function (p) { return isObj(p) && numOk(p.start, 1e15) && numOk(p.end, 1e15); }).slice(0, 20).map(function (p) {
@@ -7737,7 +7794,8 @@ function sesNextText() {
   if (!n) { var nx = nextOpenAct(act); return nx ? (nextStep(nx) ? pretty(nextStep(nx).title) + ' (' + nx.name + ')' : nx.name) : ''; }
   var z = stepZone(n, act), title = pretty(n.title);
   if (z && z.name && title.toLowerCase().indexOf(z.name.toLowerCase() + ':') === 0) title = title.slice(z.name.length + 1).trim().replace(/^./, function (ch) { return ch.toUpperCase(); });   // the zone is named after it anyway
-  return title + ' (' + act.name + (z && z.name ? ', ' + z.name : '') + ')';
+  var named = z && z.name && title.toLowerCase().indexOf(z.name.toLowerCase()) === 0;   // "Cemetery of the Eternals (Lachlann): ..." already says where
+  return title + ' (' + act.name + (z && z.name && !named ? ', ' + z.name : '') + ')';
 }
 /* Record activity: kind 'step' or 'gem' with an id, or 'level'. */
 function sessionNote(kind, id) {
@@ -7770,10 +7828,13 @@ function sesLines(s) {   // short facts, in the order they are shown and read
   return L;
 }
 function sesSpeech(s, lead) {   // "Next up" goes first after the lead so it is never cut off; symbols and short forms become words
-  var txt = (lead ? lead + ' ' : '') + (s.next ? 'Next up: ' + s.next + '. ' : '') + sesLines(s).join(' ');
-  return txt.replace(/\s*\u2192\s*(?=\+)/g, ', for ').replace(/\s*\u2192\s*/g, ', then ').replace(/ \+ /g, ' and ')
+  return speechWords((lead ? lead + ' ' : '') + (s.next ? 'Next up: ' + s.next + '. ' : '') + sesLines(s).join(' '));
+}
+function speechWords(txt) {   // symbols and short forms become words, so the voice reads them naturally
+  return String(txt).replace(/\s*\u2192\s*(?=\+)/g, ', for ').replace(/\s*\u2192\s*/g, ', then ').replace(/ \+ /g, ' and ')
     .replace(/(\d+) h\b/g, function (m, n) { return n + (n === '1' ? ' hour' : ' hours'); }).replace(/(\d+) min\b/g, function (m, n) { return n + (n === '1' ? ' minute' : ' minutes'); })
-    .replace(/\bRes\b/g, 'Resistance').replace(/\+(\d+)%/g, 'plus $1 percent').replace(/\+(\d+)/g, 'plus $1');
+    .replace(/\bRes\b/g, 'Resistance').replace(/\+(\d+)%/g, 'plus $1 percent').replace(/\+(\d+)/g, 'plus $1').replace(/(\d+)%/g, '$1 percent')
+    .replace(/([A-Z][a-z]+) (III|II|I)(?=\s*(?:and\b|,|\.|\)|$))/g, function (m, w, n) { return w + ' ' + { I: '1', II: '2', III: '3' }[n]; });   // gem tiers: "Rage I" reads "Rage 1", not "Rage eye"
 }
 function sesView(s, lead) {
   var box = el('div', { class: 'sesview' });
@@ -7843,6 +7904,113 @@ function sessionCardInner() {
     })));
   }
   return card;
+}
+
+/* ============================ 4.16: YOUR WEEK (last 7 days, read aloud) ============================ */
+/* Built on demand from the play sessions above; nothing new is stored. "The last 7 days" = today and the 6 days
+   before it, from local midnight, so it never spans 8 calendar days. */
+var WEEK_DAYS = 7, weekReading = false, weekShort = false;
+function weekStart(now) { var d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (WEEK_DAYS - 1)); return d.getTime(); }
+function listJoin(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function weekOf(o, from, now) {   // sessions in the window, newest first; damaged or future-dated ones are left out
+  return o.past.filter(function (p) { return p.end >= from && p.end <= now + 60000 && p.start <= p.end; });
+}
+function weekRecap(now) {
+  now = now || Date.now();
+  try { sesExpire(); } catch (e) {}   // a session left open past 90 quiet minutes is closed first, so it isn't lost
+  var from = weekStart(now), o = sesLoad(), list = weekOf(o, from, now);
+  if (o.cur && now - o.cur.last <= SES_GAP && o.cur.last >= from) list.unshift(sesSummary(o.cur, now));
+  var r = { from: from, n: list.length, days: 0, play: 0, lv0: null, lv1: state.level, steps: 0, atLeast: false, acts: [], gain: null, gems: [], longest: null, capped: false, others: [] };
+  var days = Object.create(null), seen = Object.create(null), acts = Object.create(null), gems = Object.create(null), gain = Object.create(null);
+  list.forEach(function (p) {
+    days[new Date(Math.max(p.start, from)).toDateString()] = true;
+    r.play += p.play || 0;
+    if (!r.longest || (p.play || 0) > r.longest.play) r.longest = p;
+    p.steps.forEach(function (x) { var k = x.a + '\u0001' + x.t; if (!seen[k]) { seen[k] = true; r.steps++; } acts[x.a] = true; });
+    if (p.steps.length >= 60) r.atLeast = true;
+    if (p.gain) Object.keys(p.gain).forEach(function (k) { if (GAIN_LABELS[k]) gain[k] = (gain[k] || 0) + p.gain[k]; });
+    p.gems.forEach(function (g) { if (!gems[g]) { gems[g] = true; r.gems.push(g); } });
+  });
+  r.days = Object.keys(days).length;
+  if (list.length) r.lv0 = list[list.length - 1].lv0;
+  var names = state.guide.acts.map(function (a) { return a.name; });
+  r.acts = names.filter(function (n) { return acts[n]; }).concat(Object.keys(acts).filter(function (n) { return names.indexOf(n) < 0; }));
+  if (Object.keys(gain).length) { r.gain = {}; Object.keys(GAIN_LABELS).forEach(function (k) { if (gain[k]) r.gain[k] = gain[k]; }); }
+  r.capped = o.past.length >= 20 && o.past[o.past.length - 1].end >= from;
+  var total = 0, done = 0; state.guide.acts.forEach(function (a) { total += a.steps.length; done += actDone(a); });
+  r.pct = total ? Math.round(done / total * 100) : 0;
+  r.next = sesNextText();
+  r.ready = state.guide.skills.filter(function (k) { return skLv(k) <= state.level && !state.checkedSkills[k.id]; }).map(function (k) { return k.name; });
+  profiles.list.forEach(function (pr) {   // other characters: read only
+    if (pr.id === profiles.active) return;
+    try {
+      var oo = sesLoad(pr.id), l2 = weekOf(oo, from, now), n = l2.length, play = 0;
+      l2.forEach(function (p) { play += p.play || 0; });
+      if (oo.cur && oo.cur.last >= from && oo.cur.last <= now + 60000) { n++; play += oo.cur.play || 0; }
+      if (n) r.others.push({ name: pr.name, n: n, play: play });
+    } catch (e) {}
+  });
+  return r;
+}
+function weekLines(r, short) {   // plain sentences, in the order they are shown and read
+  var L = [];
+  if (!r.n) L.push('No play sessions in the last 7 days yet.');
+  else {
+    L.push('You played ' + plural(r.n, 'session', 'sessions') + ' on ' + plural(r.days, 'day', 'days') + (r.play >= 60000 ? ', about ' + fmtPlay(r.play) + ' in all' : '') + '.');
+    if (r.lv0 != null && r.lv1 > r.lv0) L.push('You went from level ' + r.lv0 + ' to level ' + r.lv1 + '.');
+    L.push(r.steps ? 'You ticked ' + (r.atLeast ? 'at least ' : '') + plural(r.steps, 'step', 'steps') + (r.acts.length ? ' in ' + listJoin(r.acts) : '') + '.' : 'You didn\u2019t tick any steps.');
+    if (!short && r.gain) L.push('Permanent rewards: ' + gainText(r.gain) + '.');
+    if (!short && r.gems.length) L.push('Gems socketed: ' + listJoin(r.gems.length > 6 ? r.gems.slice(0, 5).concat([(r.gems.length - 5) + ' more']) : r.gems) + '.');
+    if (!short && r.n > 1 && r.longest && r.longest.play >= 60000) L.push('Your longest session started ' + sesDay(r.longest.start) + ' and lasted about ' + fmtPlay(r.longest.play) + '.');
+  }
+  L.push('The campaign is ' + r.pct + '% done.');
+  if (!short && r.ready.length) L.push('Ready to socket now: ' + listJoin(r.ready.length > 4 ? r.ready.slice(0, 3).concat([(r.ready.length - 3) + ' more']) : r.ready) + '.');
+  if (!short) r.others.forEach(function (x) { L.push('You also played ' + x.name + ': ' + plural(x.n, 'session', 'sessions') + (x.play >= 60000 ? ', about ' + fmtPlay(x.play) : '') + '.'); });
+  if (!short && r.capped) L.push('This counts your last 20 sessions.');
+  return L;
+}
+function weekSpeech(r, short) {   // "Next up" goes last: it's the thing to remember when you pick the controller up
+  return speechWords('Here\u2019s your week. ' + weekLines(r, short).join(' ') + (r.next ? ' Next up: ' + r.next + '.' : ''));
+}
+function weekButtons() {   // labels come from weekReading, so redraws and other tabs can't leave a stale "Stop reading"
+  document.querySelectorAll('[data-wk]').forEach(function (b) {
+    var want = weekReading ? 'Stop reading' : b.dataset.wk; if (b.textContent !== want) b.textContent = want;
+    b.setAttribute('data-ic', weekReading ? 'pause' : 'speaker');
+  });
+}
+function readWeek(short) {
+  if (weekReading) { stopSpeech(); return; }
+  var r = weekRecap();
+  weekShort = !!short;
+  var ok = speakParts(speechChunks(weekSpeech(r, short)), function () { weekReading = false; weekButtons(); });
+  weekReading = ok; weekButtons();
+  if (!ok && !short) showToast('This browser can\u2019t read aloud.');
+}
+function weekView(r) {
+  var box = el('div', { class: 'wkview' });
+  box.appendChild(el('ul', { class: 'seslist' }, weekLines(r, false).map(function (t) { return el('li', { text: t }); })));
+  if (r.next) box.appendChild(el('p', { class: 'sesnext' }, el('b', { text: 'Next up: ' }), el('span', { text: r.next })));
+  box.appendChild(el('div', { class: 'row' },
+    el('button', { type: 'button', class: 'gold', 'data-ic': 'speaker', 'data-wk': 'Read my week', 'data-cid': 'wk:dread', text: 'Read my week', onclick: function () { readWeek(false); } }),
+    el('button', { type: 'button', text: 'Done', onclick: closeDialog })));
+  return box;
+}
+function openWeek() {
+  var r = weekRecap(), d = new Date(r.from);
+  openDialog('Your week', [el('p', { class: 'dim sm', text: 'Since ' + d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (the last 7 days) for ' + profileName() + '.' }), weekView(r)]);
+  weekButtons();
+}
+function weekCard() {
+  try {
+    var r = weekRecap(), card = el('div', { class: 'card wkcard', id: 'wkCard' });
+    card.appendChild(el('h2', { 'data-ic': 'book', text: 'Your week' }));
+    if (!r.n) { card.appendChild(el('p', { class: 'dim', text: 'No play in the last 7 days yet. Once you play, a summary of your week shows here, and you can listen to it.' })); return card; }
+    card.appendChild(el('p', { class: 'wksum', text: weekLines(r, true).join(' ') }));
+    card.appendChild(el('div', { class: 'row' },
+      el('button', { type: 'button', class: 'gold', 'data-ic': weekReading ? 'pause' : 'speaker', 'data-wk': 'Read my week', 'data-cid': 'wk:read', text: weekReading ? 'Stop reading' : 'Read my week', onclick: function () { readWeek(false); } }),
+      el('button', { type: 'button', 'data-ic': 'book', 'data-cid': 'wk:full', text: 'Full week', onclick: openWeek })));
+    return card;
+  } catch (e) { return el('div', { class: 'card', id: 'wkCard' }, el('h2', { text: 'Your week' }), el('p', { class: 'dim', text: 'Your week couldn\u2019t be shown.' })); }
 }
 
 /* ============================ BOOT ============================ */
