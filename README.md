@@ -6,27 +6,36 @@ A phone-first campaign companion for **Path of Exile 2 (1.0)**. It's built for p
 
 ![Phone and desktop screenshots](docs/screens.png)
 
+*(The screenshot is from an older version.)*
+
 ## What it does
 
-- **Act checklists for Acts 1–6** with every permanent reward: 24 Weapon Set passives, 100 Spirit, resistances, life, mana and a charm slot. You can filter to *To do*, *Permanent rewards* or *Warnings & bosses*.
-- **Next Up bar.** It shows your current level-gated rotation and the next step. One tap marks it done, and every change can be undone.
-- **Couch mode.** Huge text and one big Done button. It reads steps aloud in a clear voice and takes voice commands ("done", "undo", "level 34", "pause timer"). It also keeps the screen awake.
-- **Run timer with act splits.** Splits are taken automatically at each act boss. It tracks your personal best, best segments, sum of best and run history.
-- **Permanent-reward tracker.** It warns you about rewards you walked past in earlier acts.
-- **Several characters.** Each one keeps its own progress, timer and guide.
-- **Snap to Sync** (optional). Photograph the TV and an AI vision model works out your zone and level, or grades a piece of loot. It uses your own OpenRouter key, and nothing changes until you confirm. It can also show your key's credit, a model browser with rough cost per scan, and your scan history.
-- **PC ↔ phone sync.** Scan a QR code or copy a link, a sync code or a JSON backup.
-- **Search** across steps, gems, passives and gear targets.
-- **Build guide included:** Explosive Bleed Master-at-Arms (Duelist), with weapon sets, rotations, the gem order, passive search terms you can copy, ascendancy order and gear targets.
-- **Guide editor.** Edit the guide as JSON with validation, or load a guide from a link.
-- **Installable and offline.** Add it to your home screen and it opens full screen and works without a connection.
-- **Accessibility.** Keyboard shortcuts on PC, text size setting, screen-reader labels, 48px touch targets, reduced-motion support.
+- **Act checklists for Acts 1–6**, grouped by zone with area levels. They include every permanent quest reward: 24 Weapon Set passives, 100 Spirit, resistances, life, mana and a charm slot. Filter to *To do*, *Permanent rewards* or *Warnings & bosses*.
+- **Next Up bar.** It shows the next step and your current combat rotation. One tap marks the step done, and every tick can be undone.
+- **Couch mode.** Huge text and one big Done button. It reads steps aloud and takes voice commands ("done", "undo", "level 34"), and it keeps the screen awake.
+- **Play sessions (new in 4.14).** The app notices when you start playing. Tap **End session** for a recap of the time played, levels gained, steps done, permanent rewards and new gems, plus what's next. Tap **Read it to me** to hear it. When you come back 4 or more hours later, a *Welcome back* card tells you where you left off.
+- **Run timer with act splits**, personal best, best segments and run history.
+- **Three built-in builds:** Explosive Bleed Master at Arms (Duelist), Lightning Arrow Deadeye (Ranger) and Storm Sorceress. You can also make your own with the **Build Creator**, or import a Path of Building code or guide text.
+- **Skills tab:** a "What to change next" card, a support-family check (one per family), and **"Found an uncut gem?"**, which tells you what to cut.
+- **Send to the game:** makes a `.build` file for the in-game Build Planner, with steps for PC, cloud/console and Steam Deck.
+- **Several characters.** Each one keeps its own progress, timer, sessions and guide.
+- **Scan Screen (optional AI).** Photograph or paste a screenshot, and AI reads your zone, level, gems or an item. It runs on either a free Google Gemini API key or the AI on your own Mac (Ollama, reached over Tailscale). Nothing changes until you confirm.
+- **PC ↔ phone sync** with a QR code, link, sync code or JSON backup.
+- **Weekly game data refresh** from Path of Building, done by a GitHub job.
+- **Installable and offline.** Add it to your home screen and it works without a connection.
+- **Accessibility:** keyboard shortcuts, text size setting, screen-reader labels, 48px touch targets, reduced-motion support and a high-contrast mode.
+
+## Keeping your progress safe
+
+- Progress is stored in this browser only. **Settings & Sync → Backup File** shows when you last backed up, and the app reminds you about once a week.
+- Before any big replace (restoring a code or backup, loading a guide, switching build, clearing progress), the app keeps a **safety copy**. Tap **Undo** in the message that appears, or **Put it back** in Settings.
+- On iPhone and iPad, Safari can clear a website's data after about a week without a visit. A Home Screen app keeps its own separate storage, so copy a Sync Code first and paste it into the Home Screen app.
 
 ## Privacy
 
-Everything is stored in your browser. The OpenRouter key sits in its own storage slot and never goes into sync codes, links or backups. Photos you scan are sent straight from your device to OpenRouter. Nothing else leaves the device.
+Everything is stored in your browser. The AI key is kept in its own storage slot and never goes into sync codes, links, backups or `.build` files. Screenshots you scan go straight from your device to Google (Gemini) or to your own Mac. Nothing else leaves the device.
 
-**Set a low monthly credit cap on your OpenRouter key.**
+All GitHub Pages apps under `simplydoorsaa.github.io` share one browser storage area. In Google AI Studio, restrict your Gemini key to this site's address.
 
 ## Hosting
 
@@ -35,8 +44,28 @@ The app is plain static files with no build step:
 | File | Purpose |
 |---|---|
 | `index.html` | The whole app (works on its own, even opened from disk) |
+| `data/` | Gem list, passive tree, game ids and the weekly data status |
 | `manifest.webmanifest`, `icons/` | Install-to-home-screen support |
-| `sw.js` | Offline cache (only the app's own files; never touches OpenRouter) |
+| `sw.js` | Offline cache (only the app's own files). Its cache name must match `APP_VERSION` in `index.html`. |
+| `tools/refresh_data.py`, `.github/workflows/refresh-data.yml` | The weekly data refresh. It refuses to publish if the data shrinks or the checks fail. |
+| `tests/` | Automated checks (see below) |
+
+## Automated checks
+
+`tests/run.mjs` loads the app in a simulated browser and checks things like these:
+- saved progress from older versions carries over
+- every safety copy can be undone
+- gem levels match the game data
+- the session recap works
+- the AI key never leaks into backups or sync codes
+
+```
+cd tests
+npm ci
+node run.mjs
+```
+
+The checks run on every pull request (the *App checks* workflow) and before the weekly data job publishes anything.
 
 ## Guide format
 
