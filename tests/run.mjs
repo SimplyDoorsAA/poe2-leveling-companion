@@ -190,6 +190,28 @@ await check('session: ending from couch mode goes back to couch mode after Done'
   ok(a.run('hudOpen()'), 'back in couch mode'); a.close();
 });
 
+await check('act buttons under the steps move between acts and stop at the ends', async () => {
+  const a = await boot({ storage: fixture });
+  ok(!a.w.document.querySelector('#actPanel .actnav .prev'), 'no back button on Act 1');
+  a.w.document.querySelector('#actPanel .actnav .next').click(); eq(a.run('state.guide.acts.indexOf(activeAct())'), 1);
+  eq(a.w.document.activeElement && a.w.document.activeElement.tagName, 'H2', 'focus on the act heading');
+  a.w.document.querySelector('#actPanel .actnav .prev').click(); eq(a.run('state.guide.acts.indexOf(activeAct())'), 0);
+  a.run('state.activeActId = state.guide.acts[5].id; renderAll();'); ok(!a.w.document.querySelector('#actPanel .actnav .next'), 'no next on the last act'); a.close();
+});
+await check('couch mode shows how many steps this session', async () => {
+  const a = await boot({ storage: fixture });
+  a.run(`var n = nextStep(activeAct()); setChecked('step', n.id, true, n.title); openHud();`);
+  ok(/1 step this session/.test(a.$('hudProg').textContent), a.$('hudProg').textContent); a.close();
+});
+
+await check('focus stays on the act buttons and heading after the page redraws', async () => {
+  const a = await boot({ storage: fixture });
+  const nx = a.w.document.querySelector('#actPanel .actnav .next'); nx.focus(); a.run('renderAll()');
+  eq(a.w.document.activeElement && a.w.document.activeElement.getAttribute('data-cid'), 'an:next', 'button keeps focus');
+  a.w.document.querySelector('#actPanel .actnav .next').click(); a.run('renderAll()');
+  ok(/^ah:/.test(a.w.document.activeElement && a.w.document.activeElement.getAttribute('data-cid') || ''), 'heading keeps focus'); a.close();
+});
+
 console.log(results.join('\n'));
 console.log(failed ? '\n' + failed + ' check(s) failed.' : '\nAll ' + results.length + ' checks passed.');
 process.exit(failed ? 1 : 0);

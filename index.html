@@ -1270,6 +1270,7 @@ html.calm #ambient{display:none}
 .sespast{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
 .sespast button{width:100%;text-align:left;justify-content:flex-start;min-height:48px}
 .safety{margin-top:8px}
+.actnav{display:flex;justify-content:space-between;gap:8px;margin:0 0 12px}.actnav button{min-height:48px;max-width:48%;overflow-wrap:anywhere}.actnav .prev{text-align:start}.actnav .next{text-align:end}
 #hudLast{margin-top:8px;font-size:clamp(.9rem,2.6vw,1.1rem)}
 </style>
 </head>
@@ -1705,7 +1706,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.14.0';
+var APP_VERSION = '4.15.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -2707,6 +2708,14 @@ function rotationCallout(st, noTitle) {
   return el('div', { class: 'callout rot' }, noTitle ? null : el('b', { class: 'serif', text: st.title }), parts.length > 1 ? seq : el('div', { text: st.rotation }));
 }
 function resetZones(act) { var pre = act.id + ':'; Object.keys(zoneOpen).forEach(function (k) { if (k.indexOf(pre) === 0) delete zoneOpen[k]; }); zoneShow = Object.create(null); }
+/* Move to the act before or after this one, from the buttons under the steps. */
+function goAct(d) {
+  var acts = state.guide.acts, j = acts.indexOf(activeAct()) + d; if (j < 0 || j >= acts.length) return false;
+  state.activeActId = acts[j].id; save(); renderAll();
+  var p = $('actPanel'), h = p && p.querySelector('h2'); if (p) scrollUnderHeader(p);
+  if (h) h.focus({ preventScroll: true });   // the heading names the act, so screen readers hear it once
+  return true;
+}
 function renderActPanel() {
   if (zoneGuide !== state.guide) { zoneGuide = state.guide; zoneOpen = Object.create(null); zoneShow = Object.create(null); foldOpen = Object.create(null); }   // another character or build: start fresh
   var act = activeAct(), panel = $('actPanel'), st = stageFor(state.level), n = nextStep(act), filt = prefs().filter;
@@ -2714,7 +2723,7 @@ function renderActPanel() {
   var ai = state.guide.acts.indexOf(act), dn = actDone(act), pctA = act.steps.length ? Math.round(dn / act.steps.length * 100) : 0;
   var abText = el('div', { class: 'ab-text' },
     el('span', { class: 'numeral', 'aria-hidden': 'true', text: roman(ai) }),
-    el('div', { class: 'ab-title' }, el('h2', { style: 'margin:0;display:block;font-size:inherit;color:inherit' }, el('b', { text: act.name })), act.subtitle ? el('span', { text: act.subtitle }) : null),
+    el('div', { class: 'ab-title' }, el('h2', { style: 'margin:0;display:block;font-size:inherit;color:inherit', tabindex: '-1', 'data-cid': 'ah:' + act.id }, el('b', { text: act.name })), act.subtitle ? el('span', { text: act.subtitle }) : null),
     el('div', { class: 'ringwrap' + (dn === act.steps.length ? ' full' : ''), role: 'img', 'aria-label': dn + ' of ' + act.steps.length + ' steps done' },
       el('div', { class: 'ring', style: '--p:' + pctA }), el('b', { text: dn + '/' + act.steps.length })));
   // Keep the painted scene in place between renders so its animation doesn't restart on every tick.
@@ -2834,6 +2843,10 @@ function renderActPanel() {
   requestAnimationFrame(updateJumpPill);
   if (!shown) card.appendChild(el('p', { class: 'dim', text: filt === 'todo' ? 'Everything in ' + act.name + ' is ticked. Nice.' : 'No steps of this kind in ' + act.name + '.' }));
   if (card.parentNode !== panel) panel.appendChild(card);
+  var prevA = state.guide.acts[ai - 1], nextA = state.guide.acts[ai + 1];
+  if (prevA || nextA) panel.appendChild(el('nav', { class: 'actnav', 'aria-label': 'Other acts' },
+    prevA ? el('button', { type: 'button', class: 'prev', 'data-cid': 'an:prev', text: '\u2190 ' + prevA.name, 'aria-label': 'Go back to ' + prevA.name, onclick: function () { goAct(-1); } }) : el('span'),
+    nextA ? el('button', { type: 'button', class: 'next', 'data-cid': 'an:next', text: nextA.name + ' \u2192', 'aria-label': 'Go on to ' + nextA.name, onclick: function () { goAct(1); } }) : el('span')));
   var ta = el('textarea', { rows: '3', maxlength: '4000', 'data-cid': 'n:' + act.id, 'aria-label': act.name + ' notes', placeholder: 'Notes for ' + act.name + ' (saved automatically)', value: state.actNotes[act.id] || '', oninput: function () {
     if (ta.value) state.actNotes[act.id] = ta.value.slice(0, 4000); else delete state.actNotes[act.id]; save();
   } });
@@ -5450,9 +5463,10 @@ function renderHud() {
   requestAnimationFrame(function () { var t = ht.querySelector('.tt'); $('hudTipMore').classList.toggle('hidden', !(n && n.tip) || (!ht.classList.contains('full') && !(t && t.scrollHeight > t.clientHeight + 2))); }); $('hudTip').classList.toggle('hidden', !(n && n.tip));
   $('hudRot').textContent = pretty(st.rotation);
   $('hudLv').textContent = state.level; $('hudLvDown').disabled = state.level <= 1; $('hudLvUp').disabled = state.level >= 100;
-  $('hudProg').textContent = 'Campaign ' + (total ? Math.round(done / total * 100) : 0) + '%';
+  var sesN = 0; try { var so = sesLoad(), ids = allStepIds(state.guide); if (so.cur && Date.now() - so.cur.last <= SES_GAP) sesN = so.cur.steps.filter(function (id, i, a) { return a.indexOf(id) === i && ids[id] && state.checkedSteps[id]; }).length; } catch (eS) {}
+  $('hudProg').textContent = 'Campaign ' + (total ? Math.round(done / total * 100) : 0) + '%' + (sesN ? ', ' + plural(sesN, 'step', 'steps') + ' this session' : '');
   $('hudUndo').disabled = !undoStack.length;
-  var hs = sesLoad(), hw = welcomeSession(); $('hudEnd').classList.toggle('hidden', !hs.cur); $('hudLast').classList.toggle('hidden', !hw); $('hudLast').textContent = hw ? 'Last time: ' + sesLines(hw).slice(0, 3).join(' ') : '';
+  var hs = sesLoad(), hw = welcomeSession(); $('hudEnd').classList.toggle('hidden', !(hs.cur && Date.now() - hs.cur.last <= SES_GAP)); $('hudLast').classList.toggle('hidden', !hw); $('hudLast').textContent = hw ? 'Last time: ' + sesLines(hw).slice(0, 3).join(' ') : '';
   $('hudMic').classList.toggle('hidden', !Rec);
   updateTimerViews();
 }
