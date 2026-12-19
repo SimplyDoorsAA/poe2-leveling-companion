@@ -7721,7 +7721,9 @@ function sesSummary(c, endAt) {
 function sesNextText() {
   var act = activeAct(), n = nextStep(act);
   if (!n) { var nx = nextOpenAct(act); return nx ? (nextStep(nx) ? pretty(nextStep(nx).title) + ' (' + nx.name + ')' : nx.name) : ''; }
-  var z = stepZone(n, act); return pretty(n.title) + ' (' + act.name + (z && z.name ? ', ' + z.name : '') + ')';
+  var z = stepZone(n, act), title = pretty(n.title);
+  if (z && z.name && title.toLowerCase().indexOf(z.name.toLowerCase() + ':') === 0) title = title.slice(z.name.length + 1).trim().replace(/^./, function (ch) { return ch.toUpperCase(); });   // the zone is named after it anyway
+  return title + ' (' + act.name + (z && z.name ? ', ' + z.name : '') + ')';
 }
 /* Record activity: kind 'step' or 'gem' with an id, or 'level'. */
 function sessionNote(kind, id) {
@@ -7816,7 +7818,7 @@ function sessionCardInner() {
   if (c) {
     var s = sesSummary(c, Date.now());
     card.appendChild(el('p', { text: 'Started ' + sesDay(c.start) + '. ' + sesLines(s).slice(0, 3).join(' ') }));
-    card.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', class: 'gold', 'data-ic': 'check', text: 'End session and recap', onclick: endSession })));
+    card.appendChild(el('div', { class: 'row' }, el('button', { type: 'button', class: 'gold', 'data-ic': 'hourglass', text: 'End session and recap', onclick: endSession })));
   } else card.appendChild(el('p', { class: 'dim', text: 'A session starts when you tick a step or level up. When you stop, tap End session and recap to see what you did and what\u2019s next.' }));
   var past = o.past.slice(0, 10);
   if (past.length) {
