@@ -331,6 +331,21 @@ await check('speech words: plus, percent and two-handed', async () => {
   const a = await boot(); eq(a.run(`speechWords('a high % Physical at level 60+ with a 2H sword')`), 'a high percent Physical at level 60 plus with a two-handed sword'); a.close();
 });
 
+await check('week: another character left mid-session still counts; a 60-step session is not "at least 1 session"', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  const alt = a.run('profiles.list[1].id');
+  a.w.localStorage.setItem('poe2_companion_state_v1__' + alt + '_sessions', JSON.stringify({ cur: { start: Date.now() - 4 * H, last: Date.now() - 3 * H, lv0: 25, play: 30 * 60000, steps: ['x'], gems: [] }, past: [], greeted: 0 }));
+  eq(a.run('weekRecap().others.length'), 1, 'other character counted');
+  a.run(`var o = sesLoad(); o.past.splice(1); o.past[0].steps = Array.from({ length: 60 }, function (_, i) { return { t: 's' + i, a: 'Act 1' }; }); sesSave(o);`);
+  const L = a.run(`weekLines(weekRecap(), true).join(' ')`); ok(/^You played 1 session,/.test(L), L); ok(/at least 60 steps/.test(L), L); a.close();
+});
+await check('week: a voice error before speaking shows a message', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);
+  a.run(`speechSynthesis.speak = function (u) { if (u.onerror) setTimeout(function () { u.onerror({ error: 'synthesis-failed' }); }, 0); };`);
+  a.$('wkCard').querySelector('[data-wk]').click(); await new Promise(r => setTimeout(r, 30));
+  ok(!a.run('weekReading'), 'reset'); ok(/couldn\u2019t be read aloud/.test(a.$('toast').textContent), a.$('toast').textContent); a.close();
+});
+
 console.log(results.join('\n'));
 console.log(failed ? '\n' + failed + ' check(s) failed.' : '\nAll ' + results.length + ' checks passed.');
 process.exit(failed ? 1 : 0);

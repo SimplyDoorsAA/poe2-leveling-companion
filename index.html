@@ -5420,7 +5420,7 @@ function speakParts(parts, onDone) {
     speechDone = onDone || null;
     parts.forEach(function (p, i) {
       var u = new SpeechSynthesisUtterance(p); u.onstart = function () { heard = true; }; if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = rate;
-      if (i === parts.length - 1) { u.onend = function () { speechFinish(gen); }; u.onerror = function () { speechFinish(gen); }; }
+      if (i === parts.length - 1) { u.onend = function () { speechFinish(gen); }; u.onerror = function (e) { if (gen === speechGen && !heard && !(e && /^(canceled|interrupted)$/.test(e.error))) speechFailed = true; speechFinish(gen); }; }
       speechKeep.push(u); synth.speak(u);   // kept in a list so the browser can't throw them away before they finish
     });
     speechWatch = setInterval(function () {
@@ -7956,7 +7956,7 @@ function weekRecap(now) {
     try {
       var oo = sesLoad(pr.id), l2 = weekOf(oo, from, now), n = l2.length, play = 0;
       l2.forEach(function (p) { play += p.play || 0; });
-      if (oo.cur && oo.cur.last >= from && oo.cur.last <= now + 60000 && now - oo.cur.last <= SES_GAP && (oo.cur.steps.length || oo.cur.gems.length)) { n++; play += oo.cur.play || 0; }
+      if (oo.cur && oo.cur.last >= from && oo.cur.last <= now + 60000 && (oo.cur.steps.length || oo.cur.gems.length)) { n++; play += oo.cur.play || 0; }
       if (n) r.others.push({ name: pr.name, n: n, play: play });
     } catch (e) {}
   });
@@ -7966,7 +7966,7 @@ function weekLines(r, short) {   // plain sentences, in the order they are shown
   var L = [];
   if (!r.n) L.push('No play sessions in the last 7 days yet.');
   else {
-    L.push('You played ' + (r.atLeast ? 'at least ' : '') + plural(r.n, 'session', 'sessions') + (r.n > 1 ? ' on ' + plural(r.days, 'day', 'days') : '') + (r.play >= 60000 ? ', about ' + fmtPlay(r.play) + (r.n > 1 ? ' in all' : '') : '') + '.');
+    L.push('You played ' + (r.capped ? 'at least ' : '') + plural(r.n, 'session', 'sessions') + (r.n > 1 ? ' on ' + plural(r.days, 'day', 'days') : '') + (r.play >= 60000 ? ', about ' + fmtPlay(r.play) + (r.n > 1 ? ' in all' : '') : '') + '.');
     if (r.lv0 != null && r.lv1 > r.lv0) L.push('You went from level ' + r.lv0 + ' to level ' + r.lv1 + '.');
     L.push(r.steps ? 'You ticked ' + (r.atLeast ? 'at least ' : '') + plural(r.steps, 'step', 'steps') + (r.acts.length ? ' in ' + listJoin(r.acts) : '') + '.' : 'You didn\u2019t tick any steps.');
     if (!short && r.gain) L.push('Permanent rewards: ' + gainText(r.gain) + '.');

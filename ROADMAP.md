@@ -7,7 +7,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (49 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (51 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
