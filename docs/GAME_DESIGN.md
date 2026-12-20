@@ -283,6 +283,15 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Tester: nothing serious.** Fixed: arrows now avoid the real thumb-button block (read from the page, so it also works upright, with safe areas and left-handed), move sideways when there is no room above, and put their label above them; no "NaN" on a very long first fight; "best" instead of "record" when you didn't beat it; the spoken line also says "your first record here" or your best time; the Journal lists every difficulty that has a record; the summary names the difficulty when it isn't Normal; the daily text says "near your deepest floor (never past floor 33)".
 - **Automated checks:** 127.
 
+## Lanternfall 2.9 (December 20): the Weekly lantern
+
+- **What it is:** from floor 7, a second challenge beside the daily: five floors near your deepest floor with two twists at once, the same halls for every hero at that depth for the whole week (Monday to Sunday, by the device's date). It pays 15 Glints the first time you light each floor that week and 25 more for all five, so up to 100 a week. It never changes your deepest floor, checkpoints or guardian records, and has no guardian floors.
+- **Floors stay put:** the week's floors are fixed on your first weekly run of the week, so a deeper run mid-week doesn't move them.
+- **One shared engine:** the daily's run object was generalised (how many floors, Glints per floor, bonus, name, a second twist), so every banner, HUD line, spoken line and summary reads from it. A fixed-seed fingerprint of a daily run (halls, lamp, every wave's monsters and positions) is byte-identical before and after.
+- **Plan check (Fable):** the week is saved as its Monday's date (so the clock-moved-back guard works) and only gets a "W" in the seed; the daily keeps its own Feat; the run ends after the last of its own floors; Glints never pass the cap; hidden until floor 7 so new heroes aren't sent past the first guardian with two twists.
+- **Difficulty:** a robot played all ten twist pairs: a mid-geared hero cleared every floor of every pair, and a weak hero (plain gear, level 22) cleared 49 of 50 floors.
+- **Tester: nothing serious.** Fixed: the camp card showed last week's floors on a new week until the first weekly run; clearer Treasure and "no Glints this run" wording. Going back to an older version and forward again within a week would pay the weekly again (accepted).
+- **Automated checks:** 128.
+
 ## Ideas for later
 - More guardians for the Ember Deeps.
-- A weekly lantern with a longer run.

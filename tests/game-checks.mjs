@@ -838,6 +838,41 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.save.settings.touch = 'off'`); ok(a.run(`${T}.btnRect(0, 0, 900, 400) === null`), 'no buttons, nothing to avoid');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 2.9: the Weekly lantern -----
+  await check('game: the weekly lantern is five floors with two twists, pays 15 a floor and 25 more once a week, and changes nothing else', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(130); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 40; ${T}.FEATS.forEach(function (f) { ${T}.save.feats[f.id] = 1; })`);
+    ok(/Reach floor 7/.test(a.$('gameMount').textContent), 'locked before floor 7');
+    a.run(`${T}.save.best = 22; ${T}.save.checkpoints = [1, 6, 11, 16, 21]; ${T}.renderCamp()`);
+    ok(a.w.document.querySelector('[data-k="weekly"]'), 'card button');
+    eq(a.run(`JSON.stringify(${T}.weeklyFloors())`), '[16,17,18,19,21]', 'five floors, no guardian floor');
+    const tw = JSON.parse(a.run(`JSON.stringify(${T}.weeklyTwists(${T}.weekStr()))`)); ok(tw[0] !== tw[1], 'two different twists');
+    eq(a.run(`${T}.weekStr(new Date(2026, 11, 20))`), '2026-12-14', 'Sunday belongs to the week of Monday the 14th');
+    eq(a.run(`${T}.weekStr(new Date(2026, 11, 14))`), '2026-12-14', 'Monday starts its week');
+    const lay1 = a.run(`${T}.startRun(null, 'week'); JSON.stringify([${T}.run.world.pillars, ${T}.run.en.map(function (e) { return e.type; })])`);
+    ok(a.run(`${T}.run.daily.kind === 'week' && ${T}.run.daily.twist2 === ${JSON.stringify(tw[1])}`), 'weekly run with both twists');
+    a.run(`${T}.leave(); ${T}.setSeed(999)`);
+    const lay2 = a.run(`${T}.startRun(null, 'week'); JSON.stringify([${T}.run.world.pillars, ${T}.run.en.map(function (e) { return e.type; })])`);
+    eq(lay1, lay2, 'same halls all week');
+    const g0 = a.run(`${T}.save.glints`), d0 = a.run(`JSON.stringify(${T}.save.daily)`);
+    playFloorDaily(a); playFloorDaily(a); eq(a.run(`${T}.run.daily.glints`), 30, '15 a floor'); eq(a.run(`${T}.save.weekly.paid`), 2);
+    a.run(`${T}.leave()`); a.run(`${T}.startRun(null, 'week')`);   // start again mid-week: the first two floors pay nothing
+    for (let f = 0; f < 5; f++) playFloorDaily(a);
+    a.run(`${T}.step(200)`); ok(a.run(`!!${T}.run.over && ${T}.run.over.why === 'daily'`), 'run ends after five floors');
+    eq(a.run(`${T}.run.over.daily.glints`), 70, 'the rest and the bonus, never twice'); eq(a.run(`${T}.save.weekly.paid + ${T}.save.weekly.bonus`), 6);
+    ok(/Weekly lantern: 5 of 5 floors lit/.test(a.w.document.body.textContent), 'summary');
+    eq(a.run(`${T}.save.best`), 22, 'deepest floor unchanged'); eq(a.run(`JSON.stringify(${T}.save.checkpoints)`), '[1,6,11,16,21]', 'checkpoints unchanged');
+    eq(a.run(`JSON.stringify(${T}.save.daily)`), d0, 'the daily is untouched'); ok(!a.run(`${T}.save.journal.fast[20]`), 'no guardian records');
+    a.run(`${T}.leave(); ${T}.startRun(null, 'week')`); for (let f = 0; f < 5; f++) playFloorDaily(a); a.run(`${T}.step(200)`);
+    eq(a.run(`${T}.run.over.daily.glints`), 0, 'playing again pays nothing'); a.run(`${T}.leave()`);
+    a.run(`${T}.save.best = 40; ${T}.renderCamp()`); eq(a.run(`JSON.stringify(${T}.weeklyFloors(${T}.save.weekly.start))`), '[16,17,18,19,21]', 'the floors stay put all week');
+    a.run(`${T}.save.weekly.week = ${T}.weekStr(new Date(Date.now() + 7 * 864e5)); ${T}.save.weekly.paid = 0; ${T}.renderCamp()`); ok(/earlier than your last weekly/.test(a.$('gameMount').textContent), 'clock moved back');
+    a.run(`${T}.startRun(null, 'week')`); playFloorDaily(a); eq(a.run(`${T}.run.daily.glints`), 0, 'an earlier week pays nothing'); a.run(`${T}.leave()`);
+    const c = JSON.parse(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, weekly: { week: '2026-12-14', paid: 9, bonus: 'y', start: 99 } }).weekly)`));
+    eq(JSON.stringify(c), JSON.stringify({ week: '2026-12-14', paid: 5, bonus: 1, start: 30 }), 'cleaned');
+    eq(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, weekly: { week: 'W2026', paid: 2 } }).weekly)`), JSON.stringify({ week: '', paid: 0, bonus: 0, start: 0 }), 'bad week dropped');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
