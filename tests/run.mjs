@@ -415,6 +415,21 @@ await check('Build Creator keeps an ascendancy pick named by the skill it grants
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
 });
 
+await check('a saved copy of the 4.14-4.30.1 bleed guide upgrades to the Formative Years wording and keeps ticks', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } });
+  const h = a.run(`(function () { var g = clone(builtinById('bleed-maa').guide), s = g.acts[1].steps.filter(function (x) { return x.id === 'a2-03'; })[0];
+    s.title = 'Ascend Master-at-Arms: take Blood of the Arena'; s.detail = '20% of physical hit damage becomes Blood Loss, plus leech when Blood Loss is consumed or the enemy dies.';
+    g.ascendancy.filter(function (x) { return x.id === 'as-01'; })[0].note = '20% of physical hit damage as Blood Loss, plus leech.';
+    window.__oldG = g; return strHash(stableStringify(g)); })()`);
+  eq(h, '1cugli1.22221', 'rebuilt the old guide exactly');
+  eq(a.run(`builtinIdOf(upgradeGuide(__oldG))`), 'bleed-maa', 'upgrades');
+  a.run(`var s = clone(state); s.guide = __oldG; s.checkedSteps['a2-03'] = Date.now(); localStorage.setItem(storeKey(profiles.active), JSON.stringify(s));`);
+  const saved = {}; for (let i = 0; i < a.w.localStorage.length; i++) { const k = a.w.localStorage.key(i); saved[k] = a.w.localStorage.getItem(k); } a.close();
+  const b = await boot({ storage: saved });
+  eq(b.run(`builtinIdOf(state.guide)`), 'bleed-maa', 'saved guide is today\u2019s built-in after reload'); ok(b.run(`!!state.checkedSteps['a2-03']`), 'tick kept');
+  eq(b.errors.length, 0, b.errors.join(' / ')); b.close();
+});
+
 await (await import('./game-checks.mjs')).gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded });
 
 console.log(results.join('\n'));
