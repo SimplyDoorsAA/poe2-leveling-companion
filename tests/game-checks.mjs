@@ -561,7 +561,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   const snufferAt = (a, seedN, wep) => a.run(`${T}.setSeed(${seedN}); ${T}.startHero('Tess', '${wep || 'blade'}'); ${T}.save.level = 34; ${T}.startRun(1); ${T}.enterFloor(25); var b = ${T}.run.boss; b.spawnT = 0; b.cd = 99; b.spd = 0`);
   await check('game: guardians come in the order Mire, Warden, Bellwright, Eel, Dimkeeper, and the Dimkeeper is kept in the Journal', async () => {
     const a = await withGame({ storage: onboarded });
-    eq(a.run(`[30, 35, 40, 45, 50].map(${T}.bossFor).join(',')`), 'mire,warden,bell,eel,snuffer');
+    eq(a.run(`[30, 35, 40, 45, 50].map(${T}.bossFor).join(',')`), 'mire,warden,bell,bellows,snuffer');
     snufferAt(a, 70); ok(a.run(`${T}.run.boss.type === 'snuffer'`), 'floor 25 is the Dimkeeper');
     a.run(`${T}.killAll(); ${T}.writeSave(); ${T}.loadSave()`);
     eq(a.run(`${T}.save.journal.beaten.snuffer`), 1, 'beaten count survives a reload');
@@ -871,6 +871,36 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     const c = JSON.parse(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, weekly: { week: '2026-12-14', paid: 9, bonus: 'y', start: 99 } }).weekly)`));
     eq(JSON.stringify(c), JSON.stringify({ week: '2026-12-14', paid: 5, bonus: 1, start: 30 }), 'cleaned');
     eq(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, weekly: { week: 'W2026', paid: 2 } }).weekly)`), JSON.stringify({ week: '', paid: 0, bonus: 0, start: 0 }), 'bad week dropped');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  // ----- 3.0: the Great Bellows -----
+  await check('game: the Great Bellows guards floor 45 and every 25 floors after, warns before every move, and each move hurts at most once', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`[20, 45, 50, 70, 95].map(${T}.bossFor).join(',')`), 'eel,bellows,snuffer,bellows,bellows');
+    a.run(`${T}.setSeed(140); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 70; ${T}.save.best = 45; ${T}.save.journal.fast[45] = { normal: 5 }; ${T}.startRun(1); ${T}.enterFloor(45); ${T}.step(90)`);
+    eq(a.run(`${T}.run.boss.type`), 'bellows'); ok(!a.run(`${T}.save.journal.fast[45]`), 'old Silt Eel times on its floors are cleared once');
+    const B = `${T}.run.boss`;
+    // inhale: a warning circle first, a pull at half speed, one gust
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'inhale'; b.st = 0; b.x = 550; b.y = 450; p.x = 550; p.y = 560; p.iT = 0; ${T}.stats.life = 1e6; p.hp = 1e6; window.__hp = p.hp; ${T}.run.zones = []`);
+    a.run(`${T}.step(1)`); ok(a.run(`${T}.run.zones.some(function (z) { return z.kind === 'gust' && z.delay; })`), 'warning circle first'); eq(a.run(`${T}.run.p.hp`), a.run(`window.__hp`), 'no hit yet');
+    a.run(`${T}.run.p.x = 550; ${T}.run.p.y = 700; window.__y0 = 700; ${T}.step(30)`); ok(a.run(`${T}.run.p.y`) < 700, 'it draws you in'); ok(a.run(`${T}.run.p.y`) > 700 - 190 * 0.5 * 0.6, 'at no more than half your speed');
+    a.run(`${T}.run.p.x = 550; ${T}.run.p.y = 520; for (var i = 0; i < 200 && ${B}.state === 'inhale'; i++) { ${T}.run.p.iT = 0; ${T}.step(1); }`); const hit1 = a.run(`window.__hp - ${T}.run.p.hp`); ok(hit1 > 0, 'the gust hurts inside the circle');
+    ok(hit1 < a.run(`${B}.dmg`) * 1.5, 'once');
+    // exhale: a cone shows first, then one blast; the cone test matches the drawn wedge
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'exhale'; b.st = 0; b.x = 550; b.y = 450; p.x = 750; p.y = 450; ${T}.stats.life = 1e6; p.hp = 1e6; window.__hp = p.hp; ${T}.run.zones = []; ${T}.step(1)`);
+    const cone = JSON.parse(a.run(`JSON.stringify(${T}.run.zones.filter(function (z) { return z.kind === 'cone'; })[0])`)); ok(cone && Math.abs(cone.a) < 0.05, 'cone aimed at you');
+    ok(a.run(`${T}.inCone(${JSON.stringify(cone)}, 550 + 300, 450 + 300 * Math.tan(0.45), 0)`), 'inside near the edge'); ok(!a.run(`${T}.inCone(${JSON.stringify(cone)}, 550 + 300, 450 + 300 * Math.tan(0.62), 0)`), 'outside past the edge');
+    ok(!a.run(`${T}.inCone(${JSON.stringify(cone)}, 550 + 400, 450, 0)`), 'outside past its reach');
+    a.run(`for (var i = 0; i < 200 && ${B}.state === 'exhale'; i++) { ${T}.run.p.x = 750; ${T}.run.p.y = 450; ${T}.run.p.iT = 0; ${T}.step(1); }`); ok(a.run(`window.__hp - ${T}.run.p.hp`) > 0, 'the blast hurts inside the cone');
+    ok(a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'fire'; }).length`) >= 2, 'two fire patches');
+    // a dash through the blast avoids it
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'exhale'; b.st = 0; p.x = 750; p.y = 450; ${T}.stats.life = 1e6; p.hp = 1e6; window.__hp = p.hp; ${T}.run.zones = []; ${T}.step(1); for (var i = 0; i < 200 && ${B}.state === 'exhale'; i++) { p.x = 750; p.y = 450; p.iT = 1; ${T}.step(1); }`);
+    eq(a.run(`window.__hp - ${T}.run.p.hp`), 0, 'a dash avoids it');
+    // cinders: one cast hurts at most once
+    a.run(`var b = ${B}, p = ${T}.run.p; b.enraged = true; b.state = 'cinders'; b.st = 0; ${T}.stats.life = 1e6; p.hp = 1e6; window.__hp = p.hp; ${T}.run.zones = []; for (var i = 0; i < 260 && (${B}.state === 'cinders' || ${T}.run.zones.some(function (z) { return z.kind === 'cinder'; })); i++) { p.x = 400; p.y = 400; p.iT = 0; ${T}.step(1); }`);
+    const hc = a.run(`window.__hp - ${T}.run.p.hp`); ok(hc > 0 && hc < a.run(`${B}.dmg`) * 1.2, 'cinders hurt once per cast');
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Great Bellows/.test(a.$('gameMount').textContent), 'in the Journal');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: no Path of Exile names in the game', async () => {

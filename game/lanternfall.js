@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '2.9.0';
+var VERSION = '3.0.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -149,7 +149,7 @@ var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
 var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art'];
-var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'mire', 'warden', 'bell', 'eel', 'snuffer'];
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -481,7 +481,8 @@ var ENEMY = {
   bell: { name: 'The Bellwright', r: 40, hp: 900, spd: 48, dmg: 19, xp: 300, col: '#4f7a80', boss: true },
   mire: { name: 'Mother Mire', r: 50, hp: 760, spd: 34, dmg: 20, xp: 140, col: '#5f7a3a', boss: true },
   warden: { name: 'The Wick Warden', r: 36, hp: 860, spd: 60, dmg: 18, xp: 220, col: '#c9a25a', boss: true },
-  snuffer: { name: 'The Dimkeeper', r: 38, hp: 880, spd: 50, dmg: 19, xp: 320, col: '#5a4e6a', boss: true }
+  snuffer: { name: 'The Dimkeeper', r: 38, hp: 880, spd: 50, dmg: 19, xp: 320, col: '#5a4e6a', boss: true },
+  bellows: { name: 'The Great Bellows', r: 42, hp: 900, spd: 45, dmg: 19, xp: 340, col: '#8a5a3a', boss: true }
 };
 var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in flurries of three. Weak, but quick.', archer: 'Keeps its distance and shoots darts. A line shows where it aims.',
   puff: 'Bursts into spores when it dies. Step out of the circle.', shell: 'Its front shell halves your damage. Hit it from the side, or after it charges into a wall.',
@@ -489,6 +490,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   soot: 'Floor 42 and below. Circles at a distance, shows a straight line, then swoops along it. Step to the side, then hit it while it rests.',
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes (the spot right next to it is safe), ember rings, moths and a charge.',
   bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
+  bellows: 'Floor 45. Draws you in toward it (walk or dash out of the circle), blows a cone of embers where you stood, and drops falling cinders. Pillars don’t block the blast.',
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
 var TWISTS = {
   swift: { name: 'Swift halls', text: 'Every monster moves faster.' },
@@ -534,7 +536,7 @@ function takeLamp() {
   floatText(L.x, L.y - 30, B.name + '!', B.col, true); sfx('pickart');   // no puff: it would use the game's dice
   say(B.name + ' for 20 seconds: ' + B.text + '.');
 }
-function bossFor(f) { return ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; }   // floors 5, 10, 15, 20, 25, then round again
+function bossFor(f) { var k = ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; return k === 'eel' && f >= 45 ? 'bellows' : k; }   // floors 5, 10, 15, 20, 25 …; from floor 45 the Great Bellows takes the Silt Eel's place
 
 function newRun(startFloor, daily, keepBless) {
   R = null; ST = computeStats();
@@ -593,7 +595,8 @@ function enterFloor(f) {
   R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = []; R.snuffT = 0; R.smokeT = 0; R.hitFloor = false; R.boon = null; R.lastSaid = false;
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
-    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
+    if (bossFor(f) === 'bellows' && !save.journal.seen.bellows) Object.keys(save.journal.fast).forEach(function (fl) { if (bossFor(Number(fl)) === 'bellows') delete save.journal.fast[fl]; });   // old Silt Eel times on these floors don't count
+    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; if (b.type === 'bellows') b.cd = 1.6; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
     if (b.type === 'eel') { R.world.grates = [[0.2, 0.25], [0.8, 0.25], [0.2, 0.78], [0.8, 0.78]].map(function (c) { return { x: W * c[0], y: H * c[1] }; });
       R.world.pillars = R.world.pillars.filter(function (q) { return !R.world.grates.some(function (gr) { return dist2(q.x, q.y, gr.x, gr.y) < Math.pow(q.r + 120, 2); }); }); }
     if (b.type === 'snuffer') R.braziers = [[160, 160], [W - 160, 160], [160, H - 160], [W - 160, H - 160]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0, fill: 0 }; });   // closer in, so lighting them pays off
@@ -881,6 +884,7 @@ function checkBossPhase(e) {
     e.called = true; for (var j = 0; j < 3; j++) { var a = j * TAU / 3 + rnd(), ar = spawnEnemy('archer', clamp(R.p.x + Math.cos(a) * 210, 40, R.world.w - 40), clamp(R.p.y + Math.sin(a) * 210, 40, R.world.h - 40), null); ar.xp *= 0.5; ar.spawnT = 0.8; }
     floatText(e.x, e.y - e.r - 10, 'Calls for help!', '#9fd8e0'); say('The Bellwright calls three Reed Archers.');
   }
+  if (e.type === 'bellows' && !e.enraged && e.hp / e.maxHp < 0.4) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Roars!', '#ffb547'); say('The Great Bellows roars. Its blast is wider.'); }
   if (e.type === 'eel' && !e.enraged && e.hp / e.maxHp < 0.5) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Thrashes!', '#9fd8e0'); say('The Silt Eel thrashes and moves faster.'); }
   if (e.type === 'snuffer' && !e.low && e.hp / e.maxHp < 0.4) { e.low = true; floatText(e.x, e.y - e.r - 10, 'Reaches for the braziers!', '#d9c8f0'); say(litBraziers() ? 'The Dimkeeper starts putting out braziers. Light them again.' : 'The Dimkeeper starts putting out braziers. Light them to make it take more damage.'); }
   if (e.type === 'warden' && !e.enraged && e.hp / e.maxHp < 0.3) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Blazes up!', '#ffb547'); say('The Wick Warden blazes up and speeds up.'); }
@@ -917,6 +921,10 @@ function bossAI(e, dt) {
     if (e.cd <= 0) {
       var pools = R.zones.filter(function (z) { return z.kind === 'mudpool'; }).length;
       if (e.type === 'eel') { e.state = e.lastMove === 'dive' ? pick(['spit', 'spit', pools < 4 ? 'pools' : 'spit']) : d < 170 ? pick(['dive', 'spit']) : pick(['spit', 'dive', 'pools']); if (e.state === 'pools' && pools >= 4) e.state = 'spit'; e.st = 0; e.lastMove = e.state; return; }
+      if (e.type === 'bellows') {   // inhale only when you are close enough to matter
+        var bm = (d < 260 ? ['inhale', 'exhale', 'cinders'] : ['exhale', 'cinders', 'exhale']).filter(function (m) { return m !== e.lastMove; });
+        e.state = pick(bm.length ? bm : ['exhale']); e.st = 0; e.lastMove = e.state; return;
+      }
       if (e.type === 'snuffer') {
         var clouds = R.zones.filter(function (z) { return z.kind === 'smoke'; }).length, sm = d < 140 ? ['lines', 'snuff', 'smoke'] : ['smoke', 'lines', 'lines', 'snuff'];
         sm = sm.filter(function (m) { return !(m === 'snuff' && R.t < (e.snuffReady || 0)) && !(m === 'smoke' && clouds >= 3) && m !== e.lastMove; });
@@ -976,6 +984,26 @@ function bossAI(e, dt) {
     if (e.st > 1.4) { e.state = 'walk'; e.cd = rr(0.9, 1.5); }
     return;
   }
+  if (e.state === 'inhale') {   // a warning circle; it draws you in (see stepPlayer), then a gust hits inside the circle once
+    if (e.st < dt * 1.5) { e.face = Math.atan2(dy, dx); R.zones.push({ own: 'e', kind: 'gust', x: e.x, y: e.y, r: 135, t: 0, delay: 1.6, dmg: dm * 1.1 }); sfx('spin');
+      if (R.t - (R.bellowsSaid || -99) > 8) { R.bellowsSaid = R.t; say('The Bellows draws you in. Move away.'); } }
+    if (e.st > 1.9) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'exhale') {   // locks onto where you stand, shows a cone, then one blast of embers and two small fires
+    if (e.st < dt * 1.5) { var ca = Math.atan2(dy, dx); e.face = ca; R.zones.push({ own: 'e', kind: 'cone', x: e.x, y: e.y, a: ca, half: e.enraged ? 0.61 : 0.52, len: 380, r: 380, t: 0, delay: e.enraged ? 1.1 : 0.9, dmg: dm * 1.2 });
+      if (R.t - (R.exhaleSaid || -99) > 8) { R.exhaleSaid = R.t; say('The Bellows aims a blast at you. Step aside.'); } }
+    if (e.st > 1.4) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'cinders') {   // falling cinders on and around you, one after another; one cast hurts at most once
+    if (e.st < dt * 1.5) { e.cinN = 0; e.cinFan = (R.fanN = (R.fanN || 0) + 1); }
+    var cn = e.enraged ? 6 : 4;
+    if (e.cinN < cn && e.st > e.cinN * 0.25) { var ox0 = e.cinN ? Math.cos(e.cinN * 2.4 + e.face) * 95 : 0, oy0 = e.cinN ? Math.sin(e.cinN * 2.4 + e.face) * 95 : 0;
+      R.zones.push({ own: 'e', kind: 'cinder', fan: e.cinFan, x: clamp(p.x + ox0, 30, R.world.w - 30), y: clamp(p.y + oy0, 30, R.world.h - 30), r: 62, t: 0, delay: 1.0, dmg: dm * 0.9 }); e.cinN++; sfx('lob'); }
+    if (e.st > 1.9) { e.state = 'walk'; e.cd = rr(0.9, 1.4); }
+    return;
+  }
   if (e.state === 'glob') {
     if (e.st < dt * 1.5) { var n = e.enraged ? 5 : 3 + (f > 5 ? 1 : 0); for (var i = 0; i < n; i++) { var gx = p.x + (i ? rr(-110, 110) : 0), gy = p.y + (i ? rr(-110, 110) : 0); R.zones.push({ own: 'e', kind: 'glob', x: clamp(gx, 30, R.world.w - 30), y: clamp(gy, 30, R.world.h - 30), r: 56, t: 0, delay: 1.15, dmg: dm * 0.9, fromX: e.x, fromY: e.y }); } sfx('lob'); }
     if (e.st > 0.9) { e.state = 'walk'; e.cd = rr(1.4, 2.2); }
@@ -1020,7 +1048,7 @@ function step(dt, inp) {
   if (R.tip && !R.banner) { R.tip.t += dt; if (R.tip.t > 7) R.tip = null; }   // a tip waits while a banner covers it
   for (var ci = R.corpses.length - 1; ci >= 0; ci--) { R.corpses[ci].t += dt; if (R.corpses[ci].t > 0.45) R.corpses.splice(ci, 1); }
   if (R.t > 1.5 && R.floor === R.startFloor && !R.tip) tip('move', ctl('Drag on the left side to move. You attack the nearest monster on your own.', 'Move with WASD or the arrow keys. You attack the nearest monster on your own.', 'Move with the left stick. You attack the nearest monster on your own.'));
-  if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null; })) tip('warn', 'Dashed circles show where an attack will land. Step out before they fill.');
+  if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
   if (!R.tip && R.p.hp < ST.life * 0.45 && R.p.tonics > 0) tip('tonic', ctl('Life is low: tap Tonic to drink one. Monsters sometimes drop more.', 'Life is low: press Q to drink a Tonic. Monsters sometimes drop more.', 'Life is low: press RB to drink a Tonic. Monsters sometimes drop more.'));
   if (!R.tip && R.loot.some(function (l) { return l.item; })) tip('loot', 'Walk near items to pick them up. Brighter colours are better finds.');
   if (!R.tip && R.p.fo >= ST.focus && save.arts.some(function (a) { return a; }) && R.t > 20) tip('art', ctl('Your Focus is full: tap Art 1 or Art 2 to use an Art.', 'Your Focus is full: press K or L to use an Art.', 'Your Focus is full: press X or Y to use an Art.'));
@@ -1045,6 +1073,8 @@ function step(dt, inp) {
   else {
     var sp = ST.speed * (p.spinT > 0 ? 0.7 : 1) * (p.mudT > 0 ? 0.6 : 1) * (boonOn('quick') ? 1.3 : 1);
     p.x += mx * sp * dt; p.y += my * sp * dt;
+    var BB = R.boss; if (BB && BB.type === 'bellows' && BB.state === 'inhale' && BB.st < 1.6 && !BB.dead) {   // the Bellows draws you in at half your speed, never into its body
+      var gdx = BB.x - p.x, gdy = BB.y - p.y, gd = len(gdx, gdy) || 1, gstop = BB.r + p.r + 10; if (gd > gstop) { var gs2 = Math.min(sp * 0.5 * dt, gd - gstop); p.x += gdx / gd * gs2; p.y += gdy / gd * gs2; } }
     if (ml > 0.15) { p.walk += dt * 10 * ml; if (!(inp.ax || inp.ay) && !(R.en.length && inp.attack)) p.face = Math.atan2(my, mx); }
   }
   collideWorld(p);
@@ -1249,6 +1279,10 @@ function explode(s) {
 }
 function burnPatch(x, y, r, dmg) { R.zones.push({ own: 'p', kind: 'oil', x: x, y: y, r: r, t: 0, dur: 2.8, tick: 0, dmg: dmg }); }
 function dropZone(z) { var zi = R.zones.indexOf(z); if (zi >= 0) R.zones.splice(zi, 1); }
+function inCone(z, x, y, pad) {   // inside a cone's range and angle (with a little room for the body)
+  var dx = x - z.x, dy = y - z.y, d = Math.sqrt(dx * dx + dy * dy); if (d > z.len + pad) return false; if (d < 1) return true;
+  var da = Math.atan2(Math.sin(Math.atan2(dy, dx) - z.a), Math.cos(Math.atan2(dy, dx) - z.a)); return Math.abs(da) <= z.half + Math.asin(Math.min(1, pad / d));
+}
 function stepZones(dt) {
   var p = R.p;
   for (var i = R.zones.length - 1; i >= 0; i--) {
@@ -1268,8 +1302,10 @@ function stepZones(dt) {
     }
     if (z.delay != null) {   // warning, then one hit
       if (z.t >= z.delay) {
-        if (z.own === 'e' && dist2(p.x, p.y, z.x, z.y) < Math.pow(z.r + p.r * 0.5, 2)) hurtPlayer(z.dmg, z.x, z.y);
-        puff(z.x, z.y, z.kind === 'spore' ? '#d59ad0' : '#a7b86a', 12); if (z.kind === 'slam') shake(8); sfx('splat');
+        var inside = z.kind === 'cone' ? inCone(z, p.x, p.y, p.r * 0.5) : dist2(p.x, p.y, z.x, z.y) < Math.pow(z.r + p.r * 0.5, 2);
+        if (z.own === 'e' && inside && !(z.fan && R.fans[z.fan])) { if (z.fan && p.iT <= 0) R.fans[z.fan] = 1; hurtPlayer(z.dmg, z.x, z.y); }
+        if (z.kind === 'cone') { for (var fp = 0; fp < 2; fp++) { var fr = z.len * (fp ? 0.7 : 0.35); R.zones.push({ own: 'e', kind: 'fire', x: clamp(z.x + Math.cos(z.a) * fr, 30, R.world.w - 30), y: clamp(z.y + Math.sin(z.a) * fr, 30, R.world.h - 30), r: 34, t: 0, dur: 3, tick: 0.5, dmg: z.dmg / 1.2 * 0.25 }); } sfx('boom'); shake(5); }
+        else { puff(z.x, z.y, z.kind === 'spore' ? '#d59ad0' : z.kind === 'cinder' || z.kind === 'gust' ? '#ff9a3c' : '#a7b86a', 12); if (z.kind === 'slam' || z.kind === 'gust') shake(8); sfx(z.kind === 'cinder' ? 'boom' : 'splat'); }
         dropZone(z);
       }
       continue;
@@ -1654,6 +1690,11 @@ function drawEnemy(g, e) {
     var sw = e.state === 'swoop' ? 0.35 : calm() ? 0.8 : 0.6 + Math.abs(Math.sin(t * 6 + e.wob)) * 0.4; g.rotate(e.face);
     g.fillStyle = col; g.beginPath(); g.moveTo(e.r * 0.9, 0); g.lineTo(-e.r * 0.8, -e.r * 1.5 * sw); g.lineTo(-e.r * 0.3, 0); g.lineTo(-e.r * 0.8, e.r * 1.5 * sw); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#efe2b8'; g.beginPath(); g.moveTo(e.r * 1.35, 0); g.lineTo(e.r * 0.8, -3.5); g.lineTo(e.r * 0.8, 3.5); g.fill();
+  } else if (e.type === 'bellows') {   // a round leather body with folds and a brass nozzle that points at you
+    var br0 = e.r * (e.state === 'inhale' && !calm() ? 1 + Math.min(0.12, e.st * 0.08) : 1); g.rotate(e.face);
+    g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, br0, br0 * 0.85, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(40,20,10,.55)'; g.lineWidth = 3; for (var fo2 = -2; fo2 <= 2; fo2++) { g.beginPath(); g.ellipse(-br0 * 0.15, 0, br0 * 0.75, br0 * (0.25 + Math.abs(fo2) * 0.14), 0, Math.PI * 0.5, Math.PI * 1.5); g.stroke(); }
+    g.fillStyle = '#c9a25a'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.85)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(br0 * 0.8, -9); g.lineTo(br0 * 1.45, -5); g.lineTo(br0 * 1.45, 5); g.lineTo(br0 * 0.8, 9); g.closePath(); g.fill(); g.stroke();
   } else if (e.type === 'archer') {
     g.rotate(e.face); g.fillStyle = col; g.beginPath(); g.arc(0, 0, e.r, 0, TAU); g.fill(); g.stroke();
     g.strokeStyle = '#a6c78f'; g.lineWidth = 2; for (var k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(-4, k * 5); g.lineTo(-e.r - 9, k * 8); g.stroke(); }
@@ -1730,6 +1771,13 @@ function drawShot(g, s) {
   g.restore();
 }
 function drawZone(g, z) {
+  if (z.kind === 'cone' && z.delay != null) {   // a warning cone: a dashed edge plus a fill that grows outward until it lands
+    var kc = clamp(z.t / z.delay, 0, 1);
+    g.fillStyle = 'rgba(255,80,40,0.16)'; g.beginPath(); g.moveTo(z.x, z.y); g.arc(z.x, z.y, z.len, z.a - z.half, z.a + z.half); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,110,60,0.35)'; g.beginPath(); g.moveTo(z.x, z.y); g.arc(z.x, z.y, z.len * kc, z.a - z.half, z.a + z.half); g.closePath(); g.fill();
+    g.strokeStyle = hc() ? '#fff' : 'rgba(255,230,210,.9)'; g.setLineDash([8, 6]); g.lineWidth = 2.5; g.beginPath(); g.moveTo(z.x, z.y); g.arc(z.x, z.y, z.len, z.a - z.half, z.a + z.half); g.closePath(); g.stroke(); g.setLineDash([]);
+    return;
+  }
   if (z.own === 'e' && z.delay != null) {   // a warning circle: a dashed edge plus a fill that grows until it lands
     var k = clamp(z.t / z.delay, 0, 1);
     g.fillStyle = 'rgba(255,80,40,0.16)'; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.fill();
@@ -2334,7 +2382,7 @@ function journalSection() {
     });
   }
   list('Monsters', ENEMY_KEYS.filter(function (k) { return !ENEMY[k].boss; }));
-  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer']);
+  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows']);
   wrap.appendChild(h('h3', { text: 'Fabled items (' + Object.keys(J.fabled).length + ' of ' + FABLED.length + ')' }));
   FABLED.forEach(function (f) {
     wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, J.fabled[f.id] ? [h('b', { style: 'color:' + TIERS[3].col, text: f.name }), h('br'), h('span', { class: 'lf-dim', text: f.fx })] : [h('b', { text: 'Not found yet' }), h('span', { class: 'lf-dim', text: ' · a ' + (f.slot === 'weapon' ? WEAPONS[f.base].name.toLowerCase() : f.slot === 'charm' ? 'trinket' : f.slot) })])]));
@@ -2477,7 +2525,7 @@ function helpSection() {
     h('h3', { text: 'Glints and the Kiln' }),
     h('p', { text: 'Break down items you don’t need (in the Bag) to get Glints. When you have some, a button in the Bag (“Break down … weaker than what you wear”) breaks down every piece of gear that is worse than what you wear and better at nothing. Fabled items are never included. At the Kiln you can spend them to brighten an item (adds a bonus), re-roll one bonus, stoke an item up to your deepest floor, or rank up an Art (stronger and cheaper). When your bag is nearly full, plain items you walk over turn into a Glint instead.' }),
     h('h3', { text: 'During a run' }),
-    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed circles always show where an attack will land. Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame. When only a few monsters are left, arrows at the screen edge point to them.' }),
+    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed shapes always show where an attack will land. Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame. When only a few monsters are left, arrows at the screen edge point to them.' }),
     h('h3', { text: 'Journal and save codes' }),
     h('p', { text: 'The Journal keeps every monster, guardian and Fabled item you’ve met, and your best time against each guardian on each floor and difficulty. To move your game to another device, use “Move your game to another device” in Settings. It only moves the game, never your leveling progress.' }),
     h('h3', { text: 'Screen readers' }),
@@ -2553,7 +2601,7 @@ function updateHud() {
   var dTag = R.daily ? R.daily.short + ' ' + (R.daily.idx + 1) + ' of ' + R.daily.n : '', waveTxt = R.daily && R.phase === 'dead' ? dTag : R.daily && R.phase !== 'fight' ? dTag + ' · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? dTag + ' · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
   if (R.boon && R.phase !== 'dead') waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
-  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
+  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : R.boss.type === 'bellows' ? ' (roaring)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.classList.toggle('lf-featban', !!R.banner.feat); U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.classList.toggle('lf-bossup', !!R.boss); U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
@@ -2759,7 +2807,7 @@ window.Lanternfall = {
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, fillEmptySlots: fillEmptySlots, weakerGear: weakerGear, equipItem: equipItem, BOONS: BOONS, boonOn: boonOn, placeLamp: placeLamp, setLamp: function (k, x, y) { R.lamp = { x: x, y: y, boon: k, used: false }; }, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
-    loopOn: function () { return loop.on; }, weekStr: weekStr, weeklyTwists: weeklyTwists, weeklyFloors: weeklyFloors, weeklyStart: weeklyStart, btnRect: btnRect, dodgeBtns: dodgeBtns, fmtT: fmtT, input: input, view: view, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
+    loopOn: function () { return loop.on; }, inCone: inCone, weekStr: weekStr, weeklyTwists: weeklyTwists, weeklyFloors: weeklyFloors, weeklyStart: weeklyStart, btnRect: btnRect, dodgeBtns: dodgeBtns, fmtT: fmtT, input: input, view: view, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
 };
 })();
