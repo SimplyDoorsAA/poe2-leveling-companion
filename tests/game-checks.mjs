@@ -559,17 +559,17 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   });
   // ----- 2.2: the fifth guardian -----
   const snufferAt = (a, seedN, wep) => a.run(`${T}.setSeed(${seedN}); ${T}.startHero('Tess', '${wep || 'blade'}'); ${T}.save.level = 34; ${T}.startRun(1); ${T}.enterFloor(25); var b = ${T}.run.boss; b.spawnT = 0; b.cd = 99; b.spd = 0`);
-  await check('game: guardians come in the order Mire, Warden, Bellwright, Eel, Snuffer, and the Snuffer is kept in the Journal', async () => {
+  await check('game: guardians come in the order Mire, Warden, Bellwright, Eel, Dimkeeper, and the Dimkeeper is kept in the Journal', async () => {
     const a = await withGame({ storage: onboarded });
     eq(a.run(`[30, 35, 40, 45, 50].map(${T}.bossFor).join(',')`), 'mire,warden,bell,eel,snuffer');
-    snufferAt(a, 70); ok(a.run(`${T}.run.boss.type === 'snuffer'`), 'floor 25 is the Snuffer');
+    snufferAt(a, 70); ok(a.run(`${T}.run.boss.type === 'snuffer'`), 'floor 25 is the Dimkeeper');
     a.run(`${T}.killAll(); ${T}.writeSave(); ${T}.loadSave()`);
     eq(a.run(`${T}.save.journal.beaten.snuffer`), 1, 'beaten count survives a reload');
     eq(a.run(`${T}.cleanSave(${T}.readCode(${T}.makeCode()).save).journal.seen.snuffer`), 1, 'and a save code');
-    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Snuffer/.test(a.$('gameMount').textContent), 'listed among the guardians');
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Dimkeeper/.test(a.$('gameMount').textContent), 'listed among the guardians');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
-  await check('game: standing by a brazier lights it only on the Snuffer’s floor, and two lit make it take 25% more damage', async () => {
+  await check('game: standing by a brazier lights it only on the Dimkeeper’s floor, and two lit make it take 40% more damage', async () => {
     const a = await withGame({ storage: onboarded });
     a.run(`${T}.setSeed(71); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 34; ${T}.startRun(1); ${T}.enterFloor(30); var r = ${T}.run, b0 = r.braziers[0]; r.boss.spawnT = 9; for (var i = 0; i < 120; i++) { r.p.x = b0.x + 20; r.p.y = b0.y + 20; ${T}.step(1) }`);
     eq(a.run(`${T}.litBraziers()`), 0, 'nothing lights on the Mire’s floor');
@@ -579,11 +579,11 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`var r = ${T}.run; for (var i = 0; i < 30; i++) { r.p.x = r.braziers[0].x + 20; r.p.y = r.braziers[0].y + 20; ${T}.step(1) }`);
     eq(a.run(`${T}.litBraziers()`), 1, 'lit after a second');
     a.run(`var b = ${T}.run.boss; b.spawnT = 0; b.hp = b.maxHp; ${T}.hitEnemy(b, 1000, {}); window.__d1 = b.maxHp - b.hp; ${T}.run.braziers[1].lit = true; b.hp = b.maxHp; ${T}.hitEnemy(b, 1000, {}); window.__d2 = b.maxHp - b.hp`);
-    eq(a.run(`window.__d1`), 1000, 'one lit: normal damage'); eq(a.run(`window.__d2`), 1250, 'two lit: 25% more');
-    a.run(`${T}.updateHud()`); ok(/2 of 4 braziers lit: it takes more damage/.test(a.w.document.body.textContent), 'guardian bar says so in words');
+    eq(a.run(`window.__d1`), 1000, 'one lit: normal damage'); eq(a.run(`window.__d2`), 1400, 'two lit: 40% more');
+    a.run(`${T}.updateHud()`); ok(/braziers 2 of 4, takes more damage/.test(a.w.document.body.textContent), 'guardian bar says so in words');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
-  await check('game: Snuff shrinks your light to 200 for 5 seconds, puts out a brazier below 40% Life, and ends when the Snuffer falls', async () => {
+  await check('game: Snuff shrinks your light to 200 for 5 seconds, puts out a brazier below 40% Life, and ends when the Dimkeeper falls', async () => {
     const a = await withGame({ storage: onboarded });
     snufferAt(a, 73);
     eq(a.run(`${T}.playerLight()`), 330, 'normal light');
@@ -606,11 +606,13 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`var r = ${T}.run, b = r.boss; b.state = 'walk'; b.cd = 99; r.beams = []; for (var i = 0; i < 6; i++) r.zones.push({ own: 'e', kind: 'smoke', x: r.p.x, y: r.p.y, r: 46, t: 0, dur: 6, spd: 0, dmg: 5 }); window.__h = 0; window.__l = r.p.hp`);
     for (let i = 0; i < 120; i++) a.run(`var r = ${T}.run; r.p.iT = Math.min(r.p.iT, 0); r.p.hp = Math.max(r.p.hp, 500); ${T}.step(1); if (r.p.hp < window.__l - 0.5) window.__h++; window.__l = r.p.hp`);
     ok(a.run(`window.__h`) <= 4 && a.run(`window.__h`) >= 3, 'six clouds over 2 s: ' + a.run(`window.__h`) + ' hits');
+    a.run(`var r = ${T}.run, b = r.boss; r.zones = []; r.p.x = b.x; r.p.y = b.y + 54; r.p.iT = 0; r.p.hp = ${T}.stats.life; window.__l = r.p.hp; b.state = 'smoke'; b.st = 0; ${T}.step(20)`);
+    eq(a.run(`${T}.run.p.hp`), a.run(`window.__l`), 'new smoke can’t hurt you the moment it appears');
     a.run(`var r = ${T}.run, b = r.boss; r.zones = []; for (var k = 0; k < 4; k++) { b.state = 'walk'; b.cd = 0; b.lastMove = 'lines'; b.snuffReady = 1e9; ${T}.step(1); b.st = 5; ${T}.step(1) }`);
-    ok(a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'smoke'; }).length`) <= 6, 'smoke capped at 6');
+    ok(a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'smoke'; }).length`) <= 5, 'smoke capped at 5');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
-  await check('game: the Snuffer uses all three moves in a long fight', async () => {
+  await check('game: the Dimkeeper uses all three moves in a long fight', async () => {
     const a = await withGame({ storage: onboarded });
     snufferAt(a, 75); a.run(`${T}.run.boss.cd = 1; ${T}.run.boss.spd = 50`);
     const seen = new Set();
@@ -619,7 +621,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: no Path of Exile names in the game', async () => {
-    const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass'];
+    const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     banned.forEach(w => ok(!new RegExp('\\b' + w.trim() + '\\b').test(text), 'found "' + w + '"'));
   });

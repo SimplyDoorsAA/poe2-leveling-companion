@@ -3,7 +3,7 @@
 2.1 is live as app 4.18.0. This round adds the guardian that was moved out of 2.1, and re-balances every guardian floor it shifts.
 
 ## 1. The Snuffer (floor 25, then every 25 floors)
-- **Who it is:** a tall, hooded keeper with a candle-snuffer cone for a head. It wants the halls dark. Original design: no names, shapes or moves taken from any other game.
+- **Who it is:** a tall, hooded keeper with a candle-snuffer cone for a head. It wants the halls dark. Original design: no names or moves taken from Path of Exile. (Renamed from "the Snuffer" to "the Dimkeeper" after the originality check; its code key stays `snuffer`.)
 - **Guardian order:** bossFor cycles over 5 guardians. Floors 5 Mire, 10 Warden, 15 Bellwright, 20 Eel, 25 Snuffer, then round again (30 Mire, 35 Warden, 40 Bellwright, 45 Eel, 50 Snuffer).
   - isBossFloor stays "every fifth floor", so dailies, checkpoints and the deepest floor are not affected.
   - A saved checkpoint is just a floor number, so old saves stay valid. Players who had reached floor 26+ will meet the Snuffer on floor 25 and different guardians from 30 on when they replay those floors.
@@ -50,3 +50,6 @@
 - Unlit braziers, their fill rings and a "brazier" label are drawn on top of the dark layer, white in high contrast.
 - The Snuffer has its own move list and drawing; its lines are their own beam type (fixed start point, a volley id and the hits-once rule).
 - Brazier lighting only works on the Snuffer's floor; its low phase uses its own flag; the bar text is in the guardian bar; the 25% is applied in hitEnemy; snuff state lives on the run and resets on the next floor and when it falls; the snuffed light is simply 200; "Your light shrinks" is spoken at most once every 10 s.
+
+## After the testers
+- Renamed to the Dimkeeper; braziers inset 160 px on its floor and worth 40%; smoke fill under the bodies, a 0.6 s arm time, at most 3 clouds before it stops making more; off-screen brazier pointers; low-phase bar text; spoken cues; its own Snuff sound.
