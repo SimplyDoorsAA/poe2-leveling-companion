@@ -403,6 +403,18 @@ await check('Build Creator: Make the game file works on an unsaved draft and rec
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
 });
 
+await check('Build Creator keeps an ascendancy pick named by the skill it grants (Blood of the Arena -> Pit Fighter)', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } });
+  await a.run('Promise.all([loadTree(), loadGems(), loadGameIds()])');
+  const g = 'BUILTIN_GUIDES.filter(function (b) { return b.id === "bleed-maa"; })[0].guide';
+  const d = JSON.parse(a.run(`JSON.stringify(crValidate(crDraftFromGuide(${g})))`));
+  ok(d.ascNodes.indexOf('Pit Fighter') >= 0, 'kept: ' + d.ascNodes.join(', ')); ok(d.ascNodes.indexOf('Manifold Master') >= 0, 'Manifold Master kept');
+  const n = JSON.parse(a.run(`JSON.stringify(buildFileFor(crToGuide(crValidate(crDraftFromGuide(${g})))).sum)`)); ok(n.asc >= 4, 'ascendancy points in the file: ' + n.asc);
+  const fromGuide = JSON.parse(a.run(`JSON.stringify(buildFileFor(${g}).sum)`)); eq(n.asc, fromGuide.asc, 'draft file has the same ascendancy points as the guide');
+  ok(/Formative Years and pick Pit Fighter/.test(a.run(`${g}.acts[1].steps.map(function (s) { return s.title; }).join(' | ')`)), 'guide step names the notable and the pick');
+  eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+});
+
 await (await import('./game-checks.mjs')).gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded });
 
 console.log(results.join('\n'));
