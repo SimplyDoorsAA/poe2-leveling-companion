@@ -77,7 +77,74 @@ Guardians: **Mother Mire** (floor 5; lobs globs with warning circles, slams, spl
 - **Second round (gameplay and accessibility testers):** confirmed every earlier fix, then found 16 smaller things, all fixed: stepping on the stairs early skipped the blessing; the Bellwright's second ring couldn't be dashed (rings now 1.5 s apart); dash spam made you untouchable (dash now never recovers faster than 0.45 s); a dash now breaks the chain; a beaten guardian's last attacks vanish; Stout monsters had four times the Life (now under three); touch buttons could disappear on an iPad with a paired controller (a touch now always brings them back); controller and keyboard presses from the fight no longer press menu buttons when a menu opens; the move stick no longer reaches under the buttons or the home bar.
 - **A bot played floors 1 to 25** with every weapon: first runs end around floors 7–10, and each weapon reaches floor 25 in 4–5 runs.
 
+## Lanternfall 2.0 (December 20)
+Adem's ask after seeing 1.0: "Go as far as you can with this full polish and full mechanics... take it to the next level." The plan is in [LANTERNFALL_2_PLAN.md](LANTERNFALL_2_PLAN.md). It was built in three rounds.
+
+**Round A: things to do with your loot**
+- **Glints and the Kiln.** Break down items you don't need to get Glints (1 for Dim, 3 Bright, 8 Radiant, 20 Fabled, 10 an Art, 6 a Lens). At the Kiln you can:
+  - **Brighten** an item one tier. You pick the new bonus from three on offer, and the three stay the same for that item, so reopening can't be used to fish.
+  - **Re-roll** one bonus. Each re-roll on the same item costs more.
+  - **Stoke** an item up to your deepest floor. Fabled items are rebuilt from their own recipe.
+  - **Rank up an Art** to rank 5. Each rank gives +12% damage and costs 5% less Focus.
+  - Fabled items can't be brightened or re-rolled. When the bag is nearly full, Dim items you walk over turn into a Glint.
+- **Compare.** Every bag card has a line comparing the item with what you wear, using + and − signs.
+- **Swap gear mid-run.** Once a floor is lit, the pause menu shows your best spare items for each slot, compared with what you wear.
+- **Save codes.** In Settings, "Move your game to another device" gives a code (LF1., the save as text, and a checksum). Loading a code first keeps a copy of the current game save, and Undo stays available even after a reload. The companion's own progress is never part of it.
+- **Older saves.** A 1.x save opens unchanged and gets the new parts. A one-time copy of the 1.x save is kept under its own game key, and Delete game save removes it too.
+
+**Round B: more to meet**
+- **The Silt Eel** (floor 20) is the fourth guardian. Guardians now come round as Mire, Warden, Bellwright, Eel.
+  - It slips into a drain grate and comes out of another one; the grate it will use rattles and shows a warning circle first. Nothing can hit it while it is under the floor, and stones fly past.
+  - It sprays a fan of brine that hurts only once per fan, and leaves up to four patches of slick silt that slow you (a dash is never slowed).
+  - Below half Life it thrashes and moves faster.
+- **Mudling Chanter** (from floor 7) puts a shield on a nearby monster every 6–8 seconds. Ranged auto-aim goes for it first. Only one comes per wave.
+- **Fuse Tick** (from floor 9) lights a 0.9-second fuse when it gets close, then bursts; killing it first cancels the burst. At most three come per wave.
+- **Chests** open on 30% of lit floors and on every guardian floor, holding Bright or better. When the bag is full, they give Glints instead.
+- **Four new Fabled items:**
+  - Undertow Hook (Sling; stones pass through two more monsters)
+  - Gravewax Wrap (coat; untouchable for 1.5 seconds after a Tonic)
+  - Glowworm Bead (trinket; every defeat gives 3 Focus)
+  - Ferrous Chime (trinket; every fifth attack rings out around you)
+- **Journal.** It lists the monsters and guardians you've met (with what they do and how many you've beaten), every Fabled item you've found (with "Not found yet" for the rest), and your deepest floor with each weapon.
+
+**Round C: game feel**
+- A tiny freeze on critical hits, glowing-monster defeats and guardian defeats. It runs in the drawing loop, never in the game rules, and is off in calm mode.
+- Defeated monsters squash and fade, and gold sparks fly to you.
+- A red glow shows at the screen edge when you're hurt or low on Life. It's gentle and steady in calm mode.
+- A soft generated tune plays over the hum, using the game's own clock and not its dice.
+- First-time tips (move, warning circles, dash, tonic, loot, stairs, Arts), each shown once and worded for the controls you're using. They can be turned off or shown again in Settings.
+
+**2.0 checks**
+- **Plan check (Fable):** it split the work into rounds, made save changes safe (clean twice, same save; a frozen 1.x save still opens), and put limits on the Kiln economy and the Eel. It also renamed Embers to Glints, Temper to Stoke, Bogling Shaman to Mudling Chanter, Ember Tick to Fuse Tick and Tidecaller to Undertow Hook. The daily challenge, bag sorting and new-item badges were left for later.
+- **Bot play:** a bot played 12 runs with each weapon.
+  - The bot found a crash in both 1.0 and 2.0: when a guardian fell to a stone while other shots were in the air, the game stopped. It's fixed and has a check.
+  - Blade reached floor 50. Sling and Rod reached floor 35, where the bot never dodges the Bellwright's chain; a person can.
+  - Level 40 is reached around floor 35–45.
+- **Gameplay tester (6 findings, all fixed):**
+  - Stoking low Fabled items made them far too strong.
+  - The 100th re-roll would have dropped the item on the next load.
+  - Shots were swallowed by the hidden Eel.
+  - Music sometimes didn't start on iPhone.
+  - Blade swings turned toward a distant Chanter.
+  - Undo for a save code vanished after a reload.
+- **Accessibility tester (10 findings, all fixed):**
+  - The selected Kiln item was unreadable.
+  - After Break down or Brighten, focus landed on another paid button.
+  - Unaffordable buttons couldn't be reached to hear why.
+  - The paste box made iPhones zoom.
+  - The Fuse Tick and the hurt flash blinked faster than 3 times a second.
+  - The shield bar looked like the slowed-Life bar.
+  - Some buttons had no item names.
+  - Announcements didn't say what changed.
+  - The tip box covered the guardian's bar.
+  - Mud looked smaller than it was.
+- **Originality check:** it passed the hard rule, and these changes were made anyway:
+  - The Eel first came up right under you, which is too much like a burrowing boss in Path of Exile 2's first act, so it now travels between drain grates.
+  - Brighten first added a random bonus, which is too much like an upgrade orb, so you now pick the bonus.
+  - "Thick Skin" became "Weathered", the Charm slot became the Trinket slot, and the Cutlass became a Boathook.
+- **Automated checks:** 96 in all, up from 77.
+
 ## Ideas for later
-- Equip a found item from the pause menu (deep floors are slow until you go back to camp and equip).
-- A "send my best item to camp" pause-menu option.
-- A shareable save code for the game, like the companion's sync code.
+- A daily challenge floor with its own seed (kept apart from the game's dice).
+- Bag sorting and a "new" badge on items found since you last looked.
+- A fifth guardian, and floor themes that change below floor 20.

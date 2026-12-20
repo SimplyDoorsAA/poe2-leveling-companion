@@ -19,3 +19,6 @@ Same rules: own save under lanternfall_ keys, lazy-loaded, never touches compani
 12. **Item compare**: bag cards show "+8 Life, -2% crit vs yours" lines; a "New" badge on items found since last visit; bag sort (newest / best / type).
 13. **Daily Descent**: a daily challenge: same floors for everyone each day (seeded from the date), starts at floor 1 with 2 twists from a list (Darker halls, Swift monsters, Double glowing monsters, No Tonics from drops, Fragile: 25% less Life); records today's deepest floor; loot is kept like a normal run. Stored in save.daily {date, best}.
 14. Balance pass with the bot to floor 30; update docs and tests.
+
+
+**Outcome (December 20):** rounds A, B and C were all built. The daily challenge, bag sorting and new-item badges were left for later, as the plan check advised. What changed after testing is in GAME_DESIGN.md under "Lanternfall 2.0".

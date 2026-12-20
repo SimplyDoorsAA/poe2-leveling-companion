@@ -1815,7 +1815,7 @@ function heroSection() {
   wrap.appendChild(h('h3', { text: 'Equipped' }));
   wrap.appendChild(h('div', { class: 'lf-items' }, ['weapon', 'coat', 'charm'].map(function (slot) {
     var it = save.equip[slot];
-    if (!it) return h('div', { class: 'lf-item' }, [h('b', { text: 'No ' + slot }), h('p', { class: 'lf-dim', text: 'Find one in the halls, then equip it from your bag.' })]);
+    if (!it) return h('div', { class: 'lf-item' }, [h('b', { text: 'No ' + (slot === 'charm' ? 'trinket' : slot) }), h('p', { class: 'lf-dim', text: 'Find one in the halls, then equip it from your bag.' })]);
     return itemCard(it, [h('button', { class: 'lf-sm', 'data-k': 'chg-' + slot, text: 'Change', onclick: function () { ui.section = 'bag'; ui.bagFilter = slot; renderCamp(); } })], 'equipped');
   })));
   wrap.appendChild(h('p', { class: 'lf-dim', text: 'Runs: ' + save.stats.runs + ' · Monsters beaten: ' + fmt(save.stats.kills) + ' · Items found: ' + save.stats.found + ' · Time below: ' + Math.round(save.stats.time / 60) + ' min' }));
@@ -1833,8 +1833,8 @@ function bagSection() {
     if (it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm') acts.push(h('button', { class: 'lf-sm', 'data-k': 'eq-' + it.id, text: 'Equip', onclick: function () { equipItem(it); } }));
     if (it.kind === 'art') [0, 1].forEach(function (i) { acts.push(h('button', { class: 'lf-sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } })); });
     if (it.kind === 'lens') { acts.push(h('button', { class: 'lf-sm', 'data-k': 'lens-' + it.id, text: 'Fit to an Art', onclick: function () { ui.section = 'arts'; renderCamp(); } })); }
-    var dropIt = function () { var g = breakDown(it); ui.focusK = 'bf-' + ui.bagFilter; renderCamp(); say(itemName(it) + ' broken down: +' + g + ' Glints, ' + save.glints + ' in all.'); }, gl = '+' + glintValue(it) + ' Glints';
-    acts.push(it.tier >= 1 || it.kind === 'art' || it.kind === 'lens' ? armBtn({ class: 'lf-sm', 'data-k': 'drop-' + it.id, 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + ' Glints' }, 'Break down (' + gl + ')', 'Press again to break down ' + itemName(it), dropIt) : h('button', { class: 'lf-sm', 'data-k': 'drop-' + it.id, text: 'Break down (' + gl + ')', 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + ' Glints', onclick: dropIt }));
+    var dropIt = function () { var g = breakDown(it); ui.focusK = 'bf-' + ui.bagFilter; renderCamp(); say(itemName(it) + ' broken down: +' + g + (g === 1 ? ' Glint, ' : ' Glints, ') + save.glints + ' in all.'); }, gl = '+' + glintValue(it) + (glintValue(it) === 1 ? ' Glint' : ' Glints');
+    acts.push(it.tier >= 1 || it.kind === 'art' || it.kind === 'lens' ? armBtn({ class: 'lf-sm', 'data-k': 'drop-' + it.id, 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + (glintValue(it) === 1 ? ' Glint' : ' Glints') }, 'Break down (' + gl + ')', 'Press again to break down ' + itemName(it), dropIt) : h('button', { class: 'lf-sm', 'data-k': 'drop-' + it.id, text: 'Break down (' + gl + ')', 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + (glintValue(it) === 1 ? ' Glint' : ' Glints'), onclick: dropIt }));
     return itemCard(it, acts);
   })));
   return wrap;

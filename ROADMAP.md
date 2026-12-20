@@ -7,7 +7,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (75 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (96 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,7 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
-| **4.17** (Dec 20) | **Lanternfall**, an original small action game in a new Game tab, built start to finish by Claude as an experiment: three weapons, six Arts with Lenses, a talent tree, four loot tiers, Lantern Blessings, three guardians, touch, controller and keyboard. Own save, loaded only when the tab opens. Design notes in docs/GAME_DESIGN.md. |
+| **4.17** (Dec 20) | **Lanternfall**, an original small action game in a new Game tab, built start to finish by Claude as an experiment: three weapons, six Arts with Lenses, a talent tree, four loot tiers, Lantern Blessings, touch, controller and keyboard. Lanternfall 2.0 adds the Kiln (Glints, Brighten, Re-roll, Stoke, Art ranks), gear swaps mid-run, save codes, a fourth guardian, two new monsters, chests, four Fabled items, a journal, game feel, music and first-time tips. Own save, loaded only when the tab opens. Design notes in docs/GAME_DESIGN.md. |
 | 4.16 (Dec 19) | **Your week:** a recap of your last 7 days (sessions, play time, levels, steps, rewards, gems, what's next) on the Run tab, with **Read my full week**. Couch mode has a **My week** button and the voice commands "my week" and "stop". Long read-alouds now play in short parts, so they no longer get cut off. |
 | 4.15 (Dec 19) | Previous/next act buttons under the steps. Couch mode shows the steps done this session. |
 | 4.14 (Dec 19) | Corrected 5 gem levels and the Forgemaster's Bench name. A safety copy with Undo before every big replace. Backup reminder. Play sessions with a recap and a Welcome back card. First saved automated tests. |
@@ -35,7 +35,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 ## Next (best first)
 
-- **Lanternfall ideas:** a shareable save code for the game, a fourth guardian, more Fabled items, and a short daily challenge floor.
+- **Lanternfall ideas:** a short daily challenge floor, bag sorting with a "new" badge, a fifth guardian, and new floor themes below floor 20.
 
 1. **Watch the first real weekly data job.** It runs on Mondays and has never run with real new data since 4.14. Check that the app still opens and the gem list looks right afterwards.
 2. **Loot filter help card.** A short "How to get a loot filter on GeForce NOW" card. A filter file can't be dropped into the game there, but a filter you **follow** on the Path of Exile website, or sync from FilterBlade, does work. It needs your website login, so the app would only show the steps.
