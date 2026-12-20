@@ -19,6 +19,7 @@ A phone-first campaign companion for **Path of Exile 2 (1.0)**. It's built for p
 - **Three built-in builds:** Explosive Bleed Master at Arms (Duelist), Lightning Arrow Deadeye (Ranger) and Storm Sorceress. You can also make your own with the **Build Creator**, or import a Path of Building code or guide text.
 - **Skills tab:** a "What to change next" card, a support-family check (one per family), and **"Found an uncut gem?"**, which tells you what to cut.
 - **Send to the game:** makes a `.build` file for the in-game Build Planner, with steps for PC, cloud/console and Steam Deck.
+- **Lanternfall (new in 4.17).** A small original action game in its own **Game** tab: descend dark halls, relight them, pick up loot, grow talents, fit Lenses to your Arts and beat three guardians. It plays with touch, an Xbox controller or a keyboard, pauses when you leave the tab, and keeps its own save, apart from your leveling progress. It loads only when you open the tab. How it was made: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 - **Several characters.** Each one keeps its own progress, timer, sessions and guide.
 - **Scan Screen (optional AI).** Photograph or paste a screenshot, and AI reads your zone, level, gems or an item. It runs on either a free Google Gemini API key or the AI on your own Mac (Ollama, reached over Tailscale). Nothing changes until you confirm.
 - **PC ↔ phone sync** with a QR code, link, sync code or JSON backup.

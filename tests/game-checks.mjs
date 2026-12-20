@@ -145,6 +145,40 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     ['ring', 'spokes', 'charge'].forEach(s => ok(seen.has(s), 'used ' + s + ' (saw ' + [...seen].join(',') + ')'));
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  await check('game: the floor 15 guardian (the Bellwright) tolls, throws its chain and calls archers without errors', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`${T}.bossFor(5) + ',' + ${T}.bossFor(10) + ',' + ${T}.bossFor(15) + ',' + ${T}.bossFor(20)`), 'mire,warden,bell,mire');
+    a.run(`${T}.setSeed(21); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(15)`);
+    ok(a.run(`${T}.run.boss.type === 'bell'`), 'Bellwright');
+    const seen = new Set();
+    for (let i = 0; i < 1000 && seen.size < 3; i++) { a.run(`${T}.run.p.hp = ${T}.stats.life; ${T}.step(6, { mx: Math.cos(${i} / 9) * 0.3, my: Math.sin(${i} / 7) * 0.3, attack: true })`); seen.add(a.run(`${T}.run.boss ? ${T}.run.boss.state : 'gone'`)); }
+    ok(seen.has('toll') && seen.has('chain'), 'moves seen: ' + [...seen].join(','));
+    a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.maxHp * 0.6, {})`); ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'archer'; }).length`) >= 3, 'archers called');
+    a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.maxHp, {})`); ok(a.run(`${T}.save.checkpoints.indexOf(16) >= 0`), 'checkpoint 16');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: blessings add up for the run, survive a level-up, and are capped', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(4); ${T}.startHero('Tess', 'rod'); ${T}.startRun(1)`);
+    const base = a.run(`${T}.stats.power`);
+    a.run(`${T}.takeBlessing('coals')`); eq(a.run(`${T}.stats.power`), base + 15, 'damage blessing');
+    a.run(`${T}.gainXp(5000)`); ok(a.run(`${T}.save.level`) > 1, 'levelled'); ok(a.run(`${T}.stats.power`) >= base + 15, 'kept after level-up');
+    for (let i = 0; i < 10; i++) a.run(`${T}.takeBlessing('wick'); ${T}.takeBlessing('wax'); ${T}.takeBlessing('oil')`);
+    ok(a.run(`${T}.stats.dashcd`) <= 60 && a.run(`${T}.stats.guard`) <= 75 && a.run(`${T}.stats.artcost`) >= -50, 'caps hold');
+    ok(a.run(`${T}.blessOffer().indexOf('wick') < 0`), 'no more than three of a kind offered');
+    ok(!/blessings/.test(a.run(`localStorage.getItem('lanternfall_save_v1')`)), 'blessings are not saved');
+    a.run(`${T}.endRun('left'); ${T}.leave(); ${T}.save.checkpoints = [1, 6, 11]; ${T}.startRun(11)`);
+    eq(a.run(`${T}.run.blessings.length`), 4, 'two blessings for each five floors skipped'); a.close();
+  });
+  await check('game: clearing a floor offers a blessing (or Skip), and picking one carries on the run', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(8); ${T}.startHero('Tess', 'sling'); ${T}.startRun(1)`);
+    for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) a.run(`${T}.killAll(); ${T}.step(2)`);
+    a.run(`${T}.step(100)`);
+    const dlg = a.w.document.querySelector('.lf-dlg'); ok(dlg && /Choose a blessing/.test(dlg.textContent), 'blessing menu'); ok(!a.run(`${T}.loopOn()`), 'game waits');
+    const btns = Array.from(dlg.querySelectorAll('button')); eq(btns.length, 4, '3 blessings + Skip'); btns[0].click();
+    eq(a.run(`${T}.run.blessings.length`), 1); ok(a.run(`${T}.loopOn()`), 'game carries on'); ok(!a.w.document.querySelector('.lf-dlg'), 'menu closed'); a.close();
+  });
   await check('game: falling ends the run but keeps your items and levels', async () => {
     const a = await withGame({ storage: onboarded });
     a.run(`${T}.setSeed(3); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1)`);
