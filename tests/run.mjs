@@ -346,6 +346,8 @@ await check('week: a voice error before speaking shows a message', async () => {
   ok(!a.run('weekReading'), 'reset'); ok(/couldn\u2019t be read aloud/.test(a.$('toast').textContent), a.$('toast').textContent); a.close();
 });
 
+await (await import('./game-checks.mjs')).gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded });
+
 console.log(results.join('\n'));
 console.log(failed ? '\n' + failed + ' check(s) failed.' : '\nAll ' + results.length + ' checks passed.');
 process.exit(failed ? 1 : 0);

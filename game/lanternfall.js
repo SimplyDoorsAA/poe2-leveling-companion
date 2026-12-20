@@ -835,7 +835,7 @@ function stepFx(dt) {
 }
 
 /* ---------- drawing (everything drawn in code) ---------- */
-var cv = null, cx = null, view = { w: 0, h: 0, s: 1, z: 1 }, floorCv = null, floorFor = null, maskCv = null, glowCache = {};
+var cv = null, cx = null, view = { w: 0, h: 0, s: 1, z: 1 }, floorCv = null, floorFor = null, darkCv = null, holeCv = null, glowCache = {};
 var reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 function calm() { return !!(save && save.settings.calm) || !!(reduceMotionMq && reduceMotionMq.matches); }
 function hc() { return !!(save && save.settings.hc); }
@@ -843,8 +843,9 @@ function sizeCanvas() {
   if (!cv) return;
   var r = cv.getBoundingClientRect(), w = Math.max(200, r.width || window.innerWidth), hh = Math.max(200, r.height || window.innerHeight);
   var dpr = Math.min(window.devicePixelRatio || 1, 2), s = Math.min(dpr, 1400 / Math.max(w, hh));
-  view.w = w; view.h = hh; view.s = s; view.z = clamp(Math.min(w, hh) / 560, 0.55, 1.35);
+  view.w = w; view.h = hh; view.s = s; view.z = clamp(Math.min(w, hh) / 470, 0.6, 1.5);
   cv.width = Math.round(w * s); cv.height = Math.round(hh * s);
+  darkCv = makeCanvas(cv.width, cv.height);
 }
 function makeCanvas(w, hh) { var c = document.createElement('canvas'); c.width = w; c.height = hh; return c; }
 function glow(col, size) {   // cached soft light sprite
@@ -853,10 +854,10 @@ function glow(col, size) {   // cached soft light sprite
   gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, size, size);
   return (glowCache[k] = c);
 }
-function buildMask() {   // the lantern's light: clear in the middle, dark at the edge
-  maskCv = makeCanvas(512, 512); var g = maskCv.getContext('2d'), gr = g.createRadialGradient(256, 256, 40, 256, 256, 256), a = hc() ? 0.55 : 0.8;
-  gr.addColorStop(0, 'rgba(4,6,12,0)'); gr.addColorStop(0.45, 'rgba(4,6,12,0)'); gr.addColorStop(0.8, 'rgba(4,6,12,' + (a * 0.6) + ')'); gr.addColorStop(1, 'rgba(4,6,12,' + a + ')');
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); maskCv.alpha = a;
+function buildHole() {   // a soft white disc used to cut light out of the dark layer
+  holeCv = makeCanvas(256, 256); var g = holeCv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.92)'); gr.addColorStop(0.8, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 }
 function buildFloor() {
   var W = R.world.w, H = R.world.h; floorCv = makeCanvas(W, H); floorFor = R.world; var g = floorCv.getContext('2d');
@@ -882,7 +883,8 @@ function draw() {
   if (!cx || !R) return;
   var g = cx, z = view.z * view.s, p = R.p;
   if (floorFor !== R.world) buildFloor();
-  if (!maskCv || maskCv.hcState !== hc()) { buildMask(); maskCv.hcState = hc(); }
+  if (!holeCv) buildHole();
+  if (!darkCv || darkCv.width !== cv.width || darkCv.height !== cv.height) darkCv = makeCanvas(cv.width, cv.height);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   g.fillStyle = '#04060b'; g.fillRect(0, 0, cv.width, cv.height);
   var vw = view.w / view.z, vh = view.h / view.z;
@@ -905,14 +907,23 @@ function draw() {
   R.swings.forEach(function (s) { var k = s.t / s.max; g.strokeStyle = 'rgba(255,240,210,' + (0.9 - k * 0.8) + ')'; g.lineWidth = 6 * (1 - k) + 2; g.beginPath(); g.arc(s.x, s.y, s.r * (0.7 + k * 0.3), s.a - 1.1 + k * 0.4, s.a + 1.1 + k * 0.4); g.stroke(); });
   R.shots.forEach(function (s) { drawShot(g, s); });
   R.fx.forEach(function (f) { g.globalAlpha = clamp(f.life / f.max, 0, 1); g.fillStyle = f.col; g.fillRect(f.x - f.size / 2, f.y - f.size / 2, f.size, f.size); }); g.globalAlpha = 1;
-  // darkness around the lantern
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  var lr = (300 + (R.phase === 'clear' ? 140 : 0)) * z, lx = (p.x + ox) * z, ly = (p.y + oy) * z;
-  g.drawImage(maskCv, lx - lr, ly - lr, lr * 2, lr * 2);
-  g.fillStyle = 'rgba(4,6,12,' + maskCv.alpha + ')';
-  g.fillRect(0, 0, cv.width, Math.max(0, ly - lr)); g.fillRect(0, ly + lr, cv.width, cv.height); g.fillRect(0, ly - lr, Math.max(0, lx - lr), lr * 2); g.fillRect(lx + lr, ly - lr, cv.width, lr * 2);
+  // darkness: a dark layer with holes cut out by the lantern, lit braziers and the stairs
+  var dg = darkCv.getContext('2d'), lit = R.phase === 'clear';
+  dg.globalCompositeOperation = 'source-over'; dg.setTransform(1, 0, 0, 1, 0, 0); dg.clearRect(0, 0, darkCv.width, darkCv.height);
+  dg.fillStyle = hc() ? 'rgba(3,5,10,0.62)' : lit ? 'rgba(3,5,10,0.72)' : 'rgba(3,5,10,0.9)'; dg.fillRect(0, 0, darkCv.width, darkCv.height);
+  dg.globalCompositeOperation = 'destination-out'; dg.setTransform(z, 0, 0, z, ox * z, oy * z);
+  function hole(x, y, r) { dg.drawImage(holeCv, x - r, y - r, r * 2, r * 2); }
+  hole(p.x, p.y, (lit ? 400 : 330) + (calm() ? 0 : Math.sin(R.t * 2.3) * 6));
+  R.braziers.forEach(function (b) { if (b.lit) hole(b.x, b.y, Math.min(260, 60 + b.t * 220)); });
+  if (R.stairs) hole(R.stairs.x, R.stairs.y, 150);
+  R.shots.forEach(function (s) { if (s.kind === 'orb' || s.kind === 'ember' || s.kind === 'bolt') hole(s.x, s.y, 70); });
+  R.zones.forEach(function (zn) { if (zn.kind === 'oil' || zn.kind === 'fire' || zn.kind === 'boom') hole(zn.x, zn.y, zn.r * 1.8); });
+  if (R.boss && R.boss.type === 'warden') hole(R.boss.x, R.boss.y, 200);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(darkCv, 0, 0);
+  // warm tint where the lantern shines
+  W(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16; g.drawImage(glow('rgba(255,170,90,1)', 256), p.x - 260, p.y - 260, 520, 520); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   // lights and warnings on top of the dark, so they are always visible
-  W(); g.globalCompositeOperation = 'lighter';
+  g.globalCompositeOperation = 'lighter';
   var gl = glow('rgba(255,190,110,0.5)', 128); g.drawImage(gl, p.x - 40, p.y - 40, 80, 80);
   R.braziers.forEach(function (b) { if (b.lit) { var s = 170 + Math.sin(R.t * 6 + b.x) * (calm() ? 0 : 10); g.drawImage(glow('rgba(255,170,80,0.55)', 128), b.x - s, b.y - s, s * 2, s * 2); } });
   if (R.stairs) g.drawImage(glow('rgba(120,220,255,0.6)', 128), R.stairs.x - 110, R.stairs.y - 110, 220, 220);
