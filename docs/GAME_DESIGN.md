@@ -250,6 +250,17 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Tester: nothing serious.** Fixed: an off-screen lamp now gets an arrow at the edge with its boon's name; lamp labels grow on small screens; the healing boon stops once you fall and the HUD hides it; taking a lamp no longer uses the game's dice; the blessing menu says "blessing" instead of "boon"; Second Wind was renamed Steady Breath (a support gem in another game shares the old name).
 - **Automated checks:** 118.
 
+## Lanternfall 2.6 (December 20): an easier first hour
+
+- **Why:** a play-through as a brand-new player found talent points left unspent, empty gear and Art slots, a bag that filled fast, guardian fights that sent you back to the last checkpoint, and a lot of time spent hunting the last few monsters.
+- **After a run:** empty coat, charm and Art slots are filled from your bag (it never replaces what you wear), and the summary says what was put on. If you have talent points, a **Spend talent points** button takes you straight to Talents.
+- **Retry a guardian:** falling on a guardian floor you've reached offers **Try (guardian) again**, starting on that floor with the blessings you had. Your deepest floor and checkpoints don't change.
+- **Cleaner bag:** **Break down weaker items** (press twice) clears bag gear that scores lower than what you wear in the same slot. Weapons are only compared with the same kind of weapon; Fabled items and new Radiant finds are kept.
+- **First steps:** a new hero starts with the Quick Lens fitted. Equipping shows what changed (Life, damage, less damage taken or critical chance).
+- **Last monsters:** when three or fewer are left on the last wave, each gets an arrow at the screen edge, and a spoken line says so once.
+- **Plan check (Fable):** the retry is only offered on guardian floors you've reached and doesn't move your checkpoints; the clean-out leaves other weapon kinds alone; no new dice rolls, so dailies and the bots stay the same.
+- **Automated checks:** 122.
+
 ## Ideas for later
 - More guardians or monster kinds for the Ember Deeps.
 - A weekly lantern with a longer run.
