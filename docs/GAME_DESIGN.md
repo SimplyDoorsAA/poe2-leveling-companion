@@ -334,6 +334,10 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - Testers found nothing serious. Small fixes from them: clearer wording ("keep out of the line"), a dark edge on the arriving line, the line hurts exactly where it is drawn, slowing either spark slows the pair, and pairs never start squashed against a wall.
 - Daily runs are unchanged (checked against the old version's fingerprint).
 
+## Lanternfall 3.5 (December 20): the Pale Astronomer
+- **A new guardian on floor 60** (and every 25 floors after), in the Wick Warden's place deep down. Its starfall is a new kind of warning: bright circles marked "safe", and starlight falls everywhere else. It also sends quick lines of falling stars and calls a pair of Twinwicks as it weakens.
+- Testers found nothing serious. Fixes from them: a first-time tip ("stand INSIDE a bright circle marked SAFE"), a warm danger colour that fills up everywhere outside the circles, a light "SAFE" label, circles kept clear of pillars and the Astronomer, a slightly kinder safe edge, a softer starfall hit, and a wider gap between the star lines.
+
 ## Ideas for later
 - More guardians for the Ember Deeps.
 - Keep edge pointers of different kinds (monsters, lamp, braziers) from overlapping each other.
