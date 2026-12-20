@@ -903,6 +903,21 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Great Bellows/.test(a.$('gameMount').textContent), 'in the Journal');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.1: small polish -----
+  await check('game: after a lantern run, focus returns to the lantern button you started from; Dim says it changes nothing in High contrast', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(150); ${T}.startHero('Tess', 'sling'); ${T}.save.best = 12; ${T}.save.checkpoints = [1, 6, 11]; ${T}.closeDialog && 0`);
+    const back = (start) => { a.run(`${start}; ${T}.endRun('left'); ${T}.ui.dlg.t = 0; ${T}.closeDialog()`); return a.run(`document.activeElement && document.activeElement.getAttribute('data-k')`); };
+    eq(back(`${T}.startRun(null, true)`), 'daily', 'daily');
+    eq(back(`${T}.startRun(null, 'week')`), 'weekly', 'weekly');
+    eq(back(`${T}.startRun(1)`), 'descend', 'a normal run');
+    eq(a.run(`${T}.TWISTS ? ${T}.TWISTS.treasure.text : ''`), 'A chest opens on every floor that pays you Glints.');
+    a.run(`${T}.ui.liveQ = []; ${T}.save.settings.hc = true; ${T}.startRun(null, true); var D = ${T}.run.daily; D.twist = 'dim'; D.idx = 0; ${T}.enterFloor(D.floors[0])`);
+    const spoken = () => a.run(`(${T}.ui.liveQ || []).join(' ') + ' ' + (${T}.ui.run ? ${T}.ui.run.live.textContent : '')`);
+    { const sp = spoken(); ok(/No change while High contrast is on\./.test(sp), 'said with High contrast on: ' + sp.slice(0, 300)); }
+    a.run(`${T}.leave(); ${T}.ui.liveQ = []; ${T}.save.settings.hc = false; ${T}.startRun(null, true); var D = ${T}.run.daily; D.twist = 'dim'; D.idx = 0; ${T}.enterFloor(D.floors[0])`); ok(!/No change while High contrast/.test(spoken()), 'not said otherwise');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');

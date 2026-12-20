@@ -306,5 +306,14 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Tester: nothing serious.** Fixed: gentler, later-starting fire patches; a doubled pair of eyes; clearer spoken and Journal lines; the warning tip now says "dashed shapes".
 - **Automated checks:** 129.
 
+## Lanternfall 3.1 (December 20): small polish
+
+- After a daily or weekly run, "Back to camp" (and Escape or B) puts focus on that lantern's button, so a controller or keyboard player can go again at once. Normal runs still land on Descend.
+- Treasure now reads "A chest opens on every floor that pays you Glints."
+- The Dim twist's spoken line says "No change while High contrast is on." when it doesn't apply.
+- **Plan check (Fable):** do it in leaveRunScreen (the camp's own focus restore would have dropped it); leave "Spend talent points" going to Talents; keep the banner short.
+- **Tester: nothing serious.**
+- **Automated checks:** 130.
+
 ## Ideas for later
 - More guardians for the Ember Deeps.
