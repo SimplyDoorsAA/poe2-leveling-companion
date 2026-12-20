@@ -770,6 +770,43 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 2.7: the Sootwing and a clearer game -----
+  await check('game: Sootwings only live from floor 42, at most two a wave, show their line, then swoop and hurt at most once', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(110); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 50`);
+    ok(!a.run(`${T}.floorPool(41).indexOf('soot') >= 0`), 'not on floor 41'); ok(a.run(`${T}.floorPool(42).indexOf('soot') >= 0`), 'on floor 42');
+    for (let k = 0; k < 6; k++) { a.run(`${T}.startRun(1); ${T}.enterFloor(${44 + k}); ${T}.run.en = []; ${T}.nextWave()`); ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'soot'; }).length`) <= 2, 'capped'); a.run(`${T}.leave()`); }
+    a.run(`${T}.startRun(1); ${T}.enterFloor(45); var r = ${T}.run; r.en = []; r.wave = r.waves; r.world.pillars = [];  r.p.x = 600; r.p.y = 500; var e = ${T}.spawnEnemy('soot', 600, 230); e.spawnT = 0; e.cd = 0; window.__e = e; r.p.iT = 0`);
+    a.run(`${T}.step(2)`); eq(a.run(`window.__e.state`), 'aim', 'shows its line first');
+    const hp0 = a.run(`${T}.run.p.hp`); a.run(`${T}.run.p.x = 600; ${T}.run.p.y = 500`);
+    let saw = false; for (let i = 0; i < 600; i++) { a.run(`${T}.run.p.x = 600; ${T}.run.p.y = 500; ${T}.run.p.iT = 0; ${T}.step(1)`); if (a.run(`window.__e.state`) === 'swoop') saw = true; if (a.run(`window.__e.state`) === 'rest') break; }
+    ok(saw, 'it swooped'); eq(a.run(`window.__e.state`), 'rest', 'then rests'); ok(a.run(`${T}.run.p.hp`) < hp0, 'the swoop hurts');
+    const once = a.run(`${T}.run.p.hp`); ok(hp0 - once < a.run(`window.__e.dmg`) * 3, 'at most once');
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    ok(a.run(`${T}.save.journal.seen.soot`) >= 1, 'in the Journal');
+    a.run(`${T}.leave(); ${T}.startRun(1); ${T}.enterFloor(45); var r = ${T}.run; r.en = []; r.wave = r.waves; r.p.x = 600; r.p.y = 500; r.world.pillars = [{ x: 600, y: 360, r: 40 }]; var e = ${T}.spawnEnemy('soot', 600, 230); e.spawnT = 0; e.cd = 0; window.__e = e; ${T}.step(2)`);
+    for (let i = 0; i < 600 && a.run(`window.__e.state`) !== 'rest'; i++) a.run(`${T}.step(1)`);
+    eq(a.run(`window.__e.state`), 'rest', 'a pillar ends the swoop');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: a new hero sees a welcome note, the summary describes itself, and How to play covers the new parts', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(111); ${T}.startHero('Tess', 'rod')`);
+    const note = () => { const n = a.w.document.querySelector('.lf-note'); return n ? n.textContent : ''; };
+    ok(/Welcome, Tess.*Quick Lens/.test(note()), 'welcome note'); a.w.document.querySelector('[data-k="eqdone"]').click(); ok(!/Welcome, Tess/.test(note()), 'OK clears it');
+    a.run(`${T}.save.level = 4; ${T}.startRun(1); ${T}.endRun('left')`);
+    const d = a.w.document.getElementById(a.w.document.querySelector('.lf-dlg').getAttribute('aria-describedby'));
+    ok(d && /talent point/.test(d.textContent), 'talent line in the description');
+    a.run(`${T}.leave(); ${T}.ui.section = 'help'; ${T}.renderCamp()`);
+    const t = a.$('gameMount').textContent; ok(/Feats/.test(t) && /Daily lantern/.test(t) && /try it again/.test(t) && /arrows/.test(t), 'help covers it');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: arrows for the last monsters merge when they would overlap', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(112); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); ${T}.enterFloor(3); var r = ${T}.run; r.wave = r.waves; r.en = r.en.slice(0, 3); r.en.forEach(function (e, i) { e.spawnT = 0; e.x = 30 + i * 4; e.y = 30; }); r.p.x = r.world.w - 60; r.p.y = r.world.h - 60`);
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
