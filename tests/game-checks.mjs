@@ -807,6 +807,37 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw()`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 2.8: guardian records -----
+  await check('game: guardian records are kept per floor and difficulty, only beaten by a faster win, and shown in the Journal and summary', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(120); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 60; ${T}.save.best = 30; ${T}.save.checkpoints = [1, 6, 11, 16, 21, 26, 31]`);
+    ok(a.run(`!!${T}.save.journal.fast`), 'fresh saves have records');
+    const win = (floor, secs, diff) => { a.run(`${T}.save.settings.diff = '${diff || 'normal'}'; ${T}.startRun(1); ${T}.enterFloor(${floor}); ${T}.step(2); ${T}.run.boss.t0 = ${T}.run.t - ${secs}; ${T}.killAll(); ${T}.step(2)`); };
+    win(5, 42.3); eq(a.run(`${T}.save.journal.fast[5].normal`), 423, 'first win recorded');
+    eq(a.run(`${T}.run.banner && ${T}.run.banner.b`).indexOf('42.3 s, first record'), 0, 'banner says so');
+    a.run(`${T}.endRun('left')`); ok(/Guardian record: Mother Mire on floor 5, 42.3 s/.test(a.w.document.body.textContent), 'summary'); a.run(`${T}.leave()`);
+    win(5, 50); eq(a.run(`${T}.save.journal.fast[5].normal`), 423, 'a slower win keeps it'); a.run(`${T}.leave()`);
+    win(5, 42.3); eq(a.run(`${T}.save.journal.fast[5].normal`), 423, 'a tie keeps it'); a.run(`${T}.leave()`);
+    win(5, 30); eq(a.run(`${T}.save.journal.fast[5].normal`), 300, 'a faster win replaces it'); a.run(`${T}.leave()`);
+    win(30, 80); eq(a.run(`${T}.save.journal.fast[30].normal`), 800, 'floor 30 is its own record'); eq(a.run(`${T}.save.journal.fast[5].normal`), 300); a.run(`${T}.leave()`);
+    win(5, 60, 'hard'); eq(a.run(`${T}.save.journal.fast[5].hard`), 600, 'hard is its own record'); eq(a.run(`${T}.save.journal.fast[5].normal`), 300); a.run(`${T}.leave()`);
+    a.run(`${T}.save.settings.diff = 'normal'; ${T}.startRun(1); ${T}.enterFloor(10); ${T}.step(2); ${T}.run.boss.t0 = ${T}.run.t - 5; ${T}.run.phase = 'dead'; ${T}.killAll()`); ok(!a.run(`${T}.save.journal.fast[10]`), 'no record when you fell in the same moment'); a.run(`${T}.leave()`);
+    a.run(`${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/best times, Normal: floor 30 in 1 min 20\.0 s, floor 5 in 30\.0 s; Hard: floor 5 in 1 min 0\.0 s/.test(a.$('gameMount').textContent), 'Journal shows them');
+    eq(a.run(`${T}.readCode(${T}.makeCode()).save.journal.fast[5].hard`), 600, 'survive a save code');
+    const c = JSON.parse(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, journal: { fast: { 5: { normal: 0, hard: 99999, gentle: 'a' }, 7: { normal: 50 }, 10: { normal: 12.5 }, 15: { normal: 120, bogus: 3 }, x: { normal: 4 } } } }).journal.fast)`));
+    eq(JSON.stringify(c), JSON.stringify({ 15: { normal: 120 } }), 'bad values dropped, not clamped');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: on a small phone held sideways, edge arrows stay clear of the thumb buttons on either side', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(121); ${T}.startHero('Tess', 'blade'); Object.defineProperty(window, 'innerWidth', { value: 700, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: 320, configurable: true }); ${T}.input.kind = 'touch'; ${T}.view.z = 0.73`);
+    for (const lefty of [false, true]) {
+      const r = JSON.parse(a.run(`${T}.save.settings.lefty = ${lefty}; var vw = 700 / 0.73, vh = 320 / 0.73, B = ${T}.btnRect(0, 0, vw, vh); var p = ${T}.dodgeBtns(B, ${lefty} ? 34 : vw - 34, vh - 34); JSON.stringify({ B: B, p: p, vh: vh })`));
+      ok(r.B && r.B.y0 >= 34 + 40 / 0.73 - 1, 'room left above the buttons'); ok(!(r.p[0] >= r.B.x0 && r.p[0] <= r.B.x1 && r.p[1] >= r.B.y0 && r.p[1] <= r.B.y1), 'arrow moved out (' + (lefty ? 'left' : 'right') + ')');
+    }
+    a.run(`${T}.save.settings.touch = 'off'`); ok(a.run(`${T}.btnRect(0, 0, 900, 400) === null`), 'no buttons, nothing to avoid');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
