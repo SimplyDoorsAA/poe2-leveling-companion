@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '3.0.0';
+var VERSION = '3.1.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -494,7 +494,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
 var TWISTS = {
   swift: { name: 'Swift halls', text: 'Every monster moves faster.' },
-  treasure: { name: 'Treasure', text: 'A chest opens on every floor the first time you light it for the lantern’s Glints.' },
+  treasure: { name: 'Treasure', text: 'A chest opens on every floor that pays you Glints.' },
   glass: { name: 'Glass lantern', text: 'Your hits are half again as strong, but you have a third less Life.' },
   dim: { name: 'Dim halls', text: 'Your lantern light is a little smaller.' },
   crowded: { name: 'Crowded', text: 'More monsters in every wave.' }
@@ -605,7 +605,7 @@ function enterFloor(f) {
     R.waves = f <= 2 ? 2 : 3; R.phase = 'fight'; nextWave();
     var region = regionName(f);
     if (R.daily) { var D0 = R.daily, twn = TWISTS[D0.twist].name + (D0.twist2 ? ' + ' + TWISTS[D0.twist2].name : ''); banner(D0.name + ' · ' + (D0.idx + 1) + ' of ' + D0.n, twn + ' · floor ' + f);
-      say(D0.name + ', floor ' + (D0.idx + 1) + ' of ' + D0.n + '. ' + (D0.idx === 0 ? TWISTS[D0.twist].name + ': ' + TWISTS[D0.twist].text + (D0.twist2 ? ' ' + TWISTS[D0.twist2].name + ': ' + TWISTS[D0.twist2].text : '') : twn + '.') + lampSay()); }
+      say(D0.name + ', floor ' + (D0.idx + 1) + ' of ' + D0.n + '. ' + (D0.idx === 0 ? [D0.twist, D0.twist2].filter(Boolean).map(function (k) { return TWISTS[k].name + ': ' + TWISTS[k].text + (k === 'dim' && hc() ? ' No change while High contrast is on.' : ''); }).join(' ') : twn + '.') + lampSay()); }
     else { banner('Floor ' + f, region && (f === 21 || f === 41 || f === R.startFloor) ? region : f === 1 ? 'Relight the hall' : 'Clear ' + R.waves + ' waves'); say('Floor ' + f + '.' + (region && (f === 21 || f === 41 || f === R.startFloor) ? ' You are in ' + region + '.' : '') + lampSay()); }
   }
   saveSoon();
@@ -2744,6 +2744,7 @@ ui.showSummary = function (o) {
   say(o.kills + (o.kills === 1 ? ' monster' : ' monsters') + ' beaten, ' + o.found.length + (o.found.length === 1 ? ' item' : ' items') + ' found.');
 };
 function leaveRunScreen(quiet) {
+  var fromK = R && R.daily ? (R.daily.kind === 'week' ? 'weekly' : 'daily') : 'descend';   // back to the button you started from
   stopLoop(); musicOff(); dropWake();
   if (ui.dlg) { ui.dlg.el.remove(); ui.dlg = null; }
   if (ui.run) { ui.run.el.remove(); ui.run = null; }
@@ -2751,7 +2752,7 @@ function leaveRunScreen(quiet) {
   R = null; cv = null; cx = null; floorFor = null;
   document.documentElement.style.overflow = ''; document.body.style.overflow = '';
   writeSave(); renderCamp();
-  if (!quiet) { var b = ui.root && ui.root.querySelector('[data-k="descend"]'); if (b) b.focus(); }
+  if (!quiet) { var b = ui.root && (ui.root.querySelector('[data-k="' + fromK + '"]') || ui.root.querySelector('[data-k="descend"]')); if (b) b.focus(); }
 }
 function takeWake() { try { if ('wakeLock' in navigator && !wake && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (w) { if (loop.on || R) wake = w; else w.release().catch(function () {}); }).catch(function () {}); } catch (e) {} }
 function dropWake() { if (wake) { try { wake.release().catch(function () {}); } catch (e) {} wake = null; } }
