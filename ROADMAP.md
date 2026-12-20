@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.35.0)
+**Last updated:** December 20, 2026 (version 4.36.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (144 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (145 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.36** (Dec 20) | **Lanternfall 3.8**: a new guardian from floor 75, the Gloam Tide: cross the line into the light before the dark side is hit, and walk through the gaps in its rings. |
 | **4.35** (Dec 20) | **Lanternfall 3.7**: a new guardian from floor 65, the Glass Pilgrim: glass shards, a pane that bursts, and look-alikes where only the real one has a flame inside. |
 | **4.34** (Dec 20) | **Lanternfall 3.6**: fairer deep floors (monster damage grows more slowly past floor 50) and edge pointers that never overlap. |
 | **4.33** (Dec 20) | **Lanternfall 3.5**: a new guardian from floor 60, the Pale Astronomer: get into a bright circle before starlight falls everywhere else. |

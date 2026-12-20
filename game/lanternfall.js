@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '3.7.0';
+var VERSION = '3.8.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -148,8 +148,8 @@ var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
-var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig', 'twin', 'star', 'mirror'];
-var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'twin', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro', 'pilgrim'];
+var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig', 'twin', 'star', 'mirror', 'tide', 'ring'];
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'twin', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro', 'pilgrim', 'tide'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -486,6 +486,7 @@ var ENEMY = {
   snuffer: { name: 'The Dimkeeper', r: 38, hp: 880, spd: 50, dmg: 19, xp: 320, col: '#5a4e6a', boss: true },
   bellows: { name: 'The Great Bellows', r: 42, hp: 900, spd: 45, dmg: 19, xp: 340, col: '#8a5a3a', boss: true },
   astro: { name: 'The Pale Astronomer', r: 38, hp: 900, spd: 48, dmg: 19, xp: 380, col: '#9aa6c8', boss: true },
+  tide: { name: 'The Gloam Tide', r: 40, hp: 900, spd: 46, dmg: 19, xp: 420, col: '#3e4f7a', boss: true },
   pilgrim: { name: 'The Glass Pilgrim', r: 36, hp: 900, spd: 52, dmg: 19, xp: 400, col: '#a9d3d8', boss: true },
   wright: { name: 'The Threadwright', r: 40, hp: 900, spd: 50, dmg: 19, xp: 360, col: '#8a7f9a', boss: true }
 };
@@ -499,6 +500,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
   bellows: 'Floor 45. Draws you in toward it (walk or dash out of the circle), blows a cone of embers where you stood, and drops falling cinders. Pillars don’t block the blast.',
   astro: 'Floor 60. Marks bright circles labelled SAFE, then starlight falls everywhere else: stand inside a bright circle before it lands. Also sends quick lines of falling stars at you, and calls Twinwicks as it weakens.',
+  tide: 'Floor 75. Darkens one side of the hall and marks a line: cross the line into the light before the dark side is hit. Sends two rings of dark water, each with one gap: walk through each gap in turn, or dash through the ring. Right next to it is safe from the rings. Calls Sootwings as it weakens, and near the end the dark comes from two sides, one after the other.',
   pilgrim: 'Floor 65. Throws fans of glass shards, and sets a pane of glass under you that bursts into shards: step out, then keep between the shards. As it weakens it splits into look-alikes, and only the real one has a flame inside. Get closest to the real one so your attacks hit it, and the copies shatter.',
   wright: 'Floor 55. Lays a row of dashed threads across the hall that flare a moment later: stand in the gap in the row, or step out of it. Spins sticky webs that slow you, and calls Ashdiggers as it weakens. Near the end its rows cross both ways: stand where the two gaps cross.',
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
@@ -546,7 +548,7 @@ function takeLamp() {
   floatText(L.x, L.y - 30, B.name + '!', B.col, true); sfx('pickart');   // no puff: it would use the game's dice
   say(B.name + ' for 20 seconds: ' + B.text + '.');
 }
-function bossFor(f) { var k = ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; return k === 'eel' && f >= 45 ? 'bellows' : k === 'mire' && f >= 55 ? 'wright' : k === 'warden' && f >= 60 ? 'astro' : k === 'bell' && f >= 65 ? 'pilgrim' : k; }   // floors 5, 10, 15, 20, 25 …; from floor 45 the Great Bellows takes the Silt Eel's place
+function bossFor(f) { var k = ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; return k === 'eel' && f >= 45 ? 'bellows' : k === 'mire' && f >= 55 ? 'wright' : k === 'warden' && f >= 60 ? 'astro' : k === 'bell' && f >= 65 ? 'pilgrim' : k === 'snuffer' && f >= 75 ? 'tide' : k; }   // floors 5, 10, 15, 20, 25 …; from floor 45 the Great Bellows takes the Silt Eel's place
 
 function newRun(startFloor, daily, keepBless) {
   R = null; ST = computeStats();
@@ -605,8 +607,8 @@ function enterFloor(f) {
   R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = []; R.snuffT = 0; R.smokeT = 0; R.hitFloor = false; R.boon = null; R.lastSaid = false;
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
-    ['bellows', 'wright', 'astro', 'pilgrim'].forEach(function (nb) { if (bossFor(f) === nb && !save.journal.seen[nb]) Object.keys(save.journal.fast).forEach(function (fl) { if (bossFor(Number(fl)) === nb) delete save.journal.fast[fl]; }); });   // old Silt Eel and Mother Mire times on these floors don't count
-    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; if (b.type === 'bellows' || b.type === 'wright' || b.type === 'astro' || b.type === 'pilgrim') b.cd = 1.6; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
+    ['bellows', 'wright', 'astro', 'pilgrim', 'tide'].forEach(function (nb) { if (bossFor(f) === nb && !save.journal.seen[nb]) Object.keys(save.journal.fast).forEach(function (fl) { if (bossFor(Number(fl)) === nb) delete save.journal.fast[fl]; }); });   // old Silt Eel and Mother Mire times on these floors don't count
+    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; if (b.type === 'bellows' || b.type === 'wright' || b.type === 'astro' || b.type === 'pilgrim' || b.type === 'tide') b.cd = 1.6; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
     if (b.type === 'eel') { R.world.grates = [[0.2, 0.25], [0.8, 0.25], [0.2, 0.78], [0.8, 0.78]].map(function (c) { return { x: W * c[0], y: H * c[1] }; });
       R.world.pillars = R.world.pillars.filter(function (q) { return !R.world.grates.some(function (gr) { return dist2(q.x, q.y, gr.x, gr.y) < Math.pow(q.r + 120, 2); }); }); }
     if (b.type === 'snuffer') R.braziers = [[160, 160], [W - 160, 160], [160, H - 160], [W - 160, H - 160]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0, fill: 0 }; });   // closer in, so lighting them pays off
@@ -803,6 +805,11 @@ function hitEnemy(e, dmg, o) {
   if (e.boss) checkBossPhase(e);
   if (e.hp <= 0) killEnemy(e);
 }
+function addEclipse(axis, delay, dmg, next) {   // the line sits about 120 from you, toward the middle of the hall, so the light is always in reach
+  var p = R.p, W = R.world.w, H = R.world.h, pc = axis === 'x' ? p.x : p.y, mid = axis === 'x' ? W / 2 : H / 2, sd = pc < mid ? 1 : -1;
+  R.zones.push({ own: 'e', kind: 'eclipse', fan: (R.fanN = (R.fanN || 0) + 1), axis: axis, line: clamp(pc + sd * 120, 60, (axis === 'x' ? W : H) - 60), lit: sd, x: W / 2, y: H / 2, r: 0, t: 0, delay: delay, dmg: dmg, next: next });
+}
+function inDark(z, x, y, pad) { var c = z.axis === 'x' ? x : y; return (c - z.line) * z.lit < -(pad || 0); }   // on the dark side of the line
 function liveCopies() { return R.en.filter(function (o) { return o.copy && !o.dead; }); }
 function breakCopy(c) { if (c.dead) return; c.dead = true; puff(c.x, c.y, '#d8f4f8', calm() ? 6 : 14); }
 function hitCopy(c) {
@@ -950,6 +957,12 @@ function checkBossPhase(e) {
     if (!e.called && e.hp / e.maxHp < 0.5) { e.called = true; var mid2 = Math.atan2(R.world.h / 2 - R.p.y, R.world.w / 2 - R.p.x); spawnTwins(clamp(R.p.x + Math.cos(mid2) * 280, 100, R.world.w - 100), clamp(R.p.y + Math.sin(mid2) * 280, 100, R.world.h - 100), null);
       R.en.forEach(function (o) { if (o.type === 'twin' && !o.dead) { o.spawnT = Math.max(o.spawnT, 1); o.xp *= 0.5; } }); floatText(e.x, e.y - e.r - 10, 'Calls sparks!', '#cfd8ff'); say('The Pale Astronomer calls a pair of Twinwicks.'); }
   }
+  if (e.type === 'tide') {
+    if (!e.enraged && e.hp / e.maxHp < 0.35) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Rises!', '#b8c4ff'); say('The Gloam Tide rises. Now the dark comes from two sides, one after the other.'); }
+    if (!e.called && e.hp / e.maxHp < 0.5) { e.called = true; var mid3 = Math.atan2(R.world.h / 2 - R.p.y, R.world.w / 2 - R.p.x);
+      for (var sw4 = 0; sw4 < 2; sw4++) { var sa5 = mid3 + (sw4 ? 0.8 : -0.8), so = spawnEnemy('soot', clamp(R.p.x + Math.cos(sa5) * 280, 60, R.world.w - 60), clamp(R.p.y + Math.sin(sa5) * 280, 60, R.world.h - 60), null); so.spawnT = 0.8; so.xp *= 0.5; }
+      floatText(e.x, e.y - e.r - 10, 'Calls wings!', '#b8c4ff'); say('The Gloam Tide calls two Sootwings.'); }
+  }
   if (e.type === 'pilgrim') {
     if (!e.enraged && e.hp / e.maxHp < 0.35) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Cracks!', '#d8f4f8'); say('The Glass Pilgrim cracks. Its shards come faster and wider.'); }
     var mc = e.hp / e.maxHp < 0.2 ? 3 : e.hp / e.maxHp < 0.45 ? 2 : e.hp / e.maxHp < 0.75 ? 1 : 0;
@@ -1006,6 +1019,10 @@ function bossAI(e, dt) {
       if (e.type === 'bellows') {   // inhale only when you are close enough to matter
         var bm = (d < 260 ? ['inhale', 'exhale', 'cinders'] : ['exhale', 'cinders', 'exhale']).filter(function (m) { return m !== e.lastMove; });
         e.state = pick(bm.length ? bm : ['exhale']); e.st = 0; e.lastMove = e.state; return;
+      }
+      if (e.type === 'tide') {   // rings most of the time, the dark now and then, never two darks in a row
+        var tm = ['eclipse', 'ripples', 'ripples'].filter(function (m) { return !(m === 'eclipse' && e.lastMove === 'eclipse'); });
+        e.state = pick(tm); e.st = 0; e.lastMove = e.state; return;
       }
       if (e.type === 'pilgrim') {   // shards most of the time, a pane now and then, never two panes in a row
         var gm = ['shards', 'shards', 'pane'].filter(function (m) { return !(m === 'pane' && e.lastMove === 'pane'); });
@@ -1089,6 +1106,18 @@ function bossAI(e, dt) {
       sfx('ring'); if (R.t - (R.starSaid || -99) > 10) { R.starSaid = R.t; say('Starlight is coming. Stand inside a bright circle marked SAFE.'); }
     }
     if (e.st > 2.2) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'eclipse') {   // one side of the hall goes dark, with a line; the dark side is hit once (near the end, a second side follows)
+    if (e.st < dt * 1.5) { addEclipse((e.ecN = (e.ecN || 0) + 1) % 2 ? 'x' : 'y', e.ecN === 1 ? 1.8 : 1.5, dm * 0.85, e.enraged); sfx('snuff');
+      if (R.t - (R.tideSaid || -99) > 10) { R.tideSaid = R.t; say('The dark is coming. Cross the line into the light.'); } }
+    if (e.st > 1.9) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'ripples') {   // two rings of dark water roll out, each with one gap; one hit per pair at most, and a dash passes through
+    if (e.st < dt * 1.5) { e.ripN = (R.fanN = (R.fanN || 0) + 1); e.ripG = Math.atan2(dy, dx) + ((e.rgN = (e.rgN || 0) + 1) % 2 ? 0.6 : -0.6); floatText(e.x, e.y - e.r - 12, 'Rings!', '#b8c4ff'); }
+    for (var rk2 = 0; rk2 < 2; rk2++) { var rt2 = 0.7 + rk2 * 1.1; if (e.st >= rt2 && e.st - dt < rt2) { R.zones.push({ own: 'e', kind: 'ripple', toll: e.ripN, x: e.x, y: e.y, r: e.r, maxR: 760, speed: e.enraged ? 170 : 150, band: 16, ga: e.ripG + (rk2 ? (e.rgN % 2 ? -0.75 : 0.75) : 0), gh: 0.42, t: 0, dmg: dm * 0.45, hitP: false }); sfx('ring'); shake(2); } }
+    if (e.st > 2.2) { e.state = 'walk'; e.cd = rr(0.9, 1.4); }
     return;
   }
   if (e.state === 'shards') {   // a short glint, then a fan of glass shards at you
@@ -1201,7 +1230,9 @@ function step(dt, inp) {
   if (!R.tip && save.tips.warn && R.zones.some(function (z) { return z.kind === 'dig'; })) tip('dig', 'An Ashdigger went under the floor. It bursts out in the dashed circle: step out, then hit it while it is dazed.');
   if (!R.tip && R.en.some(function (e) { return e.copy && e.spawnT <= 0; })) tip('mirror', 'Look-alikes: only the real Glass Pilgrim has a flame inside. Get closest to it so your attacks hit it, and the copies shatter. Hits on a copy do no damage.');
   if (!R.tip && R.zones.some(function (z) { return z.kind === 'starfall'; })) tip('star', 'Starfall: stand INSIDE a bright circle marked SAFE. Everywhere else gets hit.');
-  if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null && z.kind !== 'starfall'; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
+  if (!R.tip && R.zones.some(function (z) { return z.kind === 'ripple'; })) tip('ring', 'Dark rings: walk through the gap between the bright ticks, or dash through.');
+  if (!R.tip && R.zones.some(function (z) { return z.kind === 'eclipse'; })) tip('tide', 'Dark tide: cross the dashed line toward LIGHT before the dark side is hit.');
+  if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null && z.kind !== 'starfall' && z.kind !== 'eclipse'; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
   if (!R.tip && R.p.hp < ST.life * 0.45 && R.p.tonics > 0) tip('tonic', ctl('Life is low: tap Tonic to drink one. Monsters sometimes drop more.', 'Life is low: press Q to drink a Tonic. Monsters sometimes drop more.', 'Life is low: press RB to drink a Tonic. Monsters sometimes drop more.'));
   if (!R.tip && R.loot.some(function (l) { return l.item; })) tip('loot', 'Walk near items to pick them up. Brighter colours are better finds.');
   if (!R.tip && R.p.fo >= ST.focus && save.arts.some(function (a) { return a; }) && R.t > 20) tip('art', ctl('Your Focus is full: tap Art 1 or Art 2 to use an Art.', 'Your Focus is full: press K or L to use an Art.', 'Your Focus is full: press X or Y to use an Art.'));
@@ -1474,6 +1505,18 @@ function stepZones(dt) {
       z.r = z.maxR * Math.min(1, z.t / z.dur);
       R.en.forEach(function (e) { if (!e.dead && !e.dived && z.hit.indexOf(e) < 0 && Math.abs(Math.sqrt(dist2(e.x, e.y, z.x, z.y)) - z.r) < e.r + 18) { z.hit.push(e); var o = z.opts; o.crit = z.crit; hitEnemy(e, z.dmg, o); } });
       if (z.t >= z.dur) { if (z.after) burnPatch(z.x, z.y, z.maxR * 0.45, z.dmg * 0.25); dropZone(z); }
+      continue;
+    }
+    if (z.kind === 'eclipse') {   // the dark side is hit once; near the end a second side follows on the other axis
+      if (z.t >= z.delay) { if (inDark(z, p.x, p.y, p.r * 0.5) && !R.fans[z.fan] && p.iT <= 0) { R.fans[z.fan] = 1; hurtPlayer(z.dmg, p.x, p.y - 40); }
+        shake(5); sfx('boom'); dropZone(z); if (z.next && R.boss) addEclipse(z.axis === 'x' ? 'y' : 'x', 1.5, z.dmg, false); }
+      continue;
+    }
+    if (z.kind === 'ripple') {   // a rolling ring with one gap; it hits once per pair, and a dash passes through it
+      z.r += z.speed * dt;
+      var rd = Math.sqrt(dist2(p.x, p.y, z.x, z.y));
+      if (!z.hitP && z.t > 0.3 && Math.abs(rd - z.r) < z.band + p.r * 0.6 && p.iT <= 0 && Math.abs(angDiff(Math.atan2(p.y - z.y, p.x - z.x), z.ga)) > z.gh + Math.min(0.2, p.r * 0.6 / Math.max(rd, 1))) { z.hitP = true; if (!R.fans[z.toll]) { R.fans[z.toll] = 1; hurtPlayer(z.dmg, z.x, z.y); } }
+      if (z.r >= z.maxR) dropZone(z);
       continue;
     }
     if (z.kind === 'starfall') {   // safe inside a bright circle; everywhere else is hit once
@@ -1755,7 +1798,7 @@ function draw() {
   R.shots.forEach(function (s) { if (s.kind === 'orb' || s.kind === 'ember' || s.kind === 'bolt') hole(s.x, s.y, 70); });
   R.zones.forEach(function (zn) { if (zn.kind === 'oil' || zn.kind === 'fire' || zn.kind === 'boom') hole(zn.x, zn.y, zn.r * 1.8); });
   if (R.boss) hole(R.boss.x, R.boss.y, R.boss.type === 'warden' ? 200 : 150);
-  R.zones.forEach(function (zn) { if (zn.kind === 'shock') hole(zn.x, zn.y, zn.r + 30); });
+  R.zones.forEach(function (zn) { if (zn.kind === 'shock' || zn.kind === 'ripple') hole(zn.x, zn.y, zn.r + 30); });
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(darkCv, 0, 0);
   // warm tint where the lantern shines
   W(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16; g.drawImage(glow('rgba(255,170,90,1)', 256), p.x - 260, p.y - 260, 520, 520); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -1918,6 +1961,13 @@ function drawEnemy(g, e) {
     for (var rg = 0; rg < 2; rg++) { g.save(); g.rotate(ra * (rg ? -1 : 1) + rg * 1.1); g.beginPath(); g.ellipse(0, 0, e.r * 1.15, e.r * 0.45, 0, 0, TAU); g.stroke();
       g.fillStyle = '#fff8dc'; for (var st4 = 0; st4 < 3; st4++) { var sa4 = st4 * TAU / 3 + ra * 2; g.beginPath(); g.arc(Math.cos(sa4) * e.r * 1.15, Math.sin(sa4) * e.r * 0.45, 3.2, 0, TAU); g.fill(); } g.restore(); }
     g.fillStyle = '#e8ecff'; g.beginPath(); g.arc(0, 0, e.r * 0.28, 0, TAU); g.fill();
+  } else if (e.type === 'tide') {   // a dark round body with a pale crescent rim on the side that faces you, and slow motes around it
+    if (e.state === 'ripples' && e.st < 0.7) { g.strokeStyle = hc() ? '#fff' : 'rgba(200,210,255,.9)'; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.arc(0, 0, e.r + 8 + e.st * 30, 0, TAU); g.stroke(); g.setLineDash([]);
+      if (e.ripG != null) { var wr = e.r + 8 + e.st * 30; g.strokeStyle = hc() ? '#fff' : '#fff6d8'; g.lineWidth = 4; g.beginPath(); [e.ripG - 0.42, e.ripG + 0.42].forEach(function (ga) { g.moveTo(Math.cos(ga) * (wr - 10), Math.sin(ga) * (wr - 10)); g.lineTo(Math.cos(ga) * (wr + 26), Math.sin(ga) * (wr + 26)); }); g.stroke(); }   // the first gap shows before the ring rolls out
+      g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.85)'; g.lineWidth = 2.5; }   // it gathers the rings first
+    g.fillStyle = col; g.beginPath(); g.arc(0, 0, e.r, 0, TAU); g.fill(); g.stroke();
+    g.save(); g.rotate(e.face); g.fillStyle = hc() ? '#fff' : '#dfe4ff'; g.beginPath(); g.arc(0, 0, e.r * 0.92, -1.2, 1.2); g.arc(-e.r * 0.25, 0, e.r * 0.8, 1.1, -1.1, true); g.closePath(); g.fill(); g.restore();
+    g.fillStyle = 'rgba(190,200,255,.8)'; for (var mo2 = 0; mo2 < 5; mo2++) { var ma2 = mo2 * TAU / 5 + (calm() ? 0 : t * 0.8); g.beginPath(); g.arc(Math.cos(ma2) * e.r * 1.3, Math.sin(ma2) * e.r * 1.3, 2.6, 0, TAU); g.fill(); }
   } else if (e.type === 'pilgrim') {   // a tall hooded figure of pale glass, with facet lines; its core is drawn over the dark (see drawCore)
     var bob = calm() ? 0 : Math.sin(t * 2 + e.wob) * 2;
     g.translate(0, bob); g.globalAlpha *= e.copy ? 0.9 : 0.92;
@@ -2022,6 +2072,28 @@ function drawShot(g, s) {
   g.restore();
 }
 function drawZone(g, z) {
+  if (z.kind === 'eclipse') {   // the dark side deepens until it lands; a bright dashed line and a LIGHT label mark the way out
+    var ke = clamp(z.t / z.delay, 0, 1), W5 = R.world.w, H5 = R.world.h, x0 = z.axis === 'x' ? (z.lit > 0 ? 0 : z.line) : 0, y0 = z.axis === 'y' ? (z.lit > 0 ? 0 : z.line) : 0;
+    var x1 = z.axis === 'x' ? (z.lit > 0 ? z.line : W5) : W5, y1 = z.axis === 'y' ? (z.lit > 0 ? z.line : H5) : H5;
+    g.fillStyle = 'rgba(40,30,90,' + (0.18 + ke * 0.37) + ')'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    g.beginPath(); if (z.axis === 'x') { g.moveTo(z.line, 0); g.lineTo(z.line, H5); } else { g.moveTo(0, z.line); g.lineTo(W5, z.line); }
+    g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 7; g.stroke(); g.strokeStyle = hc() ? '#fff' : '#fff6d8'; g.lineWidth = 3; g.setLineDash([14, 8]); g.stroke(); g.setLineDash([]);
+    var lp = R.p, lx = z.axis === 'x' ? z.line + z.lit * 44 : clamp(lp.x, 60, W5 - 60), ly = z.axis === 'y' ? z.line + z.lit * 44 : clamp(lp.y, 60, H5 - 60), sf5 = Math.max(14, 14 / view.z);
+    g.font = '700 ' + sf5.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('LIGHT', lx, ly + 5); g.fillStyle = hc() ? '#fff' : '#fff6d8'; g.fillText('LIGHT', lx, ly + 5);
+    if (inDark(z, lp.x, lp.y, 0)) {   // while you stand in the dark, an arrow beside you points to the light, so it is on screen even when the line is under the HUD
+      var ax = z.axis === 'x' ? z.lit : 0, ay = z.axis === 'y' ? z.lit : 0, cx5 = lp.x + ax * 55, cy5 = lp.y + ay * 55;
+      g.beginPath(); g.moveTo(cx5 + ax * 12, cy5 + ay * 12); g.lineTo(cx5 - ax * 6 + ay * 10, cy5 - ay * 6 + ax * 10); g.lineTo(cx5 - ax * 6 - ay * 10, cy5 - ay * 6 - ax * 10); g.closePath();
+      g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.85)'; g.stroke(); g.fillStyle = hc() ? '#fff' : '#fff6d8'; g.fill(); }
+    return;
+  }
+  if (z.kind === 'ripple') {   // a dark ring with a pale edge and one gap, marked with two bright ticks
+    var a0 = z.ga + z.gh, a1 = z.ga - z.gh + TAU; g.globalAlpha = z.t > 0.3 ? 1 : 0.45;   // a ring is harmless while it forms, so standing right next to the Tide is safe from it
+    g.strokeStyle = 'rgba(70,60,140,.55)'; g.lineWidth = z.band * 2; g.beginPath(); g.arc(z.x, z.y, z.r, a0, a1); g.stroke();
+    g.strokeStyle = hc() ? '#fff' : 'rgba(200,210,255,.95)'; g.lineWidth = 3; g.setLineDash([12, 8]); g.beginPath(); g.arc(z.x, z.y, z.r, a0, a1); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = hc() ? '#fff' : '#fff6d8'; g.lineWidth = 4; g.beginPath();
+    [a0, a1].forEach(function (ga) { g.moveTo(z.x + Math.cos(ga) * (z.r - z.band - 6), z.y + Math.sin(ga) * (z.r - z.band - 6)); g.lineTo(z.x + Math.cos(ga) * (z.r + z.band + 6), z.y + Math.sin(ga) * (z.r + z.band + 6)); }); g.stroke(); g.globalAlpha = 1;
+    return;
+  }
   if (z.kind === 'starfall') {   // the whole hall dims and shimmers; the safe circles are bright, solid and labelled
     var ks = clamp(z.t / z.delay, 0, 1);
     g.fillStyle = 'rgba(255,90,50,' + (0.06 + ks * 0.2) + ')'; g.beginPath(); g.rect(0, 0, R.world.w, R.world.h); z.circles.forEach(function (c) { g.moveTo(c.x + c.r, c.y); g.arc(c.x, c.y, c.r, 0, TAU, true); }); g.fill('evenodd');   // danger everywhere but the circles, filling up until it lands
@@ -2647,7 +2719,7 @@ function journalSection() {
     });
   }
   list('Monsters', ENEMY_KEYS.filter(function (k) { return !ENEMY[k].boss; }));
-  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro', 'pilgrim']);
+  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro', 'pilgrim', 'tide']);
   wrap.appendChild(h('h3', { text: 'Fabled items (' + Object.keys(J.fabled).length + ' of ' + FABLED.length + ')' }));
   FABLED.forEach(function (f) {
     wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, J.fabled[f.id] ? [h('b', { style: 'color:' + TIERS[3].col, text: f.name }), h('br'), h('span', { class: 'lf-dim', text: f.fx })] : [h('b', { text: 'Not found yet' }), h('span', { class: 'lf-dim', text: ' · a ' + (f.slot === 'weapon' ? WEAPONS[f.base].name.toLowerCase() : f.slot === 'charm' ? 'trinket' : f.slot) })])]));
@@ -2866,7 +2938,7 @@ function updateHud() {
   var dTag = R.daily ? R.daily.short + ' ' + (R.daily.idx + 1) + ' of ' + R.daily.n : '', waveTxt = R.daily && R.phase === 'dead' ? dTag : R.daily && R.phase !== 'fight' ? dTag + ' · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? dTag + ' · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
   if (R.boon && R.phase !== 'dead') waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
-  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : R.boss.type === 'bellows' ? ' (roaring)' : R.boss.type === 'wright' ? ' (unravelling)' : R.boss.type === 'astro' ? ' (dimming)' : R.boss.type === 'pilgrim' ? ' (cracking)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
+  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : R.boss.type === 'bellows' ? ' (roaring)' : R.boss.type === 'wright' ? ' (unravelling)' : R.boss.type === 'astro' ? ' (dimming)' : R.boss.type === 'pilgrim' ? ' (cracking)' : R.boss.type === 'tide' ? ' (rising)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.classList.toggle('lf-featban', !!R.banner.feat); U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.classList.toggle('lf-bossup', !!R.boss); U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
