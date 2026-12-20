@@ -147,15 +147,16 @@ var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
+var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art'];
 var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'mire', 'warden', 'bell', 'eel'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
-function defaultSettings() { return { sound: true, music: true, shake: true, calm: false, hc: false, nums: true, auto: true, lefty: false, diff: 'normal', vol: 0.6, touch: 'auto' }; }
+function defaultSettings() { return { sound: true, music: true, shake: true, calm: false, hc: false, nums: true, auto: true, lefty: false, diff: 'normal', vol: 0.6, touch: 'auto', tips: true }; }
 function newSave() {
   return { v: 1, created: Date.now(), hero: null, level: 1, xp: 0, talents: { heart: 1 }, equip: { weapon: null, coat: null, charm: null },
     arts: [null, null], bag: [], checkpoints: [1], best: 0, stats: { runs: 0, kills: 0, bosses: 0, falls: 0, found: 0, time: 0 },
-    settings: defaultSettings(), nextId: 1, glints: 0, artRanks: {}, journal: { seen: {}, beaten: {}, fabled: {}, deepest: {} } };
+    settings: defaultSettings(), nextId: 1, glints: 0, artRanks: {}, journal: { seen: {}, beaten: {}, fabled: {}, deepest: {} }, tips: {} };
 }
 function validItem(it) {   // anything the game can't draw or use is dropped, e.g. after going back to an older version
   if (!isObj(it) || !Number.isInteger(it.id) || it.id < 0 || typeof it.kind !== 'string') return false;
@@ -203,6 +204,7 @@ function cleanSave(s) {
     if (isObj(J.fabled)) for (var f in J.fabled) if (FABLED.some(function (x) { return x.id === f; }) && J.fabled[f]) oj.fabled[f] = 1;
     if (isObj(J.deepest)) for (var w in J.deepest) if (WEAPONS[w]) oj.deepest[w] = clamp(Math.floor(Number(J.deepest[w])) || 0, 0, 9999);
   }
+  if (isObj(s.tips)) TIP_KEYS.forEach(function (t) { if (s.tips[t]) out.tips[t] = 1; });
   function fab(it) { if (it && it.fabled) out.journal.fabled[it.fabled] = 1; }   // Fabled items you already own count as found
   out.bag.forEach(fab); ['weapon', 'coat', 'charm'].forEach(function (sl) { fab(out.equip[sl]); });
   return out;
@@ -421,7 +423,7 @@ function bossFor(f) { return ['eel', 'mire', 'warden', 'bell'][(f / 5) % 4]; }  
 function newRun(startFloor) {
   R = null; ST = computeStats();
   R = { blessings: [], blessT: 0, floor: startFloor || 1, wave: 0, waves: 0, t: 0, phase: 'fight', en: [], shots: [], zones: [], loot: [], fx: [], nums: [], wisps: [], seeds: [], swings: [], beams: [],
-    stairs: null, braziers: [], kills: 0, found: [], xp0: totalXp(), lvl0: save.level, boss: null, banner: null, shake: 0, cam: { x: 0, y: 0 }, msgT: 0, endT: 0, over: null,
+    stairs: null, braziers: [], corpses: [], tip: null, stop: 0, startFloor: startFloor || 1, kills: 0, found: [], xp0: totalXp(), lvl0: save.level, boss: null, banner: null, shake: 0, cam: { x: 0, y: 0 }, msgT: 0, endT: 0, over: null,
     p: { x: 0, y: 0, r: 14, hp: ST.life, fo: ST.focus, face: 0, atkT: 0, dashT: 0, dashing: 0, dvx: 0, dvy: 0, iT: 0, tonics: 3, artCd: [0, 0], gale: false, spinT: 0, spinTick: 0, spin: null, hurtT: 0, walk: 0, lunge: null }
   };
   save.stats.runs++; saveSoon();
@@ -451,7 +453,7 @@ function enterFloor(f) {
   R.cam.x = R.p.x; R.cam.y = R.p.y;
   if (f > save.best) save.best = f;
   if (f > (save.journal.deepest[ST.wep] || 0)) save.journal.deepest[ST.wep] = f;
-  R.chest = null; R.fans = {}; R.p.mudT = 0;
+  R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = [];
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
     var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; R.boss = b;
@@ -617,6 +619,7 @@ function hitEnemy(e, dmg, o) {
     var ka = Math.atan2(e.y - R.p.y, e.x - R.p.x), kf = o.kb * (e.trait === 'stout' ? 0.4 : 1);
     e.kx += Math.cos(ka) * kf; e.ky += Math.sin(ka) * kf; var kl = len(e.kx, e.ky); if (kl > 140) { e.kx *= 140 / kl; e.ky *= 140 / kl; }
   }
+  if (o.crit && !o.dot) hitStop(0.03);
   if (save.settings.nums && !o.dot) floatText(e.x + rr(-6, 6), e.y - e.r - 4, fmt(dmg) + (o.crit ? '!' : ''), o.crit ? '#ffe08a' : '#ffffff', o.crit);
   if (!o.dot) puff(e.x, e.y, o.crit ? '#ffe08a' : '#ffd9a8', o.crit ? 6 : 3);
   if (e.boss) checkBossPhase(e);
@@ -630,6 +633,9 @@ function killEnemy(e) {
   gainXp(e.xp);
   if (ST.lok) R.p.hp = Math.min(ST.life, R.p.hp + ST.lok);
   puff(e.x, e.y, E.col, e.boss ? 60 : 14); sfx(e.boss ? 'bossdie' : 'die');
+  R.corpses.push({ e: { type: e.type, x: e.x, y: e.y, r: e.r, face: e.face, wob: e.wob, flash: 0, state: 'walk', st: 0, spawnT: 0, enraged: e.enraged }, t: 0 });
+  if (e.boss || e.trait) hitStop(e.boss ? 0.12 : 0.06);
+  for (var sk = 0; sk < (calm() ? 1 : e.boss ? 10 : 3) && R.fx.length < maxFx(); sk++) { var sa = rnd() * TAU; R.fx.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 120, vy: Math.sin(sa) * 120, life: 1.2, max: 1.2, col: '#ffe08a', size: 3, home: true }); }
   if (e.type === 'puff') R.zones.push({ own: 'e', kind: 'spore', x: e.x, y: e.y, r: 72, t: 0, delay: 0.7, dmg: 10 * Math.pow(1.1, R.floor - 1) });
   if (e.trait === 'splitting') for (var i = 0; i < 2; i++) { var c = spawnEnemy(e.type, e.x + rr(-14, 14), e.y + rr(-14, 14), null); c.hp = c.maxHp = e.maxHp * 0.2; c.r *= 0.8; c.spawnT = 0.2; }
   dropLoot(e);
@@ -691,7 +697,8 @@ function hurtPlayer(dmg, srcX, srcY) {
   var p = R.p; if (p.iT > 0 || R.phase === 'dead' || R.phase === 'won') return;
   dmg *= DIFF[save.settings.diff].dmg * (1 - ST.guard / 100);
   if (ST.fx.lastwick && p.hp < ST.life / 3) dmg *= 0.6;
-  p.hp -= dmg; p.iT = 0.4; p.hurtT = 0.25;
+  p.hp -= dmg; p.iT = 0.4; p.hurtT = 0.25; if (dmg > ST.life * 0.12) hitStop(0.05);
+  if (p.hp > 0 && !R.tip) tip('hurt', ctl('Tap Dash to dodge. You can’t be hit while dashing.', 'Press Shift to dash. You can’t be hit while dashing.', 'Press B to dash. You can’t be hit while dashing.'));
   floatText(p.x, p.y - 24, '-' + Math.round(dmg), '#ff8a7a');
   shake(dmg > ST.life * 0.12 ? 9 : 4); sfx('hurt');
   if (p.hp <= 0) { p.hp = 0; R.phase = 'dead'; R.endT = 1.4; save.stats.falls++; say('You fell on floor ' + R.floor + '. Everything you found is safe in your bag.'); sfx('fall'); writeSave(); }
@@ -799,6 +806,13 @@ function step(dt, inp) {
   R.t += dt; save.stats.time += dt;
   var p = R.p, i, e;
   if (R.banner) { R.banner.t += dt; if (R.banner.t > 3) R.banner = null; }
+  if (R.tip) { R.tip.t += dt; if (R.tip.t > 7) R.tip = null; }
+  for (var ci = R.corpses.length - 1; ci >= 0; ci--) { R.corpses[ci].t += dt; if (R.corpses[ci].t > 0.45) R.corpses.splice(ci, 1); }
+  if (R.t > 1.5 && R.floor === R.startFloor && !R.tip) tip('move', ctl('Drag on the left side to move. You attack the nearest monster on your own.', 'Move with WASD or the arrow keys. You attack the nearest monster on your own.', 'Move with the left stick. You attack the nearest monster on your own.'));
+  if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null; })) tip('warn', 'Dashed circles show where an attack will land. Step out before they fill.');
+  if (!R.tip && R.p.hp < ST.life * 0.45 && R.p.tonics > 0) tip('tonic', ctl('Life is low: tap Tonic to drink one. Monsters sometimes drop more.', 'Life is low: press Q to drink a Tonic. Monsters sometimes drop more.', 'Life is low: press RB to drink a Tonic. Monsters sometimes drop more.'));
+  if (!R.tip && R.loot.some(function (l) { return l.item; })) tip('loot', 'Walk near items to pick them up. Brighter colours are better finds.');
+  if (!R.tip && R.p.fo >= ST.focus && save.arts.some(function (a) { return a; }) && R.t > 20) tip('art', ctl('Your Focus is full: tap Art 1 or Art 2 to use an Art.', 'Your Focus is full: press K or L to use an Art.', 'Your Focus is full: press X or Y to use an Art.'));
   R.msgT -= dt; R.shake = Math.max(0, R.shake - dt * 30);
   if (R.phase === 'dead') { R.endT -= dt; if (R.endT <= 0 && !R.over) endRun('fell'); stepFx(dt); return; }
   // timers
@@ -850,6 +864,7 @@ function step(dt, inp) {
     else floorCleared();
   }
   if (R.blessT > 0) { R.blessT -= dt; if (R.blessT <= 0) { R.blessT = 0; var offer = blessOffer(); if (offer.length && ui.offerBlessing) ui.offerBlessing(offer); } }
+  if (R.tipLater && R.blessT <= 0 && !ui.dlg) { R.tipLater = null; tip('clear', 'The stairs glow in the middle of the hall. Step on them to go deeper.'); }
   if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); enterFloor(R.floor + 1); } }
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
   // camera follows
@@ -862,7 +877,7 @@ function floorCleared() {
   R.stairs = { x: R.world.w / 2, y: R.world.h / 2 - (isBossFloor(R.floor) ? 0 : 0), t: 0 };
   if (dist2(R.stairs.x, R.stairs.y, R.p.x, R.p.y) < 80 * 80) R.stairs.y += 160;
   if (isBossFloor(R.floor) || rnd() < 0.3) openChest();
-  if (!isBossFloor(R.floor)) { banner('The hall is lit', 'A blessing, then the glowing stairs'); R.blessT = 1.3; }
+  if (!isBossFloor(R.floor)) { banner('The hall is lit', 'A blessing, then the glowing stairs'); R.blessT = 1.3; R.tipLater = 'clear'; }
   else say('Floor ' + R.floor + ' is clear. The stairs down are glowing.');
   sfx('clear');
   writeSave();
@@ -1077,10 +1092,19 @@ function puff(x, y, col, n) {
   for (var i = 0; i < n && R.fx.length < maxFx(); i++) { var a = rnd() * TAU, s = rr(30, 160); R.fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rr(0.25, 0.6), max: 0.6, col: col, size: rr(1.5, 3.5) }); }
 }
 function floatText(x, y, text, col, big) { if (R.nums.length > 40) R.nums.shift(); R.nums.push({ x: x, y: y, text: text, col: col, t: 0, big: !!big }); }
+function tip(k, text) {   // first-time hints, once each
+  if (!R || !save.settings.tips || save.tips[k]) return;
+  save.tips[k] = 1; saveSoon(); R.tip = { text: text, t: 0 }; say(text);
+}
+function ctl(touch, key, pad) { return input.kind === 'pad' ? pad : input.kind === 'key' ? key : touch; }
+function hitStop(n) { if (calm() || R.t - (R.lastStop || -9) < 0.25) return; R.stop = Math.max(R.stop || 0, n); R.lastStop = R.t; }   // a tiny pause that makes big hits land
 function banner(a, b) { R.banner = { a: a, b: b || '', t: 0 }; }
 function shake(n) { if (save.settings.shake && !calm()) R.shake = Math.max(R.shake, n); }
 function stepFx(dt) {
-  for (var i = R.fx.length - 1; i >= 0; i--) { var f = R.fx[i]; f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.92; f.vy *= 0.92; if (f.life <= 0) R.fx.splice(i, 1); }
+  for (var i = R.fx.length - 1; i >= 0; i--) { var f = R.fx[i]; f.life -= dt;
+    if (f.home) { var hx = R.p.x - f.x, hy = R.p.y - f.y, hd = len(hx, hy) || 1, pull = Math.min(1, (1.2 - f.life) * 2); f.vx = f.vx * (1 - pull) + hx / hd * 420 * pull; f.vy = f.vy * (1 - pull) + hy / hd * 420 * pull; if (hd < 14) f.life = 0; }
+    else { f.vx *= 0.92; f.vy *= 0.92; }
+    f.x += f.vx * dt; f.y += f.vy * dt; if (f.life <= 0) R.fx.splice(i, 1); }
   for (i = R.nums.length - 1; i >= 0; i--) { var n = R.nums[i]; n.t += dt; n.y -= dt * 34; if (n.t > 0.9) R.nums.splice(i, 1); }
   for (i = R.swings.length - 1; i >= 0; i--) { R.swings[i].t += dt; if (R.swings[i].t > R.swings[i].max) R.swings.splice(i, 1); }
 }
@@ -1154,6 +1178,7 @@ function draw() {
   if (R.stairs) drawStairs(g, R.stairs);
   R.seeds.forEach(function (s) { var pulse = s.arm > 0 ? 0.5 : 1 + Math.sin(R.t * 8) * 0.12; g.fillStyle = s.arm > 0 ? '#4d6b37' : '#8fc95e'; g.beginPath(); g.arc(s.x, s.y, 8 * pulse, 0, TAU); g.fill(); g.strokeStyle = '#1d2a14'; g.lineWidth = 2; g.stroke(); });
   R.loot.forEach(function (L) { drawLoot(g, L); });
+  R.corpses.forEach(function (c) { var k = c.t / 0.45; g.save(); g.globalAlpha = (1 - k) * 0.85; g.translate(c.e.x, c.e.y); if (!calm()) g.scale(1 + k * 0.35, 1 - k * 0.6); g.translate(-c.e.x, -c.e.y); drawEnemy(g, c.e); g.restore(); g.globalAlpha = 1; });
   // bodies, sorted so lower ones draw in front
   var bodies = R.en.slice(); bodies.push(p); bodies.sort(function (a, b) { return a.y - b.y; });
   bodies.forEach(function (o) { if (o === p) drawHero(g, p); else drawEnemy(g, o); });
@@ -1195,6 +1220,9 @@ function draw() {
     if (e.type === 'archer' && e.aimT > 0) { g.strokeStyle = 'rgba(255,140,90,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(p.x, p.y); g.stroke(); g.setLineDash([]); } });
   R.en.forEach(function (e) { drawEnemyBar(g, e); });
   R.loot.forEach(function (L) { drawLootLabel(g, L); });
+  var low = p.hp < ST.life * 0.3 && R.phase !== 'dead', va = Math.max(0, p.hurtT) / 0.25 * 0.3 + (low ? (calm() ? 0.14 : 0.1 + Math.sin(R.t * 4) * 0.05) : 0);
+  if (va > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); var vw2 = cv.width, vh2 = cv.height, vg = g.createRadialGradient(vw2 / 2, vh2 / 2, Math.min(vw2, vh2) * 0.35, vw2 / 2, vh2 / 2, Math.max(vw2, vh2) * 0.75);
+    vg.addColorStop(0, 'rgba(160,20,10,0)'); vg.addColorStop(1, 'rgba(160,20,10,' + Math.min(0.5, va) + ')'); g.fillStyle = vg; g.fillRect(0, 0, vw2, vh2); W(); }
   R.nums.forEach(function (n) { g.globalAlpha = clamp(1.2 - n.t * 1.3, 0, 1); g.font = (n.big ? '700 17px' : '600 13px') + ' system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(n.text, n.x, n.y); g.fillStyle = n.col; g.fillText(n.text, n.x, n.y); }); g.globalAlpha = 1;
 }
 function drawChest(g, c) {
@@ -1503,10 +1531,20 @@ function musicOn() {
     g.gain.value = 0.05; f.type = 'lowpass'; f.frequency.value = 420; f.connect(g); g.connect(master);
     var oscs = [55, 82.4, 110.3, 164.8].map(function (fr, i) { var o = AC.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = fr; o.detune.value = (i - 1.5) * 4; o.connect(f); o.start(); return o; });
     l.frequency.value = 0.08; lg.gain.value = 0.025; l.connect(lg); lg.connect(g.gain); l.start();
-    music = { g: g, oscs: oscs.concat([l]) };
+    music = { g: g, oscs: oscs.concat([l]), next: AC.currentTime + 0.8, n: 2 };
+    var SC = [220, 261.63, 293.66, 329.63, 392, 440, 523.25];
+    music.timer = setInterval(function () {
+      if (!AC || !music || AC.state !== 'running') return;
+      var boss = R && R.boss, beat = boss ? 0.42 : 0.62;
+      while (music.next < AC.currentTime + 0.7) {   // Math.random keeps the game's own dice untouched
+        if (Math.random() < (boss ? 0.7 : 0.5)) { music.n = clamp(music.n + Math.round((Math.random() - 0.5) * 3), 0, SC.length - 1); var fq = SC[music.n] * (boss ? 0.5 : 1);
+          try { tone(fq, fq, boss ? 0.5 : 1.1, 'triangle', 0.03, Math.max(0, music.next - AC.currentTime)); if (Math.random() < 0.25) tone(fq * 1.5, fq * 1.5, 0.9, 'sine', 0.015, Math.max(0, music.next - AC.currentTime) + beat / 2); } catch (e) {} }
+        music.next += beat;
+      }
+    }, 200);
   } catch (e) { music = null; }
 }
-function musicOff() { if (!music) return; try { music.oscs.forEach(function (o) { o.stop(); }); music.g.disconnect(); } catch (e) {} music = null; }
+function musicOff() { if (!music) return; clearInterval(music.timer); try { music.oscs.forEach(function (o) { o.stop(); }); music.g.disconnect(); } catch (e) {} music = null; }
 
 /* ---------- screens: camp (inside the tab) and the run (full screen) ---------- */
 var ui = { root: null, host: null, section: 'hero', run: null, dlg: null, live: null, liveLast: 0, refresh: null, showSummary: null, bagFilter: 'all', msg: '' };
@@ -1573,6 +1611,7 @@ var CSS = [
 '.lf .lf-art{display:grid;gap:8px}',
 '.lf .lf-sock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f1a28;border:1px dashed var(--lf-line);border-radius:10px;padding:8px}',
 '.lf .lf-warn{color:#ffb4a8}',
+'.lf-run .lf-tip{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);background:rgba(8,14,22,.9);border:1px solid #3a5a7a;border-radius:12px;padding:9px 14px;font-size:1rem;line-height:1.35;color:#eef3f8;pointer-events:none;text-align:center;z-index:3}',
 '.lf .lf-cmp{font-size:.875rem;color:#cfe3f2;margin-top:4px}',
 '.lf textarea.lf-code{width:100%;background:#0a111b;color:var(--lf-text);border:1px solid var(--lf-line);border-radius:10px;padding:8px;font:12px ui-monospace,Menlo,monospace;margin:6px 0}',
 '.lf .lf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
@@ -1951,7 +1990,8 @@ function codeCard() {
 function settingsSection() {
   var wrap = h('div', { class: 'lf-card' });
   wrap.appendChild(h('h3', { style: 'margin-top:0', text: 'Sound' }));
-  wrap.appendChild(toggle('sound', 'Sound effects')); wrap.appendChild(toggle('music', 'Low background hum'));
+  wrap.appendChild(toggle('sound', 'Sound effects')); wrap.appendChild(toggle('music', 'Music', 'a soft tune and a low hum')); wrap.appendChild(toggle('tips', 'First-time tips', 'short hints the first time something happens'));
+  wrap.appendChild(h('p', null, [h('button', { class: 'lf-sm', 'data-k': 'retips', text: 'Show the tips again', onclick: function () { save.tips = {}; save.settings.tips = true; writeSave(); renderCamp(); say('Tips will show again.'); } })]));
   wrap.appendChild(h('label', { class: 'lf-tg', for: 'lfVol' }, ['Volume ', h('input', { type: 'range', id: 'lfVol', min: '0', max: '1', step: '0.1', value: String(save.settings.vol), 'data-k': 'lfVol', onchange: function (e) { save.settings.vol = Number(e.target.value); if (master) master.gain.value = 0.35 * save.settings.vol; writeSave(); } })]));
   wrap.appendChild(h('h3', { text: 'Playing' }));
   wrap.appendChild(toggle('auto', 'Auto-attack', 'hit the nearest monster when it’s in reach'));
@@ -1988,6 +2028,12 @@ function helpSection() {
     h('p', { text: 'WASD or arrows move. Space or J attacks, K and L use Arts, Shift dashes, Q drinks a Tonic, Esc pauses. A mouse aims.' }),
     h('h3', { text: 'Loot' }),
     h('p', { text: 'Items come in four kinds of glow, shown by word and dots, not only colour: Dim ● (plain), Bright ●● (one bonus), Radiant ●●● (two or three bonuses) and Fabled ★ (a named item with a special effect). Arts are round, Lenses are oval.' }),
+    h('h3', { text: 'Glints and the Kiln' }),
+    h('p', { text: 'Break down items you don’t need (in the Bag) to get Glints. At the Kiln you can spend them to brighten an item (adds a bonus), re-roll one bonus, stoke an item up to your deepest floor, or rank up an Art (stronger and cheaper). When your bag is nearly full, plain items you walk over turn into a Glint instead.' }),
+    h('h3', { text: 'During a run' }),
+    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed circles always show where an attack will land.' }),
+    h('h3', { text: 'Journal and save codes' }),
+    h('p', { text: 'The Journal keeps every monster, guardian and Fabled item you’ve met. To move your game to another device, use “Move your game to another device” in Settings. It only moves the game, never your leveling progress.' }),
     h('h3', { text: 'Screen readers' }),
     h('p', { text: 'The menus work with a screen reader, and the game announces floors, level-ups and finds. The fighting itself needs to be seen.' })
   ]);
@@ -2041,7 +2087,8 @@ function buildRunScreen() {
   cv.addEventListener('pointerup', function (e) { if (input.mouse) input.mouse.down = false; });
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && save.settings.touch !== 'off' && input.kind !== 'touch') { input.kind = 'touch'; setKind(); } }, true);
-  ui.run = { el: el, life: life, fo: fo, xp: xp, mid: mid, boss: boss, bossName: bossName, bossBar: bossBar, ban: ban, live: live, bAtk: bAtk, bA1: bA1, bA2: bA2, bDash: bDash, bTon: bTon, last: {} };
+  var tipEl = h('div', { class: 'lf-tip', 'aria-hidden': 'true', hidden: true }); el.appendChild(tipEl);
+  ui.run = { el: el, tipEl: tipEl, life: life, fo: fo, xp: xp, mid: mid, boss: boss, bossName: bossName, bossBar: bossBar, ban: ban, live: live, bAtk: bAtk, bA1: bA1, bA2: bA2, bDash: bDash, bTon: bTon, last: {} };
   return el;
 }
 var ART_SHORT = { orb: 'Orb', reel: 'Reel', rime: 'Ring', lunge: 'Lunge', wisps: 'Wisps', seed: 'Seed' };
@@ -2062,6 +2109,7 @@ function updateHud() {
   if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
+  if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
   [[U.bA1, 0], [U.bA2, 1]].forEach(function (x) {
     var info = artInfo(x[1]), b = x[0], lbl = info ? ART_SHORT[info.art.art] + (p.fo < info.cost ? ' ·' : '') : '—';
     setText(b.lastChild, 'a' + x[1], lbl); b.classList.toggle('lf-empty', !info);
@@ -2095,7 +2143,9 @@ function frame(ts) {
   if (!loop.on) return;
   loop.raf = requestAnimationFrame(frame);
   if (!loop.last) loop.last = ts;
-  var dt = Math.min(0.1, (ts - loop.last) / 1000); loop.last = ts; loop.acc += dt;
+  var dt = Math.min(0.1, (ts - loop.last) / 1000); loop.last = ts;
+  if (R && R.stop > 0) { R.stop -= dt; loop.acc = 0; draw(); return; }   // a short freeze on big hits; time doesn't build up behind it
+  loop.acc += dt;
   var inp = gatherInput(), first = true;
   setKind();
   while (loop.acc >= FIXED) { step(FIXED, first ? inp : { mx: inp.mx, my: inp.my, ax: inp.ax, ay: inp.ay, attack: inp.attack, art1: inp.art1, art2: inp.art2 }); first = false; loop.acc -= FIXED; if (!R || R.over || !loop.on) break; }
@@ -2245,7 +2295,7 @@ window.Lanternfall = {
     step: function (n, inp) { for (var i = 0; i < (n || 1); i++) step(FIXED, inp || {}); }, endRun: endRun, leave: function () { leaveRunScreen(true); },
     makeGear: makeGear, makeArt: makeArt, makeLens: makeLens, lensFits: lensFits, computeStats: computeStats, canTake: canTake, canRefund: canRefund, equipItem: equipItem, useArt: useArt,
     killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
-    openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
+    itemScore: itemScore, talentPoints: talentPoints, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BLESSINGS: BLESSINGS, bossFor: bossFor,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
     loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw

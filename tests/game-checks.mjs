@@ -402,6 +402,29 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     const txt = a.$('gameMount').textContent; ok(/Not found yet/.test(txt) && /Mudling|Moth Flurry/.test(txt) && /Deepest floor/.test(txt), txt.slice(0, 200));
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+
+  // ----- 2.0 round C: game feel and first-time tips -----
+  await check('game: first-time tips show once, are remembered, and can be turned off', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(40); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); ${T}.step(100)`);
+    ok(a.run(`${T}.save.tips.move === 1`), 'move tip shown'); ok(a.run(`!!${T}.run.tip`), 'tip on screen');
+    const raw = JSON.parse(a.w.localStorage.getItem('lanternfall_save_v1') || '{}'); a.run(`${T}.writeSave()`);
+    ok(JSON.parse(a.w.localStorage.getItem('lanternfall_save_v1')).tips.move === 1, 'remembered in the save');
+    a.run(`${T}.run.tip = null; ${T}.tip('move', 'again')`); ok(a.run(`!${T}.run.tip`), 'not shown twice');
+    a.run(`${T}.save.settings.tips = false; ${T}.tip('loot', 'x')`); ok(a.run(`!${T}.run.tip && !${T}.save.tips.loot`), 'off means off');
+    eq(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'A', weapon: 'rod' }, tips: { move: 1, bogus: 1, loot: 0 } }).tips)`), '{"move":1}');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: big hits pause the picture for a moment without changing the game, and never in calm mode', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(41); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); var r = ${T}.run; r.t = 5; var m = r.en[0]; m.spawnT = 0; m.trait = 'stout'; ${T}.hitEnemy(m, 99999, {})`);
+    ok(a.run(`${T}.run.stop > 0`), 'a pause after an elite falls'); ok(a.run(`${T}.run.corpses.length`) >= 1, 'it fades out instead of vanishing');
+    a.run(`${T}.step(30)`); eq(a.run(`${T}.run.corpses.length`), 0, 'faded');
+    const stepSrc = gameSrc.slice(gameSrc.indexOf('function step(dt, inp)'), gameSrc.indexOf('function floorCleared'));
+    ok(stepSrc.length > 500 && !/R\.stop\b/.test(stepSrc), 'game step never reads the pause');
+    a.run(`var r = ${T}.run; r.stop = 0; r.t = 50; ${T}.save.settings.calm = true; var m = ${T}.spawnEnemy('mud', 100, 100, 'swift'); m.spawnT = 0; ${T}.hitEnemy(m, 99999, {})`);
+    ok(a.run(`!${T}.run.stop`), 'no pause in calm mode'); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
