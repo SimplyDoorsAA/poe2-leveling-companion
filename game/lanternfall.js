@@ -5,9 +5,11 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '1.0.0';
+var VERSION = '2.0.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
+var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
+var KEY_V1 = 'lanternfall_save_v1_before_2';          // a one-time copy of a 1.x save, in case of going back
 var TAU = Math.PI * 2;
 
 /* ---------- small helpers ---------- */
@@ -141,6 +143,7 @@ var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'mire', 'warden', 'bell', 'eel'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -148,16 +151,17 @@ function defaultSettings() { return { sound: true, music: true, shake: true, cal
 function newSave() {
   return { v: 1, created: Date.now(), hero: null, level: 1, xp: 0, talents: { heart: 1 }, equip: { weapon: null, coat: null, charm: null },
     arts: [null, null], bag: [], checkpoints: [1], best: 0, stats: { runs: 0, kills: 0, bosses: 0, falls: 0, found: 0, time: 0 },
-    settings: defaultSettings(), nextId: 1 };
+    settings: defaultSettings(), nextId: 1, glints: 0, artRanks: {}, journal: { seen: {}, beaten: {}, fabled: {}, deepest: {} } };
 }
 function validItem(it) {   // anything the game can't draw or use is dropped, e.g. after going back to an older version
-  if (!isObj(it) || typeof it.id !== 'number' || typeof it.kind !== 'string') return false;
+  if (!isObj(it) || !Number.isInteger(it.id) || it.id < 0 || typeof it.kind !== 'string') return false;
+  if (it.rr != null && !(Number.isInteger(it.rr) && it.rr >= 0 && it.rr < 100)) return false;
   if (it.kind === 'art') return !!ARTS[it.art];
   if (it.kind === 'lens') return !!LENSES[it.lens];
   if (['weapon', 'coat', 'charm'].indexOf(it.kind) < 0) return false;
-  if (!(it.tier >= 0 && it.tier <= 3) || typeof it.ilvl !== 'number' || !(it.ilvl >= 1) || typeof it.name !== 'string') return false;
+  if (!Number.isInteger(it.tier) || it.tier < 0 || it.tier > 3 || !Number.isInteger(it.ilvl) || it.ilvl < 1 || it.ilvl > 99 || typeof it.name !== 'string' || it.name.length > 40) return false;
   if (it.kind === 'weapon' ? !WEAPONS[it.base] : it.base !== it.kind) return false;
-  if (!Array.isArray(it.mods) || !it.mods.every(function (m) { return Array.isArray(m) && MODS[m[0]] && typeof m[1] === 'number' && isFinite(m[1]); })) return false;
+  if (!Array.isArray(it.mods) || it.mods.length > 6 || !it.mods.every(function (m) { return Array.isArray(m) && MODS[m[0]] && typeof m[1] === 'number' && isFinite(m[1]) && Math.abs(m[1]) <= 1000; })) return false;
   if (it.fabled && !FABLED.some(function (f) { return f.id === it.fabled; })) return false;
   return true;
 }
@@ -187,6 +191,16 @@ function cleanSave(s) {
   var maxId = 0; function seen(it) { if (it && it.id > maxId) maxId = it.id; if (it && it.lenses) it.lenses.forEach(seen); }
   out.bag.forEach(seen); out.arts.forEach(seen); ['weapon', 'coat', 'charm'].forEach(function (sl) { seen(out.equip[sl]); });
   out.nextId = Math.max(Number(s.nextId) || 1, maxId + 1);
+  out.glints = clamp(Math.floor(Number(s.glints)) || 0, 0, 999999);
+  if (isObj(s.artRanks)) for (k in s.artRanks) if (ARTS[k]) { var rv = clamp(Math.floor(Number(s.artRanks[k])) || 0, 0, 5); if (rv) out.artRanks[k] = rv; }
+  if (isObj(s.journal)) {
+    var J = s.journal, oj = out.journal;
+    ['seen', 'beaten'].forEach(function (part) { if (isObj(J[part])) for (var t in J[part]) if (ENEMY_KEYS.indexOf(t) >= 0) oj[part][t] = clamp(Math.floor(Number(J[part][t])) || 0, 0, 1e9); });
+    if (isObj(J.fabled)) for (var f in J.fabled) if (FABLED.some(function (x) { return x.id === f; }) && J.fabled[f]) oj.fabled[f] = 1;
+    if (isObj(J.deepest)) for (var w in J.deepest) if (WEAPONS[w]) oj.deepest[w] = clamp(Math.floor(Number(J.deepest[w])) || 0, 0, 9999);
+  }
+  function fab(it) { if (it && it.fabled) out.journal.fabled[it.fabled] = 1; }   // Fabled items you already own count as found
+  out.bag.forEach(fab); ['weapon', 'coat', 'charm'].forEach(function (sl) { fab(out.equip[sl]); });
   return out;
 }
 function loadSave() {
@@ -195,6 +209,7 @@ function loadSave() {
   if (!raw) { save = newSave(); return save; }
   var parsed = null; try { parsed = JSON.parse(raw); } catch (e) {}
   save = cleanSave(parsed);
+  if (save && isObj(parsed) && !('glints' in parsed)) { try { if (!localStorage.getItem(KEY_V1)) localStorage.setItem(KEY_V1, raw); } catch (e) {} }   // a copy of the 1.x save, once
   if (!save) {   // keep the broken copy aside, never throw it away
     try { localStorage.setItem(KEY_DAMAGED, raw); } catch (e) {}
     save = newSave(); saveNote = 'Your game save couldn’t be read, so a fresh one was started. The old one was kept aside.';
@@ -208,7 +223,7 @@ function writeSave() {
   catch (e) { saveFailed = true; saveNote = 'The game couldn’t save (the browser’s storage may be full). Your leveling progress is not affected.'; if (ui.refresh) ui.refresh(); return false; }
 }
 function saveSoon() { if (!saveTimer) saveTimer = setTimeout(writeSave, 600); }
-function deleteSave() { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_DAMAGED); } catch (e) {} save = newSave(); saveNote = ''; }
+function deleteSave() { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_DAMAGED); localStorage.removeItem(KEY_BACKUP); localStorage.removeItem(KEY_V1); } catch (e) {} save = newSave(); saveNote = ''; ui.codeUndo = false; }
 
 /* ---------- items ---------- */
 function newId() { return save.nextId++; }
@@ -249,11 +264,63 @@ function itemLines(it) {
   if (it.kind === 'weapon') { var d = weaponDmg(it), W = WEAPONS[it.base]; out.push(W.name + ': ' + Math.round(d[0]) + '–' + Math.round(d[1]) + ' damage, ' + W.rate.toFixed(1) + ' hits a second'); }
   if (it.kind === 'coat') out.push('Base: +' + (10 + it.ilvl * 3) + ' Life, +' + Math.min(12, 2 + Math.floor(it.ilvl / 3)) + '% less damage taken');
   if (it.kind === 'charm') out.push('Base: +' + (6 + it.ilvl) + ' Focus');
-  if (it.kind === 'art') { var A = ARTS[it.art]; out.push(A.desc, 'Costs ' + A.cost + ' Focus, ' + A.cd + ' s cooldown. ' + lensesFor(it.art)); }
+  if (it.kind === 'art') { var A = ARTS[it.art], rk = save.artRanks[it.art] || 0; out.push(A.desc, 'Costs ' + A.cost + ' Focus, ' + A.cd + ' s cooldown. ' + lensesFor(it.art) + (rk ? ' Rank ' + rk + ' (all your ' + A.name + ' Arts).' : '')); }
   if (it.kind === 'lens') { var L = LENSES[it.lens]; out.push(L.desc, 'Suits: ' + (L.tags[0] === '*' ? 'every Art' : Object.keys(ARTS).filter(function (a) { return lensFits(it.lens, a); }).map(function (a) { return ARTS[a].name; }).join(', ')) + '.'); }
   (it.mods || []).forEach(function (m) { out.push(MODS[m[0]].fmt.replace('{v}', m[1])); });
   if (it.fabled) FABLED.forEach(function (f) { if (f.id === it.fabled) out.push(f.fx); });
   return out;
+}
+/* ----- Glints and the Kiln (crafting) ----- */
+function glintValue(it) { return it.kind === 'art' ? 10 : it.kind === 'lens' ? 6 : [1, 3, 8, 20][it.tier] || 1; }
+function brightenCost(it) { return it.tier === 0 ? 12 : it.tier === 1 ? 35 : 0; }
+function rerollCost(it) { return 6 * (1 + (it.rr || 0)); }
+function stokeCost(it, to) { var c = 0; for (var l = it.ilvl + 1; l <= to; l++) c += 2 + Math.floor(l / 4); return c; }
+var RANK_COST = [15, 30, 50, 80, 120];
+function spend(n) { if (save.glints < n) return false; save.glints -= n; return true; }
+function brighten(it) {
+  var c = brightenCost(it); if (!c || it.fabled || !spend(c)) return false;
+  var have = it.mods.map(function (m) { return m[0]; }), pool = MOD_POOL[it.kind].filter(function (k) { return have.indexOf(k) < 0; });
+  it.tier++; it.mods = it.mods.concat(rollMods(pool, it.tier === 2 && it.mods.length < 1 ? 2 : 1, it.ilvl));
+  if (it.tier === 1 && /^Plain /.test(it.name)) it.name = pick(ADJ) + ' ' + it.name.slice(6);
+  else if (it.tier === 2) it.name = pick(WORDS_A) + ' ' + pick(WORDS_B[it.base]);
+  writeSave(); return true;
+}
+function reroll(it, i) {
+  if (it.fabled || !it.mods[i] || !spend(rerollCost(it))) return false;
+  var have = it.mods.map(function (m) { return m[0]; }), pool = MOD_POOL[it.kind].filter(function (k) { return have.indexOf(k) < 0 || k === have[i]; });
+  it.mods[i] = rollMods(pool, 1, it.ilvl)[0]; it.rr = (it.rr || 0) + 1; writeSave(); return true;
+}
+function stoke(it) {
+  var to = Math.min(99, save.best); if (to <= it.ilvl || !spend(stokeCost(it, to))) return false;
+  var scale = function (k, v) { var r0 = MODS[k].r(it.ilvl), r1 = MODS[k].r(to); return r1[1] === r0[1] ? v : Math.round(v * (r1[1] / r0[1]) * 10) / 10; };
+  it.mods = it.mods.map(function (m) { return [m[0], MODS[m[0]].dec ? scale(m[0], m[1]) : Math.round(scale(m[0], m[1]))]; });
+  it.ilvl = to; writeSave(); return true;
+}
+function rankUp(artId) { var r = save.artRanks[artId] || 0; if (r >= 5 || !spend(RANK_COST[r])) return false; save.artRanks[artId] = r + 1; writeSave(); return true; }
+function breakDown(it) { var i = save.bag.indexOf(it); if (i < 0) return 0; save.bag.splice(i, 1); var g = glintValue(it); save.glints += g; writeSave(); return g; }
+// What an item adds to you, as plain numbers, so two items can be compared without touching what you wear.
+function itemStats(it) {
+  var o = {}; if (!it) return o;
+  (it.mods || []).forEach(function (m) { o[m[0]] = (o[m[0]] || 0) + m[1]; });
+  if (it.kind === 'coat') { o.life = (o.life || 0) + 10 + it.ilvl * 3; o.guard = (o.guard || 0) + Math.min(12, 2 + Math.floor(it.ilvl / 3)); }
+  if (it.kind === 'charm') o.focus = (o.focus || 0) + 6 + it.ilvl;
+  if (it.kind === 'weapon') { var d = weaponDmg(it); o.dmg = (d[0] + d[1]) / 2; o.rate = WEAPONS[it.base].rate; }
+  return o;
+}
+var DIFF_LABEL = { life: ['', ' Life'], focus: ['', ' Focus'], power: ['', '% damage'], haste: ['', '% attack speed'], crit: ['', '% crit'], guard: ['', '% less damage taken'], stride: ['', '% move speed'],
+  mend: ['', ' Life/s'], area: ['', '% area'], cdr: ['', '% faster cooldowns'], lok: ['', ' Life per kill'], freg: ['', '% Focus regain'], dmg: ['', ' weapon damage'], rate: ['', ' hits/s'] };
+function itemDiff(it, worn) {   // e.g. ["+12 Life", "−3% attack speed"], biggest changes first
+  var a = itemStats(it), b = itemStats(worn), keys = {}, out = [], k;
+  for (k in a) keys[k] = 1; for (k in b) keys[k] = 1;
+  for (k in keys) { var d = (a[k] || 0) - (b[k] || 0); if (Math.abs(d) < 0.05) continue; var v = k === 'rate' || k === 'mend' ? Math.round(d * 10) / 10 : Math.round(d); if (!v) continue;
+    out.push({ w: Math.abs(d) * (k === 'life' || k === 'focus' ? 0.3 : 1), t: (v > 0 ? '+' : '−') + Math.abs(v) + DIFF_LABEL[k][1] }); }
+  out.sort(function (x, y) { return y.w - x.w; });
+  var lines = out.map(function (x) { return x.t; });
+  if (it && worn && it.kind === 'weapon' && it.base !== worn.base) lines.unshift(WEAPONS[it.base].name + ' instead of ' + WEAPONS[worn.base].name);
+  return lines;
+}
+function swapEquip(it) {   // wear an item from the bag; what you wore goes into the bag
+  var slot = it.kind, old = save.equip[slot]; removeFromBag(it); save.equip[slot] = it; if (old) save.bag.push(old);
 }
 function itemScore(it) {   // rough "is it better" number for the Equip hint
   if (!it || !it.mods) return 0;
@@ -454,9 +521,10 @@ function artInfo(slot) {
   var art = save.arts[slot]; if (!art) return null;
   var A = ARTS[art.art], has = {};
   (art.lenses || []).forEach(function (L) { if (L && lensFits(L.lens, art.art)) has[L.lens] = 1; });
-  var cost = A.cost * (1 + ST.artcost / 100) * (has.force ? 1.2 : 1);
+  var rank = save.artRanks[art.art] || 0;
+  var cost = A.cost * (1 + ST.artcost / 100) * (has.force ? 1.2 : 1) * (1 - 0.05 * rank);
   var cd = A.cd * (1 - ST.cdr / 100) * (has.quick ? 0.75 : 1);
-  return { art: art, A: A, has: has, cost: Math.round(cost), cd: cd, mult: A.mult * (1 + ST.artpow / 100) * (has.force ? 1.35 : 1), area: (1 + ST.area / 100) * (has.wide ? 1.4 : 1) };
+  return { art: art, A: A, has: has, cost: Math.round(cost), cd: cd, mult: A.mult * (1 + ST.artpow / 100) * (has.force ? 1.35 : 1) * (1 + 0.12 * rank), rank: rank, area: (1 + ST.area / 100) * (has.wide ? 1.4 : 1) };
 }
 function artHitOpts(info, extra) { var o = { kindle: !!info.has.kindle, chill: !!info.has.chill, thirst: !!info.has.thirst }; for (var k in extra) o[k] = extra[k]; return o; }
 function castArt(slot, inp) {
@@ -566,7 +634,7 @@ function pickupLoot() {
     if (dist2(p.x, p.y, L.x, L.y) > 44 * 44) continue;
     if (L.tonic) { if (p.tonics >= 5) continue; p.tonics++; R.loot.splice(i, 1); floatText(p.x, p.y - 26, '+1 Tonic', '#7ee08a'); sfx('pick'); continue; }
     var it = L.item, dimGear = it.tier === 0;
-    if (dimGear && save.bag.length >= BAG_MAX - 6) { if (!L.skipNote) { L.skipNote = true; floatText(L.x, L.y - 20, 'Bag nearly full: Dim items left', '#c9ccd3'); } continue; }
+    if (dimGear && save.bag.length >= BAG_MAX - 6) { R.loot.splice(i, 1); save.glints += 1; floatText(L.x, L.y - 20, '+1 Glint (bag nearly full)', '#ffe08a'); saveSoon(); continue; }
     if (save.bag.length >= BAG_MAX) {
       var weak = -1; save.bag.forEach(function (b, k) { if (b.tier === 0 && (weak < 0 || itemScore(b) < itemScore(save.bag[weak]))) weak = k; });
       if (weak >= 0 && !dimGear) { save.bag.splice(weak, 1); floatText(p.x, p.y - 44, 'Dropped a Dim item to make room', '#c9ccd3'); }
@@ -1382,6 +1450,8 @@ var CSS = [
 '.lf .lf-art{display:grid;gap:8px}',
 '.lf .lf-sock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f1a28;border:1px dashed var(--lf-line);border-radius:10px;padding:8px}',
 '.lf .lf-warn{color:#ffb4a8}',
+'.lf .lf-cmp{font-size:.875rem;color:#cfe3f2;margin-top:4px}',
+'.lf textarea.lf-code{width:100%;background:#0a111b;color:var(--lf-text);border:1px solid var(--lf-line);border-radius:10px;padding:8px;font:12px ui-monospace,Menlo,monospace;margin:6px 0}',
 '.lf .lf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
 '.lf .lf-placard{display:grid;place-items:center;text-align:center;padding:28px 12px;background:radial-gradient(circle at 50% 30%,rgba(255,181,71,.18),transparent 60%)}',
 '.lf .lf-lamp{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#ffe2a0,#ffb547 45%,rgba(255,181,71,0) 70%);margin:0 auto 6px}',
@@ -1476,11 +1546,11 @@ function renderCamp() {
   if (saveNote) c.appendChild(h('div', { class: 'lf-note', role: 'alert' }, [saveNote, ' ', h('button', { class: 'lf-sm', text: 'OK', 'data-k': 'notedone', onclick: function () { saveNote = ''; renderCamp(); } })]));
   if (!save.hero) c.appendChild(introCard()); else {
     c.appendChild(heroCard());
-    var secs = [['hero', 'Hero'], ['bag', 'Bag (' + save.bag.length + '/' + BAG_MAX + ')'], ['arts', 'Arts'], ['talents', 'Talents' + (talentPoints() - talentsTaken() > 0 && talentsTaken() < TALENTS.length - 1 ? ' (' + Math.min(talentPoints() - talentsTaken(), TALENTS.length - 1 - talentsTaken()) + ')' : '')], ['settings', 'Settings'], ['help', 'How to play']];
+    var secs = [['hero', 'Hero'], ['bag', 'Bag (' + save.bag.length + '/' + BAG_MAX + ')'], ['arts', 'Arts'], ['kiln', 'Kiln'], ['talents', 'Talents' + (talentPoints() - talentsTaken() > 0 && talentsTaken() < TALENTS.length - 1 ? ' (' + Math.min(talentPoints() - talentsTaken(), TALENTS.length - 1 - talentsTaken()) + ')' : '')], ['settings', 'Settings'], ['help', 'How to play']];
     c.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Camp sections' }, secs.map(function (s) {
       return h('button', { class: 'lf-sm', 'aria-pressed': ui.section === s[0] ? 'true' : 'false', 'data-k': 'sec-' + s[0], text: s[1], onclick: function () { ui.section = s[0]; renderCamp(); } });
     })));
-    var body = { hero: heroSection, bag: bagSection, arts: artsSection, talents: talentSection, settings: settingsSection, help: helpSection }[ui.section] || heroSection;
+    var body = { hero: heroSection, bag: bagSection, arts: artsSection, kiln: kilnSection, talents: talentSection, settings: settingsSection, help: helpSection }[ui.section] || heroSection;
     c.appendChild(body());
   }
   ui.body.innerHTML = ''; ui.body.appendChild(c);
@@ -1533,11 +1603,11 @@ function heroCard() {
 }
 function itemCard(it, actions, slotNote) {
   var col = itemColor(it), equipped = save.equip[it.kind];
-  var better = '';
-  if (it.mods && equipped && equipped !== it) { var d = itemScore(it) - itemScore(equipped); better = d > 4 ? 'Looks better than yours' : d < -4 ? 'Looks weaker than yours' : 'About the same as yours'; }
+  var cmp = it.mods && equipped !== it ? itemDiff(it, equipped).slice(0, 4) : [];
   return h('div', { class: 'lf-item', style: 'border-color:' + col }, [
     h('div', null, [h('span', { class: 'lf-tag', style: 'color:' + col }, [itemTag(it), it.tier != null ? h('span', { 'aria-hidden': 'true', text: ' ' + TIERS[it.tier].pips }) : null]), h('span', { class: 'lf-nm', style: 'color:' + col, text: itemName(it) })]),
-    h('div', { class: 'lf-dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Charm' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') + (better ? ' · ' + better : '') }),
+    h('div', { class: 'lf-dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Charm' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') }),
+    cmp.length ? h('div', { class: 'lf-cmp', text: (equipped ? 'Against yours: ' : 'Against nothing worn: ') + cmp.join(' · ') }) : null,
     h('ul', null, itemLines(it).map(function (l) { return h('li', { text: l }); })),
     actions && actions.length ? h('div', { class: 'lf-row' }, actions) : null
   ]);
@@ -1562,15 +1632,15 @@ function bagSection() {
   wrap.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Show' }, filters.map(function (f) { return h('button', { class: 'lf-sm', 'aria-pressed': ui.bagFilter === f[0] ? 'true' : 'false', 'data-k': 'bf-' + f[0], text: f[1], onclick: function () { ui.bagFilter = f[0]; renderCamp(); } }); })));
   var list = save.bag.slice().reverse().filter(function (it) { return ui.bagFilter === 'all' || (ui.bagFilter === 'skill' ? it.kind === 'art' || it.kind === 'lens' : it.kind === ui.bagFilter); });
   var dims = save.bag.filter(function (it) { return it.tier === 0; }).length;
-  wrap.appendChild(h('div', { class: 'lf-row' }, [h('p', { class: 'lf-dim', text: save.bag.length + ' of ' + BAG_MAX + ' spaces used.' }), dims ? armBtn({ class: 'lf-sm', 'data-k': 'dropdim' }, 'Discard all Dim items (' + dims + ')', 'Press again to discard ' + dims + ' Dim items', function () { save.bag = save.bag.filter(function (it) { return it.tier !== 0; }); writeSave(); renderCamp(); say('Dim items discarded.'); }) : null]));
+  wrap.appendChild(h('div', { class: 'lf-row' }, [h('p', { class: 'lf-dim', text: save.bag.length + ' of ' + BAG_MAX + ' spaces used.' }), dims ? armBtn({ class: 'lf-sm', 'data-k': 'dropdim' }, 'Break down all Dim items (+' + dims + ' Glints)', 'Press again to break down ' + dims + ' Dim items', function () { var g = 0; save.bag.slice().forEach(function (it) { if (it.tier === 0) g += breakDown(it); }); renderCamp(); say(g + ' Glints gained.'); }) : null]));
   if (!list.length) { wrap.appendChild(h('p', { class: 'lf-dim', text: save.bag.length ? 'Nothing of that kind in your bag.' : 'Your bag is empty. Walk over loot in the halls to pick it up.' })); return wrap; }
   wrap.appendChild(h('div', { class: 'lf-items' }, list.map(function (it) {
     var acts = [];
     if (it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm') acts.push(h('button', { class: 'lf-sm', 'data-k': 'eq-' + it.id, text: 'Equip', onclick: function () { equipItem(it); } }));
     if (it.kind === 'art') [0, 1].forEach(function (i) { acts.push(h('button', { class: 'lf-sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } })); });
     if (it.kind === 'lens') { acts.push(h('button', { class: 'lf-sm', 'data-k': 'lens-' + it.id, text: 'Fit to an Art', onclick: function () { ui.section = 'arts'; renderCamp(); } })); }
-    var dropIt = function () { removeFromBag(it); writeSave(); renderCamp(); say(itemName(it) + ' discarded.'); };
-    acts.push(it.tier >= 2 || it.kind === 'art' ? armBtn({ class: 'lf-sm', 'data-k': 'drop-' + it.id }, 'Discard', 'Press again to discard ' + itemName(it), dropIt) : h('button', { class: 'lf-sm', 'data-k': 'drop-' + it.id, text: 'Discard', 'aria-label': 'Discard ' + itemName(it), onclick: dropIt }));
+    var dropIt = function () { var g = breakDown(it); renderCamp(); say(itemName(it) + ' broken down: +' + g + ' Glints.'); }, gl = '+' + glintValue(it) + ' Glints';
+    acts.push(it.tier >= 2 || it.kind === 'art' ? armBtn({ class: 'lf-sm', 'data-k': 'drop-' + it.id }, 'Break down (' + gl + ')', 'Press again to break down ' + itemName(it), dropIt) : h('button', { class: 'lf-sm', 'data-k': 'drop-' + it.id, text: 'Break down (' + gl + ')', 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + ' Glints', onclick: dropIt }));
     return itemCard(it, acts);
   })));
   return wrap;
@@ -1583,8 +1653,7 @@ function armBtn(attrs, label, armedLabel, fn) {   // first press asks, second pr
 }
 function removeFromBag(it) { var i = save.bag.indexOf(it); if (i >= 0) save.bag.splice(i, 1); }
 function equipItem(it) {
-  var slot = it.kind, old = save.equip[slot];
-  removeFromBag(it); save.equip[slot] = it; if (old) save.bag.push(old);
+  swapEquip(it);
   writeSave(); say('Equipped ' + itemName(it) + '.'); renderCamp();
 }
 function useArt(it, i) {
@@ -1653,6 +1722,89 @@ function toggle(key, label, note) {
   var id = 'lfs-' + key;
   return h('label', { class: 'lf-tg', for: id }, [h('input', { type: 'checkbox', id: id, 'data-k': id, checked: save.settings[key] ? true : null, onchange: function (e) { save.settings[key] = e.target.checked; if (key === 'sound' || key === 'music') audioUnlock(); writeSave(); renderCamp(); } }), h('span', null, [label, note ? h('span', { class: 'lf-dim', text: ' – ' + note }) : null])]);
 }
+function kilnSection() {
+  var wrap = h('div');
+  wrap.appendChild(h('div', { class: 'lf-card' }, [h('b', { text: 'Glints: ' + fmt(save.glints) }),
+    h('p', { class: 'lf-dim', text: 'Break down items you don’t need (in the Bag) to get Glints, then spend them here to improve gear and rank up your Arts.' })]));
+  var gear = ['weapon', 'coat', 'charm'].map(function (sl) { return save.equip[sl]; }).filter(Boolean).concat(save.bag.filter(function (it) { return it.mods; }));
+  var sel = gear.filter(function (it) { return it.id === ui.kilnId; })[0];
+  wrap.appendChild(h('h3', { text: 'Improve an item' }));
+  if (!gear.length) wrap.appendChild(h('p', { class: 'lf-dim', text: 'You have no gear yet.' }));
+  wrap.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Choose an item' }, gear.map(function (it) {
+    var worn = save.equip[it.kind] === it;
+    return h('button', { class: 'lf-sm', 'aria-pressed': it === sel ? 'true' : 'false', 'data-k': 'kpick-' + it.id, style: 'color:' + itemColor(it), text: itemName(it) + (worn ? ' (worn)' : ''), onclick: function () { ui.kilnId = it.id; renderCamp(); } });
+  })));
+  if (sel) {
+    var acts = [], c;
+    function act(key, label, cost, fn, what) {
+      var ok = save.glints >= cost;
+      acts.push(h('button', { class: 'lf-sm', 'data-k': key, disabled: ok ? null : true, text: label + ' (' + cost + ' Glints)', 'aria-label': label + ', costs ' + cost + ' Glints' + (ok ? '' : ', not enough Glints'),
+        onclick: function () { if (fn()) { say(what); renderCamp(); } } }));
+    }
+    if (!sel.fabled && (c = brightenCost(sel))) act('kb-' + sel.id, 'Brighten to ' + TIERS[sel.tier + 1].name + ' (adds a bonus)', c, function () { return brighten(sel); }, itemName(sel) + ' is now ' + TIERS[sel.tier].name + '.');
+    if (!sel.fabled) sel.mods.forEach(function (m, i) { act('kr-' + sel.id + '-' + i, 'Re-roll “' + MODS[m[0]].fmt.replace('{v}', m[1]) + '”', rerollCost(sel), function () { return reroll(sel, i); }, 'Bonus re-rolled.'); });
+    var to = Math.min(99, save.best);
+    if (to > sel.ilvl) act('ks-' + sel.id, 'Stoke to strength ' + to, stokeCost(sel, to), function () { return stoke(sel); }, itemName(sel) + ' is now strength ' + to + '.');
+    wrap.appendChild(itemCard(sel, acts, save.equip[sel.kind] === sel ? 'worn' : null));
+    if (!acts.length) wrap.appendChild(h('p', { class: 'lf-dim', text: 'Nothing more the Kiln can do for this item right now. Stoking needs a deeper floor than its strength.' }));
+    if (sel.fabled) wrap.appendChild(h('p', { class: 'lf-dim', text: 'Fabled items can be stoked, but not brightened or re-rolled.' }));
+  } else if (gear.length) wrap.appendChild(h('p', { class: 'lf-dim', text: 'Pick an item above.' }));
+  wrap.appendChild(h('h3', { text: 'Rank up your Arts' }));
+  var owned = {}; save.arts.concat(save.bag).forEach(function (a) { if (a && a.kind === 'art') owned[a.art] = 1; });
+  var ids = Object.keys(owned);
+  if (!ids.length) wrap.appendChild(h('p', { class: 'lf-dim', text: 'You have no Arts yet.' }));
+  ids.forEach(function (id) {
+    var r = save.artRanks[id] || 0, cost = RANK_COST[r];
+    wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, [h('b', { text: ARTS[id].name }), ' · rank ' + r + ' of 5' + (r ? ' (+' + r * 12 + '% damage, −' + r * 5 + '% Focus)' : '')]),
+      r < 5 ? h('button', { class: 'lf-sm', 'data-k': 'rank-' + id, disabled: save.glints >= cost ? null : true, text: 'Rank up (' + cost + ' Glints)', onclick: function () { if (rankUp(id)) { say(ARTS[id].name + ' is now rank ' + (r + 1) + '.'); renderCamp(); } } }) : h('span', { class: 'lf-dim', text: 'Top rank' })]));
+  });
+  return wrap;
+}
+/* ----- save codes: move the game between devices ----- */
+function hashStr(t) { var x = 2166136261; for (var i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(36); }
+function makeCode() { var j = JSON.stringify(save), b = btoa(unescape(encodeURIComponent(j))); return 'LF1.' + b + '.' + hashStr(j); }
+function readCode(text) {   // returns { save } or { error }
+  text = String(text || '').replace(/\s+/g, '');
+  if (!text) return { error: 'Paste a save code first.' };
+  if (text.length > 300000) return { error: 'That code is too long to be a Lanternfall save.' };
+  var parts = text.split('.'); if (parts.length !== 3 || parts[0] !== 'LF1') return { error: 'That isn’t a Lanternfall save code. It should start with LF1.' };
+  var j; try { j = decodeURIComponent(escape(atob(parts[1]))); } catch (e) { return { error: 'The code looks cut short or changed. Copy it again in full.' }; }
+  if (hashStr(j) !== parts[2]) return { error: 'The code doesn’t check out (part of it may be missing). Copy it again in full.' };
+  var obj; try { obj = JSON.parse(j); } catch (e) { return { error: 'The code couldn’t be read.' }; }
+  var c = cleanSave(obj); if (!c || !c.hero) return { error: 'The code doesn’t hold a hero.' };
+  return { save: c };
+}
+function loadFromCode(c) {
+  var raw; try { raw = localStorage.getItem(KEY); localStorage.setItem(KEY_BACKUP, raw || JSON.stringify(newSave())); } catch (e) { saveNote = 'Couldn’t keep a copy of your current game save, so nothing was changed.'; return false; }
+  save = c; save.nextId = Math.max(save.nextId, 1); if (!writeSave()) return false;
+  saveNote = ''; ui.codeUndo = true; return true;
+}
+function undoLoad() {
+  var raw; try { raw = localStorage.getItem(KEY_BACKUP); } catch (e) {} if (!raw) return false;
+  var c = null; try { c = cleanSave(JSON.parse(raw)); } catch (e) {} if (!c) return false;
+  save = c; writeSave(); try { localStorage.removeItem(KEY_BACKUP); } catch (e) {} ui.codeUndo = false; return true;
+}
+function codeCard() {
+  var box = h('div', { class: 'lf-card' }, [h('h3', { style: 'margin-top:0', text: 'Move your game to another device' }),
+    h('p', { class: 'lf-dim', text: 'A save code holds your hero, gear and talents as text. Copy it here, then load it on your other phone, iPad or computer.' })]);
+  var out = h('textarea', { readonly: true, rows: '3', 'aria-label': 'Your save code', class: 'lf-code', hidden: true });
+  var copyMsg = h('span', { class: 'lf-dim', role: 'status' });
+  box.appendChild(h('div', { class: 'lf-row' }, [h('button', { class: 'lf-sm', 'data-k': 'showcode', text: 'Show my save code', onclick: function () { out.hidden = false; out.value = makeCode(); out.focus(); out.select(); } }),
+    h('button', { class: 'lf-sm', 'data-k': 'copycode', text: 'Copy it', onclick: function () { out.hidden = false; out.value = makeCode(); try { navigator.clipboard.writeText(out.value).then(function () { copyMsg.textContent = 'Copied.'; }, function () { out.select(); copyMsg.textContent = 'Select the text and copy it.'; }); } catch (e) { out.select(); copyMsg.textContent = 'Select the text and copy it.'; } } }), copyMsg]));
+  box.appendChild(out);
+  var inp = h('textarea', { rows: '3', id: 'lfCodeIn', class: 'lf-code', 'aria-label': 'Paste a save code', placeholder: 'Paste a save code (starts with LF1.)' });
+  var msg = h('p', { role: 'status', class: 'lf-dim' }), act = h('div', { class: 'lf-row' });
+  box.appendChild(h('h3', { text: 'Load a save code' })); box.appendChild(inp);
+  box.appendChild(h('div', { class: 'lf-row' }, [h('button', { class: 'lf-sm', 'data-k': 'checkcode', text: 'Check the code', onclick: function () {
+    act.innerHTML = ''; var r = readCode(inp.value);
+    if (r.error) { msg.textContent = r.error; return; }
+    var c = r.save; msg.textContent = 'This code holds ' + c.hero.name + ', level ' + c.level + ', deepest floor ' + (c.best || 0) + ', ' + c.bag.length + ' items in the bag. Loading it replaces the game save on this device (your leveling progress isn’t touched).';
+    act.appendChild(armBtn({ class: 'lf-sm', 'data-k': 'loadcode' }, 'Replace this device’s game save', 'Press again to replace it', function () { if (loadFromCode(c)) { ui.section = 'hero'; renderCamp(); say('Save code loaded. You can undo this in Settings.'); } else renderCamp(); }));
+  } })]));
+  box.appendChild(msg); box.appendChild(act);
+  if (ui.codeUndo) box.appendChild(h('p', null, [h('button', { class: 'lf-sm', 'data-k': 'undocode', text: 'Undo the last loaded code', onclick: function () { if (undoLoad()) { renderCamp(); say('Your earlier game save is back.'); } } })]));
+  return box;
+}
 function settingsSection() {
   var wrap = h('div', { class: 'lf-card' });
   wrap.appendChild(h('h3', { style: 'margin-top:0', text: 'Sound' }));
@@ -1673,11 +1825,12 @@ function settingsSection() {
   wrap.appendChild(toggle('shake', 'Screen shake'));
   wrap.appendChild(toggle('calm', 'Calm effects', 'no shaking, blinking or bobbing, fewer sparks. Also on when your device asks for reduced motion.'));
   wrap.appendChild(toggle('hc', 'High contrast', 'lighter dark and white outlines'));
+  var outer = h('div'); outer.appendChild(wrap); outer.appendChild(codeCard());
   wrap.appendChild(h('h3', { text: 'Game save' }));
   wrap.appendChild(h('p', { class: 'lf-dim', text: 'Lanternfall keeps its own save in this browser. It isn’t part of your leveling backups or sync codes, and deleting it never touches your leveling progress.' }));
   var del = armBtn({ class: 'lf-sm', 'data-k': 'delsave', style: 'border-color:#e0685a;color:#ffb4a8' }, 'Delete game save', 'Press again to delete your hero and items', function () { deleteSave(); ui.section = 'hero'; renderCamp(); say('Game save deleted.'); });
   wrap.appendChild(del);
-  return wrap;
+  return outer;
 }
 function helpSection() {
   return h('div', { class: 'lf-card' }, [
@@ -1823,9 +1976,25 @@ function showPause(why) {
       h('button', { class: 'lf-go', text: 'Keep going', onclick: function () { closeDialog(); } }),
       h('button', { text: save.settings.sound ? 'Sound: on' : 'Sound: off', onclick: function (e) { save.settings.sound = !save.settings.sound; e.target.textContent = save.settings.sound ? 'Sound: on' : 'Sound: off'; writeSave(); } }),
       h('button', { text: save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off', onclick: function (e) { save.settings.auto = !save.settings.auto; e.target.textContent = save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off'; writeSave(); } }),
+      R.phase === 'clear' ? h('button', { text: 'Swap gear', onclick: function () { showGear(); } }) : h('p', { class: 'lf-dim', text: 'You can swap gear here once the floor is clear.' }),
       h('button', { text: 'Leave the run (keep what you found)', onclick: function () { closeDialog(true); endRun(R.phase === 'dead' ? 'fell' : 'left'); } })
     ])
   ]);
+}
+function showGear() {
+  var rows = [];
+  ['weapon', 'coat', 'charm'].forEach(function (slot) {
+    var worn = save.equip[slot], opts = save.bag.filter(function (it) { return it.kind === slot; }).sort(function (a, b) { return itemScore(b) - itemScore(a); }).slice(0, 4);
+    rows.push(h('h3', { style: 'margin:12px 0 4px', text: (slot === 'weapon' ? 'Weapon' : slot === 'coat' ? 'Coat' : 'Charm') + ': ' + (worn ? itemName(worn) : 'none') }));
+    if (!opts.length) rows.push(h('p', { class: 'lf-dim', text: 'Nothing else in your bag.' }));
+    opts.forEach(function (it) {
+      var d = itemDiff(it, worn).slice(0, 3);
+      rows.push(h('button', { style: 'text-align:left;width:100%;margin-bottom:6px', 'aria-label': 'Wear ' + itemTag(it) + ' ' + itemName(it) + (d.length ? ': ' + d.join(', ') : ''), onclick: function () {
+        var frac = R.p.hp / ST.life; swapEquip(it); refreshStats(); R.p.hp = Math.max(1, Math.round(ST.life * frac)); R.p.fo = Math.min(R.p.fo, ST.focus); writeSave(); say('Now wearing ' + itemName(it) + '.'); showGear(); } },
+        [h('b', { style: 'color:' + itemColor(it), text: itemTag(it) + ' ' + itemName(it) }), h('br'), h('span', { class: 'lf-dim', text: d.length ? d.join(' · ') : 'About the same' })]));
+    });
+  });
+  openDialog('gear', 'Swap gear', [h('p', { class: 'lf-dim lf-desc', text: 'Your best spare items for each slot, compared with what you wear.' })].concat(rows).concat([h('div', { class: 'lf-col' }, [h('button', { class: 'lf-go', text: 'Done', onclick: function () { closeDialog(true); showPause('menu'); } })])]));
 }
 function openDialog(kind, title, kids) {
   if (!ui.run) return;
@@ -1843,7 +2012,7 @@ function closeDialog(noResume) {
   if ((kind === 'pause' || kind === 'bless') && !noResume && R && !R.over) { audioUnlock(); ui.run.el.focus(); musicOn(); takeWake(); resumeLoop(); }
   if (kind === 'summary') leaveRunScreen();
 }
-ui.closeDialog = function () { if (ui.dlg && ui.dlg.kind === 'bless') { say('Blessing skipped.'); closeDialog(); } else if (ui.dlg) closeDialog(); };
+ui.closeDialog = function () { if (ui.dlg && ui.dlg.kind === 'bless') { say('Blessing skipped.'); closeDialog(); } else if (ui.dlg && ui.dlg.kind === 'gear') { closeDialog(true); showPause('menu'); } else if (ui.dlg) closeDialog(); };
 ui.offerBlessing = function (ids) {
   if (!runShown()) { takeBlessing(ids[0]); return; }   // no screen (tests): take the first
   stopLoop(); clearInput();
@@ -1933,6 +2102,7 @@ window.Lanternfall = {
     step: function (n, inp) { for (var i = 0; i < (n || 1); i++) step(FIXED, inp || {}); }, endRun: endRun, leave: function () { leaveRunScreen(true); },
     makeGear: makeGear, makeArt: makeArt, makeLens: makeLens, lensFits: lensFits, computeStats: computeStats, canTake: canTake, canRefund: canRefund, equipItem: equipItem, useArt: useArt,
     killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
+    brighten: brighten, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BLESSINGS: BLESSINGS, bossFor: bossFor,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
     loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
