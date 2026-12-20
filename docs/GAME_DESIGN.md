@@ -315,5 +315,10 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Tester: nothing serious.**
 - **Automated checks:** 130.
 
-## Ideas for later
+## Lanternfall 3.2 (December 20): notched phones and the Ashdigger
+- **Notch-safe pointers:** the edge pointers (last monsters, wayside lamp, unlit braziers) read the phone's real safe-area insets and stay clear of the notch, the rounded corners and the home bar. The lamp and brazier labels are kept on screen too.
+- **The Ashdigger (floor 47 and below):** walks in, sinks into the floor, and a dashed circle appears where you stood. It tunnels there under the floor (dusty ripples, can't be hit), bursts out in the middle of the circle after 1.1 seconds (one hit if you are still inside), then sits dazed for a second: the time to hit it. Two a wave at most. It doesn't touch-hurt while under or dazed.
+- Daily runs are unchanged (checked against the old version's fingerprint).
+
+
 - More guardians for the Ember Deeps.
