@@ -1,4 +1,4 @@
-# Lanternfall 3.3 plan: the Ash Weaver
+# Lanternfall 3.3 plan: the Threadwright
 
 A new guardian for the deep floors. It takes Mother Mire's place from floor 55 (and every 25 floors after: 80, 105 …). Floor 30 keeps Mother Mire.
 

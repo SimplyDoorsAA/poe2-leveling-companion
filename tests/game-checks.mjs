@@ -958,12 +958,12 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.draw()`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
-  // ----- 3.3: the Ash Weaver -----
-  await check('game: the Ash Weaver guards floor 55 and every 25 floors after; its threads leave a gap, hurt at most once, and it calls Ashdiggers', async () => {
+  // ----- 3.3: the Threadwright -----
+  await check('game: the Threadwright guards floor 55 and every 25 floors after; its threads leave a gap, hurt at most once, and it calls Ashdiggers', async () => {
     const a = await withGame({ storage: onboarded });
-    eq(a.run(`[5, 30, 55, 80, 45].map(${T}.bossFor).join(',')`), 'mire,mire,weaver,weaver,bellows');
+    eq(a.run(`[5, 30, 55, 80, 45].map(${T}.bossFor).join(',')`), 'mire,mire,wright,wright,bellows');
     a.run(`${T}.setSeed(160); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 80; ${T}.save.best = 55; ${T}.save.journal.fast[55] = { normal: 5 }; ${T}.save.journal.fast[30] = { normal: 7 }; ${T}.startRun(1); ${T}.enterFloor(55); ${T}.step(90)`);
-    eq(a.run(`${T}.run.boss.type`), 'weaver'); ok(!a.run(`${T}.save.journal.fast[55]`), 'old Mother Mire times on its floors are cleared'); ok(a.run(`${T}.save.journal.fast[30].normal`) === 7, 'floor 30 keeps its Mire time');
+    eq(a.run(`${T}.run.boss.type`), 'wright'); ok(!a.run(`${T}.save.journal.fast[55]`), 'old Mother Mire times on its floors are cleared'); ok(a.run(`${T}.save.journal.fast[30].normal`) === 7, 'floor 30 keeps its Mire time');
     const B = `${T}.run.boss`;
     const weave = (py) => { a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'weave'; b.st = 0; b.weaveN = 1; b.x = 550; b.y = 200; p.x = 550; p.y = 500; ${T}.stats.life = 1e6; p.hp = 1e6; window.__hp = p.hp; ${T}.run.beams = []; ${T}.run.fans = {}; ${T}.step(1)`);
       const rows = JSON.parse(a.run(`JSON.stringify(${T}.run.beams.filter(function (b) { return b.thread; }).map(function (b) { return Math.round(b.a ? b.x0 : b.y0); }))`));
@@ -973,6 +973,9 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     // stand in the gap: the missing row of five
     const all = [-2, -1, 0, 1, 2].map(k => 500 + k * 44), gapY = all.find(y => rows.indexOf(y) < 0);
     weave(gapY); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'the gap is safe (y ' + gapY + ')');
+    ok(Math.abs(gapY - 500) === 44, 'the gap is one row from yours');
+    { const H = a.run(`${T}.run.world.h`), r2 = weave(H - 26), safe = [-2, -1, 0, 1, 2].map(k => Math.min(Math.max(H - 26, 130), H - 130) + k * 44).filter(y => r2.indexOf(y) < 0).concat([Math.min(...r2) - 60]);
+      ok(Math.min(...safe.map(y => Math.abs(y - (H - 26)))) <= 110, 'by a wall a safe spot is in walking reach: ' + r2 + ' / ' + H); }
     weave(800); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'out of the row is safe');
     // webs slow you
     a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'snare'; b.st = 0; ${T}.run.zones = []; p.x = 600; p.y = 600; ${T}.step(1)`);
@@ -985,11 +988,11 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`var b = ${B}; b.state = 'weave'; b.st = 0; ${T}.run.beams = []; ${T}.step(1)`); eq(a.run(`${T}.run.beams.filter(function (b) { return b.thread; }).length`), 8, 'threads both ways');
     ok(a.run(`new Set(${T}.run.beams.map(function (b) { return b.fan; })).size`) === 1, 'one hit for the whole weave');
     a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
-    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Ash Weaver/.test(a.$('gameMount').textContent), 'in the Journal');
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Threadwright/.test(a.$('gameMount').textContent), 'in the Journal');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: no Path of Exile names in the game', async () => {
-    const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
+    const banned = ['Weaver', 'Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     banned.forEach(w => ok(!new RegExp('\\b' + w.trim() + '\\b').test(text), 'found "' + w + '"'));
   });
