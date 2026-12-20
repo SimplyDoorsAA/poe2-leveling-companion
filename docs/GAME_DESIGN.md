@@ -264,11 +264,12 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 
 ## Lanternfall 2.7 (December 20): the Sootwing and a clearer game
 
-- **Sootwing (floor 42 and below):** circles at a distance, shows a pale dashed line with an arrowhead for 0.75 s, then swoops along it once and rests (with "resting" over it) for 0.8 s. The swoop hurts at most once and stops at a pillar or wall. Two a wave at most; it can't be Splitting. Its line is drawn above the dark and goes white in high contrast.
+- **Sootwing (floor 42 and below):** circles at a distance, shows a dashed orange line with an arrowhead for 0.85 s, then swoops along it once and rests (with "resting" over it) for 0.8 s. The swoop hurts at most once and stops at a pillar or wall. Two a wave at most; it can't be Splitting. Its line is drawn above the dark and goes white in high contrast.
 - **Clearer help:** How to play now covers talents, Feats, the Daily lantern, falling and guardian retries, the clean-out button and the edge arrows.
 - **Edge arrows:** labels are at least 14 px; arrows that would overlap become one ("2 monsters"); on a phone held sideways they stay above the thumb controls.
 - **Screen readers:** the run summary's lines are the dialog's description, so they're read with it, and the spoken line no longer repeats the title. A new hero also sees the welcome (with the Quick Lens) as a note at camp.
 - **Plan check (Fable):** don't reuse the Silt Eel's "under the floor" flag; one hit per swoop instead of the usual touch damage; no knockback or crowd-pushing off the shown line; a pillar ends the swoop; the swoop length fits the distance; floors 1 to 41 and every daily floor (dailies stop at 33) are unchanged; "Sootwing" picked over "Ashwing".
+- **Testers: nothing serious.** Fixed: How to play now describes the daily lantern and the clean-out button correctly; a Sootwing next to a pillar no longer cancels its own swoop (a tiny rounding overlap counted as a bump, which also affected the Shellback's charge); the line is a warning orange with a dark edge and stops exactly at walls; "resting" is larger and drawn above the dark; it shows its line a little longer and circles closer on a phone held sideways; edge-arrow labels stay on screen; the brazier pointer also keeps clear of the thumb controls; the summary's list reads as separate sentences. Bot runs on floors 43 and 46 cleared about as often as before.
 - **Automated checks:** 125.
 
 ## Ideas for later
