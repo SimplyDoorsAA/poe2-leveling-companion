@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '2.0.0';
+var VERSION = '2.1.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -152,16 +152,17 @@ var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', '
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
-function defaultSettings() { return { sound: true, music: true, shake: true, calm: false, hc: false, nums: true, auto: true, lefty: false, diff: 'normal', vol: 0.6, touch: 'auto', tips: true }; }
+function defaultSettings() { return { sound: true, music: true, shake: true, calm: false, hc: false, nums: true, auto: true, lefty: false, diff: 'normal', vol: 0.6, touch: 'auto', tips: true, bagSort: 'new' }; }
 function newSave() {
   return { v: 1, created: Date.now(), hero: null, level: 1, xp: 0, talents: { heart: 1 }, equip: { weapon: null, coat: null, charm: null },
     arts: [null, null], bag: [], checkpoints: [1], best: 0, stats: { runs: 0, kills: 0, bosses: 0, falls: 0, found: 0, time: 0 },
-    settings: defaultSettings(), nextId: 1, glints: 0, artRanks: {}, journal: { seen: {}, beaten: {}, fabled: {}, deepest: {} }, tips: {} };
+    settings: defaultSettings(), nextId: 1, glints: 0, artRanks: {}, journal: { seen: {}, beaten: {}, fabled: {}, deepest: {} }, tips: {}, daily: { day: '', paid: 0, bonus: 0, best: 0 } };
 }
 function validItem(it) {   // anything the game can't draw or use is dropped, e.g. after going back to an older version
   if (!isObj(it) || !Number.isInteger(it.id) || it.id < 0 || typeof it.kind !== 'string') return false;
   if (it.rr != null && !(Number.isInteger(it.rr) && it.rr >= 0)) return false;
   if (it.rr > 99) it.rr = 99;
+  if (it.nw != null) { if (it.nw) it.nw = 1; else delete it.nw; }
   if (it.kind === 'art') return !!ARTS[it.art];
   if (it.kind === 'lens') return !!LENSES[it.lens];
   if (['weapon', 'coat', 'charm'].indexOf(it.kind) < 0) return false;
@@ -205,6 +206,10 @@ function cleanSave(s) {
     if (isObj(J.fabled)) for (var f in J.fabled) if (FABLED.some(function (x) { return x.id === f; }) && J.fabled[f]) oj.fabled[f] = 1;
     if (isObj(J.deepest)) for (var w in J.deepest) if (WEAPONS[w]) oj.deepest[w] = clamp(Math.floor(Number(J.deepest[w])) || 0, 0, 9999);
   }
+  if (isObj(s.daily) && typeof s.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.daily.day)) {
+    out.daily = { day: s.daily.day, paid: clamp(Math.floor(Number(s.daily.paid)) || 0, 0, 3), bonus: s.daily.bonus ? 1 : 0, best: clamp(Math.floor(Number(s.daily.best)) || 0, 0, 3) };
+  }
+  if (['new', 'best', 'kind'].indexOf(out.settings.bagSort) < 0) out.settings.bagSort = 'new';
   if (isObj(s.tips)) TIP_KEYS.forEach(function (t) { if (s.tips[t]) out.tips[t] = 1; });
   function fab(it) { if (it && it.fabled) out.journal.fabled[it.fabled] = 1; }   // Fabled items you already own count as found
   out.bag.forEach(fab); ['weapon', 'coat', 'charm'].forEach(function (sl) { fab(out.equip[sl]); });
@@ -385,6 +390,7 @@ function computeStats() {
 function refreshStats() {   // camp stats plus this run's blessings, with caps so nothing breaks
   var s = computeStats();
   if (R) R.blessings.forEach(function (id) { var fx = BLESS_BY[id].fx; for (var k in fx) if (k in s) s[k] += fx[k]; });
+  if (twist('glass')) { s.power += 50; s.life *= 0.7; }
   s.guard = Math.min(s.guard, 75); s.dashcd = Math.min(s.dashcd, 60); s.artcost = Math.max(s.artcost, -50); s.cdr = Math.min(s.cdr, 50);
   s.rate = WEAPONS[s.wep].rate * (1 + s.haste / 100); s.speed = 190 * (1 + s.stride / 100); s.life = Math.round(s.life);
   ST = s;
@@ -425,20 +431,39 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   chanter: 'Shields a nearby monster every few seconds. Your auto-aim goes for it first.', tick: 'Lights its fuse when it gets close, then bursts. Kill it or step away.',
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes, ember rings, moths and a charge.',
   bell: 'Floor 15. Rolling rings you can dash through, and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.' };
+var TWISTS = {
+  swift: { name: 'Swift halls', text: 'Every monster moves faster.' },
+  treasure: { name: 'Treasure', text: 'A chest opens on every floor (on your first run today).' },
+  glass: { name: 'Glass lantern', text: 'You deal 50% more damage but have 30% less Life.' },
+  dim: { name: 'Dim halls', text: 'Your lantern light is a little smaller.' },
+  crowded: { name: 'Crowded', text: 'More monsters in every wave.' }
+};
+function dayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }   // the device's own date, not UTC
+function hashNum(str) { var x = 2166136261; for (var i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x >>> 0; }
+function dailyTwist(day) { var k = Object.keys(TWISTS); return k[hashNum('twist' + day) % k.length]; }
+function dailyFloors() { var f = clamp((save.best || 1) - 4, 1, 30), out = []; while (out.length < 3) { if (!isBossFloor(f)) out.push(f); f++; } return out; }
+function twist(k) { return !!(R && R.daily && R.daily.twist === k); }
 var TRAITS = { swift: 'Swift', burning: 'Burning', stout: 'Stout', splitting: 'Splitting' };
 function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); return p; }
 function isBossFloor(f) { return f % 5 === 0; }
 function bossFor(f) { return ['eel', 'mire', 'warden', 'bell'][(f / 5) % 4]; }   // floors 5, 10, 15, 20, then round again
 
-function newRun(startFloor) {
+function newRun(startFloor, daily) {
   R = null; ST = computeStats();
   R = { blessings: [], blessT: 0, floor: startFloor || 1, wave: 0, waves: 0, t: 0, phase: 'fight', en: [], shots: [], zones: [], loot: [], fx: [], nums: [], wisps: [], seeds: [], swings: [], beams: [],
     stairs: null, braziers: [], corpses: [], tip: null, stop: 0, startFloor: startFloor || 1, kills: 0, found: [], xp0: totalXp(), lvl0: save.level, boss: null, banner: null, shake: 0, cam: { x: 0, y: 0 }, msgT: 0, endT: 0, over: null,
     p: { x: 0, y: 0, r: 14, hp: ST.life, fo: ST.focus, face: 0, atkT: 0, dashT: 0, dashing: 0, dvx: 0, dvy: 0, iT: 0, tonics: 3, artCd: [0, 0], gale: false, spinT: 0, spinTick: 0, spin: null, hurtT: 0, walk: 0, lunge: null }
   };
+  if (daily) {   // the day is stamped when the run starts; a clock moved back never pays twice
+    var today = dayStr();
+    if (!save.daily.day || today > save.daily.day) save.daily = { day: today, paid: 0, bonus: 0, best: 0 };
+    var fl = dailyFloors();
+    R.daily = { day: today, twist: dailyTwist(today), floors: fl, idx: 0, pays: today === save.daily.day && (save.daily.paid < 3 || !save.daily.bonus), glints: 0, cleared: 0 };
+    startFloor = fl[0]; R.floor = fl[0]; R.startFloor = fl[0];
+  }
   save.stats.runs++; saveSoon();
   // starting below floor 1 skips blessings, so you get two for every five floors skipped
-  for (var k = 0; k < 2 * Math.floor(((startFloor || 1) - 1) / 5); k++) { var o = blessOffer().filter(function (b) { return b !== 'breath'; }); if (o.length) R.blessings.push(o[0]); }
+  for (var k = 0; k < (R.daily ? 0 : 2 * Math.floor(((startFloor || 1) - 1) / 5)); k++) { var o = blessOffer().filter(function (b) { return b !== 'breath'; }); if (o.length) R.blessings.push(o[0]); }
   refreshStats(); R.p.hp = ST.life; R.p.fo = ST.focus;
   enterFloor(R.floor);
   return R;
@@ -446,6 +471,7 @@ function newRun(startFloor) {
 function totalXp() { var t = save.xp; for (var L = 1; L < save.level; L++) t += xpToNext(L); return t; }
 function enterFloor(f) {
   R.floor = f; R.en = []; R.shots = []; R.zones = []; R.loot = []; R.wisps = []; R.seeds = []; R.beams = []; R.stairs = null; R.boss = null; R.wave = 0;
+  var keep = null; if (R.daily) { keep = seed; seed = hashNum(R.daily.day + ':floor' + f); }   // the same halls for everyone on the same day
   var boss = isBossFloor(f), W = boss ? 1100 : 1300, H = boss ? 900 : 1000;
   R.world = { w: W, h: H, pillars: [], puddles: [], grates: [], seed: Math.floor(rnd() * 1e9) };
   var tries = 0;
@@ -457,12 +483,15 @@ function enterFloor(f) {
   }
   for (var i = 0; i < 7; i++) R.world.puddles.push({ x: rr(80, W - 80), y: rr(80, H - 80), r: rr(30, 90) });
   R.braziers = [[70, 70], [W - 70, 70], [70, H - 70], [W - 70, H - 70]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0 }; });
+  if (keep != null) seed = keep;
   R.p.x = W / 2; R.p.y = H / 2; R.p.dashing = 0; R.p.spinT = 0; R.p.lunge = null; R.p.pull = null; R.blessT = 0;
   R.p.tonics = Math.max(R.p.tonics, 3);
   R.p.hp = Math.min(ST.life, R.p.hp + ST.life * 0.3); R.p.fo = ST.focus;
   R.cam.x = R.p.x; R.cam.y = R.p.y;
-  if (f > save.best) save.best = f;
-  if (f > (save.journal.deepest[ST.wep] || 0)) save.journal.deepest[ST.wep] = f;
+  if (!R.daily) {   // a daily run never moves your deepest floor
+    if (f > save.best) save.best = f;
+    if (f > (save.journal.deepest[ST.wep] || 0)) save.journal.deepest[ST.wep] = f;
+  }
   R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = [];
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
@@ -472,13 +501,16 @@ function enterFloor(f) {
     banner(ENEMY[b.type].name, 'Floor ' + f); say('Floor ' + f + '. A guardian: ' + ENEMY[b.type].name + '.'); sfx('boss');
   } else {
     R.waves = f <= 2 ? 2 : 3; R.phase = 'fight'; nextWave();
-    banner('Floor ' + f, f === 1 ? 'Relight the hall' : 'Clear ' + R.waves + ' waves'); say('Floor ' + f + '.');
+    var region = regionName(f);
+    if (R.daily) { banner('Daily lantern · ' + (R.daily.idx + 1) + ' of 3', TWISTS[R.daily.twist].name + ' · floor ' + f); say('Daily lantern, floor ' + (R.daily.idx + 1) + ' of 3. ' + TWISTS[R.daily.twist].name + ': ' + TWISTS[R.daily.twist].text); }
+    else { banner('Floor ' + f, region && (f === 21 || f === 41 || f === R.startFloor) ? region : f === 1 ? 'Relight the hall' : 'Clear ' + R.waves + ' waves'); say('Floor ' + f + '.' + (region && (f === 21 || f === 41) ? ' You reach ' + region + '.' : '')); }
   }
   saveSoon();
 }
 function nextWave() {
   R.wave++;
-  var f = R.floor, pool = floorPool(f), n = Math.min(24, Math.round(5 + f * 1.1 + R.wave * 2));
+  var keepW = null; if (R.daily) { keepW = seed; seed = hashNum(R.daily.day + ':floor' + R.floor + ':wave' + R.wave); }
+  var f = R.floor, pool = floorPool(f), n = Math.min(twist('crowded') ? 30 : 24, Math.round((5 + f * 1.1 + R.wave * 2) * (twist('crowded') ? 1.4 : 1)));
   var eliteChance = f >= 3 ? 0.07 + f * 0.004 : 0, forced = f >= 6, chanters = 0, ticks = 0;
   for (var i = 0; i < n; i++) {
     var type = pick(pool); if (type === 'moth' && rnd() < 0.5) type = pick(pool);
@@ -490,6 +522,7 @@ function nextWave() {
     var cnt = type === 'moth' ? 3 : 1;
     for (var j = 0; j < cnt; j++) spawnEnemy(type, pos.x + rr(-30, 30), pos.y + rr(-30, 30), j === 0 ? trait : null);
   }
+  if (keepW != null) seed = keepW;
   if (R.wave > 1) say('Wave ' + R.wave + ' of ' + R.waves + '.');
 }
 function spawnPoint() {
@@ -508,6 +541,7 @@ function spawnEnemy(type, x, y, trait) {
   var e = { type: type, x: x, y: y, r: E.r, hp: E.hp * hpM, maxHp: E.hp * hpM, spd: E.spd, dmg: E.dmg * dmM, xp: E.xp * (1 + 0.1 * (f - 1)), trait: trait, boss: !!E.boss,
     face: 0, hitT: 0, cd: rr(0.6, 1.8), aimT: 0, slowT: 0, burnT: 0, burnDps: 0, flash: 0, spawnT: 0.6, state: 'walk', st: 0, wob: rnd() * TAU, kx: 0, ky: 0, trailT: 0, phase: 0, split: 0 };
   if (trait) { e.hp *= 2; e.maxHp *= 2; e.dmg *= 1.25; e.xp *= 3; if (trait === 'swift') e.spd *= 1.5; if (trait === 'stout') { e.hp *= 1.4; e.maxHp *= 1.4; e.r *= 1.25; e.spd *= 0.85; } }
+  if (twist('swift') && !E.boss) e.spd *= 1.4;   // speed only: no extra Life, XP or loot
   if (!save.journal.seen[type]) save.journal.seen[type] = 1;
   R.en.push(e); return e;
 }
@@ -687,6 +721,7 @@ function pickupLoot() {
       else { if (R.msgT <= 0) { floatText(p.x, p.y - 26, 'Bag is full', '#ffb4a8'); say('Your bag is full. Make room at camp.'); R.msgT = 4; } continue; }
     }
     if (L.item.fabled) save.journal.fabled[L.item.fabled] = 1;
+    L.item.nw = 1;
     save.bag.push(L.item); save.stats.found++; R.found.push(L.item); R.loot.splice(i, 1);
     floatText(p.x, p.y - 30, itemName(L.item), itemColor(L.item)); sfx(L.item.kind === 'art' || L.item.kind === 'lens' ? 'pickart' : 'pick' + (L.item.tier || 0));
     if (L.item.tier >= 2 || L.item.kind === 'art') say('Found ' + itemTag(L.item) + ' ' + itemName(L.item) + '.');
@@ -805,8 +840,8 @@ function bossAI(e, dt) {
     if (e.st > 0.8) { e.state = 'walk'; e.cd = rr(1.2, 2); }
   } else if (e.state === 'toll') {   // the bell swings, then rings roll out: dash through one or stand beyond it
     var n2 = f >= 30 ? 3 : 2;
-    if (e.st < dt * 1.5) { e.ring = 0; floatText(e.x, e.y - e.r - 12, 'Toll!', '#cfe9ee'); }
-    if (e.st > 0.75 + e.ring * 1.5 && e.ring < n2) { R.zones.push({ own: 'e', kind: 'shock', x: e.x, y: e.y, r: 10, maxR: 380, speed: 230, band: 18, t: 0, dmg: dm * 0.8, hitP: false }); e.ring++; sfx('ring'); shake(3); }
+    if (e.st < dt * 1.5) { e.ring = 0; e.tollN = (R.fanN = (R.fanN || 0) + 1); floatText(e.x, e.y - e.r - 12, 'Toll!', '#cfe9ee'); }
+    if (e.st > 0.75 + e.ring * 1.5 && e.ring < n2) { R.zones.push({ own: 'e', kind: 'shock', toll: e.tollN, x: e.x, y: e.y, r: 10, maxR: 380, speed: 230, band: 18, t: 0, dmg: dm * 0.8, hitP: false }); e.ring++; sfx('ring'); shake(3); }
     if (e.st > 0.9 + n2 * 1.5) { e.state = 'walk'; e.cd = rr(1, 1.6); }
   } else if (e.state === 'chain') {   // a line shows where the chain will fly; if it catches you it pulls you in
     if (e.st < dt * 1.5) { e.chA = Math.atan2(dy, dx); R.beams.push({ chain: true, a: e.chA, warn: 0.8, life: 0.35, len: 360, w: 16, hitDone: false }); sfx('lob'); }
@@ -886,7 +921,8 @@ function step(dt, inp) {
   }
   if (R.blessT > 0) { R.blessT -= dt; if (R.blessT <= 0) { R.blessT = 0; var offer = blessOffer(); if (offer.length && ui.offerBlessing) ui.offerBlessing(offer); } }
   if (R.tipLater && R.blessT <= 0 && !ui.dlg) { R.tipLater = null; tip('clear', 'The stairs glow in the middle of the hall. Step on them to go deeper.'); }
-  if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); enterFloor(R.floor + 1); } }
+  if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); if (R.daily) { R.daily.idx++; enterFloor(R.daily.floors[R.daily.idx]); } else enterFloor(R.floor + 1); } }
+  if (R.finishT > 0) { R.finishT -= dt; if (R.finishT <= 0 && !R.over) endRun('daily'); }
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
   (R.world.grates || []).forEach(function (gr) { if (gr.rattle > 0) gr.rattle -= dt; });
   // camera follows
@@ -898,7 +934,16 @@ function floorCleared() {
   R.braziers.forEach(function (b) { b.lit = true; b.t = 0; });
   R.stairs = { x: R.world.w / 2, y: R.world.h / 2 - (isBossFloor(R.floor) ? 0 : 0), t: 0 };
   if (dist2(R.stairs.x, R.stairs.y, R.p.x, R.p.y) < 80 * 80) R.stairs.y += 160;
-  if (isBossFloor(R.floor) || rnd() < 0.3) openChest();
+  if (R.daily) {
+    var D = R.daily, i = D.idx; D.cleared = i + 1;
+    if (D.pays && save.daily.day === D.day) {   // paid floor by floor, so a reload never loses or repeats it
+      if (i + 1 > save.daily.paid) { save.daily.paid = i + 1; save.glints += 10; D.glints += 10; floatText(R.p.x, R.p.y - 40, '+10 Glints', '#ffe08a'); }
+      if (save.daily.paid >= 3 && !save.daily.bonus) { save.daily.bonus = 1; save.glints += 15; D.glints += 15; }
+    }
+    save.daily.best = save.daily.day === D.day ? Math.max(save.daily.best, i + 1) : save.daily.best;
+    if (twist('treasure') && D.pays) openChest(); else if (rnd() < 0.3) openChest();
+    if (i >= 2) { R.stairs = null; R.braziers.forEach(function (b) { b.lit = true; b.t = 0; }); banner('Daily lantern lit', D.glints ? '+' + D.glints + ' Glints' : 'All three floors'); say('Daily lantern complete.' + (D.glints ? ' ' + D.glints + ' Glints earned.' : '')); sfx('clear'); R.finishT = 2.2; writeSave(); return; }
+  } else if (isBossFloor(R.floor) || rnd() < 0.3) openChest();
   if (!isBossFloor(R.floor)) { banner('The hall is lit', 'A blessing, then the glowing stairs'); R.blessT = 1.3; R.tipLater = 'clear'; }
   else say('Floor ' + R.floor + ' is clear. The stairs down are glowing.');
   sfx('clear');
@@ -1030,7 +1075,7 @@ function stepZones(dt) {
     if (z.kind === 'shock') {   // a rolling ring from the bell; it hits once, and a dash passes through it
       z.r += z.speed * dt;
       var dd = Math.sqrt(dist2(p.x, p.y, z.x, z.y));
-      if (!z.hitP && Math.abs(dd - z.r) < z.band + p.r * 0.6 && p.iT <= 0) { z.hitP = true; hurtPlayer(z.dmg, z.x, z.y); }
+      if (!z.hitP && Math.abs(dd - z.r) < z.band + p.r * 0.6 && p.iT <= 0) { z.hitP = true; if (!R.fans[z.toll]) { R.fans[z.toll] = 1; hurtPlayer(z.dmg, z.x, z.y); } }   // one hit per toll, however many rings
       if (z.r >= z.maxR) dropZone(z);
       continue;
     }
@@ -1104,7 +1149,7 @@ function stepBeams(dt) {
 }
 function endRun(why) {
   if (!R || R.over) return;
-  R.over = { blessings: R.blessings.slice(), why: why, floor: R.floor, kills: R.kills, found: R.found.slice(), xp: Math.max(0, Math.round(totalXp() - R.xp0)), levels: save.level - R.lvl0, time: R.t };
+  R.over = { daily: R.daily ? { cleared: R.daily.cleared, glints: R.daily.glints, twist: R.daily.twist } : null, blessings: R.blessings.slice(), why: why, floor: R.floor, kills: R.kills, found: R.found.slice(), xp: Math.max(0, Math.round(totalXp() - R.xp0)), levels: save.level - R.lvl0, time: R.t };
   writeSave();
   if (ui.showSummary) ui.showSummary(R.over);
 }
@@ -1158,9 +1203,10 @@ function buildHole() {   // a soft white disc used to cut light out of the dark 
   gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.92)'); gr.addColorStop(0.8, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 }
+function regionName(f) { return f >= 41 ? 'The Ember Deeps' : f >= 21 ? 'The Sunken Halls' : ''; }
 function buildFloor() {
   var W = R.world.w, H = R.world.h; floorCv = makeCanvas(W, H); floorFor = R.world; var g = floorCv.getContext('2d');
-  var hue = [205, 190, 222, 170][Math.floor((R.floor - 1) / 5) % 4];
+  var hue = R.floor >= 41 ? [28, 20, 34, 24][Math.floor((R.floor - 1) / 5) % 4] : R.floor >= 21 ? [178, 186, 170, 192][Math.floor((R.floor - 1) / 5) % 4] : [205, 190, 222, 170][Math.floor((R.floor - 1) / 5) % 4];
   g.fillStyle = 'hsl(' + hue + ',18%,13%)'; g.fillRect(0, 0, W, H);
   var saved = seed; seed = R.world.seed >>> 0;
   for (var y = 0; y < H; y += 46) for (var x = (y / 46 % 2) * 23 - 23; x < W; x += 46) {
@@ -1219,7 +1265,7 @@ function draw() {
   dg.fillStyle = hc() ? 'rgba(3,5,10,0.62)' : lit ? 'rgba(3,5,10,0.72)' : 'rgba(3,5,10,0.9)'; dg.fillRect(0, 0, darkCv.width, darkCv.height);
   dg.globalCompositeOperation = 'destination-out'; dg.setTransform(z, 0, 0, z, ox * z, oy * z);
   function hole(x, y, r) { dg.drawImage(holeCv, x - r, y - r, r * 2, r * 2); }
-  hole(p.x, p.y, (lit ? 400 : 330) + (calm() ? 0 : Math.sin(R.t * 2.3) * 6));
+  hole(p.x, p.y, (lit ? 400 : twist('dim') && !hc() ? 300 : 330) + (calm() ? 0 : Math.sin(R.t * 2.3) * 6));
   R.braziers.forEach(function (b) { if (b.lit) hole(b.x, b.y, Math.min(260, 60 + b.t * 220)); });
   if (R.stairs) hole(R.stairs.x, R.stairs.y, 150);
   if (R.chest) hole(R.chest.x, R.chest.y, 110);
@@ -1740,7 +1786,7 @@ function renderCamp() {
     c.appendChild(heroCard());
     var secs = [['hero', 'Hero'], ['bag', 'Bag (' + save.bag.length + '/' + BAG_MAX + ')'], ['arts', 'Arts'], ['kiln', 'Kiln'], ['journal', 'Journal'], ['talents', 'Talents' + (talentPoints() - talentsTaken() > 0 && talentsTaken() < TALENTS.length - 1 ? ' (' + Math.min(talentPoints() - talentsTaken(), TALENTS.length - 1 - talentsTaken()) + ')' : '')], ['settings', 'Settings'], ['help', 'How to play']];
     c.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Camp sections' }, secs.map(function (s) {
-      return h('button', { class: 'lf-sm', 'aria-pressed': ui.section === s[0] ? 'true' : 'false', 'data-k': 'sec-' + s[0], text: s[1], onclick: function () { ui.section = s[0]; renderCamp(); } });
+      return h('button', { class: 'lf-sm', 'aria-pressed': ui.section === s[0] ? 'true' : 'false', 'data-k': 'sec-' + s[0], text: s[1], onclick: function () { if (ui.section === 'bag' && s[0] !== 'bag') { save.bag.forEach(function (it) { delete it.nw; }); writeSave(); } ui.section = s[0]; renderCamp(); } });
     })));
     var body = { hero: heroSection, bag: bagSection, arts: artsSection, kiln: kilnSection, journal: journalSection, talents: talentSection, settings: settingsSection, help: helpSection }[ui.section] || heroSection;
     c.appendChild(body());
@@ -1800,14 +1846,24 @@ function itemCard(it, actions, slotNote) {
   var cmp = it.mods && equipped !== it ? itemDiff(it, equipped).slice(0, 4) : [];
   return h('div', { class: 'lf-item', style: 'border-color:' + col }, [
     h('div', null, [h('span', { class: 'lf-tag', style: 'color:' + col }, [itemTag(it), it.tier != null ? h('span', { 'aria-hidden': 'true', text: ' ' + TIERS[it.tier].pips }) : null]), h('span', { class: 'lf-nm', style: 'color:' + col, text: itemName(it) })]),
-    h('div', { class: 'lf-dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Trinket' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') }),
+    h('div', { class: 'lf-dim', style: 'font-size:.875rem', text: (it.nw && save.bag.indexOf(it) >= 0 ? 'New · ' : '') + (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Trinket' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') }),
     cmp.length ? h('div', { class: 'lf-cmp', text: (equipped ? 'Against yours: ' : 'Against nothing worn: ') + cmp.join(' · ') }) : null,
     h('ul', null, itemLines(it).map(function (l) { return h('li', { text: l }); })),
     actions && actions.length ? h('div', { class: 'lf-row' }, actions) : null
   ]);
 }
+function dailyCard() {
+  var today = dayStr(), tw = TWISTS[dailyTwist(today)], d = save.daily, same = d.day === today, earned = same ? d.paid * 10 + (d.bonus ? 15 : 0) : 0, fl = dailyFloors();
+  var back = d.day && today < d.day;
+  return h('div', { class: 'lf-card' }, [h('h3', { style: 'margin-top:0', text: 'Daily lantern' }),
+    h('p', null, [h('b', { text: tw.name + ': ' }), tw.text]),
+    h('p', { class: 'lf-dim', text: 'Three floors (' + fl.join(', ') + '), the same halls for everyone today. Up to 45 Glints a day, paid floor by floor. It never changes your deepest floor or checkpoints.' }),
+    h('p', { text: back ? 'Your device’s date looks earlier than your last daily, so this one gives no Glints.' : same && d.paid >= 3 && d.bonus ? 'Done for today: you earned all 45 Glints. You can still play it for fun.' : 'Earned today: ' + earned + ' of 45 Glints.' }),
+    h('button', { class: 'lf-sm', 'data-k': 'daily', text: same && d.paid >= 3 ? 'Play today’s again' : 'Light today’s lantern', onclick: function () { startRun(null, true); } })]);
+}
 function heroSection() {
   var s = computeStats(), wrap = h('div');
+  wrap.appendChild(dailyCard());
   var rows = [['Life', s.life], ['Focus', s.focus], ['Damage', Math.round(s.dmg[0] * (1 + s.power / 100)) + '–' + Math.round(s.dmg[1] * (1 + s.power / 100))], ['Hits a second', s.rate.toFixed(2)], ['Critical chance', Math.round(s.crit) + '%'], ['Less damage taken', Math.round(s.guard) + '%'], ['Move speed', '+' + Math.round(s.stride) + '%'], ['Life per second', s.mend.toFixed(1)], ['Area size', '+' + Math.round(s.area) + '%'], ['Faster cooldowns', Math.round(s.cdr) + '%'], ['Life per kill', Math.round(s.lok)]];
   if (s.spare) rows.push(['Deep Embers', s.spare + ' (+' + s.spare * 2 + '% damage, +' + s.spare * 5 + ' Life)']);
   wrap.appendChild(h('h3', { text: 'Stats' }));
@@ -1824,7 +1880,14 @@ function heroSection() {
 function bagSection() {
   var wrap = h('div'), filters = [['all', 'Everything'], ['weapon', 'Weapons'], ['coat', 'Coats'], ['charm', 'Trinkets'], ['skill', 'Arts & Lenses']];
   wrap.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Show' }, filters.map(function (f) { return h('button', { class: 'lf-sm', 'aria-pressed': ui.bagFilter === f[0] ? 'true' : 'false', 'data-k': 'bf-' + f[0], text: f[1], onclick: function () { ui.bagFilter = f[0]; renderCamp(); } }); })));
+  var sorts = [['new', 'Newest'], ['best', 'Best first'], ['kind', 'By kind']];
+  wrap.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Sort' }, sorts.map(function (o) { return h('button', { class: 'lf-sm', 'aria-pressed': save.settings.bagSort === o[0] ? 'true' : 'false', 'data-k': 'bs-' + o[0], text: o[1], onclick: function () { save.settings.bagSort = o[0]; writeSave(); renderCamp(); } }); })));
+  var KORD = { weapon: 0, coat: 1, charm: 2, art: 3, lens: 4 };
   var list = save.bag.slice().reverse().filter(function (it) { return ui.bagFilter === 'all' || (ui.bagFilter === 'skill' ? it.kind === 'art' || it.kind === 'lens' : it.kind === ui.bagFilter); });
+  if (save.settings.bagSort === 'best') list.sort(function (a, b) { return (b.tier == null ? 1.5 : b.tier) - (a.tier == null ? 1.5 : a.tier) || itemScore(b) - itemScore(a); });   // sorts only what's shown, never the bag itself
+  else if (save.settings.bagSort === 'kind') list.sort(function (a, b) { return KORD[a.kind] - KORD[b.kind] || (b.tier || 0) - (a.tier || 0); });
+  var newN = save.bag.filter(function (it) { return it.nw; }).length;
+  if (newN) wrap.appendChild(h('p', { class: 'lf-dim', text: newN + ' new since you last looked.' }));
   var dims = save.bag.filter(function (it) { return it.tier === 0; }).length;
   wrap.appendChild(h('div', { class: 'lf-row' }, [h('p', { class: 'lf-dim', text: save.bag.length + ' of ' + BAG_MAX + ' spaces used.' }), dims ? armBtn({ class: 'lf-sm', 'data-k': 'dropdim' }, 'Break down all Dim items (+' + dims + ' Glints)', 'Press again to break down ' + dims + ' Dim items', function () { var g = 0; save.bag.slice().forEach(function (it) { if (it.tier === 0) g += breakDown(it); }); renderCamp(); say(g + ' Glints gained.'); }) : null]));
   if (!list.length) { wrap.appendChild(h('p', { class: 'lf-dim', text: save.bag.length ? 'Nothing of that kind in your bag.' : 'Your bag is empty. Walk over loot in the halls to pick it up.' })); return wrap; }
@@ -2139,7 +2202,7 @@ function updateHud() {
   setW(U.life.firstChild, 'l', p.hp / ST.life); setText(U.life.lastChild, 'lt', 'Life ' + Math.ceil(p.hp) + ' / ' + ST.life);
   setW(U.fo.firstChild, 'f', p.fo / ST.focus); setText(U.fo.lastChild, 'ft', 'Focus ' + Math.floor(p.fo) + ' / ' + ST.focus);
   setW(U.xp.firstChild, 'x', save.level >= MAX_LEVEL ? 1 : save.xp / xpToNext(save.level));
-  var waveTxt = isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
+  var waveTxt = R.daily && R.phase !== 'fight' ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · ' + (R.daily.idx >= 2 ? 'done' : 'find the stairs') : R.daily ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · wave ' + R.wave + ' of ' + R.waves : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
   if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
@@ -2156,11 +2219,11 @@ function updateHud() {
 }
 
 /* ----- run control ----- */
-function startRun(floor) {
+function startRun(floor, daily) {
   if (!save.hero) return;
   audioUnlock();
   if (ui.host.onRunStart) try { ui.host.onRunStart(); } catch (e) {}
-  newRun(floor);
+  newRun(floor, daily);
   var el = buildRunScreen(); document.body.appendChild(el);
   ui.inerted = Array.prototype.filter.call(document.body.children, function (n) { return n !== el && n.tagName !== 'SCRIPT' && !n.inert; });
   ui.inerted.forEach(function (n) { n.inert = true; n.setAttribute('aria-hidden', 'true'); });
@@ -2258,16 +2321,16 @@ ui.offerBlessing = function (ids) {
 function blessList(list) { var c = {}; list.forEach(function (id) { c[id] = (c[id] || 0) + 1; }); return Object.keys(c).map(function (id) { return BLESS_BY[id].name + (c[id] > 1 ? ' ×' + c[id] : ''); }).join(', '); }
 ui.showSummary = function (o) {
   stopLoop(); musicOff(); dropWake();
-  var title = o.why === 'fell' ? 'The light dims on floor ' + o.floor : 'You climbed out from floor ' + o.floor;
+  var title = o.daily ? 'Daily lantern: ' + o.daily.cleared + ' of 3 floors' : o.why === 'fell' ? 'The light dims on floor ' + o.floor : 'You climbed out from floor ' + o.floor;
   var best = o.found.slice().sort(function (a, b) { return (b.tier || 0) - (a.tier || 0); }).slice(0, 6);
   var cp = save.checkpoints[save.checkpoints.length - 1];
   openDialog('summary', title, [
-    h('p', { text: 'Everything you found is in your bag.' }),
+    h('p', { text: 'Everything you found is in your bag.' + (o.daily ? (o.daily.glints ? ' The daily lantern gave you ' + o.daily.glints + ' Glints.' : ' No Glints this time: today’s were already earned.') : '') }),
     h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s' }), h('li', { text: 'Items found: ' + o.found.length })].concat(o.blessings && o.blessings.length ? [h('li', { text: 'Blessings: ' + blessList(o.blessings) })] : [])),
     best.length ? h('ul', null, best.map(function (it) { return h('li', { style: 'color:' + itemColor(it) }, [itemTag(it) + ' ', it.tier != null ? h('span', { 'aria-hidden': 'true', text: TIERS[it.tier].pips + ' ' }) : null, itemName(it)]); })) : null,
     h('div', { class: 'lf-col' }, [
       h('button', { class: 'lf-go', text: 'Back to camp', onclick: function () { closeDialog(); } }),
-      h('button', { text: 'Descend again from floor ' + cp, onclick: function () { leaveRunScreen(true); startRun(cp); } })
+      o.daily ? null : h('button', { text: 'Descend again from floor ' + cp, onclick: function () { leaveRunScreen(true); startRun(cp); } })
     ])
   ]);
   say(title + '. ' + o.kills + ' monsters beaten, ' + o.found.length + ' items found.');
@@ -2332,7 +2395,7 @@ window.Lanternfall = {
     step: function (n, inp) { for (var i = 0; i < (n || 1); i++) step(FIXED, inp || {}); }, endRun: endRun, leave: function () { leaveRunScreen(true); },
     makeGear: makeGear, makeArt: makeArt, makeLens: makeLens, lensFits: lensFits, computeStats: computeStats, canTake: canTake, canRefund: canRefund, equipItem: equipItem, useArt: useArt,
     killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
-    itemScore: itemScore, talentPoints: talentPoints, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
+    itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BLESSINGS: BLESSINGS, bossFor: bossFor,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
     loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
