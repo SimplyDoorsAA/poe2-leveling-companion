@@ -1,6 +1,6 @@
 /* Offline support: app shell is cached; network-first for the page so updates arrive, cache fallback when offline.
    Never touches any other site. The passive tree data is cached the first time it loads. */
-var CACHE = 'poe2-companion-v4.30.0';
+var CACHE = 'poe2-companion-v4.31.0';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));

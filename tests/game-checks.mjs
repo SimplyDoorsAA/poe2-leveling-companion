@@ -958,6 +958,36 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.draw()`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.3: the Ash Weaver -----
+  await check('game: the Ash Weaver guards floor 55 and every 25 floors after; its threads leave a gap, hurt at most once, and it calls Ashdiggers', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`[5, 30, 55, 80, 45].map(${T}.bossFor).join(',')`), 'mire,mire,weaver,weaver,bellows');
+    a.run(`${T}.setSeed(160); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 80; ${T}.save.best = 55; ${T}.save.journal.fast[55] = { normal: 5 }; ${T}.save.journal.fast[30] = { normal: 7 }; ${T}.startRun(1); ${T}.enterFloor(55); ${T}.step(90)`);
+    eq(a.run(`${T}.run.boss.type`), 'weaver'); ok(!a.run(`${T}.save.journal.fast[55]`), 'old Mother Mire times on its floors are cleared'); ok(a.run(`${T}.save.journal.fast[30].normal`) === 7, 'floor 30 keeps its Mire time');
+    const B = `${T}.run.boss`;
+    const weave = (py) => { a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'weave'; b.st = 0; b.weaveN = 1; b.x = 550; b.y = 200; p.x = 550; p.y = 500; ${T}.stats.life = 1e6; p.hp = 1e6; window.__hp = p.hp; ${T}.run.beams = []; ${T}.run.fans = {}; ${T}.step(1)`);
+      const rows = JSON.parse(a.run(`JSON.stringify(${T}.run.beams.filter(function (b) { return b.thread; }).map(function (b) { return Math.round(b.a ? b.x0 : b.y0); }))`));
+      a.run(`for (var i = 0; i < 120; i++) { var p = ${T}.run.p; p.x = 550; p.y = ${py === null ? 'p.y' : py}; p.iT = 0; ${T}.step(1); }`); return rows; };
+    const rows = weave(500); eq(rows.length, 4, 'four threads, one gap: ' + rows);
+    const hit = a.run(`window.__hp - ${T}.run.p.hp`); ok(hit > 0 && hit < a.run(`${B}.dmg`) * 1.2, 'standing on a thread hurts once: ' + hit);
+    // stand in the gap: the missing row of five
+    const all = [-2, -1, 0, 1, 2].map(k => 500 + k * 44), gapY = all.find(y => rows.indexOf(y) < 0);
+    weave(gapY); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'the gap is safe (y ' + gapY + ')');
+    weave(800); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'out of the row is safe');
+    // webs slow you
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'snare'; b.st = 0; ${T}.run.zones = []; p.x = 600; p.y = 600; ${T}.step(1)`);
+    eq(a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'web'; }).length`), 3, 'three webs');
+    a.run(`var p = ${T}.run.p; p.x = 600; p.y = 600; p.dashing = 0; ${T}.step(1)`); ok(a.run(`${T}.run.p.mudT > 0`), 'a web slows you');
+    // weakening: calls diggers twice, then crossing threads
+    a.run(`var b = ${B}; b.hp = b.maxHp * 0.55; ${T}.hitEnemy(b, 1)`); eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'dig'; }).length`), 2, 'calls two Ashdiggers');
+    a.run(`var b = ${B}; b.hp = b.maxHp * 0.25; ${T}.hitEnemy(b, 1)`); eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'dig'; }).length`), 4, 'and two more');
+    ok(a.run(`${B}.enraged`), 'unravels below 40%');
+    a.run(`var b = ${B}; b.state = 'weave'; b.st = 0; ${T}.run.beams = []; ${T}.step(1)`); eq(a.run(`${T}.run.beams.filter(function (b) { return b.thread; }).length`), 8, 'threads both ways');
+    ok(a.run(`new Set(${T}.run.beams.map(function (b) { return b.fan; })).size`) === 1, 'one hit for the whole weave');
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Ash Weaver/.test(a.$('gameMount').textContent), 'in the Journal');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');

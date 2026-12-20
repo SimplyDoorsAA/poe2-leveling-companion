@@ -323,3 +323,8 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 
 
 - More guardians for the Ember Deeps.
+
+## Lanternfall 3.3 (December 20): the Ash Weaver
+- **A new guardian on floor 55** (and every 25 floors after), in Mother Mire's place on the deep floors. It lays rows of dashed threads across the hall with one gap, then they flare: stand in the gap or step out of the row. It spins sticky webs that slow you, calls two Ashdiggers below 60% and again below 30% Life, and below 40% its rows cross both ways.
+- One weave hurts at most once. Old Mother Mire times on its floors are cleared once.
+- Robot players at mid gear won 22 of 24 fights on floor 55.
