@@ -1047,6 +1047,23 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Pale Astronomer/.test(a.$('gameMount').textContent), 'in the Journal');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.6: fairer deep floors, tidy edge pointers -----
+  await check('game: past floor 50 monsters grow more slowly, and edge pointers of different kinds never sit on top of each other', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(190); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 80; ${T}.startRun(1)`);
+    const at = (f) => JSON.parse(a.run(`(function () { ${T}.run.floor = ${f}; var e = ${T}.spawnEnemy('mud', 500, 500, null); return JSON.stringify([e.dmg, e.maxHp]); })()`));
+    const f40 = at(40), f50 = at(50), f80 = at(80);
+    ok(Math.abs(f50[0] / f40[0] - Math.pow(1.08, 10)) < 0.01, 'up to floor 50 as before');
+    ok(Math.abs(f80[0] / f50[0] - Math.pow(1.025, 30)) < 0.01, 'damage grows 2.5% a floor past 50');
+    ok(Math.abs(f80[1] / f50[1] - Math.pow(1.08, 30)) < 0.05, 'Life grows 8% a floor past 50');
+    const B = { x0: 34, y0: 34, x1: 766, y1: 366 };
+    a.run(`${T}.run.ptrs = [[200, 34]]`);
+    const q = JSON.parse(a.run(`JSON.stringify(${T}.sparePtr([210, 34], ${JSON.stringify(B)}))`)), z = a.run(`${T}.view.z`) || 1;
+    ok(Math.abs(q[0] - 200) >= 44 / z - 0.01 && q[1] === 34, 'moved along the top edge: ' + q);
+    const q2 = JSON.parse(a.run(`JSON.stringify(${T}.sparePtr([34, 200], ${JSON.stringify(B)}))`)); eq(q2.join(','), '34,200', 'a lone pointer stays put');
+    a.run(`${T}.draw()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Weaver', 'Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
