@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.20.0)
+**Last updated:** December 20, 2026 (version 4.21.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (112 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (116 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.21** (Dec 20) | **Lanternfall 2.4**: Feats, 16 short goals that each pay Glints once, listed in the Journal. Earlier progress counts. |
 | **4.20** (Dec 20) | **Lanternfall 2.3**: plays better on a phone held sideways: a closer view, a visible move stick, an "Empty" label on an empty Art button, slightly brighter halls and roomier thumb buttons. |
 | **4.19** (Dec 20) | **Lanternfall 2.2**: a fifth guardian, the Dimkeeper, on floor 25. It shrinks your light and sends smoke and flaring lines; light the corner braziers to make it take more damage. Guardians from floor 30 on shift by one, and every one was balance-checked to floor 50. |
 | **4.18** (Dec 20) | **Lanternfall 2.1**: a Daily lantern (three floors, the same halls for everyone that day, a daily twist, up to 45 Glints a day), bag sorting with "New" marks, new floor colours in the Sunken Halls (floor 21+) and the Ember Deeps (41+), a fairer Bellwright (each Toll hurts once) and Wick Warden (a safe spot beside it). |
