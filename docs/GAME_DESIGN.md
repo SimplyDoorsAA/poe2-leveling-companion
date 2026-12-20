@@ -224,6 +224,16 @@ Adem played 2.0 on the live site and said: "Keep iterating... keep just going." 
   - **Gameplay:** no crashes or soft-locks in about 80 fights. New smoke could hit a Blade user the moment it appeared, so it now waits 0.6 s. Lighting braziers didn't pay off, so they sit closer in and give 40% instead of 25%. A half-filled brazier ring now slowly empties.
 - **Automated checks:** 109.
 
+## Lanternfall 2.3 (December 20): sideways on a phone
+Adem played sideways on his iPhone and sent two screenshots. This round fixes what they showed.
+- **Closer view sideways:** a phone held sideways (shorter than 520 px) now shows the halls about 12% closer. Desktop windows, iPads and portrait are unchanged.
+- **Empty Art button:** it says "Empty" in a dashed ring, and screen readers hear "Art 2: empty, equip one at camp", instead of a lone dash.
+- **A visible move stick:** a faint stick rests in the move area, jumps to your thumb and goes back when you let go, pause or turn the phone.
+- **Brighter halls:** the floor and the dark outside your light are a little lighter. Warnings, fire and oil are still drawn on top.
+- **Roomier thumb buttons sideways:** about 8 px more space between them, in both right- and left-handed layouts, inside the notch-safe area.
+- **Plan check (Fable):** the sideways test is shared by the code and the layout, so short desktop windows don't zoom; the stick returns to rest after a pause or a turn; turning the phone mid-run re-measures the screen.
+- **Automated checks:** 112.
+
 ## Ideas for later
 - More guardians or monster kinds for the Ember Deeps.
 - A weekly lantern with a longer run.

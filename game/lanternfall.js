@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '2.2.0';
+var VERSION = '2.3.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -1247,13 +1247,15 @@ function stepFx(dt) {
 /* ---------- drawing (everything drawn in code) ---------- */
 var cv = null, cx = null, view = { w: 0, h: 0, s: 1, z: 1 }, floorCv = null, floorFor = null, darkCv = null, holeCv = null, glowCache = {};
 var reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+function zoomFor(w, hh) { return clamp(phoneLandscape(w, hh) ? hh / 420 : Math.min(w, hh) / 470, 0.6, 1.5); }   // a phone held sideways gets a closer view
+function phoneLandscape(w, hh) { return w > hh && hh <= 520; }   // the same test as the landscape CSS below
 function calm() { return !!(save && save.settings.calm) || !!(reduceMotionMq && reduceMotionMq.matches); }
 function hc() { return !!(save && save.settings.hc); }
 function sizeCanvas() {
   if (!cv) return;
   var r = cv.getBoundingClientRect(), w = Math.max(200, r.width || window.innerWidth), hh = Math.max(200, r.height || window.innerHeight);
   var dpr = Math.min(window.devicePixelRatio || 1, 2), s = Math.min(dpr, 1400 / Math.max(w, hh));
-  view.w = w; view.h = hh; view.s = s; view.z = clamp(Math.min(w, hh) / 470, 0.6, 1.5);
+  view.w = w; view.h = hh; view.s = s; view.z = zoomFor(w, hh);
   cv.width = Math.round(w * s); cv.height = Math.round(hh * s);
   darkCv = makeCanvas(cv.width, cv.height);
 }
@@ -1274,10 +1276,10 @@ function buildFloor() {
   var W = R.world.w, H = R.world.h; floorCv = makeCanvas(W, H); floorFor = R.world; var g = floorCv.getContext('2d');
   var hue = R.floor >= 41 ? [28, 20, 34, 24][Math.floor((R.floor - 1) / 5) % 4] : R.floor >= 21 ? [178, 186, 170, 192][Math.floor((R.floor - 1) / 5) % 4] : [205, 190, 222, 170][Math.floor((R.floor - 1) / 5) % 4];
   var sunk = R.floor >= 21 && R.floor <= 40;
-  g.fillStyle = 'hsl(' + hue + ',' + (sunk ? 10 : 18) + '%,13%)'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'hsl(' + hue + ',' + (sunk ? 10 : 18) + '%,16%)'; g.fillRect(0, 0, W, H);
   var saved = seed; seed = R.world.seed >>> 0;
   for (var y = 0; y < H; y += 46) for (var x = (y / 46 % 2) * 23 - 23; x < W; x += 46) {
-    var l = 12 + rnd() * 7; g.fillStyle = 'hsl(' + hue + ',' + (sunk ? 6 + rnd() * 6 : 12 + rnd() * 10) + '%,' + l + '%)'; g.fillRect(x + 2, y + 2, 42, 42);
+    var l = 15 + rnd() * 7; g.fillStyle = 'hsl(' + hue + ',' + (sunk ? 6 + rnd() * 6 : 12 + rnd() * 10) + '%,' + l + '%)'; g.fillRect(x + 2, y + 2, 42, 42);
     if (rnd() < 0.12) { g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + rnd() * 40, y + 4); g.lineTo(x + rnd() * 40, y + 40); g.stroke(); }
     if (rnd() < 0.08) { g.fillStyle = 'rgba(90,130,70,.25)'; g.beginPath(); g.arc(x + rnd() * 42, y + rnd() * 42, 4 + rnd() * 8, 0, TAU); g.fill(); }
   }
@@ -1286,7 +1288,7 @@ function buildFloor() {
   g.strokeStyle = 'hsl(' + hue + ',20%,24%)'; g.lineWidth = 3; g.strokeRect(12, 12, W - 24, H - 24);
   R.world.pillars.forEach(function (q) {
     g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(q.x + 8, q.y + 10, q.r, 0, TAU); g.fill();
-    var gr = g.createRadialGradient(q.x - q.r * 0.3, q.y - q.r * 0.3, 2, q.x, q.y, q.r); gr.addColorStop(0, 'hsl(' + hue + ',10%,38%)'); gr.addColorStop(1, 'hsl(' + hue + ',14%,18%)');
+    var gr = g.createRadialGradient(q.x - q.r * 0.3, q.y - q.r * 0.3, 2, q.x, q.y, q.r); gr.addColorStop(0, 'hsl(' + hue + ',10%,38%)'); gr.addColorStop(1, 'hsl(' + hue + ',14%,24%)');
     g.fillStyle = gr; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.stroke();
   });
   seed = saved;
@@ -1330,7 +1332,7 @@ function draw() {
   // darkness: a dark layer with holes cut out by the lantern, lit braziers and the stairs
   var dg = darkCv.getContext('2d'), lit = R.phase === 'clear';
   dg.globalCompositeOperation = 'source-over'; dg.setTransform(1, 0, 0, 1, 0, 0); dg.clearRect(0, 0, darkCv.width, darkCv.height);
-  dg.fillStyle = hc() ? 'rgba(3,5,10,0.62)' : lit ? 'rgba(3,5,10,0.72)' : 'rgba(3,5,10,0.9)'; dg.fillRect(0, 0, darkCv.width, darkCv.height);
+  dg.fillStyle = hc() ? 'rgba(3,5,10,0.62)' : lit ? 'rgba(3,5,10,0.72)' : 'rgba(3,5,10,0.86)'; dg.fillRect(0, 0, darkCv.width, darkCv.height);
   dg.globalCompositeOperation = 'destination-out'; dg.setTransform(z, 0, 0, z, ox * z, oy * z);
   function hole(x, y, r) { dg.drawImage(holeCv, x - r, y - r, r * 2, r * 2); }
   hole(p.x, p.y, playerLight() + (calm() ? 0 : Math.sin(R.t * 2.3) * 6));
@@ -1565,7 +1567,8 @@ function drawBeam(g, b) {
 var input = { keys: {}, edge: {}, btn: {}, stick: null, mouse: null, padPrev: [], kind: 'touch', padIndex: -1 };
 var KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
   Space: 'attack', KeyJ: 'attack', KeyK: 'art1', KeyL: 'art2', ShiftLeft: 'dash', ShiftRight: 'dash', KeyQ: 'tonic', KeyE: 'tonic', Escape: 'pause', KeyP: 'pause' };
-function clearInput() { input.keys = {}; input.edge = {}; input.btn = {}; input.stick = null; input.mouse = null; }
+function clearInput() { input.keys = {}; input.edge = {}; input.btn = {}; input.stick = null; input.mouse = null; restKnob(); }
+function restKnob() { var k = ui.run && ui.run.knob; if (!k) return; k.classList.add('lf-rest'); k.style.display = ''; k.style.left = ''; k.style.top = ''; k.firstChild.style.transform = ''; }   // the move stick goes back to its resting place
 function onKey(e) {
   if (!runShown()) return;
   var act = KEYMAP[e.code] || (e.key === 'Escape' ? 'pause' : null);
@@ -1811,7 +1814,8 @@ var CSS = [
 '.lf-stick{position:absolute;left:env(safe-area-inset-left);bottom:env(safe-area-inset-bottom);width:min(55%,calc(100% - 262px - env(safe-area-inset-right)));height:62%;pointer-events:auto}',
 '.lf-knob{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);display:none}',
 '.lf-knob i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,207,107,.5);border:2px solid rgba(255,230,180,.8)}',
-'.lf-hint{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));font-size:.8125rem;color:rgba(255,255,255,.65);pointer-events:none}',
+'.lf-knob.lf-rest{display:block;opacity:.5;left:100px;top:auto;bottom:40px;margin:0 0 0 -60px}.lf-run.lf-lefty .lf-knob.lf-rest{left:auto;right:40px;margin:0}',
+'.lf-hint{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(170px + env(safe-area-inset-bottom));font-size:.8125rem;color:rgba(255,255,255,.65);pointer-events:none}',
 '.lf-btns{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:236px;height:246px;pointer-events:none}',
 '.lf-btns .lf-cb{position:absolute;pointer-events:auto}',
 '.lf-btns .b-atk{right:0;bottom:0}.lf-btns .b-a1{right:100px;bottom:8px}.lf-btns .b-a2{right:8px;bottom:100px}.lf-btns .b-dash{right:92px;bottom:92px}.lf-btns .b-ton{right:14px;bottom:182px}',
@@ -1824,7 +1828,8 @@ var CSS = [
 '.lf-cb .lf-cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}',
 '.lf-cb span{position:relative;padding:0 4px;text-shadow:0 1px 2px #000}',
 '.lf-cb.lf-held{background:rgba(255,207,107,.35)!important}',
-'.lf-cb.lf-empty{opacity:.45}',
+'.lf-cb.lf-empty{opacity:.7;border-style:dashed!important}.lf-cb.lf-empty span{font-size:11px;font-weight:700}',
+'@media (orientation:landscape) and (max-height:520px){.lf-btns{width:252px;height:262px}.lf-btns .b-a1{right:108px}.lf-btns .b-a2{bottom:108px}.lf-btns .b-dash{right:100px;bottom:100px}.lf-btns .b-ton{bottom:194px}.lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-right)))}.lf-run.lf-lefty .lf-btns .b-a1{right:auto;left:108px}.lf-run.lf-lefty .lf-btns .b-a2{bottom:108px}.lf-run.lf-lefty .lf-btns .b-dash{right:auto;left:100px;bottom:100px}.lf-run.lf-lefty .lf-btns .b-ton{bottom:194px}.lf-run.lf-lefty .lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-left)))}}',
 '.lf-run.lf-pad .lf-ctl,.lf-run.lf-key .lf-ctl{display:none}',
 '.lf-padhelp{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8125rem;color:rgba(255,255,255,.7);pointer-events:none;display:none}',
 '.lf-run.lf-pad .lf-padhelp,.lf-run.lf-key .lf-padhelp{display:block}',
@@ -1866,7 +1871,8 @@ function mount(el, host) {
   });
   window.addEventListener('gamepadconnected', function () { menuPadStart(); if (!R) renderCamp(); });
   window.addEventListener('gamepaddisconnected', function () { pauseRun('pad'); });
-  window.addEventListener('resize', function () { if (runShown()) { sizeCanvas(); draw(); } });
+  function reSize() { if (!runShown()) return; input.stick = null; restKnob(); sizeCanvas(); draw(); requestAnimationFrame(function () { if (runShown()) { sizeCanvas(); draw(); } }); }   // phones report the new size a frame late after turning
+  window.addEventListener('resize', reSize); window.addEventListener('orientationchange', reSize); if (window.visualViewport) window.visualViewport.addEventListener('resize', reSize);
   menuPadStart();
 }
 
@@ -2245,7 +2251,7 @@ function buildRunScreen() {
   var bossName = h('div'), bossBar = h('div', { class: 'lf-b' }, [h('i')]), boss = h('div', { class: 'lf-boss', hidden: true }, [bossName, bossBar]); el.appendChild(boss);
   var ban = h('div', { class: 'lf-banner', 'aria-hidden': 'true' }); el.appendChild(ban);
   // touch controls
-  var knob = h('div', { class: 'lf-knob' }, [h('i')]), stick = h('div', { class: 'lf-stick', 'aria-hidden': 'true' }, [knob]);
+  var knob = h('div', { class: 'lf-knob lf-rest' }, [h('i')]), stick = h('div', { class: 'lf-stick', 'aria-hidden': 'true' }, [knob]);
   function cb(cls, label, key, edge) {
     var b = h('button', { class: 'lf-cb lf-' + cls, 'aria-label': label }, [h('div', { class: 'lf-cd' }), h('span', { text: label })]);
     b.addEventListener('pointerdown', function (e) { e.preventDefault(); audioUnlock(); input.kind = 'touch'; try { b.setPointerCapture(e.pointerId); } catch (x) {} input.btn[key] = true; if (edge) input.btn[key + 'Edge'] = true; b.classList.add('lf-held'); setKind(); });
@@ -2266,7 +2272,7 @@ function buildRunScreen() {
     e.preventDefault(); audioUnlock(); input.kind = 'touch'; setKind();
     var r = stick.getBoundingClientRect(); try { stick.setPointerCapture(e.pointerId); } catch (x) {}
     input.stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0, on: true };
-    knob.style.display = 'block'; knob.style.left = (e.clientX - r.left) + 'px'; knob.style.top = (e.clientY - r.top) + 'px'; knob.firstChild.style.transform = '';
+    knob.classList.remove('lf-rest'); knob.style.display = 'block'; knob.style.left = (e.clientX - r.left) + 'px'; knob.style.top = (e.clientY - r.top) + 'px'; knob.firstChild.style.transform = '';
   });
   stick.addEventListener('pointermove', function (e) {
     var s = input.stick; if (!s || s.id !== e.pointerId) return;
@@ -2275,8 +2281,8 @@ function buildRunScreen() {
     s.dx = dx / m; s.dy = dy / m; if (len(s.dx, s.dy) < 0.15) { s.dx = 0; s.dy = 0; }
     knob.firstChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   });
-  function stickEnd(e) { if (input.stick && input.stick.id === e.pointerId) { input.stick = null; knob.style.display = 'none'; } }
-  stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd);
+  function stickEnd(e) { if (input.stick && input.stick.id === e.pointerId) { input.stick = null; restKnob(); } }
+  stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd); stick.addEventListener('lostpointercapture', stickEnd);
   // mouse aims on a computer
   cv.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || !R) return; var r = cv.getBoundingClientRect(), w = screenToWorld(e.clientX - r.left, e.clientY - r.top); input.mouse = { x: w.x, y: w.y, down: input.mouse && input.mouse.down }; });
   cv.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; audioUnlock(); input.kind = 'key'; setKind(); var r = cv.getBoundingClientRect(), w = screenToWorld(e.clientX - r.left, e.clientY - r.top); input.mouse = { x: w.x, y: w.y, down: e.button === 0 }; if (e.button === 2) input.edge.art1 = true; });
@@ -2284,7 +2290,7 @@ function buildRunScreen() {
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && save.settings.touch !== 'off' && input.kind !== 'touch') { input.kind = 'touch'; setKind(); } }, true);
   var tipEl = h('div', { class: 'lf-tip', 'aria-hidden': 'true', hidden: true }); el.appendChild(tipEl);
-  ui.run = { el: el, tipEl: tipEl, life: life, fo: fo, xp: xp, mid: mid, boss: boss, bossName: bossName, bossBar: bossBar, ban: ban, live: live, bAtk: bAtk, bA1: bA1, bA2: bA2, bDash: bDash, bTon: bTon, last: {} };
+  ui.run = { el: el, tipEl: tipEl, life: life, fo: fo, xp: xp, mid: mid, boss: boss, bossName: bossName, bossBar: bossBar, ban: ban, live: live, bAtk: bAtk, bA1: bA1, bA2: bA2, bDash: bDash, bTon: bTon, knob: knob, last: {} };
   return el;
 }
 var ART_SHORT = { orb: 'Orb', reel: 'Reel', rime: 'Ring', lunge: 'Lunge', wisps: 'Wisps', seed: 'Seed' };
@@ -2307,9 +2313,9 @@ function updateHud() {
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.classList.toggle('lf-bossup', !!R.boss); U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
   [[U.bA1, 0], [U.bA2, 1]].forEach(function (x) {
-    var info = artInfo(x[1]), b = x[0], lbl = info ? ART_SHORT[info.art.art] + (p.fo < info.cost ? ' ·' : '') : '—';
+    var info = artInfo(x[1]), b = x[0], lbl = info ? ART_SHORT[info.art.art] + (p.fo < info.cost ? ' ·' : '') : 'Empty';
     setText(b.lastChild, 'a' + x[1], lbl); b.classList.toggle('lf-empty', !info);
-    b.setAttribute('aria-label', info ? ARTS[info.art.art].name : 'No Art');
+    b.setAttribute('aria-label', info ? 'Art ' + (x[1] + 1) + ': ' + ARTS[info.art.art].name : 'Art ' + (x[1] + 1) + ': empty, equip one at camp'); if (info) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
     b.firstChild.style.height = (info ? clamp(p.artCd[x[1]] / info.cd, 0, 1) * 100 : 0) + '%';
   });
   U.bDash.firstChild.style.height = clamp(p.dashT / 1.1, 0, 1) * 100 + '%';
@@ -2495,7 +2501,7 @@ window.Lanternfall = {
     makeGear: makeGear, makeArt: makeArt, makeLens: makeLens, lensFits: lensFits, computeStats: computeStats, canTake: canTake, canRefund: canRefund, equipItem: equipItem, useArt: useArt,
     updateHud: function () { updateHud(); }, killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
-    takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
+    takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
     loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
