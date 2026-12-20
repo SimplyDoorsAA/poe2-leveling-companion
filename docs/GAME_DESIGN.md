@@ -226,12 +226,13 @@ Adem played 2.0 on the live site and said: "Keep iterating... keep just going." 
 
 ## Lanternfall 2.3 (December 20): sideways on a phone
 Adem played sideways on his iPhone and sent two screenshots. This round fixes what they showed.
-- **Closer view sideways:** a phone held sideways (shorter than 520 px) now shows the halls about 12% closer. Desktop windows, iPads and portrait are unchanged.
+- **Closer view sideways:** a phone held sideways (shorter than 520 px) now shows the halls a little closer (about 7%). Desktop windows, iPads and portrait are unchanged.
 - **Empty Art button:** it says "Empty" in a dashed ring, and screen readers hear "Art 2: empty, equip one at camp", instead of a lone dash.
 - **A visible move stick:** a faint stick rests in the move area, jumps to your thumb and goes back when you let go, pause or turn the phone.
 - **Brighter halls:** the floor and the dark outside your light are a little lighter. Warnings, fire and oil are still drawn on top.
 - **Roomier thumb buttons sideways:** about 8 px more space between them, in both right- and left-handed layouts, inside the notch-safe area.
 - **Plan check (Fable):** the sideways test is shared by the code and the layout, so short desktop windows don't zoom; the stick returns to rest after a pause or a turn; turning the phone mid-run re-measures the screen.
+- **Tester (touch, looks, originality): nothing serious.** Fixed: the empty Art button was still drawn faint by an older rule; a Safari toolbar moving could drop the stick mid-drag (now only a real turn does); the view was eased back a touch so archers above you stay on screen; long tips no longer cover the Tonic button on small phones; the resting stick fits narrow upright phones; monster outlines are a bit stronger on the brighter floor.
 - **Automated checks:** 112.
 
 ## Ideas for later

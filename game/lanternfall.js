@@ -1247,8 +1247,8 @@ function stepFx(dt) {
 /* ---------- drawing (everything drawn in code) ---------- */
 var cv = null, cx = null, view = { w: 0, h: 0, s: 1, z: 1 }, floorCv = null, floorFor = null, darkCv = null, holeCv = null, glowCache = {};
 var reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-function zoomFor(w, hh) { return clamp(phoneLandscape(w, hh) ? hh / 420 : Math.min(w, hh) / 470, 0.6, 1.5); }   // a phone held sideways gets a closer view
-function phoneLandscape(w, hh) { return w > hh && hh <= 520; }   // the same test as the landscape CSS below
+function zoomFor(w, hh) { return clamp(phoneLandscape(w, hh) ? hh / 440 : Math.min(w, hh) / 470, 0.6, 1.5); }   // a phone held sideways gets a closer view
+function phoneLandscape(w, hh) { return w >= hh * 1.25 && hh <= 520; }   // the same test as the landscape CSS below
 function calm() { return !!(save && save.settings.calm) || !!(reduceMotionMq && reduceMotionMq.matches); }
 function hc() { return !!(save && save.settings.hc); }
 function sizeCanvas() {
@@ -1441,7 +1441,7 @@ function drawEnemy(g, e) {
   if (e.spawnT > 0) { g.globalAlpha = 1 - e.spawnT / 0.6 * 0.8; g.strokeStyle = 'rgba(220,120,255,.6)'; g.setLineDash([5, 5]); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, e.r + 8, 0, TAU); g.stroke(); g.setLineDash([]); }
   g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(3, e.r * 0.45, e.r, e.r * 0.55, 0, 0, TAU); g.fill();
   if (e.trait) { g.strokeStyle = traitCol(e.trait); g.lineWidth = 3; g.globalAlpha *= 0.85; g.beginPath(); g.arc(0, 0, e.r + 5 + (calm() ? 0 : Math.sin(t * 6) * 1.5), 0, TAU); g.stroke(); g.globalAlpha = e.spawnT > 0 ? g.globalAlpha : 1; }
-  var ow = hc() ? 3 : 2; g.lineWidth = ow; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.7)';
+  var ow = hc() ? 3 : 2.5; g.lineWidth = ow; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.85)';
   if (e.type === 'mud' || e.type === 'mire') {
     var wob = calm() ? 0 : Math.sin(t * 4 + e.wob) * 0.08;
     g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, e.r * (1 + wob), e.r * (1 - wob), 0, 0, TAU); g.fill(); g.stroke();
@@ -1814,7 +1814,8 @@ var CSS = [
 '.lf-stick{position:absolute;left:env(safe-area-inset-left);bottom:env(safe-area-inset-bottom);width:min(55%,calc(100% - 262px - env(safe-area-inset-right)));height:62%;pointer-events:auto}',
 '.lf-knob{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);display:none}',
 '.lf-knob i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,207,107,.5);border:2px solid rgba(255,230,180,.8)}',
-'.lf-knob.lf-rest{display:block;opacity:.5;left:100px;top:auto;bottom:40px;margin:0 0 0 -60px}.lf-run.lf-lefty .lf-knob.lf-rest{left:auto;right:40px;margin:0}',
+'@media (orientation:portrait) and (max-width:420px){.lf-knob.lf-rest{left:58px;transform:scale(.85)}.lf-run.lf-lefty .lf-knob.lf-rest{right:0}}',
+'.lf-knob.lf-rest{display:block;opacity:.65;left:100px;top:auto;bottom:40px;margin:0 0 0 -60px}.lf-run.lf-lefty .lf-knob.lf-rest{left:auto;right:40px;margin:0}',
 '.lf-hint{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(170px + env(safe-area-inset-bottom));font-size:.8125rem;color:rgba(255,255,255,.65);pointer-events:none}',
 '.lf-btns{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:236px;height:246px;pointer-events:none}',
 '.lf-btns .lf-cb{position:absolute;pointer-events:auto}',
@@ -1828,8 +1829,8 @@ var CSS = [
 '.lf-cb .lf-cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}',
 '.lf-cb span{position:relative;padding:0 4px;text-shadow:0 1px 2px #000}',
 '.lf-cb.lf-held{background:rgba(255,207,107,.35)!important}',
-'.lf-cb.lf-empty{opacity:.7;border-style:dashed!important}.lf-cb.lf-empty span{font-size:11px;font-weight:700}',
-'@media (orientation:landscape) and (max-height:520px){.lf-btns{width:252px;height:262px}.lf-btns .b-a1{right:108px}.lf-btns .b-a2{bottom:108px}.lf-btns .b-dash{right:100px;bottom:100px}.lf-btns .b-ton{bottom:194px}.lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-right)))}.lf-run.lf-lefty .lf-btns .b-a1{right:auto;left:108px}.lf-run.lf-lefty .lf-btns .b-a2{bottom:108px}.lf-run.lf-lefty .lf-btns .b-dash{right:auto;left:100px;bottom:100px}.lf-run.lf-lefty .lf-btns .b-ton{bottom:194px}.lf-run.lf-lefty .lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-left)))}}',
+'.lf-run .lf-cb.lf-empty{opacity:.7;cursor:default;border-style:dashed!important}.lf-cb.lf-empty span{font-size:11px;font-weight:700}',
+'@media (orientation:landscape) and (max-height:520px) and (min-aspect-ratio:5/4){.lf-run .lf-tip,.lf-run .lf-tip.lf-bossup{max-width:calc(100vw - 320px)}.lf-btns{width:252px;height:262px}.lf-btns .b-a1{right:108px}.lf-btns .b-a2{bottom:108px}.lf-btns .b-dash{right:100px;bottom:100px}.lf-btns .b-ton{bottom:194px}.lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-right)))}.lf-run.lf-lefty .lf-btns .b-a1{right:auto;left:108px}.lf-run.lf-lefty .lf-btns .b-a2{bottom:108px}.lf-run.lf-lefty .lf-btns .b-dash{right:auto;left:100px;bottom:100px}.lf-run.lf-lefty .lf-btns .b-ton{bottom:194px}.lf-run.lf-lefty .lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-left)))}}',
 '.lf-run.lf-pad .lf-ctl,.lf-run.lf-key .lf-ctl{display:none}',
 '.lf-padhelp{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8125rem;color:rgba(255,255,255,.7);pointer-events:none;display:none}',
 '.lf-run.lf-pad .lf-padhelp,.lf-run.lf-key .lf-padhelp{display:block}',
@@ -1871,7 +1872,9 @@ function mount(el, host) {
   });
   window.addEventListener('gamepadconnected', function () { menuPadStart(); if (!R) renderCamp(); });
   window.addEventListener('gamepaddisconnected', function () { pauseRun('pad'); });
-  function reSize() { if (!runShown()) return; input.stick = null; restKnob(); sizeCanvas(); draw(); requestAnimationFrame(function () { if (runShown()) { sizeCanvas(); draw(); } }); }   // phones report the new size a frame late after turning
+  var lastLand = window.innerWidth > window.innerHeight;
+  function reSize() { if (!runShown()) return; var land = window.innerWidth > window.innerHeight; if (land !== lastLand) { lastLand = land; input.stick = null; restKnob(); }   // only a real turn drops the stick, not Safari's toolbar moving
+    sizeCanvas(); draw(); requestAnimationFrame(function () { if (runShown()) { sizeCanvas(); draw(); } }); }   // phones report the new size a frame late after turning
   window.addEventListener('resize', reSize); window.addEventListener('orientationchange', reSize); if (window.visualViewport) window.visualViewport.addEventListener('resize', reSize);
   menuPadStart();
 }
