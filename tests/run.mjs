@@ -403,6 +403,33 @@ await check('Build Creator: Make the game file works on an unsaved draft and rec
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
 });
 
+await check('Build Creator keeps an ascendancy pick named by the skill it grants (Blood of the Arena -> Pit Fighter)', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } });
+  await a.run('Promise.all([loadTree(), loadGems(), loadGameIds()])');
+  const g = 'BUILTIN_GUIDES.filter(function (b) { return b.id === "bleed-maa"; })[0].guide';
+  const d = JSON.parse(a.run(`JSON.stringify(crValidate(crDraftFromGuide(${g})))`));
+  ok(d.ascNodes.indexOf('Pit Fighter') >= 0, 'kept: ' + d.ascNodes.join(', ')); ok(d.ascNodes.indexOf('Manifold Master') >= 0, 'Manifold Master kept');
+  const n = JSON.parse(a.run(`JSON.stringify(buildFileFor(crToGuide(crValidate(crDraftFromGuide(${g})))).sum)`)); ok(n.asc >= 4, 'ascendancy points in the file: ' + n.asc);
+  const fromGuide = JSON.parse(a.run(`JSON.stringify(buildFileFor(${g}).sum)`)); eq(n.asc, fromGuide.asc, 'draft file has the same ascendancy points as the guide');
+  ok(/Formative Years and pick Pit Fighter/.test(a.run(`${g}.acts[1].steps.map(function (s) { return s.title; }).join(' | ')`)), 'guide step names the notable and the pick');
+  eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+});
+
+await check('a saved copy of the 4.14-4.30.1 bleed guide upgrades to the Formative Years wording and keeps ticks', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } });
+  const h = a.run(`(function () { var g = clone(builtinById('bleed-maa').guide), s = g.acts[1].steps.filter(function (x) { return x.id === 'a2-03'; })[0];
+    s.title = 'Ascend Master-at-Arms: take Blood of the Arena'; s.detail = '20% of physical hit damage becomes Blood Loss, plus leech when Blood Loss is consumed or the enemy dies.';
+    g.ascendancy.filter(function (x) { return x.id === 'as-01'; })[0].note = '20% of physical hit damage as Blood Loss, plus leech.';
+    window.__oldG = g; return strHash(stableStringify(g)); })()`);
+  eq(h, '1cugli1.22221', 'rebuilt the old guide exactly');
+  eq(a.run(`builtinIdOf(upgradeGuide(__oldG))`), 'bleed-maa', 'upgrades');
+  a.run(`var s = clone(state); s.guide = __oldG; s.checkedSteps['a2-03'] = Date.now(); localStorage.setItem(storeKey(profiles.active), JSON.stringify(s));`);
+  const saved = {}; for (let i = 0; i < a.w.localStorage.length; i++) { const k = a.w.localStorage.key(i); saved[k] = a.w.localStorage.getItem(k); } a.close();
+  const b = await boot({ storage: saved });
+  eq(b.run(`builtinIdOf(state.guide)`), 'bleed-maa', 'saved guide is today\u2019s built-in after reload'); ok(b.run(`!!state.checkedSteps['a2-03']`), 'tick kept');
+  eq(b.errors.length, 0, b.errors.join(' / ')); b.close();
+});
+
 await (await import('./game-checks.mjs')).gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded });
 
 console.log(results.join('\n'));

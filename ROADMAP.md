@@ -7,7 +7,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (137 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (139 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -16,6 +16,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 | Version | What it added |
 |---|---|
 | **4.31** (Dec 20) | **Lanternfall 3.3**: a new guardian from floor 55, the Threadwright: rows of threads with one gap, sticky webs, and Ashdiggers it calls as it weakens. |
+| **4.30.1–4.30.2** (Dec 20) | The Explosive Bleed build's first ascendancy pick now names the game's real notable: **Formative Years, choose Pit Fighter** (which grants Blood of the Arena). The Build Creator keeps that pick when you copy the build in, so its game file is complete. 4.30.2 makes saved copies of the guide pick up the new wording. |
 | **4.30** (Dec 20) | **Loot filter help** on the Run tab: how to follow a filter on the Path of Exile website or sync one from FilterBlade, which works on GeForce NOW and consoles too. **Send it to the game** inside the Build Creator's last step, even before you save. **Your week** now compares your play time with the week before, once the saved sessions reach back far enough. |
 | **4.29** (Dec 20) | **Lanternfall 3.2**: edge pointers keep clear of a phone's notch and rounded corners; a new monster from floor 47, the Ashdigger, digs under the floor and bursts out where you stood. |
 | **4.28** (Dec 20) | **Lanternfall 3.1**: small polish: after a daily or weekly run, the controller and keyboard land back on that lantern's button; clearer Treasure text; the Dim twist says it changes nothing in High contrast. |
@@ -52,9 +53,8 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 - **Lanternfall ideas:** more monster kinds and guardians deeper down.
 
 1. **Watch the first real weekly data job.** It runs on Mondays and has never run with real new data since 4.14. Check that the app still opens and the gem list looks right afterwards.
-2. **Check the Explosive Bleed build's ascendancy pick.** "Copy it in" in the Build Creator says Blood of the Arena isn't in the current game data, so it's left out of the game file.
-3. **Week compared with last week for heavy weeks.** The comparison only shows when the last 20 kept sessions reach back two weeks. A small daily play-time history would make it show every week, but that changes what's saved, so it needs an OK first.
-4. **New README screenshot.** The current one is from an older version.
+2. **Week compared with last week for heavy weeks.** The comparison only shows when the last 20 kept sessions reach back two weeks. A small daily play-time history would make it show every week, but that changes what's saved, so it needs an OK first.
+3. **New README screenshot.** The current one is from an older version.
 
 ## Skipped, and why
 
