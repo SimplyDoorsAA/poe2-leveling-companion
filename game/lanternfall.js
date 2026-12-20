@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '3.4.0';
+var VERSION = '3.5.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -149,7 +149,7 @@ var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
 var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig', 'twin'];
-var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'twin', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright'];
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'twin', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -485,6 +485,7 @@ var ENEMY = {
   warden: { name: 'The Wick Warden', r: 36, hp: 860, spd: 60, dmg: 18, xp: 220, col: '#c9a25a', boss: true },
   snuffer: { name: 'The Dimkeeper', r: 38, hp: 880, spd: 50, dmg: 19, xp: 320, col: '#5a4e6a', boss: true },
   bellows: { name: 'The Great Bellows', r: 42, hp: 900, spd: 45, dmg: 19, xp: 340, col: '#8a5a3a', boss: true },
+  astro: { name: 'The Pale Astronomer', r: 38, hp: 900, spd: 48, dmg: 19, xp: 380, col: '#9aa6c8', boss: true },
   wright: { name: 'The Threadwright', r: 40, hp: 900, spd: 50, dmg: 19, xp: 360, col: '#8a7f9a', boss: true }
 };
 var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in flurries of three. Weak, but quick.', archer: 'Keeps its distance and shoots darts. A line shows where it aims.',
@@ -496,6 +497,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes (the spot right next to it is safe), ember rings, moths and a charge.',
   bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
   bellows: 'Floor 45. Draws you in toward it (walk or dash out of the circle), blows a cone of embers where you stood, and drops falling cinders. Pillars don’t block the blast.',
+  astro: 'Floor 60. Marks bright circles on the floor, then starlight falls everywhere else: get into a bright circle before it lands. Also sends quick lines of falling stars at you, and calls Twinwicks as it weakens.',
   wright: 'Floor 55. Lays a row of dashed threads across the hall that flare a moment later: stand in the gap in the row, or step out of it. Spins sticky webs that slow you, and calls Ashdiggers as it weakens. Near the end its rows cross both ways: stand where the two gaps cross.',
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
 var TWISTS = {
@@ -542,7 +544,7 @@ function takeLamp() {
   floatText(L.x, L.y - 30, B.name + '!', B.col, true); sfx('pickart');   // no puff: it would use the game's dice
   say(B.name + ' for 20 seconds: ' + B.text + '.');
 }
-function bossFor(f) { var k = ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; return k === 'eel' && f >= 45 ? 'bellows' : k === 'mire' && f >= 55 ? 'wright' : k; }   // floors 5, 10, 15, 20, 25 …; from floor 45 the Great Bellows takes the Silt Eel's place
+function bossFor(f) { var k = ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; return k === 'eel' && f >= 45 ? 'bellows' : k === 'mire' && f >= 55 ? 'wright' : k === 'warden' && f >= 60 ? 'astro' : k; }   // floors 5, 10, 15, 20, 25 …; from floor 45 the Great Bellows takes the Silt Eel's place
 
 function newRun(startFloor, daily, keepBless) {
   R = null; ST = computeStats();
@@ -601,8 +603,8 @@ function enterFloor(f) {
   R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = []; R.snuffT = 0; R.smokeT = 0; R.hitFloor = false; R.boon = null; R.lastSaid = false;
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
-    ['bellows', 'wright'].forEach(function (nb) { if (bossFor(f) === nb && !save.journal.seen[nb]) Object.keys(save.journal.fast).forEach(function (fl) { if (bossFor(Number(fl)) === nb) delete save.journal.fast[fl]; }); });   // old Silt Eel and Mother Mire times on these floors don't count
-    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; if (b.type === 'bellows' || b.type === 'wright') b.cd = 1.6; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
+    ['bellows', 'wright', 'astro'].forEach(function (nb) { if (bossFor(f) === nb && !save.journal.seen[nb]) Object.keys(save.journal.fast).forEach(function (fl) { if (bossFor(Number(fl)) === nb) delete save.journal.fast[fl]; }); });   // old Silt Eel and Mother Mire times on these floors don't count
+    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; if (b.type === 'bellows' || b.type === 'wright' || b.type === 'astro') b.cd = 1.6; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
     if (b.type === 'eel') { R.world.grates = [[0.2, 0.25], [0.8, 0.25], [0.2, 0.78], [0.8, 0.78]].map(function (c) { return { x: W * c[0], y: H * c[1] }; });
       R.world.pillars = R.world.pillars.filter(function (q) { return !R.world.grates.some(function (gr) { return dist2(q.x, q.y, gr.x, gr.y) < Math.pow(q.r + 120, 2); }); }); }
     if (b.type === 'snuffer') R.braziers = [[160, 160], [W - 160, 160], [160, H - 160], [W - 160, H - 160]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0, fill: 0 }; });   // closer in, so lighting them pays off
@@ -898,6 +900,11 @@ function checkBossPhase(e) {
     floatText(e.x, e.y - e.r - 10, 'Calls for help!', '#9fd8e0'); say('The Bellwright calls three Reed Archers.');
   }
   if (e.type === 'bellows' && !e.enraged && e.hp / e.maxHp < 0.4) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Roars!', '#ffb547'); say('The Great Bellows roars. Its blast is wider.'); }
+  if (e.type === 'astro') {
+    if (!e.enraged && e.hp / e.maxHp < 0.35) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Dims!', '#cfd8ff'); say('The Pale Astronomer dims. Its bright circles are fewer and smaller.'); }
+    if (!e.called && e.hp / e.maxHp < 0.5) { e.called = true; var mid2 = Math.atan2(R.world.h / 2 - R.p.y, R.world.w / 2 - R.p.x); spawnTwins(clamp(R.p.x + Math.cos(mid2) * 280, 100, R.world.w - 100), clamp(R.p.y + Math.sin(mid2) * 280, 100, R.world.h - 100), null);
+      R.en.forEach(function (o) { if (o.type === 'twin' && !o.dead) { o.spawnT = Math.max(o.spawnT, 1); o.xp *= 0.5; } }); floatText(e.x, e.y - e.r - 10, 'Calls sparks!', '#cfd8ff'); say('The Pale Astronomer calls a pair of Twinwicks.'); }
+  }
   if (e.type === 'wright') {
     if (!e.enraged && e.hp / e.maxHp < 0.4) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Unravels!', '#ffd9a0'); say('The Threadwright unravels. Its threads now cross both ways: stand where the two gaps cross.'); }
     var wc = e.hp / e.maxHp < 0.3 ? 2 : e.hp / e.maxHp < 0.6 ? 1 : 0;
@@ -948,6 +955,10 @@ function bossAI(e, dt) {
       if (e.type === 'bellows') {   // inhale only when you are close enough to matter
         var bm = (d < 260 ? ['inhale', 'exhale', 'cinders'] : ['exhale', 'cinders', 'exhale']).filter(function (m) { return m !== e.lastMove; });
         e.state = pick(bm.length ? bm : ['exhale']); e.st = 0; e.lastMove = e.state; return;
+      }
+      if (e.type === 'astro') {   // starfall and falling-star lines, never two starfalls in a row
+        var am = ['starfall', 'comets', 'comets'].filter(function (m) { return !(m === 'starfall' && e.lastMove === 'starfall'); });
+        e.state = pick(am); e.st = 0; e.lastMove = e.state; return;
       }
       if (e.type === 'wright') {   // threads most of the time, webs now and then, never the same move twice in a row
         var webs = R.zones.filter(function (z) { return z.kind === 'web'; }).length, wm = ['weave', 'weave', 'snare'].filter(function (m) { return !(m === 'snare' && (e.lastMove === 'snare' || webs >= 4)); });
@@ -1010,6 +1021,21 @@ function bossAI(e, dt) {
   if (e.state === 'lines') {   // three straight lines warn, then flare; one volley hurts at most once
     if (e.st < dt * 1.5) { var wf = (R.fanN = (R.fanN || 0) + 1), wa = Math.atan2(dy, dx); for (var wl = 0; wl < 3; wl++) R.beams.push({ wick: true, fan: wf, x0: e.x, y0: e.y, a: wa + (wl - 1) * 0.38, warn: 0.9, life: 0.35, len: 560, w: 14, dmg: dm * 0.6 }); sfx('beam'); }
     if (e.st > 1.4) { e.state = 'walk'; e.cd = rr(0.9, 1.5); }
+    return;
+  }
+  if (e.state === 'starfall') {   // bright safe circles, then starlight everywhere else (one hit at most); the nearest circle is always in walking reach
+    if (e.st < dt * 1.5) {
+      var W3 = R.world.w, H3 = R.world.h, nC = e.enraged ? 2 : 3, cr = e.enraged ? 58 : 70, base3 = Math.atan2(H3 / 2 - p.y, W3 / 2 - p.x) + ((e.sfN = (e.sfN || 0) + 1) % 2 ? 0.5 : -0.5), circles = [];
+      for (var ci = 0; ci < nC; ci++) { var ca3 = base3 + ci * TAU / nC, cd3 = ci ? 240 : 150; circles.push({ x: clamp(p.x + Math.cos(ca3) * cd3, cr + 20, W3 - cr - 20), y: clamp(p.y + Math.sin(ca3) * cd3, cr + 20, H3 - cr - 20), r: cr }); }
+      R.zones.push({ own: 'e', kind: 'starfall', fan: (R.fanN = (R.fanN || 0) + 1), x: W3 / 2, y: H3 / 2, r: 0, circles: circles, t: 0, delay: e.sfN === 1 ? 1.9 : 1.55, dmg: dm * 1.1 });
+      sfx('ring'); if (R.t - (R.starSaid || -99) > 10) { R.starSaid = R.t; say('Starlight is coming. Get into a bright circle.'); }
+    }
+    if (e.st > 2.2) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'comets') {   // three quick lines of falling stars aimed at you; one volley hurts at most once
+    if (e.st < dt * 1.5) { var cf = (R.fanN = (R.fanN || 0) + 1), cA = Math.atan2(dy, dx); for (var cl = 0; cl < 3; cl++) R.beams.push({ wick: true, star: true, fan: cf, x0: e.x, y0: e.y, a: cA + (cl - 1) * 0.3, warn: 0.8, life: 0.3, len: 620, w: 13, dmg: dm * 0.6 }); sfx('beam'); }
+    if (e.st > 1.3) { e.state = 'walk'; e.cd = rr(0.7, 1.2); }
     return;
   }
   if (e.state === 'weave') {   // a row of five threads across the hall with one gap; they warn, then flare once (one hit per weave)
@@ -1368,6 +1394,12 @@ function stepZones(dt) {
       z.r = z.maxR * Math.min(1, z.t / z.dur);
       R.en.forEach(function (e) { if (!e.dead && !e.dived && z.hit.indexOf(e) < 0 && Math.abs(Math.sqrt(dist2(e.x, e.y, z.x, z.y)) - z.r) < e.r + 18) { z.hit.push(e); var o = z.opts; o.crit = z.crit; hitEnemy(e, z.dmg, o); } });
       if (z.t >= z.dur) { if (z.after) burnPatch(z.x, z.y, z.maxR * 0.45, z.dmg * 0.25); dropZone(z); }
+      continue;
+    }
+    if (z.kind === 'starfall') {   // safe inside a bright circle; everywhere else is hit once
+      if (z.t >= z.delay) { var safeIn = z.circles.some(function (c) { return dist2(p.x, p.y, c.x, c.y) < Math.pow(c.r, 2); });
+        if (!safeIn && !R.fans[z.fan] && p.iT <= 0) { R.fans[z.fan] = 1; hurtPlayer(z.dmg, p.x, p.y - 40); }
+        z.circles.forEach(function (c) { puff(c.x, c.y, '#e8ecff', 6); }); shake(6); sfx('boom'); dropZone(z); }
       continue;
     }
     if (z.delay != null) {   // warning, then one hit
@@ -1791,6 +1823,13 @@ function drawEnemy(g, e) {
     g.fillStyle = 'rgba(60,35,15,.5)'; for (var dr = -1; dr <= 1; dr++) { g.beginPath(); g.ellipse(-e.r * 0.45, dr * e.r * 0.35, e.r * 0.35, 2.2, 0, 0, TAU); g.fill(); }
     g.fillStyle = '#efe2c8'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.85)'; g.lineWidth = 1.5;
     for (var dc = -1; dc <= 1; dc += 2) { g.beginPath(); g.moveTo(e.r * 0.75, dc * e.r * 0.5); g.lineTo(e.r * 1.35, dc * e.r * 0.75); g.lineTo(e.r * 1.25, dc * e.r * 0.35); g.closePath(); g.fill(); g.stroke(); }
+  } else if (e.type === 'astro') {   // a pale round body inside two slowly turning rings, with small stars on them
+    var ra = calm() ? 0.6 : t * 0.7;
+    g.fillStyle = col; g.beginPath(); g.arc(0, 0, e.r * 0.7, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = hc() ? '#fff' : 'rgba(225,232,255,.85)'; g.lineWidth = 3;
+    for (var rg = 0; rg < 2; rg++) { g.save(); g.rotate(ra * (rg ? -1 : 1) + rg * 1.1); g.beginPath(); g.ellipse(0, 0, e.r * 1.15, e.r * 0.45, 0, 0, TAU); g.stroke();
+      g.fillStyle = '#fff8dc'; for (var st4 = 0; st4 < 3; st4++) { var sa4 = st4 * TAU / 3 + ra * 2; g.beginPath(); g.arc(Math.cos(sa4) * e.r * 1.15, Math.sin(sa4) * e.r * 0.45, 3.2, 0, TAU); g.fill(); } g.restore(); }
+    g.fillStyle = '#e8ecff'; g.beginPath(); g.arc(0, 0, e.r * 0.28, 0, TAU); g.fill();
   } else if (e.type === 'wright') {   // a squat, many-legged spinner with a pale spool on its back
     g.rotate(e.face); g.strokeStyle = hc() ? '#fff' : 'rgba(30,25,35,.9)'; g.lineWidth = 3.5;
     for (var lg = 0; lg < 4; lg++) for (var ls = -1; ls <= 1; ls += 2) { var la = ls * (0.55 + lg * 0.5), wig = calm() ? 0 : Math.sin(t * 8 + lg + (ls > 0 ? 1.5 : 0)) * 0.12;
@@ -1879,6 +1918,15 @@ function drawShot(g, s) {
   g.restore();
 }
 function drawZone(g, z) {
+  if (z.kind === 'starfall') {   // the whole hall dims and shimmers; the safe circles are bright, solid and labelled
+    var ks = clamp(z.t / z.delay, 0, 1);
+    g.fillStyle = 'rgba(120,140,220,' + (0.06 + ks * 0.16) + ')'; g.fillRect(0, 0, R.world.w, R.world.h);
+    z.circles.forEach(function (c) {
+      g.fillStyle = 'rgba(255,250,225,' + (0.22 + ks * 0.1) + ')'; g.beginPath(); g.arc(c.x, c.y, c.r, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 6; g.stroke(); g.strokeStyle = hc() ? '#fff' : '#fff6d8'; g.lineWidth = 3; g.stroke();
+      var sf3 = Math.max(14, 14 / view.z); g.font = '700 ' + sf3.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('safe', c.x, c.y + 5); g.fillStyle = hc() ? '#fff' : '#3a3420'; g.fillText('safe', c.x, c.y + 5); });
+    return;
+  }
   if (z.kind === 'cone' && z.delay != null) {   // a warning cone: a dashed edge plus a fill that grows outward until it lands
     var kc = clamp(z.t / z.delay, 0, 1);
     g.fillStyle = 'rgba(255,80,40,0.16)'; g.beginPath(); g.moveTo(z.x, z.y); g.arc(z.x, z.y, z.len, z.a - z.half, z.a + z.half); g.closePath(); g.fill();
@@ -1904,10 +1952,10 @@ function drawBeam(g, b) {
   if (b.zap) { g.strokeStyle = b.shieldZap ? 'rgba(220,245,255,.95)' : 'rgba(200,240,255,.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(b.x1, b.y1); var mx = (b.x1 + b.x2) / 2 + rr(-8, 8), my = (b.y1 + b.y2) / 2 + rr(-8, 8); g.lineTo(mx, my); g.lineTo(b.x2, b.y2); g.stroke(); return; }
   if (b.wick) {
     var wx1 = b.x0 + Math.cos(b.a) * 30, wy1 = b.y0 + Math.sin(b.a) * 30, wx2 = b.x0 + Math.cos(b.a) * b.len, wy2 = b.y0 + Math.sin(b.a) * b.len;
-    if (b.warn > 0) { g.strokeStyle = b.thread ? 'rgba(255,200,140,.14)' : 'rgba(200,170,255,.16)'; g.lineWidth = b.w * 2; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke();
-      g.strokeStyle = hc() ? '#fff' : b.thread ? 'rgba(255,225,185,.9)' : 'rgba(225,205,255,.9)'; g.setLineDash([10, 8]); g.lineWidth = b.thread ? 3.5 : 2.5; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke(); g.setLineDash([]); return; }
-    g.lineCap = 'round'; g.strokeStyle = b.thread ? 'rgba(255,150,80,.45)' : 'rgba(170,120,255,.45)'; g.lineWidth = b.w * 2.2; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke();
-    g.strokeStyle = hc() ? '#fff' : b.thread ? '#ffe6c8' : '#f0e2ff'; g.lineWidth = b.w * 0.7; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke(); g.lineCap = 'butt'; return;
+    if (b.warn > 0) { g.strokeStyle = b.thread ? 'rgba(255,200,140,.14)' : b.star ? 'rgba(200,215,255,.16)' : 'rgba(200,170,255,.16)'; g.lineWidth = b.w * 2; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke();
+      g.strokeStyle = hc() ? '#fff' : b.thread ? 'rgba(255,225,185,.9)' : b.star ? 'rgba(225,235,255,.9)' : 'rgba(225,205,255,.9)'; g.setLineDash([10, 8]); g.lineWidth = b.thread ? 3.5 : 2.5; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke(); g.setLineDash([]); return; }
+    g.lineCap = 'round'; g.strokeStyle = b.thread ? 'rgba(255,150,80,.45)' : b.star ? 'rgba(150,180,255,.45)' : 'rgba(170,120,255,.45)'; g.lineWidth = b.w * 2.2; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke();
+    g.strokeStyle = hc() ? '#fff' : b.thread ? '#ffe6c8' : b.star ? '#eef3ff' : '#f0e2ff'; g.lineWidth = b.w * 0.7; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke(); g.lineCap = 'butt'; return;
   }
   var o = R.boss; if (!o) return;
   var x2 = o.x + Math.cos(b.a) * b.len, y2 = o.y + Math.sin(b.a) * b.len;
@@ -2491,7 +2539,7 @@ function journalSection() {
     });
   }
   list('Monsters', ENEMY_KEYS.filter(function (k) { return !ENEMY[k].boss; }));
-  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright']);
+  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro']);
   wrap.appendChild(h('h3', { text: 'Fabled items (' + Object.keys(J.fabled).length + ' of ' + FABLED.length + ')' }));
   FABLED.forEach(function (f) {
     wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, J.fabled[f.id] ? [h('b', { style: 'color:' + TIERS[3].col, text: f.name }), h('br'), h('span', { class: 'lf-dim', text: f.fx })] : [h('b', { text: 'Not found yet' }), h('span', { class: 'lf-dim', text: ' · a ' + (f.slot === 'weapon' ? WEAPONS[f.base].name.toLowerCase() : f.slot === 'charm' ? 'trinket' : f.slot) })])]));
@@ -2710,7 +2758,7 @@ function updateHud() {
   var dTag = R.daily ? R.daily.short + ' ' + (R.daily.idx + 1) + ' of ' + R.daily.n : '', waveTxt = R.daily && R.phase === 'dead' ? dTag : R.daily && R.phase !== 'fight' ? dTag + ' · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? dTag + ' · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
   if (R.boon && R.phase !== 'dead') waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
-  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : R.boss.type === 'bellows' ? ' (roaring)' : R.boss.type === 'wright' ? ' (unravelling)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
+  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : R.boss.type === 'bellows' ? ' (roaring)' : R.boss.type === 'wright' ? ' (unravelling)' : R.boss.type === 'astro' ? ' (dimming)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.classList.toggle('lf-featban', !!R.banner.feat); U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.classList.toggle('lf-bossup', !!R.boss); U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }

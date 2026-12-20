@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.32.0)
+**Last updated:** December 20, 2026 (version 4.33.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (140 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (141 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.33** (Dec 20) | **Lanternfall 3.5**: a new guardian from floor 60, the Pale Astronomer: get into a bright circle before starlight falls everywhere else. |
 | **4.32** (Dec 20) | **Lanternfall 3.4**: a new region from floor 61, the Starless Vaults, and a new monster there, Twinwicks: pairs of sparks joined by a crackling line. |
 | **4.31** (Dec 20) | **Lanternfall 3.3**: a new guardian from floor 55, the Threadwright: rows of threads with one gap, sticky webs, and Ashdiggers it calls as it weakens. |
 | **4.30.1–4.30.2** (Dec 20) | The Explosive Bleed build's first ascendancy pick now names the game's real notable: **Formative Years, choose Pit Fighter** (which grants Blood of the Arena). The Build Creator keeps that pick when you copy the build in, so its game file is complete. 4.30.2 makes saved copies of the guide pick up the new wording. |

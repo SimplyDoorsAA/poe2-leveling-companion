@@ -1018,6 +1018,35 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     ok(a.run(`${T}.save.journal.seen.twin`) >= 1, 'in the Journal');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.5: the Pale Astronomer -----
+  await check('game: the Pale Astronomer guards floor 60 and every 25 after; its starfall spares the bright circles and hurts once, its star lines hurt once, and it calls Twinwicks', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`[10, 35, 60, 85].map(${T}.bossFor).join(',')`), 'warden,warden,astro,astro');
+    a.run(`${T}.setSeed(180); ${T}.startHero('Tess', 'rod'); ${T}.save.level = 80; ${T}.save.best = 60; ${T}.save.journal.fast[60] = { normal: 5 }; ${T}.save.journal.fast[35] = { normal: 9 }; ${T}.startRun(1); ${T}.enterFloor(60); ${T}.step(90)`);
+    eq(a.run(`${T}.run.boss.type`), 'astro'); ok(!a.run(`${T}.save.journal.fast[60]`), 'old Wick Warden times on its floors are cleared'); eq(a.run(`${T}.save.journal.fast[35].normal`), 9, 'floor 35 keeps its time');
+    const B = `${T}.run.boss`;
+    const fall = (where) => { a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'starfall'; b.st = 0; b.x = 300; b.y = 200; p.x = 600; p.y = 500; ${T}.stats.life = 1e6; p.hp = 1e6; window.__hp = p.hp; ${T}.run.zones = []; ${T}.run.beams = []; ${T}.step(1)`);
+      const z = JSON.parse(a.run(`JSON.stringify(${T}.run.zones.filter(function (z) { return z.kind === 'starfall'; })[0])`));
+      a.run(`window.__z = ${T}.run.zones.filter(function (z) { return z.kind === 'starfall'; })[0]`);
+      for (let i = 0; i < 150; i++) a.run(`var p = ${T}.run.p, c = window.__z.circles[0]; ${where === 'in' ? 'p.x = c.x; p.y = c.y;' : 'p.x = 600; p.y = 500;'} p.iT = 0; ${T}.step(1)`);
+      return z; };
+    const z = fall('out'); ok(z && z.circles.length === 3, 'three bright circles'); ok(Math.hypot(z.circles[0].x - 600, z.circles[0].y - 500) <= 160, 'one in walking reach');
+    const hit = a.run(`window.__hp - ${T}.run.p.hp`); ok(hit > 0 && hit < a.run(`${B}.dmg`) * 1.3, 'outside the circles hurts once: ' + hit);
+    fall('in'); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'inside a circle is safe');
+    // star lines
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'comets'; b.st = 0; b.x = 300; b.y = 500; p.x = 600; p.y = 500; window.__hp = p.hp; ${T}.run.beams = []; ${T}.step(1)`);
+    eq(a.run(`${T}.run.beams.filter(function (b) { return b.star; }).length`), 3, 'three star lines');
+    a.run(`for (var i = 0; i < 90; i++) { var p = ${T}.run.p; p.x = 600; p.y = 500; p.iT = 0; ${T}.step(1); }`);
+    { const h2 = a.run(`window.__hp - ${T}.run.p.hp`); ok(h2 > 0 && h2 < a.run(`${B}.dmg`) * 0.9, 'the lines hurt once: ' + h2); }
+    // weakening: Twinwicks, then fewer, smaller circles
+    a.run(`var b = ${B}; b.hp = b.maxHp * 0.45; ${T}.hitEnemy(b, 1)`); eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'twin'; }).length`), 2, 'a pair of Twinwicks');
+    a.run(`var b = ${B}; b.hp = b.maxHp * 0.3; ${T}.hitEnemy(b, 1)`); ok(a.run(`${B}.enraged`), 'dims below 35%');
+    a.run(`var b = ${B}; b.state = 'starfall'; b.st = 0; ${T}.run.zones = []; ${T}.step(1)`);
+    ok(a.run(`(function () { var z = ${T}.run.zones.filter(function (z) { return z.kind === 'starfall'; })[0]; return z.circles.length === 2 && z.circles[0].r < 70; })()`), 'two smaller circles');
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Pale Astronomer/.test(a.$('gameMount').textContent), 'in the Journal');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Weaver', 'Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
