@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.29.0)
+**Last updated:** December 20, 2026 (version 4.30.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (132 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (136 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.30** (Dec 20) | **Loot filter help** on the Run tab: how to follow a filter on the Path of Exile website or sync one from FilterBlade, which works on GeForce NOW and consoles too. **Send it to the game** inside the Build Creator's last step, even before you save. **Your week** now compares your play time with the week before, once the saved sessions reach back far enough. |
 | **4.29** (Dec 20) | **Lanternfall 3.2**: edge pointers keep clear of a phone's notch and rounded corners; a new monster from floor 47, the Ashdigger, digs under the floor and bursts out where you stood. |
 | **4.28** (Dec 20) | **Lanternfall 3.1**: small polish: after a daily or weekly run, the controller and keyboard land back on that lantern's button; clearer Treasure text; the Dim twist says it changes nothing in High contrast. |
 | **4.27** (Dec 20) | **Lanternfall 3.0**: a new guardian for the Ember Deeps, the Great Bellows, on floor 45 and every 25 floors after. It draws you in, blows a cone of embers and drops falling cinders, each shown before it lands. |
@@ -50,14 +51,13 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 - **Lanternfall ideas:** more monster kinds and guardians deeper down.
 
 1. **Watch the first real weekly data job.** It runs on Mondays and has never run with real new data since 4.14. Check that the app still opens and the gem list looks right afterwards.
-2. **Loot filter help card.** A short "How to get a loot filter on GeForce NOW" card. A filter file can't be dropped into the game there, but a filter you **follow** on the Path of Exile website, or sync from FilterBlade, does work. It needs your website login, so the app would only show the steps.
-3. **"Send to the game" button inside the Build Creator,** so a build you make there goes straight to a .build file.
-4. **Week compared with last week** ("about 1 hour more than last week"). This needs a small weekly history, because only the last 20 sessions are kept.
-5. **New README screenshot.** The current one is from an older version.
+2. **Check the Explosive Bleed build's ascendancy pick.** "Copy it in" in the Build Creator says Blood of the Arena isn't in the current game data, so it's left out of the game file.
+3. **Week compared with last week for heavy weeks.** The comparison only shows when the last 20 kept sessions reach back two weeks. A small daily play-time history would make it show every week, but that changes what's saved, so it needs an OK first.
+4. **New README screenshot.** The current one is from an older version.
 
 ## Skipped, and why
 
-- **A loot filter maker inside the app.** It would be a big build, and FilterBlade already makes build-specific filters that sync to your account. The help card in *Next* covers the real need. (An earlier note said filters can't be used on cloud gaming. That was wrong: followed or synced filters work on GeForce NOW. Only local filter files don't.)
+- **A loot filter maker inside the app.** It would be a big build, and FilterBlade already makes build-specific filters that sync to your account. The loot filter help card (4.30) covers the real need. (An earlier note said filters can't be used on cloud gaming. That was wrong: followed or synced filters work on GeForce NOW. Only local filter files don't.)
 - **Scanning the passive tree from a screenshot.** There's no reliable way to read the tree from a picture yet, so results would often be wrong.
 - **Boss resistance tags** (which element each boss resists). There's no reliable source for the 1.0 numbers.
 - **Swiping between acts.** Swapped for previous/next buttons, which can't be triggered by accident while scrolling.
