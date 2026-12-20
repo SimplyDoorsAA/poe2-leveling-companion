@@ -342,5 +342,10 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Past floor 50 monster damage grows more slowly** (2.5% a floor instead of 8%; Puffcap spores too), so one hit no longer takes a whole Life bar on floors 70 to 90. Monster Life grows as before, so guardian fights keep their length. Floors 1 to 50 and daily runs are unchanged.
 - **Edge pointers** for braziers, the lamp and the last monsters no longer sit on top of each other.
 
+## Lanternfall 3.7 (December 20): the Glass Pilgrim
+- **A new guardian on floor 65** (and every 25 floors after), in the Bellwright's place deep down. It throws fans of glass shards and sets a pane of glass under you that bursts into shards (short lines show where they fly). As it weakens it splits into look-alikes: only the real one has a flame inside, hits on a copy do nothing, and a hit on the real one shatters them all. The screen reader says which side the real one is on.
+- Testers found nothing serious. Fixes from them: figures stand on a flatter ring so they stay on screen on a sideways phone and never land on top of you by a wall, one huge hit brings only the deepest split, a darker hollow core for copies, no eye glints on any of the figures (they gave the real one away), shards with a red edge so they don't look like your own bolts, bolder pane lines, clearer wording ("Copy!", "get closest to it"), and the look-alike tip shows only once.
+- Daily runs are unchanged (checked against the old version's fingerprint).
+
 ## Ideas for later
-- More guardians for the deepest floors.
+- More guardians for the deepest floors (the Dimkeeper's floors 75, 100 … are next).

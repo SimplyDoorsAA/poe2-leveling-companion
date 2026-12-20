@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '3.6.0';
+var VERSION = '3.7.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -148,8 +148,8 @@ var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
-var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig', 'twin', 'star'];
-var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'twin', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro'];
+var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig', 'twin', 'star', 'mirror'];
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'twin', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro', 'pilgrim'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -486,6 +486,7 @@ var ENEMY = {
   snuffer: { name: 'The Dimkeeper', r: 38, hp: 880, spd: 50, dmg: 19, xp: 320, col: '#5a4e6a', boss: true },
   bellows: { name: 'The Great Bellows', r: 42, hp: 900, spd: 45, dmg: 19, xp: 340, col: '#8a5a3a', boss: true },
   astro: { name: 'The Pale Astronomer', r: 38, hp: 900, spd: 48, dmg: 19, xp: 380, col: '#9aa6c8', boss: true },
+  pilgrim: { name: 'The Glass Pilgrim', r: 36, hp: 900, spd: 52, dmg: 19, xp: 400, col: '#a9d3d8', boss: true },
   wright: { name: 'The Threadwright', r: 40, hp: 900, spd: 50, dmg: 19, xp: 360, col: '#8a7f9a', boss: true }
 };
 var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in flurries of three. Weak, but quick.', archer: 'Keeps its distance and shoots darts. A line shows where it aims.',
@@ -498,6 +499,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
   bellows: 'Floor 45. Draws you in toward it (walk or dash out of the circle), blows a cone of embers where you stood, and drops falling cinders. Pillars don’t block the blast.',
   astro: 'Floor 60. Marks bright circles labelled SAFE, then starlight falls everywhere else: stand inside a bright circle before it lands. Also sends quick lines of falling stars at you, and calls Twinwicks as it weakens.',
+  pilgrim: 'Floor 65. Throws fans of glass shards, and sets a pane of glass under you that bursts into shards: step out, then keep between the shards. As it weakens it splits into look-alikes, and only the real one has a flame inside. Get closest to the real one so your attacks hit it, and the copies shatter.',
   wright: 'Floor 55. Lays a row of dashed threads across the hall that flare a moment later: stand in the gap in the row, or step out of it. Spins sticky webs that slow you, and calls Ashdiggers as it weakens. Near the end its rows cross both ways: stand where the two gaps cross.',
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
 var TWISTS = {
@@ -544,7 +546,7 @@ function takeLamp() {
   floatText(L.x, L.y - 30, B.name + '!', B.col, true); sfx('pickart');   // no puff: it would use the game's dice
   say(B.name + ' for 20 seconds: ' + B.text + '.');
 }
-function bossFor(f) { var k = ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; return k === 'eel' && f >= 45 ? 'bellows' : k === 'mire' && f >= 55 ? 'wright' : k === 'warden' && f >= 60 ? 'astro' : k; }   // floors 5, 10, 15, 20, 25 …; from floor 45 the Great Bellows takes the Silt Eel's place
+function bossFor(f) { var k = ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; return k === 'eel' && f >= 45 ? 'bellows' : k === 'mire' && f >= 55 ? 'wright' : k === 'warden' && f >= 60 ? 'astro' : k === 'bell' && f >= 65 ? 'pilgrim' : k; }   // floors 5, 10, 15, 20, 25 …; from floor 45 the Great Bellows takes the Silt Eel's place
 
 function newRun(startFloor, daily, keepBless) {
   R = null; ST = computeStats();
@@ -603,8 +605,8 @@ function enterFloor(f) {
   R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = []; R.snuffT = 0; R.smokeT = 0; R.hitFloor = false; R.boon = null; R.lastSaid = false;
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
-    ['bellows', 'wright', 'astro'].forEach(function (nb) { if (bossFor(f) === nb && !save.journal.seen[nb]) Object.keys(save.journal.fast).forEach(function (fl) { if (bossFor(Number(fl)) === nb) delete save.journal.fast[fl]; }); });   // old Silt Eel and Mother Mire times on these floors don't count
-    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; if (b.type === 'bellows' || b.type === 'wright' || b.type === 'astro') b.cd = 1.6; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
+    ['bellows', 'wright', 'astro', 'pilgrim'].forEach(function (nb) { if (bossFor(f) === nb && !save.journal.seen[nb]) Object.keys(save.journal.fast).forEach(function (fl) { if (bossFor(Number(fl)) === nb) delete save.journal.fast[fl]; }); });   // old Silt Eel and Mother Mire times on these floors don't count
+    var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; if (b.type === 'bellows' || b.type === 'wright' || b.type === 'astro' || b.type === 'pilgrim') b.cd = 1.6; b.t0 = R.t + 1.2; b.diff = save.settings.diff; R.boss = b;   // its record clock starts once it can be hit
     if (b.type === 'eel') { R.world.grates = [[0.2, 0.25], [0.8, 0.25], [0.2, 0.78], [0.8, 0.78]].map(function (c) { return { x: W * c[0], y: H * c[1] }; });
       R.world.pillars = R.world.pillars.filter(function (q) { return !R.world.grates.some(function (gr) { return dist2(q.x, q.y, gr.x, gr.y) < Math.pow(q.r + 120, 2); }); }); }
     if (b.type === 'snuffer') R.braziers = [[160, 160], [W - 160, 160], [160, H - 160], [W - 160, H - 160]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0, fill: 0 }; });   // closer in, so lighting them pays off
@@ -778,6 +780,7 @@ function drinkTonic() {
 function hitEnemy(e, dmg, o) {
   if (e.dead || e.spawnT > 0 || e.dived) return;
   o = o || {};
+  if (e.copy) { if (!o.dot) hitCopy(e); return; }   // a glass copy takes no damage: it cracks, and three cracks break it
   if (!o.dot && boonOn('fury')) dmg *= 1.4;   // burns already carry the boosted hit, so they aren't boosted twice
   if (e.shield > 0) { var soak = Math.min(e.shield, dmg); e.shield -= soak; dmg -= soak; e.flash = 0.08; if (e.shield <= 0) { e.shield = 0; floatText(e.x, e.y - e.r - 10, 'Shield broken', '#bfe8ff'); } if (dmg <= 0) return; }
   if (e.type === 'shell' && o.fx != null && e.state !== 'stun') {   // a Shellback's front shell halves damage
@@ -796,10 +799,52 @@ function hitEnemy(e, dmg, o) {
   if (o.crit && !o.dot) hitStop(0.03);
   if (save.settings.nums && !o.dot) floatText(e.x + rr(-6, 6), e.y - e.r - 4, fmt(dmg) + (o.crit ? '!' : ''), o.crit ? '#ffe08a' : '#ffffff', o.crit);
   if (!o.dot) puff(e.x, e.y, o.crit ? '#ffe08a' : '#ffd9a8', o.crit ? 6 : 3);
+  if (e.type === 'pilgrim' && !o.dot && e.state === 'mirror' && liveCopies().length) shatterCopies(e, true);   // a real hit on the real one breaks every copy
   if (e.boss) checkBossPhase(e);
   if (e.hp <= 0) killEnemy(e);
 }
+function liveCopies() { return R.en.filter(function (o) { return o.copy && !o.dead; }); }
+function breakCopy(c) { if (c.dead) return; c.dead = true; puff(c.x, c.y, '#d8f4f8', calm() ? 6 : 14); }
+function hitCopy(c) {
+  c.glass--; c.flash = 0.1; floatText(c.x, c.y - c.r - 8, c.glass > 0 ? 'Copy!' : 'Copy broken', '#d8f4f8'); sfx('zap');
+  if (R.t - (R.copySaid || -99) > 8) { R.copySaid = R.t; say('That one is a copy. Only the real one has a flame inside.'); }
+  if (c.glass <= 0) breakCopy(c);
+}
+function shatterCopies(b, found) {
+  liveCopies().forEach(breakCopy);
+  if (found) { floatText(b.x, b.y - b.r - 12, 'Copies shatter!', '#d8f4f8'); say('You found the real one. The copies shatter.'); sfx('boom'); shake(4); }
+  else if (b.state === 'mirror' && R.boss === b) say('The copies fade.');
+  if (b.state === 'mirror') { b.state = 'walk'; b.cd = rr(0.8, 1.2); }
+}
+function shardFan(x, y, a, n, spread, spd, dmg, fan) {   // glass shards in a fan; one fan hurts at most once
+  for (var k = 0; k < n; k++) { var sa = a + (k - (n - 1) / 2) * spread; R.shots.push({ own: 'e', kind: 'shard', fan: fan, x: x, y: y, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, r: 7, dmg: dmg, life: 3 }); }
+}
+function startMirror(e) {   // the Pilgrim and its copies stand around you; only the real one has a flame inside
+  var p = R.p, W = R.world.w, H = R.world.h, n = (e.mirN = (e.mirN || 0) + 1) >= 3 ? 3 : 2, k = n + 1, base = Math.atan2(H / 2 - p.y, W / 2 - p.x), spots = [];
+  var ry = view.h ? clamp(view.h / (view.z || 1) / 2 - 80, 150, 230) : 230, minD = ry * 0.8;   // a flatter ring on a sideways phone, so every figure stays on screen
+  for (var i = 0; i < k; i++) { var sp = null, far = null;
+    for (var tr = 0; tr < 20; tr++) { var a = base + i * TAU / k + (tr % 2 ? 1 : -1) * Math.ceil(tr / 2) * 0.3, sx = clamp(p.x + Math.cos(a) * 230, 70, W - 70), sy = clamp(p.y + Math.sin(a) * ry, 70, H - 70), cand = { x: sx, y: sy, d: dist2(sx, sy, p.x, p.y) };
+      if (!far || cand.d > far.d) far = cand;   // near a wall, the try farthest from you is the fallback
+      if (cand.d > minD * minD && !R.world.pillars.some(function (q) { return dist2(sx, sy, q.x, q.y) < Math.pow(q.r + e.r + 10, 2); }) && !spots.some(function (o) { return dist2(sx, sy, o.x, o.y) < 110 * 110; })) { sp = cand; break; } }
+    spots.push(sp || far); }
+  var real = Math.floor(rnd() * k);
+  puff(e.x, e.y, '#d8f4f8', 16);
+  spots.forEach(function (sp, i) {
+    if (i === real) { e.x = sp.x; e.y = sp.y; e.spawnT = 0.5; return; }
+    R.en.push({ type: 'pilgrim', copy: true, x: sp.x, y: sp.y, r: e.r, hp: 1, maxHp: 1, glass: 3, life: 12.5, spd: 0, dmg: e.dmg, xp: 0, trait: null, boss: false,
+      face: 0, hitT: 0, cd: 0, aimT: 0, slowT: 0, burnT: 0, burnDps: 0, flash: 0, spawnT: 0.5, state: 'walk', st: 0, wob: e.wob + i, kx: 0, ky: 0, trailT: 0, phase: 0, split: 0, enraged: e.enraged });
+  });
+  var dx = e.x - p.x, dy = e.y - p.y, where = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'to your left' : 'to your right') : (dy < 0 ? 'above you' : 'below you');
+  floatText(p.x, p.y - p.r - 30, 'Find the flame', '#ffd9a0'); sfx('ring');
+  say('The Glass Pilgrim splits into ' + k + '. Only the real one has a flame inside: it is ' + where + '. Get closest to it so your attacks hit it, and the copies shatter.');
+  e.volT = 1.4;
+}
+function copyStep(c, dt) {
+  c.flash -= dt; c.face = Math.atan2(R.p.y - c.y, R.p.x - c.x); c.life -= dt;
+  if (c.life <= 0 || !R.boss || R.boss.dead) breakCopy(c);
+}
 function killEnemy(e) {
+  if (e.copy) { breakCopy(e); return; }
   if (e.dead) return; e.dead = true; R.kills++; save.stats.kills++;
   save.journal.beaten[e.type] = (save.journal.beaten[e.type] || 0) + 1; if (e.boss) sweepFeats();
   if (ST.fx.glowworm) R.p.fo = Math.min(ST.focus, R.p.fo + 3);
@@ -905,6 +950,11 @@ function checkBossPhase(e) {
     if (!e.called && e.hp / e.maxHp < 0.5) { e.called = true; var mid2 = Math.atan2(R.world.h / 2 - R.p.y, R.world.w / 2 - R.p.x); spawnTwins(clamp(R.p.x + Math.cos(mid2) * 280, 100, R.world.w - 100), clamp(R.p.y + Math.sin(mid2) * 280, 100, R.world.h - 100), null);
       R.en.forEach(function (o) { if (o.type === 'twin' && !o.dead) { o.spawnT = Math.max(o.spawnT, 1); o.xp *= 0.5; } }); floatText(e.x, e.y - e.r - 10, 'Calls sparks!', '#cfd8ff'); say('The Pale Astronomer calls a pair of Twinwicks.'); }
   }
+  if (e.type === 'pilgrim') {
+    if (!e.enraged && e.hp / e.maxHp < 0.35) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Cracks!', '#d8f4f8'); say('The Glass Pilgrim cracks. Its shards come faster and wider.'); }
+    var mc = e.hp / e.maxHp < 0.2 ? 3 : e.hp / e.maxHp < 0.45 ? 2 : e.hp / e.maxHp < 0.75 ? 1 : 0;
+    if ((e.mirN || 0) + (e.mirrorDue ? 1 : 0) < mc) { e.mirrorDue = true; if (mc - (e.mirN || 0) > 1) e.mirN = mc - 1; }   // one big hit past two marks: only the deepest split happens
+  }
   if (e.type === 'wright') {
     if (!e.enraged && e.hp / e.maxHp < 0.4) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Unravels!', '#ffd9a0'); say('The Threadwright unravels. Its threads now cross both ways: stand where the two gaps cross.'); }
     var wc = e.hp / e.maxHp < 0.3 ? 2 : e.hp / e.maxHp < 0.6 ? 1 : 0;
@@ -949,12 +999,17 @@ function bossAI(e, dt) {
     var sp = e.spd * (e.slowT > 0 ? 0.6 : 1);
     if (d > e.r + 60) { e.x += dx / d * sp * dt; e.y += dy / d * sp * dt; }
     e.face = Math.atan2(dy, dx);
+    if (e.type === 'pilgrim' && e.mirrorDue) { e.mirrorDue = false; e.state = 'mirror'; e.st = 0; e.lastMove = 'mirror'; return; }
     if (e.cd <= 0) {
       var pools = R.zones.filter(function (z) { return z.kind === 'mudpool'; }).length;
       if (e.type === 'eel') { e.state = e.lastMove === 'dive' ? pick(['spit', 'spit', pools < 4 ? 'pools' : 'spit']) : d < 170 ? pick(['dive', 'spit']) : pick(['spit', 'dive', 'pools']); if (e.state === 'pools' && pools >= 4) e.state = 'spit'; e.st = 0; e.lastMove = e.state; return; }
       if (e.type === 'bellows') {   // inhale only when you are close enough to matter
         var bm = (d < 260 ? ['inhale', 'exhale', 'cinders'] : ['exhale', 'cinders', 'exhale']).filter(function (m) { return m !== e.lastMove; });
         e.state = pick(bm.length ? bm : ['exhale']); e.st = 0; e.lastMove = e.state; return;
+      }
+      if (e.type === 'pilgrim') {   // shards most of the time, a pane now and then, never two panes in a row
+        var gm = ['shards', 'shards', 'pane'].filter(function (m) { return !(m === 'pane' && e.lastMove === 'pane'); });
+        e.state = pick(gm); e.st = 0; e.lastMove = e.state; return;
       }
       if (e.type === 'astro') {   // starfall and falling-star lines, never two starfalls in a row
         var am = ['starfall', 'comets', 'comets'].filter(function (m) { return !(m === 'starfall' && e.lastMove === 'starfall'); });
@@ -1034,6 +1089,25 @@ function bossAI(e, dt) {
       sfx('ring'); if (R.t - (R.starSaid || -99) > 10) { R.starSaid = R.t; say('Starlight is coming. Stand inside a bright circle marked SAFE.'); }
     }
     if (e.st > 2.2) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'shards') {   // a short glint, then a fan of glass shards at you
+    if (e.st >= 0.35 && e.st - dt < 0.35) { shardFan(e.x, e.y, Math.atan2(dy, dx), e.enraged ? 7 : 5, 0.17, e.enraged ? 235 : 210, dm * 0.5, (R.fanN = (R.fanN || 0) + 1)); sfx('dart'); }
+    if (e.st > 0.9) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'pane') {   // a pane of glass lands where you stand, then bursts into shards that fly outward
+    if (e.st < dt * 1.5) { R.zones.push({ own: 'e', kind: 'pane', x: clamp(p.x, 40, R.world.w - 40), y: clamp(p.y, 40, R.world.h - 40), r: 64, t: 0, delay: e.enraged ? 1.0 : 1.15, dmg: dm * 0.9, n: e.enraged ? 10 : 8, sd: dm * 0.4, sp: e.enraged ? 205 : 185, sa: (e.paneN = (e.paneN || 0) + 1) * 0.4 }); sfx('lob');
+      if (R.t - (R.paneSaid || -99) > 10) { R.paneSaid = R.t; say('A pane of glass under you. Step out, then keep between the shards.'); } }
+    if (e.st > 1.0) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
+    return;
+  }
+  if (e.state === 'mirror') {   // it splits into look-alikes that throw shards together (one hit per volley at most)
+    if (e.st < dt * 1.5) startMirror(e);
+    var cps = liveCopies();
+    if (cps.length && e.st >= e.volT) { e.volT += e.enraged ? 1.9 : 2.4; var vf = (R.fanN = (R.fanN || 0) + 1); [e].concat(cps).forEach(function (o) { if (o.spawnT <= 0) shardFan(o.x, o.y, Math.atan2(p.y - o.y, p.x - o.x), 3, 0.2, 200, dm * 0.4, vf); }); sfx('dart'); }
+    e.face = Math.atan2(dy, dx);
+    if (e.st > 0.6 && !cps.length || e.st > 12) shatterCopies(e, false);
     return;
   }
   if (e.state === 'comets') {   // three quick lines of falling stars aimed at you; one volley hurts at most once
@@ -1125,6 +1199,7 @@ function step(dt, inp) {
   if (R.t > 1.5 && R.floor === R.startFloor && !R.tip) tip('move', ctl('Drag on the left side to move. You attack the nearest monster on your own.', 'Move with WASD or the arrow keys. You attack the nearest monster on your own.', 'Move with the left stick. You attack the nearest monster on your own.'));
   if (!R.tip && R.en.some(function (e) { return e.type === 'twin' && e.lead && e.spawnT <= 0 && e.mate && !e.mate.dead; })) tip('twin', 'Twinwicks: two sparks joined by a crackling line. Keep out of the line, even when it swings toward you (a dash is safe). Beat either spark to break it.');
   if (!R.tip && save.tips.warn && R.zones.some(function (z) { return z.kind === 'dig'; })) tip('dig', 'An Ashdigger went under the floor. It bursts out in the dashed circle: step out, then hit it while it is dazed.');
+  if (!R.tip && R.en.some(function (e) { return e.copy && e.spawnT <= 0; })) tip('mirror', 'Look-alikes: only the real Glass Pilgrim has a flame inside. Get closest to it so your attacks hit it, and the copies shatter. Hits on a copy do no damage.');
   if (!R.tip && R.zones.some(function (z) { return z.kind === 'starfall'; })) tip('star', 'Starfall: stand INSIDE a bright circle marked SAFE. Everywhere else gets hit.');
   if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null && z.kind !== 'starfall'; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
   if (!R.tip && R.p.hp < ST.life * 0.45 && R.p.tonics > 0) tip('tonic', ctl('Life is low: tap Tonic to drink one. Monsters sometimes drop more.', 'Life is low: press Q to drink a Tonic. Monsters sometimes drop more.', 'Life is low: press RB to drink a Tonic. Monsters sometimes drop more.'));
@@ -1243,6 +1318,7 @@ function enemyStep(e, dt) {
   // knockback
   if (!e.dived) { e.x += e.kx * dt * 6; e.y += e.ky * dt * 6; } e.kx *= Math.pow(0.002, dt); e.ky *= Math.pow(0.002, dt);
   if (e.trait === 'burning' && !e.dived) { e.trailT -= dt; if (e.trailT <= 0) { e.trailT = 0.7; R.zones.push({ own: 'e', kind: 'fire', x: e.x, y: e.y, r: 26, t: 0, dur: 2.6, tick: 0, dmg: e.dmg * 0.25 }); } }
+  if (e.copy) { copyStep(e, dt); return; }
   if (e.boss) { bossAI(e, dt); collideWorld(e); return; }
   var dx = p.x - e.x, dy = p.y - e.y, d = len(dx, dy) || 1, slow = e.slowT > 0 ? 0.55 : 1, sp = e.spd * slow;
   if (e.type === 'archer') {
@@ -1410,6 +1486,7 @@ function stepZones(dt) {
       if (z.t >= z.delay) {
         var inside = z.kind === 'cone' ? inCone(z, p.x, p.y, p.r * 0.5) : dist2(p.x, p.y, z.x, z.y) < Math.pow(z.r + p.r * 0.5, 2);
         if (z.own === 'e' && inside && !(z.fan && R.fans[z.fan])) { if (z.fan && p.iT <= 0) R.fans[z.fan] = 1; hurtPlayer(z.dmg, z.x, z.y); }
+        if (z.kind === 'pane') { var pf = (R.fanN = (R.fanN || 0) + 1); for (var ps = 0; ps < z.n; ps++) { var pa2 = z.sa + ps * TAU / z.n; R.shots.push({ own: 'e', kind: 'shard', fan: pf, x: z.x, y: z.y, vx: Math.cos(pa2) * z.sp, vy: Math.sin(pa2) * z.sp, r: 7, dmg: z.sd, life: 3 }); } }
         if (z.kind === 'cone') { for (var fp = 0; fp < 2; fp++) { var fr = z.len * (fp ? 0.7 : 0.35); R.zones.push({ own: 'e', kind: 'fire', x: clamp(z.x + Math.cos(z.a) * fr, 30, R.world.w - 30), y: clamp(z.y + Math.sin(z.a) * fr, 30, R.world.h - 30), r: 34, t: 0, dur: 3, tick: 0.5, dmg: z.dmg / 1.2 * 0.25 }); } sfx('boom'); shake(5); }
         else { puff(z.x, z.y, z.kind === 'spore' ? '#d59ad0' : z.kind === 'cinder' || z.kind === 'gust' ? '#ff9a3c' : z.kind === 'dig' ? '#b08a5a' : '#a7b86a', 12); if (z.kind === 'slam' || z.kind === 'gust') shake(8); sfx(z.kind === 'cinder' ? 'boom' : 'splat'); }
         dropZone(z);
@@ -1687,11 +1764,11 @@ function draw() {
   var gl = glow('rgba(255,190,110,0.5)', 128); g.drawImage(gl, p.x - 40, p.y - 40, 80, 80);
   R.braziers.forEach(function (b) { if (b.lit) { var s = 170 + Math.sin(R.t * 6 + b.x) * (calm() ? 0 : 10); g.drawImage(glow('rgba(255,170,80,0.55)', 128), b.x - s, b.y - s, s * 2, s * 2); } });
   if (R.stairs) g.drawImage(glow('rgba(120,220,255,0.6)', 128), R.stairs.x - 110, R.stairs.y - 110, 220, 220);
-  R.shots.forEach(function (s) { var c = s.own === 'e' ? 'rgba(255,90,60,0.7)' : s.kind === 'orb' ? 'rgba(255,150,60,0.8)' : s.kind === 'bolt' ? 'rgba(120,230,255,0.7)' : null; if (c) g.drawImage(glow(c, 64), s.x - 22, s.y - 22, 44, 44); });
+  R.shots.forEach(function (s) { var c = s.own === 'e' ? (s.kind === 'shard' ? 'rgba(255,110,90,0.6)' : 'rgba(255,90,60,0.7)') : s.kind === 'orb' ? 'rgba(255,150,60,0.8)' : s.kind === 'bolt' ? 'rgba(120,230,255,0.7)' : null; if (c) g.drawImage(glow(c, 64), s.x - 22, s.y - 22, 44, 44); });
   R.zones.forEach(function (zn) { if (zn.kind === 'oil' || zn.kind === 'fire') g.drawImage(glow('rgba(255,120,40,0.35)', 64), zn.x - zn.r * 1.3, zn.y - zn.r * 1.3, zn.r * 2.6, zn.r * 2.6); });
   R.wisps.forEach(function (w) { g.drawImage(glow('rgba(170,230,255,0.8)', 64), w.x - 24, w.y - 24, 48, 48); });
   g.globalCompositeOperation = 'source-over';
-  R.en.forEach(function (e) { drawEyes(g, e); });
+  R.en.forEach(function (e) { drawCore(g, e); drawEyes(g, e); });
   R.zones.forEach(function (zn) { drawZone(g, zn); });
   R.beams.forEach(function (b) { drawBeam(g, b); });
   if (R.boss && R.boss.type === 'snuffer') R.braziers.forEach(function (b) {   // unlit braziers stay visible in the dark, with a ring that fills as you light them
@@ -1841,6 +1918,13 @@ function drawEnemy(g, e) {
     for (var rg = 0; rg < 2; rg++) { g.save(); g.rotate(ra * (rg ? -1 : 1) + rg * 1.1); g.beginPath(); g.ellipse(0, 0, e.r * 1.15, e.r * 0.45, 0, 0, TAU); g.stroke();
       g.fillStyle = '#fff8dc'; for (var st4 = 0; st4 < 3; st4++) { var sa4 = st4 * TAU / 3 + ra * 2; g.beginPath(); g.arc(Math.cos(sa4) * e.r * 1.15, Math.sin(sa4) * e.r * 0.45, 3.2, 0, TAU); g.fill(); } g.restore(); }
     g.fillStyle = '#e8ecff'; g.beginPath(); g.arc(0, 0, e.r * 0.28, 0, TAU); g.fill();
+  } else if (e.type === 'pilgrim') {   // a tall hooded figure of pale glass, with facet lines; its core is drawn over the dark (see drawCore)
+    var bob = calm() ? 0 : Math.sin(t * 2 + e.wob) * 2;
+    g.translate(0, bob); g.globalAlpha *= e.copy ? 0.9 : 0.92;
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, -e.r * 1.25); g.lineTo(e.r * 0.55, -e.r * 0.7); g.lineTo(e.r * 0.85, e.r * 0.85); g.lineTo(0, e.r * 1.05); g.lineTo(-e.r * 0.85, e.r * 0.85); g.lineTo(-e.r * 0.55, -e.r * 0.7); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = hc() ? '#fff' : 'rgba(255,255,255,.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -e.r * 1.25); g.lineTo(-e.r * 0.25, e.r * 1.0); g.moveTo(e.r * 0.55, -e.r * 0.7); g.lineTo(e.r * 0.2, e.r * 1.0); g.moveTo(-e.r * 0.55, -e.r * 0.7); g.lineTo(e.r * 0.55, -e.r * 0.7); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(-e.r * 0.15, -e.r * 1.05); g.lineTo(-e.r * 0.45, -e.r * 0.6); g.lineTo(-e.r * 0.3, -e.r * 0.6); g.closePath(); g.fill();
+    if (e.state === 'shards' && e.st < 0.35 && !e.copy) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.globalAlpha = 0.5 + e.st; g.beginPath(); g.arc(0, 0, e.r * 1.2, 0, TAU); g.stroke(); }
   } else if (e.type === 'wright') {   // a squat, many-legged spinner with a pale spool on its back
     g.rotate(e.face); g.strokeStyle = hc() ? '#fff' : 'rgba(30,25,35,.9)'; g.lineWidth = 3.5;
     for (var lg = 0; lg < 4; lg++) for (var ls = -1; ls <= 1; ls += 2) { var la = ls * (0.55 + lg * 0.5), wig = calm() ? 0 : Math.sin(t * 8 + lg + (ls > 0 ? 1.5 : 0)) * 0.12;
@@ -1906,8 +1990,16 @@ function drawEnemy(g, e) {
   g.restore(); g.globalAlpha = 1;
   if (e.shield > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(190,232,255,.95)'; g.lineWidth = 3; g.setLineDash([3, 4]); g.beginPath(); g.arc(e.x, e.y, e.r + 9, 0, TAU); g.stroke(); g.setLineDash([]); }
 }
+function drawCore(g, e) {   // drawn over the dark: the real Glass Pilgrim has a flame inside, a copy is hollow
+  if (e.type !== 'pilgrim' || e.spawnT > 0) return;
+  var x = e.x, y = e.y + e.r * 0.15 + (calm() ? 0 : Math.sin(R.t * 2 + e.wob) * 2), k = calm() ? 1 : 0.9 + Math.abs(Math.sin(R.t * 7 + e.wob)) * 0.2;
+  if (e.copy) { g.fillStyle = 'rgba(8,14,22,.85)'; g.beginPath(); g.ellipse(x, y, 9, 13, 0, 0, TAU); g.fill(); g.strokeStyle = hc() ? '#fff' : 'rgba(225,245,250,.9)'; g.lineWidth = 2.5; g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]); return; }
+  g.drawImage(glow('rgba(255,170,60,0.8)', 64), x - 26, y - 26, 52, 52);
+  g.fillStyle = '#ffb547'; g.beginPath(); g.moveTo(x, y - 14 * k); g.quadraticCurveTo(x + 9, y + 2, x, y + 9); g.quadraticCurveTo(x - 9, y + 2, x, y - 14 * k); g.fill();
+  g.fillStyle = '#fff3c4'; g.beginPath(); g.ellipse(x, y + 3, 3, 5, 0, 0, TAU); g.fill();
+}
 function drawEyes(g, e) {   // glints so monsters in the dark can still be seen
-  if (e.spawnT > 0 || e.dived || e.type === 'warden') return;
+  if (e.spawnT > 0 || e.dived || e.type === 'warden' || e.type === 'pilgrim') return;   // the Pilgrim's core shows it in the dark, and eyes would give the real one away
   var a = e.face, ex = e.x + Math.cos(a) * e.r * 0.45, ey = e.y + Math.sin(a) * e.r * 0.45, px = -Math.sin(a) * e.r * 0.28, py = Math.cos(a) * e.r * 0.28;
   g.fillStyle = e.boss ? '#ffef9a' : '#ffdf6b'; var s = e.boss ? 4 : 2.2;
   g.beginPath(); g.arc(ex + px, ey + py, s, 0, TAU); g.arc(ex - px, ey - py, s, 0, TAU); g.fill();
@@ -1921,7 +2013,8 @@ function drawEnemyBar(g, e) {
 }
 function drawShot(g, s) {
   g.save(); g.translate(s.x, s.y); g.rotate(Math.atan2(s.vy, s.vx));
-  if (s.own === 'e' && s.kind === 'brine') { g.fillStyle = '#7fb3bd'; g.strokeStyle = '#0e2a30'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, s.r, 0, TAU); g.fill(); g.stroke(); }
+  if (s.own === 'e' && s.kind === 'shard') { g.fillStyle = '#dff6fa'; g.strokeStyle = '#ff5a4a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(11, 0); g.lineTo(0, -4.5); g.lineTo(-9, 0); g.lineTo(0, 4.5); g.closePath(); g.fill(); g.stroke(); }
+  else if (s.own === 'e' && s.kind === 'brine') { g.fillStyle = '#7fb3bd'; g.strokeStyle = '#0e2a30'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, s.r, 0, TAU); g.fill(); g.stroke(); }
   else if (s.own === 'e') { g.fillStyle = s.kind === 'ember' ? '#ffb05a' : '#ff7a6a'; g.strokeStyle = '#3a0a04'; g.lineWidth = 2; g.beginPath(); if (s.kind === 'dart') g.ellipse(0, 0, 9, 3, 0, 0, TAU); else g.arc(0, 0, s.r, 0, TAU); g.fill(); g.stroke(); }
   else if (s.kind === 'orb') { g.fillStyle = '#ff8a3a'; g.beginPath(); g.arc(0, 0, s.r, 0, TAU); g.fill(); g.fillStyle = '#ffe2a0'; g.beginPath(); g.arc(2, 0, s.r * 0.5, 0, TAU); g.fill(); }
   else if (s.kind === 'bolt') { g.fillStyle = '#8fe6ff'; g.beginPath(); g.ellipse(0, 0, 13, 4, 0, 0, TAU); g.fill(); }
@@ -1950,6 +2043,10 @@ function drawZone(g, z) {
     g.fillStyle = 'rgba(255,80,40,0.16)'; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.fill();
     g.fillStyle = 'rgba(255,110,60,0.35)'; g.beginPath(); g.arc(z.x, z.y, z.r * k, 0, TAU); g.fill();
     g.strokeStyle = hc() ? '#fff' : 'rgba(255,230,210,.9)'; g.setLineDash([8, 6]); g.lineWidth = 2.5; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
+    if (z.kind === 'pane') {   // short pale lines show where its shards will fly
+      g.globalAlpha = 0.6 + k * 0.4; g.beginPath();
+      for (var pk = 0; pk < z.n; pk++) { var pa = z.sa + pk * TAU / z.n; g.moveTo(z.x + Math.cos(pa) * (z.r + 6), z.y + Math.sin(pa) * (z.r + 6)); g.lineTo(z.x + Math.cos(pa) * (z.r + 46), z.y + Math.sin(pa) * (z.r + 46)); }
+      g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 5; g.stroke(); g.strokeStyle = hc() ? '#fff' : 'rgba(200,240,250,.95)'; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
   } else if (z.kind === 'shock') {
     g.strokeStyle = 'rgba(160,230,245,.35)'; g.lineWidth = z.band * 2; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.stroke();
     g.strokeStyle = hc() ? '#fff' : 'rgba(225,250,255,.95)'; g.lineWidth = 3; g.setLineDash([12, 8]); g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
@@ -2550,7 +2647,7 @@ function journalSection() {
     });
   }
   list('Monsters', ENEMY_KEYS.filter(function (k) { return !ENEMY[k].boss; }));
-  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro']);
+  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro', 'pilgrim']);
   wrap.appendChild(h('h3', { text: 'Fabled items (' + Object.keys(J.fabled).length + ' of ' + FABLED.length + ')' }));
   FABLED.forEach(function (f) {
     wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, J.fabled[f.id] ? [h('b', { style: 'color:' + TIERS[3].col, text: f.name }), h('br'), h('span', { class: 'lf-dim', text: f.fx })] : [h('b', { text: 'Not found yet' }), h('span', { class: 'lf-dim', text: ' · a ' + (f.slot === 'weapon' ? WEAPONS[f.base].name.toLowerCase() : f.slot === 'charm' ? 'trinket' : f.slot) })])]));
@@ -2769,7 +2866,7 @@ function updateHud() {
   var dTag = R.daily ? R.daily.short + ' ' + (R.daily.idx + 1) + ' of ' + R.daily.n : '', waveTxt = R.daily && R.phase === 'dead' ? dTag : R.daily && R.phase !== 'fight' ? dTag + ' · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? dTag + ' · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
   if (R.boon && R.phase !== 'dead') waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
-  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : R.boss.type === 'bellows' ? ' (roaring)' : R.boss.type === 'wright' ? ' (unravelling)' : R.boss.type === 'astro' ? ' (dimming)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
+  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : R.boss.type === 'bellows' ? ' (roaring)' : R.boss.type === 'wright' ? ' (unravelling)' : R.boss.type === 'astro' ? ' (dimming)' : R.boss.type === 'pilgrim' ? ' (cracking)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.classList.toggle('lf-featban', !!R.banner.feat); U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.classList.toggle('lf-bossup', !!R.boss); U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
@@ -2976,7 +3073,7 @@ window.Lanternfall = {
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, fillEmptySlots: fillEmptySlots, weakerGear: weakerGear, equipItem: equipItem, BOONS: BOONS, boonOn: boonOn, placeLamp: placeLamp, setLamp: function (k, x, y) { R.lamp = { x: x, y: y, boon: k, used: false }; }, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
-    edgeBox: edgeBox, readSafe: readSafe, spawnTwins: spawnTwins, sparePtr: sparePtr,
+    edgeBox: edgeBox, readSafe: readSafe, spawnTwins: spawnTwins, sparePtr: sparePtr, liveCopies: liveCopies,
     loopOn: function () { return loop.on; }, inCone: inCone, weekStr: weekStr, weeklyTwists: weeklyTwists, weeklyFloors: weeklyFloors, weeklyStart: weeklyStart, btnRect: btnRect, dodgeBtns: dodgeBtns, fmtT: fmtT, input: input, view: view, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
 };
