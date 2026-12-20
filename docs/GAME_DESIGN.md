@@ -144,6 +144,69 @@ Adem's ask after seeing 1.0: "Go as far as you can with this full polish and ful
   - "Thick Skin" became "Weathered", the Charm slot became the Trinket slot, and the Cutlass became a Boathook.
 - **Automated checks:** 96 in all, up from 77.
 
+## Lanternfall 2.1 (December 20)
+Adem played 2.0 on the live site and said: "Keep iterating... keep just going." He also said yes to putting each finished round live without asking. The plan is in [LANTERNFALL_2_1_PLAN.md](LANTERNFALL_2_1_PLAN.md).
+
+**A fairer Bellwright**
+- **The problem:** a bot found that Sling and Rod lost 7 of 8 fights at floor 35, and Blade lost 3 of 8.
+- **The cause:** deeper than floor 30, every ring of a Toll could hit. Ranged fights last longer, so they took more Tolls.
+- **The fix:** each Toll now hurts once at most, like the Eel's brine fan. All three weapons then won 8 of 8.
+
+**Daily lantern**
+- **One per day:** three floors, starting 4 below your deepest floor. Guardian floors are skipped.
+- **The same halls for everyone that day:** each hall and wave is built from the day's own numbers, then the game's normal dice take over.
+- **One twist a day:**
+  - Swift halls: the monsters are faster, but there's no extra loot or XP.
+  - Treasure: a chest on every floor while today's Glints are still to be earned.
+  - Glass lantern: +50% damage and −30% Life. It survives level-ups.
+  - Dim halls: a slightly smaller light. High contrast mode is not affected.
+  - Crowded: +40% monsters.
+- **Reward:** up to 45 Glints a day, paid floor by floor (10 a floor, plus 15 for all three), so a reload neither loses nor repeats them. A device clock set back pays nothing.
+- **What it never changes:** your deepest floor, the Journal's deepest floors and your checkpoints.
+
+**Bag and looks**
+- **Sorting:** the Bag sorts by Newest, Best first or By kind. Only the view is sorted; the bag itself keeps its order.
+- **"New" marks:** finds show "New" until you leave the Bag.
+- **Deeper floors:** floors 21–40 are the Sunken Halls (blue-green) and floor 41 and deeper are the Ember Deeps (warm brown). Each region is named on its floor banner.
+
+**Plan check (Fable)**
+- **4 high findings, all taken:**
+  - The game's single set of dice couldn't give everyone the same daily, so the daily now has its own per-floor numbers.
+  - Dailies would have moved your deepest floor and checkpoints.
+  - Adding a fifth guardian would shift every guardian from floor 25 on. So the Snuffer moved to 2.2, with its own balance pass.
+  - The reward could have been farmed or lost.
+- **Other fixes it suggested:**
+  - Swift gives speed only.
+  - Glass lantern lasts through level-ups.
+  - The Crowded cap was raised.
+  - No streaks.
+  - "Exposed" is avoided as a word.
+
+**Testers and bot (2.1)**
+- **Gameplay tester (7 findings, all fixed):**
+  - Loot left on the floor was lost when the daily ended; it now goes into the bag.
+  - Treasure chests could be farmed by restarting; now there's one chest per paid floor.
+  - The no-Glints message was wrong after an early fall.
+  - Later waves differed depending on where you stood; monsters are now placed with a fixed number of draws.
+  - A clock set far ahead could lock the daily; a saved date more than 2 days ahead now resets.
+  - Worn items came back marked "New".
+  - You could fall during the finish.
+- **Accessibility tester (10 findings, all fixed):**
+  - Fire and oil now have dashed edges on every floor.
+  - The Sunken Halls floor is quieter, so blue-green guardians stand out.
+  - Dim halls says plainly that high contrast is unchanged.
+  - A daily fall says so.
+  - Daily Glints are announced.
+  - The daily HUD shows the enemy count.
+  - The "New" mark is a clear badge.
+  - The region is announced, and the guardians' rules are explained in the Journal.
+- **Originality:** clear. "Glass lantern" is reworded to "Your hits are half again as strong, but you have a third less Life."
+- **Bot balance:**
+  - A second wall showed up at floor 30: Blade lost 7 of 8 fights to the Wick Warden, because all its spokes met at its centre.
+  - The fix: the spokes now start a step away from the Warden, so standing right beside it is safe, and crossing spokes hit one at a time.
+  - Result: with level-appropriate Bright gear, every weapon wins 8 of 8 at floors 25, 30, 35 and 40.
+- **Automated checks:** 104.
+
 ## Ideas for later
 - A daily challenge floor with its own seed (kept apart from the game's dice).
 - Bag sorting and a "new" badge on items found since you last looked.

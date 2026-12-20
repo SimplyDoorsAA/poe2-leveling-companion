@@ -22,6 +22,10 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     eq(JSON.stringify(ka), JSON.stringify(kb), what + ': same companion keys');
     for (const k of ka) if (a[k] !== b[k]) throw new Error(what + ': companion key ' + k + ' changed');
   }
+  function playFloorDaily(a) {   // clear a daily floor and take its stairs (if any)
+    for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) { a.run(`${T}.killAll(); ${T}.step(2)`); }
+    a.run(`var r = ${T}.run; if (r.stairs) { r.stairs.t = 2; r.blessT = 0; r.p.x = r.stairs.x; r.p.y = r.stairs.y; } ${T}.step(1)`);
+  }
   function playFloor(a) {   // clear the floor and walk onto the stairs
     for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) { a.run(`${T}.killAll(); ${T}.step(2)`); }
     a.run(`var r = ${T}.run; r.stairs.t = 2; r.blessT = 0; r.p.x = r.stairs.x; r.p.y = r.stairs.y; ${T}.step(1)`);
@@ -469,6 +473,89 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     eq(a.run(`${T}.save.bag.length`), 1); ok(/^bf-/.test(a.w.document.activeElement.getAttribute('data-k') || ''), 'focus on the filters, not the next item: ' + a.w.document.activeElement.getAttribute('data-k'));
     a.run(`var c = ${T}.makeCode(); ${T}.loadFromCode(${T}.readCode(c).save); ${T}.ui.codeUndo = false; ${T}.ui.section = 'settings'; ${T}.renderCamp()`);
     ok(a.w.document.querySelector('[data-k="undocode"]'), 'Undo still offered'); a.close();
+  });
+
+  // ----- 2.1: Toll fix, daily lantern, bag sorting, deeper looks -----
+  await check('game: the Bellwright’s Toll hurts at most once per toll, however many rings', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(60); ${T}.startHero('Tess', 'rod'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(35); var b = ${T}.run.boss; b.spawnT = 0; b.state = 'toll'; b.st = 0; b.cd = 99`);
+    const hp0 = a.run(`${T}.run.p.hp`);
+    let hits = 0, last = hp0;
+    for (let i = 0; i < 300; i++) { a.run(`${T}.run.p.iT = 0; ${T}.step(1)`); const hp = a.run(`${T}.run.p.hp`); if (hp < last - 1) hits++; last = hp; if (a.run(`${T}.run.boss.state`) !== 'toll') break; }
+    eq(hits, 1, 'hits from one toll'); a.close();
+  });
+  await check('game: the daily lantern is the same halls all day, pays once, and never moves your progress', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(61); ${T}.startHero('Tess', 'blade'); var s = ${T}.save; s.best = 17; s.checkpoints = [1, 6, 11, 16]; ${T}.writeSave()`);
+    eq(a.run(`JSON.stringify(${T}.dailyFloors())`), '[13,14,16]', 'three floors, no guardian floor');
+    const lay1 = a.run(`${T}.startRun(null, true); JSON.stringify([${T}.run.world.pillars, ${T}.run.en.map(function (e) { return e.type; })])`);
+    ok(a.run(`!!${T}.run.daily`), 'daily run');
+    a.run(`${T}.leave()`); a.run(`${T}.setSeed(999)`);
+    const lay2 = a.run(`${T}.startRun(null, true); JSON.stringify([${T}.run.world.pillars, ${T}.run.en.map(function (e) { return e.type; })])`);
+    eq(lay1, lay2, 'same layout and monsters on the same day');
+    const g0 = a.run(`${T}.save.glints`);
+    for (let f = 0; f < 3; f++) { playFloorDaily(a); }
+    a.run(`${T}.step(200)`); ok(a.run(`!!${T}.run.over && ${T}.run.over.why === 'daily'`), 'run ends after three floors');
+    eq(a.run(`${T}.save.glints`) - g0, 45, '45 Glints the first time');
+    eq(a.run(`${T}.save.best`), 17, 'deepest floor unchanged'); eq(a.run(`JSON.stringify(${T}.save.checkpoints)`), '[1,6,11,16]', 'checkpoints unchanged');
+    a.run(`${T}.leave(); ${T}.startRun(null, true)`); const g1 = a.run(`${T}.save.glints`); playFloorDaily(a); eq(a.run(`${T}.save.glints`), g1, 'no Glints on a replay');
+    a.run(`${T}.leave(); ${T}.save.daily.day = ${T}.dayStr(new Date(Date.now() + 864e5)); ${T}.startRun(null, true)`); const g2 = a.run(`${T}.save.glints`); playFloorDaily(a); eq(a.run(`${T}.save.glints`), g2, 'a clock moved back pays nothing');
+    a.run(`${T}.leave(); ${T}.ui.section = 'hero'; ${T}.renderCamp()`); ok(/Daily lantern/.test(a.$('gameMount').textContent), 'card shows');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the daily keeps loot left on the floor, gives Treasure chests once, and lines up the same waves wherever you stand', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(66); ${T}.startHero('Tess', 'rod'); ${T}.startRun(null, true)`); playFloorDaily(a); playFloorDaily(a);
+    a.run(`var r = ${T}.run; for (var i = 0; i < 5; i++) r.loot.push({ x: 80, y: 80, item: ${T}.makeGear('coat', 1, 3), t: 1 })`);
+    const bag0 = a.run(`${T}.save.bag.length`); playFloorDaily(a); a.run(`${T}.step(200)`);
+    ok(a.run(`${T}.run.over && ${T}.run.over.why === 'daily'`), 'ended'); ok(a.run(`${T}.save.bag.length`) >= bag0 + 5, 'far loot collected');
+    a.run(`${T}.leave(); ${T}.save.daily.paid = 1; ${T}.save.daily.bonus = 0; ${T}.startRun(null, true); ${T}.run.daily.twist = 'treasure'`); playFloorDaily(a);
+    ok(a.run(`!${T}.run.chest`), 'no chest for a floor already paid');
+    const line = (x, y) => { a.run(`${T}.leave(); ${T}.startRun(null, true); var r = ${T}.run; r.p.x = ${x}; r.p.y = ${y}; r.en = []; ${T}.nextWave()`); return a.run(`JSON.stringify(${T}.run.en.map(function (e) { return e.type + (e.trait || ''); }))`); };
+    eq(line(100, 100), line(1200, 900), 'same wave 2 lineup'); a.close();
+  });
+  await check('game: the Wick Warden’s spokes leave a safe spot right beside it and hit one at a time', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(67); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(30); var b = ${T}.run.boss; b.spawnT = 0; b.state = 'spokes'; b.st = 0; b.cd = 99; b.spd = 0; ${T}.step(1)`);
+    a.run(`var r = ${T}.run, b = r.boss; r.p.x = b.x + b.r + 16; r.p.y = b.y; r.p.iT = 0`);
+    const hp0 = a.run(`${T}.run.p.hp`); for (let i = 0; i < 200; i++) a.run(`var r = ${T}.run, b = r.boss; r.p.x = b.x + b.r + 16; r.p.y = b.y; ${T}.step(1)`);
+    eq(a.run(`${T}.run.p.hp`) >= hp0 - 1, true, 'no spoke damage right beside the Warden'); a.close();
+  });
+  await check('game: a reload partway through the daily keeps the Glints already earned and pays the rest later the same day', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(62); ${T}.startHero('Tess', 'sling'); ${T}.startRun(null, true)`); playFloorDaily(a);
+    eq(a.run(`${T}.save.daily.paid`), 1); a.run(`${T}.writeSave(); ${T}.leave(); ${T}.loadSave()`); eq(a.run(`${T}.save.daily.paid`), 1, 'kept after reload');
+    const g = a.run(`${T}.save.glints`); a.run(`${T}.startRun(null, true)`); playFloorDaily(a); eq(a.run(`${T}.save.glints`), g, 'floor 1 not paid twice'); playFloorDaily(a); eq(a.run(`${T}.save.glints`), g + 10, 'floor 2 paid');
+    a.close();
+  });
+  await check('game: daily twists do what they say, and the saved daily is cleaned safely', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`Object.keys(${T}.TWISTS).length`), 5);
+    const days = a.run(`var seen = {}; for (var d = 1; d <= 28; d++) seen[${T}.dailyTwist('2027-02-' + String(d).padStart(2, '0'))] = 1; Object.keys(seen).length`); ok(days >= 4, 'twists vary by day');
+    a.run(`${T}.setSeed(63); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); var normal = ${T}.stats.life; ${T}.leave(); ${T}.startRun(null, true); ${T}.run.daily.twist = 'glass'; ${T}.refreshStats(); window.__g = [normal, ${T}.stats.life, ${T}.stats.power]`);
+    const g = a.run(`JSON.stringify(window.__g)`); const [n, l, pw] = JSON.parse(g); ok(l < n * 0.75 && pw >= 50, 'glass: ' + g);
+    a.run(`${T}.gainXp(1e6)`); ok(a.run(`${T}.stats.power >= 50`), 'glass survives a level-up');
+    eq(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'A', weapon: 'rod' }, daily: { day: 'yesterday', paid: 9 } }).daily)`), JSON.stringify({ day: '', paid: 0, bonus: 0, best: 0 }));
+    eq(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'A', weapon: 'rod' }, daily: { day: '2026-12-20', paid: 9, bonus: 'x', best: -2 } }).daily)`), JSON.stringify({ day: '2026-12-20', paid: 3, bonus: 1, best: 0 }));
+    eq(a.run(`${T}.cleanSave({ v: 1, hero: { name: 'A', weapon: 'rod' }, settings: { bagSort: 'weird' } }).settings.bagSort`), 'new');
+    a.close();
+  });
+  await check('game: the bag can be sorted without changing it, and new finds are marked until you leave the Bag', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(64); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); var r = ${T}.run; [${T}.makeGear('coat', 0, 2), ${T}.makeGear('coat', 2, 2)].forEach(function (it) { r.loot.push({ x: r.p.x, y: r.p.y, item: it, t: 1 }); }); ${T}.step(1); ${T}.writeSave(); ${T}.leave()`);
+    const order = a.run(`JSON.stringify(${T}.save.bag.map(function (i) { return i.id; }))`);
+    a.run(`${T}.loadSave(); ${T}.ui.section = 'bag'; ${T}.save.settings.bagSort = 'best'; ${T}.renderCamp()`);
+    ok(a.w.document.querySelector('.lf-new'), 'new mark shows after reload');
+    const first = a.w.document.querySelector('.lf-items .lf-tag').textContent; ok(/Radiant/.test(first), 'best first: ' + first);
+    eq(a.run(`JSON.stringify(${T}.save.bag.map(function (i) { return i.id; }))`), order, 'bag order itself unchanged');
+    a.w.document.querySelector('[data-k="sec-hero"]').click(); ok(a.run(`${T}.save.bag.every(function (i) { return !i.nw; })`), 'marks cleared on leaving the Bag');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: floors below 20 and 40 have their own names and colours', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`${T}.regionName(12) + '|' + ${T}.regionName(21) + '|' + ${T}.regionName(41)`), '|The Sunken Halls|The Ember Deeps');
+    a.run(`${T}.setSeed(65); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(21); ${T}.draw(); ${T}.enterFloor(41); ${T}.draw()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass'];
