@@ -331,6 +331,7 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 ## Lanternfall 3.4 (December 20): the Starless Vaults and Twinwicks
 - **A new region from floor 61, the Starless Vaults**, with violet-blue floors.
 - **Twinwicks:** pairs of sparks circling each other, joined by a crackling line that hurts to walk through (a dash is safe). Beat either spark to break the line.
+- Testers found nothing serious. Small fixes from them: clearer wording ("keep out of the line"), a dark edge on the arriving line, the line hurts exactly where it is drawn, slowing either spark slows the pair, and pairs never start squashed against a wall.
 - Daily runs are unchanged (checked against the old version's fingerprint).
 
 ## Ideas for later
