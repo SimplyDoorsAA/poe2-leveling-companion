@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '2.1.0';
+var VERSION = '2.2.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -148,7 +148,7 @@ var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
 var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art'];
-var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'mire', 'warden', 'bell', 'eel'];
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'mire', 'warden', 'bell', 'eel', 'snuffer'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -424,13 +424,15 @@ var ENEMY = {
   eel: { name: 'The Silt Eel', r: 34, hp: 820, spd: 70, dmg: 19, xp: 260, col: '#3f6f7a', boss: true },
   bell: { name: 'The Bellwright', r: 40, hp: 900, spd: 48, dmg: 19, xp: 300, col: '#4f7a80', boss: true },
   mire: { name: 'Mother Mire', r: 50, hp: 760, spd: 34, dmg: 20, xp: 140, col: '#5f7a3a', boss: true },
-  warden: { name: 'The Wick Warden', r: 36, hp: 860, spd: 60, dmg: 18, xp: 220, col: '#c9a25a', boss: true }
+  warden: { name: 'The Wick Warden', r: 36, hp: 860, spd: 60, dmg: 18, xp: 220, col: '#c9a25a', boss: true },
+  snuffer: { name: 'The Dimkeeper', r: 38, hp: 880, spd: 50, dmg: 19, xp: 320, col: '#5a4e6a', boss: true }
 };
 var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in flurries of three. Weak, but quick.', archer: 'Keeps its distance and shoots darts. A line shows where it aims.',
   puff: 'Bursts into spores when it dies. Step out of the circle.', shell: 'Its front shell halves your damage. Hit it from the side, or after it charges into a wall.',
   chanter: 'Shields a nearby monster every few seconds. Your auto-aim goes for it first.', tick: 'Lights its fuse when it gets close, then bursts. Kill it or step away.',
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes (the spot right next to it is safe), ember rings, moths and a charge.',
-  bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.' };
+  bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
+  snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
 var TWISTS = {
   swift: { name: 'Swift halls', text: 'Every monster moves faster.' },
   treasure: { name: 'Treasure', text: 'A chest opens on every floor (on your first run today).' },
@@ -447,7 +449,9 @@ function twist(k) { return !!(R && R.daily && R.daily.twist === k); }
 var TRAITS = { swift: 'Swift', burning: 'Burning', stout: 'Stout', splitting: 'Splitting' };
 function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); return p; }
 function isBossFloor(f) { return f % 5 === 0; }
-function bossFor(f) { return ['eel', 'mire', 'warden', 'bell'][(f / 5) % 4]; }   // floors 5, 10, 15, 20, then round again
+function litBraziers() { return R ? R.braziers.filter(function (b) { return b.lit; }).length : 0; }
+function playerLight() { var lit = R.phase === 'clear'; return lit ? 400 : R.snuffT > 0 ? 200 : twist('dim') && !hc() ? 300 : 330; }   // the Dimkeeper shrinks it to 200 for a few seconds
+function bossFor(f) { return ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; }   // floors 5, 10, 15, 20, 25, then round again
 
 function newRun(startFloor, daily) {
   R = null; ST = computeStats();
@@ -483,7 +487,7 @@ function enterFloor(f) {
     R.world.pillars.push({ x: px, y: py, r: pr });
   }
   for (var i = 0; i < 7; i++) R.world.puddles.push({ x: rr(80, W - 80), y: rr(80, H - 80), r: rr(30, 90) });
-  R.braziers = [[70, 70], [W - 70, 70], [70, H - 70], [W - 70, H - 70]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0 }; });
+  R.braziers = [[70, 70], [W - 70, 70], [70, H - 70], [W - 70, H - 70]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0, fill: 0 }; });
   if (keep != null) seed = keep;
   R.p.x = W / 2; R.p.y = H / 2; R.p.dashing = 0; R.p.spinT = 0; R.p.lunge = null; R.p.pull = null; R.blessT = 0;
   R.p.tonics = Math.max(R.p.tonics, 3);
@@ -493,13 +497,14 @@ function enterFloor(f) {
     if (f > save.best) save.best = f;
     if (f > (save.journal.deepest[ST.wep] || 0)) save.journal.deepest[ST.wep] = f;
   }
-  R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = [];
+  R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = []; R.snuffT = 0; R.smokeT = 0;
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
     var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; R.boss = b;
     if (b.type === 'eel') { R.world.grates = [[0.2, 0.25], [0.8, 0.25], [0.2, 0.78], [0.8, 0.78]].map(function (c) { return { x: W * c[0], y: H * c[1] }; });
       R.world.pillars = R.world.pillars.filter(function (q) { return !R.world.grates.some(function (gr) { return dist2(q.x, q.y, gr.x, gr.y) < Math.pow(q.r + 120, 2); }); }); }
-    banner(ENEMY[b.type].name, 'Floor ' + f); say('Floor ' + f + '. A guardian: ' + ENEMY[b.type].name + '.'); sfx('boss');
+    if (b.type === 'snuffer') R.braziers = [[160, 160], [W - 160, 160], [160, H - 160], [W - 160, H - 160]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0, fill: 0 }; });   // closer in, so lighting them pays off
+    banner(ENEMY[b.type].name, b.type === 'snuffer' ? 'Light the corner braziers' : 'Floor ' + f); say('Floor ' + f + '. A guardian: ' + ENEMY[b.type].name + '.' + (b.type === 'snuffer' ? ' Stand by a brazier to light it. With two lit, it takes much more damage.' : '')); sfx('boss');
   } else {
     R.waves = f <= 2 ? 2 : 3; R.phase = 'fight'; nextWave();
     var region = regionName(f);
@@ -664,6 +669,7 @@ function hitEnemy(e, dmg, o) {
   if (e.type === 'shell' && o.fx != null && e.state !== 'stun') {   // a Shellback's front shell halves damage
     if (Math.abs(angDiff(Math.atan2(o.fy - e.y, o.fx - e.x), e.face)) < 0.95) { dmg *= 0.5; if (rnd() < 0.3) floatText(e.x, e.y - e.r - 8, 'Shell!', '#9fb4dd'); }
   }
+  if (e.type === 'snuffer' && litBraziers() >= 2) dmg *= 1.4;   // two lit braziers: it takes much more damage
   e.hp -= dmg; e.flash = 0.12;
   if (o.basic) R.p.fo = Math.min(ST.focus, R.p.fo + 1.5);
   if (o.chill) e.slowT = Math.max(e.slowT, o.frost ? 2.5 : 2);
@@ -778,6 +784,7 @@ function checkBossPhase(e) {
     floatText(e.x, e.y - e.r - 10, 'Calls for help!', '#9fd8e0'); say('The Bellwright calls three Reed Archers.');
   }
   if (e.type === 'eel' && !e.enraged && e.hp / e.maxHp < 0.5) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Thrashes!', '#9fd8e0'); say('The Silt Eel thrashes and moves faster.'); }
+  if (e.type === 'snuffer' && !e.low && e.hp / e.maxHp < 0.4) { e.low = true; floatText(e.x, e.y - e.r - 10, 'Reaches for the braziers!', '#d9c8f0'); say(litBraziers() ? 'The Dimkeeper starts putting out braziers. Light them again.' : 'The Dimkeeper starts putting out braziers. Light them to make it take more damage.'); }
   if (e.type === 'warden' && !e.enraged && e.hp / e.maxHp < 0.3) { e.enraged = true; floatText(e.x, e.y - e.r - 10, 'Blazes up!', '#ffb547'); say('The Wick Warden blazes up and speeds up.'); }
 }
 function addPool(x, y) {   // slowing mud; at most four, the oldest dries first
@@ -789,7 +796,7 @@ function bossDown(e) {
   R.boss = null; save.stats.bosses++;
   var cp = R.floor + 1; if (save.checkpoints.indexOf(cp) < 0) { save.checkpoints.push(cp); save.checkpoints.sort(function (a, b) { return a - b; }); }
   R.en.forEach(function (o) { if (!o.dead && o !== e) { o.dead = true; puff(o.x, o.y, '#888', 6); } });
-  e.dived = false; R.zones = R.zones.filter(function (z) { return z.own !== 'e'; }); R.beams = []; R.shots = R.shots.filter(function (sh) { return sh.own !== 'e'; }); R.p.pull = null;
+  e.dived = false; R.snuffT = 0; R.zones = R.zones.filter(function (z) { return z.own !== 'e'; }); R.beams = []; R.shots = R.shots.filter(function (sh) { return sh.own !== 'e'; }); R.p.pull = null;
   banner(ENEMY[e.type].name + ' is gone', 'You can now start runs on floor ' + cp); say(ENEMY[e.type].name + ' is defeated. You can now start runs on floor ' + cp + '.');
   writeSave();
 }
@@ -803,6 +810,11 @@ function bossAI(e, dt) {
     if (e.cd <= 0) {
       var pools = R.zones.filter(function (z) { return z.kind === 'mudpool'; }).length;
       if (e.type === 'eel') { e.state = e.lastMove === 'dive' ? pick(['spit', 'spit', pools < 4 ? 'pools' : 'spit']) : d < 170 ? pick(['dive', 'spit']) : pick(['spit', 'dive', 'pools']); if (e.state === 'pools' && pools >= 4) e.state = 'spit'; e.st = 0; e.lastMove = e.state; return; }
+      if (e.type === 'snuffer') {
+        var clouds = R.zones.filter(function (z) { return z.kind === 'smoke'; }).length, sm = d < 140 ? ['lines', 'snuff', 'smoke'] : ['smoke', 'lines', 'lines', 'snuff'];
+        sm = sm.filter(function (m) { return !(m === 'snuff' && R.t < (e.snuffReady || 0)) && !(m === 'smoke' && clouds >= 3) && m !== e.lastMove; });
+        e.state = sm.length ? pick(sm) : 'lines'; e.st = 0; e.lastMove = e.state; return;
+      }
       var moves = e.type === 'mire' ? (d < 150 ? ['slam', 'glob'] : ['glob', 'glob', 'slam']) : e.type === 'bell' ? (e.lastMove === 'chain' ? ['toll'] : d > 140 && d < 360 ? ['chain', 'toll'] : ['toll', 'toll', 'chain']) : (d < 130 ? ['spokes', 'ring', 'charge'] : ['ring', 'spokes', 'moths', 'charge']);
       if (e.type === 'warden' && R.en.filter(function (o) { return o.type === 'moth' && !o.dead; }).length > 8) moves = moves.filter(function (m) { return m !== 'moths'; });
       e.state = pick(moves); e.st = 0; e.lastMove = e.state;
@@ -835,6 +847,26 @@ function bossAI(e, dt) {
   if (e.state === 'pools') {
     if (e.st < dt * 1.5) { for (var q2 = 0; q2 < 2; q2++) { var pa = rnd() * TAU, pr2 = rr(70, 150); addPool(p.x + Math.cos(pa) * pr2, p.y + Math.sin(pa) * pr2); } floatText(e.x, e.y - e.r - 12, 'Silt!', '#c7b98a'); sfx('splat'); }
     if (e.st > 0.8) { e.state = 'walk'; e.cd = rr(1, 1.6); }
+    return;
+  }
+  if (e.state === 'snuff') {   // your lantern shrinks for 5 s; below 40% Life it also puts out a lit brazier
+    if (e.st < dt * 1.5) {
+      R.snuffT = 5; e.snuffReady = R.t + 9; floatText(e.x, e.y - e.r - 12, 'Snuff!', '#d9c8f0'); floatText(p.x, p.y - p.r - 26, 'Light shrinks', '#d9c8f0'); sfx('snuff');
+      if (R.t - (R.snuffSaid || -99) > 8) { R.snuffSaid = R.t; say('Your light shrinks for a few seconds.'); }
+      if (e.low) { var litB = R.braziers.filter(function (b) { return b.lit; }).sort(function (a, b) { return dist2(a.x, a.y, e.x, e.y) - dist2(b.x, b.y, e.x, e.y); })[0];
+        if (litB) { var wasOn = litBraziers() >= 2; litB.lit = false; litB.t = 0; litB.fill = 0; puff(litB.x, litB.y, '#8a8090', 14); say('A brazier went out.' + (wasOn && litBraziers() < 2 ? ' Fewer than two lit: no extra damage.' : '')); } }
+    }
+    if (e.st > 0.8) { e.state = 'walk'; e.cd = rr(0.9, 1.5); }
+    return;
+  }
+  if (e.state === 'smoke') {   // three slow clouds drift after you
+    if (e.st < dt * 1.5) { for (var sc = 0; sc < 3; sc++) { var sa2 = Math.atan2(dy, dx) + (sc - 1) * 0.9; R.zones.push({ own: 'e', kind: 'smoke', x: e.x + Math.cos(sa2) * (e.r + 30), y: e.y + Math.sin(sa2) * (e.r + 30), r: 46, t: 0, dur: 6, spd: 55, arm: 0.6, dmg: dm * 0.25 }); } floatText(e.x, e.y - e.r - 12, 'Smoke!', '#c9c0d6'); sfx('lob'); }
+    if (e.st > 0.8) { e.state = 'walk'; e.cd = rr(1, 1.6); }
+    return;
+  }
+  if (e.state === 'lines') {   // three straight lines warn, then flare; one volley hurts at most once
+    if (e.st < dt * 1.5) { var wf = (R.fanN = (R.fanN || 0) + 1), wa = Math.atan2(dy, dx); for (var wl = 0; wl < 3; wl++) R.beams.push({ wick: true, fan: wf, x0: e.x, y0: e.y, a: wa + (wl - 1) * 0.38, warn: 0.9, life: 0.35, len: 560, w: 14, dmg: dm * 0.6 }); sfx('beam'); }
+    if (e.st > 1.4) { e.state = 'walk'; e.cd = rr(0.9, 1.5); }
     return;
   }
   if (e.state === 'glob') {
@@ -939,6 +971,12 @@ function step(dt, inp) {
   if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); if (R.daily) { R.daily.idx++; enterFloor(R.daily.floors[R.daily.idx]); } else enterFloor(R.floor + 1); } }
   if (R.finishT > 0) { R.finishT -= dt; if (R.finishT <= 0 && !R.over) { collectAll(); endRun('daily'); } }
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
+  if (R.snuffT > 0) R.snuffT = Math.max(0, R.snuffT - dt);
+  if (R.boss && R.boss.type === 'snuffer' && R.phase === 'fight') R.braziers.forEach(function (b) {   // stand by a brazier for a second to light it
+    if (b.lit) return;
+    if (dist2(p.x, p.y, b.x, b.y) > 70 * 70) { b.fill = Math.max(0, b.fill - dt * 0.5); return; }
+    b.fill = Math.min(1, b.fill + dt); if (b.fill >= 1) { b.lit = true; b.t = 0; puff(b.x, b.y, '#ffc46a', 16); sfx('pick'); var nl = litBraziers(); say('You lit a brazier. ' + nl + ' of 4 lit.' + (nl === 2 ? ' The Dimkeeper takes much more damage now.' : '')); }
+  });
   (R.world.grates || []).forEach(function (gr) { if (gr.rattle > 0) gr.rattle -= dt; });
   // camera follows
   R.cam.x = lerp(R.cam.x, p.x, Math.min(1, dt * 8)); R.cam.y = lerp(R.cam.y, p.y, Math.min(1, dt * 8));
@@ -1110,6 +1148,11 @@ function stepZones(dt) {
       continue;
     }
     if (z.dur != null && z.t >= z.dur) { dropZone(z); continue; }
+    if (z.kind === 'smoke') {   // drifts after you; all clouds together hurt at most once every half second
+      var sdx = p.x - z.x, sdy = p.y - z.y, sdl = len(sdx, sdy) || 1; z.x += sdx / sdl * z.spd * dt; z.y += sdy / sdl * z.spd * dt;
+      if (z.t >= (z.arm || 0) && sdl < z.r + p.r * 0.4 && p.iT <= 0 && (R.smokeT || 0) <= R.t) { R.smokeT = R.t + 0.5; var keepS = p.iT; hurtPlayer(z.dmg, z.x, z.y); p.iT = Math.max(keepS, 0.1); }
+      continue;
+    }
     if (z.kind === 'mudpool') { if (p.dashing <= 0 && dist2(p.x, p.y, z.x, z.y) < Math.pow(z.r, 2)) p.mudT = 0.15; continue; }
     if (z.kind === 'oil' || z.kind === 'fire') {
       z.tick -= dt; if (z.tick > 0) continue; z.tick = 0.3;
@@ -1148,6 +1191,12 @@ function stepBeams(dt) {
     if (b.zap) { b.life -= dt; if (b.life <= 0) R.beams.splice(i, 1); continue; }
     if (!b0) { R.beams.splice(i, 1); continue; }
     if (b.warn > 0) { b.warn -= dt; continue; }
+    if (b.wick) {
+      b.life -= dt; var wx1 = b.x0 + Math.cos(b.a) * 30, wy1 = b.y0 + Math.sin(b.a) * 30, wx2 = b.x0 + Math.cos(b.a) * b.len, wy2 = b.y0 + Math.sin(b.a) * b.len;
+      if (!R.fans[b.fan] && p.iT <= 0 && segDist2(p.x, p.y, wx1, wy1, wx2, wy2) < Math.pow(b.w + p.r, 2)) { R.fans[b.fan] = 1; var keepW2 = p.iT; hurtPlayer(b.dmg, wx2, wy2); p.iT = Math.max(keepW2, 0.15); }
+      if (b.life <= 0) R.beams.splice(i, 1);
+      continue;
+    }
     if (b.chain) {
       b.life -= dt;
       if (!b.hitDone) { b.hitDone = true; var cx2 = b0.x + Math.cos(b.a) * b.len, cy2 = b0.y + Math.sin(b.a) * b.len;
@@ -1259,6 +1308,7 @@ function draw() {
   g.drawImage(floorCv, 0, 0);
   // ground effects
   R.zones.forEach(function (zn) { if (zn.kind === 'oil' || zn.kind === 'fire') { g.globalAlpha = 0.55 * (1 - zn.t / zn.dur) + 0.2; g.fillStyle = zn.kind === 'oil' ? '#7a3a10' : '#a8321c'; g.beginPath(); g.arc(zn.x, zn.y, zn.r, 0, TAU); g.fill(); g.strokeStyle = hc() ? '#fff' : zn.kind === 'oil' ? '#ffb05a' : '#ff8a6a'; g.lineWidth = 2; g.setLineDash([6, 5]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } });
+  R.zones.forEach(function (zn) { if (zn.kind !== 'smoke') return; g.globalAlpha = 0.45 * Math.min(1, zn.t / 0.4, (zn.dur - zn.t) / 0.8); g.fillStyle = '#6a6278'; g.beginPath(); g.arc(zn.x, zn.y, zn.r, 0, TAU); g.fill(); g.globalAlpha = 1; });
   R.zones.forEach(function (zn) { if (zn.kind !== 'mudpool') return; var fade = Math.min(1, (zn.dur - zn.t) / 1.2, zn.t / 0.3); g.globalAlpha = 0.8 * fade; g.fillStyle = '#5a4c2a'; g.beginPath(); g.arc(zn.x, zn.y, zn.r, 0, TAU); g.fill();
     g.strokeStyle = hc() ? '#fff' : '#8a7a4a'; g.lineWidth = 2; g.setLineDash([4, 6]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; });
   (R.world.grates || []).forEach(function (gr) { var rt = gr.rattle > 0 && !calm() ? rr(-2, 2) : 0; g.save(); g.translate(gr.x + rt, gr.y);
@@ -1283,7 +1333,7 @@ function draw() {
   dg.fillStyle = hc() ? 'rgba(3,5,10,0.62)' : lit ? 'rgba(3,5,10,0.72)' : 'rgba(3,5,10,0.9)'; dg.fillRect(0, 0, darkCv.width, darkCv.height);
   dg.globalCompositeOperation = 'destination-out'; dg.setTransform(z, 0, 0, z, ox * z, oy * z);
   function hole(x, y, r) { dg.drawImage(holeCv, x - r, y - r, r * 2, r * 2); }
-  hole(p.x, p.y, (lit ? 400 : twist('dim') && !hc() ? 300 : 330) + (calm() ? 0 : Math.sin(R.t * 2.3) * 6));
+  hole(p.x, p.y, playerLight() + (calm() ? 0 : Math.sin(R.t * 2.3) * 6));
   R.braziers.forEach(function (b) { if (b.lit) hole(b.x, b.y, Math.min(260, 60 + b.t * 220)); });
   if (R.stairs) hole(R.stairs.x, R.stairs.y, 150);
   if (R.chest) hole(R.chest.x, R.chest.y, 110);
@@ -1307,6 +1357,15 @@ function draw() {
   R.en.forEach(function (e) { drawEyes(g, e); });
   R.zones.forEach(function (zn) { drawZone(g, zn); });
   R.beams.forEach(function (b) { drawBeam(g, b); });
+  if (R.boss && R.boss.type === 'snuffer') R.braziers.forEach(function (b) {   // unlit braziers stay visible in the dark, with a ring that fills as you light them
+    if (b.lit) return; g.strokeStyle = hc() ? '#fff' : 'rgba(255,200,130,.75)'; g.lineWidth = 2.5; g.setLineDash([5, 5]); g.beginPath(); g.arc(b.x, b.y, 24, 0, TAU); g.stroke(); g.setLineDash([]);
+    if (b.fill > 0) { g.strokeStyle = hc() ? '#fff' : '#ffc46a'; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * b.fill); g.stroke(); }
+    g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.9)'; g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('brazier', b.x, b.y + 44);
+    var lx = -ox + 34, ly = -oy + 34, hx = -ox + vw - 34, hy = -oy + vh - 34;   // off screen: a pointer at the edge of the view
+    if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var qx = clamp(b.x, lx, hx), qy = clamp(b.y, ly, hy), qa = Math.atan2(b.y - qy, b.x - qx);
+      g.save(); g.translate(qx, qy); g.rotate(qa); g.fillStyle = hc() ? '#fff' : '#ffc46a'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+      g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', qx, qy + (qy > -oy + vh / 2 ? -18 : 26)); } });
+  if (R.snuffT > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(215,200,245,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r + 16, -Math.PI / 2, -Math.PI / 2 + TAU * R.snuffT / 5); g.stroke(); }
   R.en.forEach(function (e) { if (e.state === 'wind' && e.type === 'shell') { g.strokeStyle = 'rgba(255,120,80,.85)'; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(e.face) * 300, e.y + Math.sin(e.face) * 300); g.stroke(); g.setLineDash([]); }
     if (e.type === 'tick' && e.state === 'fuse') { g.strokeStyle = hc() ? '#fff' : 'rgba(255,170,90,.9)'; g.setLineDash([6, 6]); g.lineWidth = 2.5; g.beginPath(); g.arc(e.x, e.y, 85, 0, TAU); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,110,60,0.18)'; g.beginPath(); g.arc(e.x, e.y, 85 * (1 - e.st / 0.9), 0, TAU); g.fill(); }
     if (e.type === 'archer' && e.aimT > 0) { g.strokeStyle = 'rgba(255,140,90,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(p.x, p.y); g.stroke(); g.setLineDash([]); } });
@@ -1431,6 +1490,14 @@ function drawEnemy(g, e) {
     g.fillStyle = 'rgba(160,120,60,.5)'; for (var d = 0; d < 6; d++) { g.beginPath(); g.ellipse(Math.cos(d) * e.r * 0.8, Math.sin(d) * e.r * 0.8, 4, 8, d, 0, TAU); g.fill(); }
     var fl = calm() ? 1 : 1 + Math.sin(t * 14) * 0.15; g.fillStyle = e.enraged ? '#ff6a2a' : '#ffb547'; g.beginPath(); g.ellipse(0, 0, 11 * fl, 16 * fl, 0, 0, TAU); g.fill();
     g.fillStyle = '#fff4c8'; g.beginPath(); g.ellipse(0, 2, 5, 8, 0, 0, TAU); g.fill();
+  } else if (e.type === 'snuffer') {   // a tall hooded keeper; its head is a dark cone on a long pole
+    g.rotate(e.face);
+    g.fillStyle = e.flash > 0 ? '#fff' : col; g.beginPath(); g.ellipse(0, 0, e.r, e.r * 0.9, 0, 0, TAU); g.fill(); g.stroke();
+    if (!hc()) { g.strokeStyle = 'rgba(200,185,230,.6)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, 0, e.r - 2, e.r * 0.9 - 2, 0, 0, TAU); g.stroke(); }
+    g.strokeStyle = 'rgba(200,185,230,.35)'; g.lineWidth = 2; for (var fo = -1; fo <= 1; fo++) { g.beginPath(); g.moveTo(-e.r * 0.8, fo * e.r * 0.35); g.quadraticCurveTo(0, fo * e.r * 0.5, e.r * 0.5, fo * e.r * 0.2); g.stroke(); }
+    g.strokeStyle = '#7a6a4a'; g.lineWidth = 4; g.beginPath(); g.moveTo(-e.r * 0.2, e.r * 0.55); g.lineTo(e.r + 22, e.r * 0.55); g.stroke();
+    g.fillStyle = '#2a2430'; g.strokeStyle = hc() ? '#fff' : '#b9a6d6'; g.lineWidth = 2; g.beginPath(); g.moveTo(e.r + 10, e.r * 0.55); g.lineTo(e.r + 34, e.r * 0.55 - 12); g.lineTo(e.r + 34, e.r * 0.55 + 12); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = e.low ? '#3a3046' : '#2c2636'; g.beginPath(); g.moveTo(e.r * 0.75, 0); g.lineTo(-e.r * 0.35, -e.r * 0.55); g.lineTo(-e.r * 0.35, e.r * 0.55); g.closePath(); g.fill(); g.stroke();
   }
   g.restore(); g.globalAlpha = 1;
   if (e.shield > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(190,232,255,.95)'; g.lineWidth = 3; g.setLineDash([3, 4]); g.beginPath(); g.arc(e.x, e.y, e.r + 9, 0, TAU); g.stroke(); g.setLineDash([]); }
@@ -1467,11 +1534,20 @@ function drawZone(g, z) {
     g.strokeStyle = 'rgba(160,230,245,.35)'; g.lineWidth = z.band * 2; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.stroke();
     g.strokeStyle = hc() ? '#fff' : 'rgba(225,250,255,.95)'; g.lineWidth = 3; g.setLineDash([12, 8]); g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
   } else if (z.kind === 'ring') { g.strokeStyle = 'rgba(190,235,255,.9)'; g.lineWidth = 10; g.globalAlpha = 1 - z.t / z.dur * 0.6; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+  else if (z.kind === 'smoke') { var sf = Math.min(1, z.t / 0.4, (z.dur - z.t) / 0.8);   // its fill is drawn under the bodies; only the edge goes on top
+    g.globalAlpha = sf; g.strokeStyle = hc() ? '#fff' : 'rgba(215,205,235,.85)'; g.setLineDash([7, 6]); g.lineWidth = 2.5; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
   else if (z.kind === 'boom') { g.fillStyle = 'rgba(255,140,50,' + (0.5 * (1 - z.t / z.dur)) + ')'; g.beginPath(); g.arc(z.x, z.y, z.r, 0, TAU); g.fill(); }
   else if (z.kind === 'thorns') { g.strokeStyle = 'rgba(150,210,100,' + (1 - z.t / z.dur) + ')'; g.lineWidth = 3; for (var i = 0; i < 10; i++) { var a = i * TAU / 10; g.beginPath(); g.moveTo(z.x, z.y); g.lineTo(z.x + Math.cos(a) * z.r, z.y + Math.sin(a) * z.r); g.stroke(); } }
 }
 function drawBeam(g, b) {
   if (b.zap) { g.strokeStyle = b.shieldZap ? 'rgba(220,245,255,.95)' : 'rgba(200,240,255,.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(b.x1, b.y1); var mx = (b.x1 + b.x2) / 2 + rr(-8, 8), my = (b.y1 + b.y2) / 2 + rr(-8, 8); g.lineTo(mx, my); g.lineTo(b.x2, b.y2); g.stroke(); return; }
+  if (b.wick) {
+    var wx1 = b.x0 + Math.cos(b.a) * 30, wy1 = b.y0 + Math.sin(b.a) * 30, wx2 = b.x0 + Math.cos(b.a) * b.len, wy2 = b.y0 + Math.sin(b.a) * b.len;
+    if (b.warn > 0) { g.strokeStyle = 'rgba(200,170,255,.16)'; g.lineWidth = b.w * 2; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke();
+      g.strokeStyle = hc() ? '#fff' : 'rgba(225,205,255,.9)'; g.setLineDash([10, 8]); g.lineWidth = 2.5; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke(); g.setLineDash([]); return; }
+    g.lineCap = 'round'; g.strokeStyle = 'rgba(170,120,255,.45)'; g.lineWidth = b.w * 2.2; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke();
+    g.strokeStyle = hc() ? '#fff' : '#f0e2ff'; g.lineWidth = b.w * 0.7; g.beginPath(); g.moveTo(wx1, wy1); g.lineTo(wx2, wy2); g.stroke(); g.lineCap = 'butt'; return;
+  }
   var o = R.boss; if (!o) return;
   var x2 = o.x + Math.cos(b.a) * b.len, y2 = o.y + Math.sin(b.a) * b.len;
   if (b.chain) {
@@ -1611,6 +1687,7 @@ function sfx(name) {
       case 'stairs': arp([784, 587, 494, 392], 0.08, 0.25, 'sine', 0.09); break;
       case 'beam': tone(150, 300, 0.6, 'sawtooth', 0.06); break;
       case 'ring': tone(500, 250, 0.2, 'triangle', 0.07); break;
+      case 'snuff': tone(320, 90, 0.5, 'sine', 0.08); break;
       case 'lob': tone(180, 360, 0.25, 'sine', 0.08); break;
       case 'splat': noise(0.16, 500, 1, 0.16, 'lowpass'); break;
       case 'dart': noise(0.05, 3000, 2, 0.06); break;
@@ -2013,7 +2090,7 @@ function journalSection() {
     });
   }
   list('Monsters', ENEMY_KEYS.filter(function (k) { return !ENEMY[k].boss; }));
-  list('Guardians', ['mire', 'warden', 'bell', 'eel']);
+  list('Guardians', ['mire', 'warden', 'bell', 'eel', 'snuffer']);
   wrap.appendChild(h('h3', { text: 'Fabled items (' + Object.keys(J.fabled).length + ' of ' + FABLED.length + ')' }));
   FABLED.forEach(function (f) {
     wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, J.fabled[f.id] ? [h('b', { style: 'color:' + TIERS[3].col, text: f.name }), h('br'), h('span', { class: 'lf-dim', text: f.fx })] : [h('b', { text: 'Not found yet' }), h('span', { class: 'lf-dim', text: ' · a ' + (f.slot === 'weapon' ? WEAPONS[f.base].name.toLowerCase() : f.slot === 'charm' ? 'trinket' : f.slot) })])]));
@@ -2225,7 +2302,7 @@ function updateHud() {
   setW(U.xp.firstChild, 'x', save.level >= MAX_LEVEL ? 1 : save.xp / xpToNext(save.level));
   var waveTxt = R.daily && R.phase === 'dead' ? 'Daily ' + (R.daily.idx + 1) + ' of 3' : R.daily && R.phase !== 'fight' ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
-  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
+  if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.classList.toggle('lf-bossup', !!R.boss); U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
@@ -2416,9 +2493,9 @@ window.Lanternfall = {
     loadSave: loadSave, writeSave: writeSave, cleanSave: cleanSave, newSave: newSave, deleteSave: deleteSave, startHero: startHero, startRun: startRun, newRun: newRun,
     step: function (n, inp) { for (var i = 0; i < (n || 1); i++) step(FIXED, inp || {}); }, endRun: endRun, leave: function () { leaveRunScreen(true); },
     makeGear: makeGear, makeArt: makeArt, makeLens: makeLens, lensFits: lensFits, computeStats: computeStats, canTake: canTake, canRefund: canRefund, equipItem: equipItem, useArt: useArt,
-    killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
+    updateHud: function () { updateHud(); }, killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
-    takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BLESSINGS: BLESSINGS, bossFor: bossFor,
+    takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
     loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
