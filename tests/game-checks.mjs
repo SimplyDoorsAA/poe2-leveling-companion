@@ -918,6 +918,46 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.leave(); ${T}.ui.liveQ = []; ${T}.save.settings.hc = false; ${T}.startRun(null, true); var D = ${T}.run.daily; D.twist = 'dim'; D.idx = 0; ${T}.enterFloor(D.floors[0])`); ok(!/No change while High contrast/.test(spoken()), 'not said otherwise');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.2: notched phones and the Ashdigger -----
+  await check('game: Ashdiggers live from floor 47, at most two a wave, dig under with a warning circle, burst once, then sit dazed', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(120); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 50`);
+    ok(!a.run(`${T}.floorPool(46).indexOf('dig') >= 0`), 'not on floor 46'); ok(a.run(`${T}.floorPool(47).indexOf('dig') >= 0`), 'on floor 47');
+    for (let k = 0; k < 6; k++) { a.run(`${T}.startRun(1); ${T}.enterFloor(${47 + k * 2}); ${T}.run.en = []; ${T}.nextWave()`); ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'dig'; }).length`) <= 2, 'capped'); a.run(`${T}.leave()`); }
+    a.run(`${T}.startRun(1); ${T}.enterFloor(47); var r = ${T}.run; r.en = []; r.wave = r.waves; r.world.pillars = []; r.zones = []; r.p.x = 600; r.p.y = 500; ${T}.stats.life = 1e6; r.p.hp = 1e6; window.__hp = r.p.hp; var e = ${T}.spawnEnemy('dig', 600, 250); e.spawnT = 0; e.cd = 0; window.__e = e; r.p.iT = 0`);
+    a.run(`${T}.step(1)`); eq(a.run(`window.__e.state`), 'sink', 'sinks first');
+    let under = false, circle = false, popped = false;
+    for (let i = 0; i < 300; i++) { a.run(`${T}.run.p.x = 600; ${T}.run.p.y = 500; ${T}.run.p.iT = 0; ${T}.step(1)`);
+      if (a.run(`window.__e.dived`)) { under = true; if (a.run(`${T}.run.zones.some(function (z) { return z.kind === 'dig' && Math.abs(z.x - 600) < 1 && Math.abs(z.y - 500) < 1; })`)) circle = true;
+        eq(a.run(`${T}.hitEnemy(window.__e, 999); window.__e.dead ? 1 : 0`), 0, 'cannot be hit under the floor'); }
+      if (a.run(`window.__e.state`) === 'dazed') { popped = true; break; } }
+    ok(under, 'went under'); ok(circle, 'a warning circle where you stood'); ok(popped, 'burst out, then dazed');
+    ok(a.run(`Math.abs(window.__e.x - 600) < 1 && Math.abs(window.__e.y - 500) < 1`), 'burst out in the middle of the circle');
+    const hurt = a.run(`window.__hp - ${T}.run.p.hp`); ok(hurt > 0 && hurt < a.run(`window.__e.dmg`) * 1.5, 'the burst hurts once: ' + hurt);
+    a.run(`window.__hp = ${T}.run.p.hp; for (var i = 0; i < 30; i++) { ${T}.run.p.x = 600; ${T}.run.p.y = 500; ${T}.run.p.iT = 0; ${T}.step(1); }`);
+    eq(a.run(`window.__e.state`), 'dazed', 'still dazed'); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'no touch damage while dazed');
+    a.run(`for (var i = 0; i < 120 && window.__e.state === 'dazed'; i++) ${T}.step(1)`); eq(a.run(`window.__e.state`), 'walk', 'walks again');
+    // stepping out of the circle avoids the burst
+    a.run(`${T}.save.settings.tips = true; ${T}.save.tips.warn = 1; delete ${T}.save.tips.dig; ${T}.run.tip = null`);
+    a.run(`var r = ${T}.run, e = window.__e; e.x = 600; e.y = 250; e.cd = 0; r.zones = []; r.p.x = 600; r.p.y = 500; window.__hp = r.p.hp; ${T}.step(1)`);
+    a.run(`for (var i = 0; i < 300 && window.__e.state !== 'dazed'; i++) { var p = ${T}.run.p; if (window.__e.dived) { p.x = 800; p.y = 500; } p.iT = 0; ${T}.step(1); }`);
+    eq(a.run(`window.__e.state`), 'dazed', 'burst again'); ok(a.run(`${T}.save.tips.dig`) === 1, 'a first-time tip explains it'); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'out of the circle, no hit');
+    a.run(`window.__e.state = 'sink'; window.__e.st = 0.2; window.__e.goX = 900; window.__e.goY = 600; ${T}.step(20); ${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    ok(a.run(`${T}.save.journal.seen.dig`) >= 1, 'in the Journal');
+    a.run(`${T}.leave(); ${T}.ui.section = 'help'; ${T}.renderCamp()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: edge pointers keep clear of the notch', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(121); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1)`);
+    const box = () => JSON.parse(a.run(`JSON.stringify(${T}.edgeBox(0, 0, 800, 400))`));
+    const b0 = box(); ok(Math.abs(b0.x0 - 34) < 0.01 && Math.abs(b0.y0 - 34) < 0.01 && Math.abs(b0.x1 - 766) < 0.01, 'no inset: 34 from each edge');
+    a.run(`${T}.view.safe = { t: 0, r: 0, b: 21, l: 47 }`); const b1 = box(), z = a.run(`${T}.view.z`);
+    ok(Math.abs(b1.x0 - (34 + 47 / z)) < 0.01, 'left grows by the notch'); ok(Math.abs(b1.x1 - 766) < 0.01, 'right unchanged');
+    ok(b1.y1 <= 400 - Math.max(34 + 21 / z, 0) + 0.01, 'bottom clears the home bar');
+    a.run(`${T}.draw()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');

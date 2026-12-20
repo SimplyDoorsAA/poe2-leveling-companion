@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.28.0)
+**Last updated:** December 20, 2026 (version 4.29.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (130 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (132 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.29** (Dec 20) | **Lanternfall 3.2**: edge pointers keep clear of a phone's notch and rounded corners; a new monster from floor 47, the Ashdigger, digs under the floor and bursts out where you stood. |
 | **4.28** (Dec 20) | **Lanternfall 3.1**: small polish: after a daily or weekly run, the controller and keyboard land back on that lantern's button; clearer Treasure text; the Dim twist says it changes nothing in High contrast. |
 | **4.27** (Dec 20) | **Lanternfall 3.0**: a new guardian for the Ember Deeps, the Great Bellows, on floor 45 and every 25 floors after. It draws you in, blows a cone of embers and drops falling cinders, each shown before it lands. |
 | **4.26** (Dec 20) | **Lanternfall 2.9**: a Weekly lantern from floor 7: five floors with two twists at once, the same all week, paying up to 100 Glints a week (15 a floor and 25 more for all five). |

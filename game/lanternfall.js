@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '3.1.0';
+var VERSION = '3.2.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -148,8 +148,8 @@ var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
-var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art'];
-var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows'];
+var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig'];
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -477,6 +477,7 @@ var ENEMY = {
   chanter: { name: 'Mudling Chanter', r: 14, hp: 34, spd: 62, dmg: 6, xp: 10, col: '#a08f4c' },
   tick: { name: 'Fuse Tick', r: 10, hp: 14, spd: 125, dmg: 15, xp: 4, col: '#c46a3a' },
   soot: { name: 'Sootwing', r: 14, hp: 40, spd: 80, dmg: 16, xp: 9, col: '#7a6f86' },
+  dig: { name: 'Ashdigger', r: 15, hp: 46, spd: 64, dmg: 16, xp: 10, col: '#9a6a3c' },
   eel: { name: 'The Silt Eel', r: 34, hp: 820, spd: 70, dmg: 19, xp: 260, col: '#3f6f7a', boss: true },
   bell: { name: 'The Bellwright', r: 40, hp: 900, spd: 48, dmg: 19, xp: 300, col: '#4f7a80', boss: true },
   mire: { name: 'Mother Mire', r: 50, hp: 760, spd: 34, dmg: 20, xp: 140, col: '#5f7a3a', boss: true },
@@ -488,6 +489,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   puff: 'Bursts into spores when it dies. Step out of the circle.', shell: 'Its front shell halves your damage. Hit it from the side, or after it charges into a wall.',
   chanter: 'Shields a nearby monster every few seconds. Your auto-aim goes for it first.', tick: 'Lights its fuse when it gets close, then bursts. Kill it or step away.',
   soot: 'Floor 42 and below. Circles at a distance, shows a straight line, then swoops along it. Step to the side, then hit it while it rests.',
+  dig: 'Floor 47 and below. Digs under the floor and bursts out where you stood: a dashed circle shows the spot. Step out of it, then hit it while it is dazed.',
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes (the spot right next to it is safe), ember rings, moths and a charge.',
   bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
   bellows: 'Floor 45. Draws you in toward it (walk or dash out of the circle), blows a cone of embers where you stood, and drops falling cinders. Pillars don’t block the blast.',
@@ -510,7 +512,7 @@ function weeklyStart() { return (save.weekly.week === weekStr() && save.weekly.s
 function weeklyFloors(st) { var f = st || weeklyStart(), out = []; while (out.length < 5) { if (!isBossFloor(f)) out.push(f); f++; } return out; }
 function twist(k) { return !!(R && R.daily && (R.daily.twist === k || R.daily.twist2 === k)); }
 var TRAITS = { swift: 'Swift', burning: 'Burning', stout: 'Stout', splitting: 'Splitting' };
-function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); if (f >= 42) p.push('soot'); return p; }
+function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); if (f >= 42) p.push('soot'); if (f >= 47) p.push('dig'); return p; }
 function isBossFloor(f) { return f % 5 === 0; }
 function litBraziers() { return R ? R.braziers.filter(function (b) { return b.lit; }).length : 0; }
 function playerLight() { var lit = R.phase === 'clear', base = lit ? 400 : R.snuffT > 0 ? 200 : twist('dim') && !hc() ? 300 : 330; return boonOn('far') && R.snuffT <= 0 ? Math.max(420, base) : base; }
@@ -614,15 +616,16 @@ function nextWave() {
   R.wave++;
   var keepW = null; if (R.daily) { keepW = seed; seed = hashNum(R.daily.day + ':floor' + R.floor + ':wave' + R.wave); }
   var f = R.floor, pool = floorPool(f), n = Math.min(twist('crowded') ? 30 : 24, Math.round((5 + f * 1.1 + R.wave * 2) * (twist('crowded') ? 1.4 : 1)));
-  var eliteChance = f >= 3 ? 0.07 + f * 0.004 : 0, forced = f >= 6, chanters = 0, ticks = 0, soots = 0;
+  var eliteChance = f >= 3 ? 0.07 + f * 0.004 : 0, forced = f >= 6, chanters = 0, ticks = 0, soots = 0, digs = 0;
   for (var i = 0; i < n; i++) {
     var type = pick(pool); if (type === 'moth' && rnd() < 0.5) type = pick(pool);
     if (type === 'chanter' && chanters++ >= 1) type = 'mud';   // one Chanter a wave
     if (type === 'tick' && ticks++ >= 3) type = 'moth';         // three Ticks a wave at most
     if (type === 'soot' && soots++ >= 2) type = 'mud';          // two Sootwings a wave at most
+    if (type === 'dig' && digs++ >= 2) type = 'mud';            // two Ashdiggers a wave at most
     var pos = spawnPoint(), trait = null;
     if ((forced && i === 0) || rnd() < eliteChance) trait = pick(Object.keys(TRAITS));
-    if (trait === 'splitting' && (type === 'chanter' || type === 'tick' || type === 'soot')) trait = 'stout';   // their limits would break if they split
+    if (trait === 'splitting' && (type === 'chanter' || type === 'tick' || type === 'soot' || type === 'dig')) trait = 'stout';   // their limits would break if they split
     var cnt = type === 'moth' ? 3 : 1;
     for (var j = 0; j < cnt; j++) spawnEnemy(type, pos.x + rr(-30, 30), pos.y + rr(-30, 30), j === 0 ? trait : null);
   }
@@ -683,7 +686,7 @@ function basicAttack(inp) {
     R.swings.push({ x: p.x, y: p.y, a: a, t: 0, max: 0.18, r: W.range });
     var any = false;
     R.en.forEach(function (e) {
-      if (e.spawnT > 0) return;
+      if (e.spawnT > 0 || e.dived) return;
       var d = Math.sqrt(dist2(p.x, p.y, e.x, e.y));
       if (d > W.range + e.r) return;
       if (Math.abs(angDiff(Math.atan2(e.y - p.y, e.x - p.x), a)) > W.arc / 2 && d > e.r + p.r + 4) return;
@@ -1048,6 +1051,7 @@ function step(dt, inp) {
   if (R.tip && !R.banner) { R.tip.t += dt; if (R.tip.t > 7) R.tip = null; }   // a tip waits while a banner covers it
   for (var ci = R.corpses.length - 1; ci >= 0; ci--) { R.corpses[ci].t += dt; if (R.corpses[ci].t > 0.45) R.corpses.splice(ci, 1); }
   if (R.t > 1.5 && R.floor === R.startFloor && !R.tip) tip('move', ctl('Drag on the left side to move. You attack the nearest monster on your own.', 'Move with WASD or the arrow keys. You attack the nearest monster on your own.', 'Move with the left stick. You attack the nearest monster on your own.'));
+  if (!R.tip && save.tips.warn && R.zones.some(function (z) { return z.kind === 'dig'; })) tip('dig', 'An Ashdigger went under the floor. It bursts out in the dashed circle: step out, then hit it while it is dazed.');
   if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
   if (!R.tip && R.p.hp < ST.life * 0.45 && R.p.tonics > 0) tip('tonic', ctl('Life is low: tap Tonic to drink one. Monsters sometimes drop more.', 'Life is low: press Q to drink a Tonic. Monsters sometimes drop more.', 'Life is low: press RB to drink a Tonic. Monsters sometimes drop more.'));
   if (!R.tip && R.loot.some(function (l) { return l.item; })) tip('loot', 'Walk near items to pick them up. Brighter colours are better finds.');
@@ -1063,7 +1067,7 @@ function step(dt, inp) {
   if (p.lunge) {
     var L = p.lunge; L.t -= dt; var lsp = 880;
     p.x += Math.cos(L.a) * lsp * dt; p.y += Math.sin(L.a) * lsp * dt; p.face = L.a;
-    R.en.forEach(function (o) { if (L.hit.indexOf(o) < 0 && !o.dead && dist2(o.x, o.y, p.x, p.y) < Math.pow(o.r + 34, 2)) { L.hit.push(o); var oo = L.opts; oo.crit = L.crit; oo.fx = p.x; oo.fy = p.y; hitEnemy(o, L.dmg, oo); } });
+    R.en.forEach(function (o) { if (L.hit.indexOf(o) < 0 && !o.dead && !o.dived && dist2(o.x, o.y, p.x, p.y) < Math.pow(o.r + 34, 2)) { L.hit.push(o); var oo = L.opts; oo.crit = L.crit; oo.fx = p.x; oo.fy = p.y; hitEnemy(o, L.dmg, oo); } });
     if (rnd() < 0.7) puff(p.x, p.y, '#9fd8ff', 1);
     if (L.t <= 0) p.lunge = null;
   } else if (p.pull) {
@@ -1163,8 +1167,8 @@ function enemyStep(e, dt) {
   if (e.slowT > 0) e.slowT -= dt;
   if (e.burnT > 0 && !e.dived) { e.burnT -= dt; e.burnAcc = (e.burnAcc || 0) + dt; if (e.burnAcc >= 0.5) { e.burnAcc = 0; hitEnemy(e, e.burnDps * 0.5, { dot: true }); if (rnd() < 0.5) puff(e.x, e.y - 6, '#ff9a3c', 1); if (e.dead) return; } }
   // knockback
-  e.x += e.kx * dt * 6; e.y += e.ky * dt * 6; e.kx *= Math.pow(0.002, dt); e.ky *= Math.pow(0.002, dt);
-  if (e.trait === 'burning') { e.trailT -= dt; if (e.trailT <= 0) { e.trailT = 0.7; R.zones.push({ own: 'e', kind: 'fire', x: e.x, y: e.y, r: 26, t: 0, dur: 2.6, tick: 0, dmg: e.dmg * 0.25 }); } }
+  if (!e.dived) { e.x += e.kx * dt * 6; e.y += e.ky * dt * 6; } e.kx *= Math.pow(0.002, dt); e.ky *= Math.pow(0.002, dt);
+  if (e.trait === 'burning' && !e.dived) { e.trailT -= dt; if (e.trailT <= 0) { e.trailT = 0.7; R.zones.push({ own: 'e', kind: 'fire', x: e.x, y: e.y, r: 26, t: 0, dur: 2.6, tick: 0, dmg: e.dmg * 0.25 }); } }
   if (e.boss) { bossAI(e, dt); collideWorld(e); return; }
   var dx = p.x - e.x, dy = p.y - e.y, d = len(dx, dy) || 1, slow = e.slowT > 0 ? 0.55 : 1, sp = e.spd * slow;
   if (e.type === 'archer') {
@@ -1182,9 +1186,22 @@ function enemyStep(e, dt) {
     e.x += (dx / d * want3 + -dy / d * side3 * 0.5) * sp * dt; e.y += (dy / d * want3 + dx / d * side3 * 0.5) * sp * dt; e.face = Math.atan2(dy, dx);
     if (e.cd <= 0) {
       var ally = null, ad = 280 * 280;
-      R.en.forEach(function (o) { if (o === e || o.dead || o.boss || o.type === 'chanter' || o.spawnT > 0 || o.shield > 0) return; var dd = dist2(o.x, o.y, e.x, e.y); if (dd < ad) { ad = dd; ally = o; } });
+      R.en.forEach(function (o) { if (o === e || o.dead || o.dived || o.boss || o.type === 'chanter' || o.spawnT > 0 || o.shield > 0) return; var dd = dist2(o.x, o.y, e.x, e.y); if (dd < ad) { ad = dd; ally = o; } });
       if (ally) { ally.shield = ally.maxHp * 0.5; R.beams.push({ zap: true, shieldZap: true, x1: e.x, y1: e.y, x2: ally.x, y2: ally.y, life: 0.3 }); floatText(ally.x, ally.y - ally.r - 10, 'Shielded', '#bfe8ff'); sfx('zap'); e.cd = rr(6, 8); }
       else e.cd = 1;
+    }
+  } else if (e.type === 'dig') {   // walks in, sinks, tunnels to where you stood (a warning circle shows it), bursts out, then sits dazed
+    e.cd -= dt;
+    if (e.state === 'sink') { e.kx = e.ky = 0; e.st -= dt; if (e.st <= 0) {
+        var tx = clamp(e.goX, 40, R.world.w - 40), ty = clamp(e.goY, 40, R.world.h - 40); R.fanN = (R.fanN || 0) + 1;
+        e.zn = { own: 'e', kind: 'dig', fan: 'dig' + R.fanN, x: tx, y: ty, r: 54, t: 0, delay: 1.1, dmg: e.dmg }; R.zones.push(e.zn);
+        e.dived = true; e.shield = 0; e.burnT = 0; e.state = 'under'; e.fx0 = e.x; e.fy0 = e.y; sfx('splat'); } }
+    else if (e.state === 'under') { var zk = clamp(e.zn.t / e.zn.delay, 0, 1); e.x = e.fx0 + (e.zn.x - e.fx0) * zk; e.y = e.fy0 + (e.zn.y - e.fy0) * zk; e.kx = e.ky = 0;   // follows the circle's own clock, so it lands with the hit
+      if (e.zn.t >= e.zn.delay || R.zones.indexOf(e.zn) < 0) { e.x = e.zn.x; e.y = e.zn.y; e.dived = false; e.zn = null; e.state = 'dazed'; e.st = 1.0; puff(e.x, e.y, '#b08a5a', 14); } return; }
+    else if (e.state === 'dazed') { e.kx = e.ky = 0; e.st -= dt; if (e.st <= 0) { e.state = 'walk'; e.cd = 3 + (e.wob % 1) * 1.2; } }
+    else {
+      e.x += dx / d * sp * dt; e.y += dy / d * sp * dt; e.face = Math.atan2(dy, dx);
+      if (e.cd <= 0 && d > 140 && d < 440) { e.state = 'sink'; e.st = 0.4; e.goX = p.x; e.goY = p.y; }
     }
   } else if (e.type === 'soot') {   // circles, shows a straight line, swoops along it once, then rests
     e.cd -= dt;
@@ -1226,7 +1243,7 @@ function enemyStep(e, dt) {
     var wob = e.type === 'moth' ? Math.sin(R.t * 7 + e.wob) * 0.9 : 0;
     e.x += (dx / d + -dy / d * wob) * sp * dt; e.y += (dy / d + dx / d * wob) * sp * dt; e.face = Math.atan2(dy, dx);
   }
-  if (e.state !== 'charge' && d < e.r + p.r + 2 && e.hitT <= 0 && e.type !== 'archer' && e.type !== 'tick' && e.type !== 'soot') { e.hitT = e.type === 'moth' ? 0.8 : 1.0; hurtPlayer(e.dmg, e.x, e.y); }
+  if (e.state !== 'charge' && d < e.r + p.r + 2 && e.hitT <= 0 && e.type !== 'archer' && e.type !== 'tick' && e.type !== 'soot' && !(e.type === 'dig' && e.state !== 'walk')) { e.hitT = e.type === 'moth' ? 0.8 : 1.0; hurtPlayer(e.dmg, e.x, e.y); }
   collideWorld(e);
 }
 function collideWorld(o) {
@@ -1296,7 +1313,7 @@ function stepZones(dt) {
     }
     if (z.kind === 'ring') {
       z.r = z.maxR * Math.min(1, z.t / z.dur);
-      R.en.forEach(function (e) { if (!e.dead && z.hit.indexOf(e) < 0 && Math.abs(Math.sqrt(dist2(e.x, e.y, z.x, z.y)) - z.r) < e.r + 18) { z.hit.push(e); var o = z.opts; o.crit = z.crit; hitEnemy(e, z.dmg, o); } });
+      R.en.forEach(function (e) { if (!e.dead && !e.dived && z.hit.indexOf(e) < 0 && Math.abs(Math.sqrt(dist2(e.x, e.y, z.x, z.y)) - z.r) < e.r + 18) { z.hit.push(e); var o = z.opts; o.crit = z.crit; hitEnemy(e, z.dmg, o); } });
       if (z.t >= z.dur) { if (z.after) burnPatch(z.x, z.y, z.maxR * 0.45, z.dmg * 0.25); dropZone(z); }
       continue;
     }
@@ -1305,7 +1322,7 @@ function stepZones(dt) {
         var inside = z.kind === 'cone' ? inCone(z, p.x, p.y, p.r * 0.5) : dist2(p.x, p.y, z.x, z.y) < Math.pow(z.r + p.r * 0.5, 2);
         if (z.own === 'e' && inside && !(z.fan && R.fans[z.fan])) { if (z.fan && p.iT <= 0) R.fans[z.fan] = 1; hurtPlayer(z.dmg, z.x, z.y); }
         if (z.kind === 'cone') { for (var fp = 0; fp < 2; fp++) { var fr = z.len * (fp ? 0.7 : 0.35); R.zones.push({ own: 'e', kind: 'fire', x: clamp(z.x + Math.cos(z.a) * fr, 30, R.world.w - 30), y: clamp(z.y + Math.sin(z.a) * fr, 30, R.world.h - 30), r: 34, t: 0, dur: 3, tick: 0.5, dmg: z.dmg / 1.2 * 0.25 }); } sfx('boom'); shake(5); }
-        else { puff(z.x, z.y, z.kind === 'spore' ? '#d59ad0' : z.kind === 'cinder' || z.kind === 'gust' ? '#ff9a3c' : '#a7b86a', 12); if (z.kind === 'slam' || z.kind === 'gust') shake(8); sfx(z.kind === 'cinder' ? 'boom' : 'splat'); }
+        else { puff(z.x, z.y, z.kind === 'spore' ? '#d59ad0' : z.kind === 'cinder' || z.kind === 'gust' ? '#ff9a3c' : z.kind === 'dig' ? '#b08a5a' : '#a7b86a', 12); if (z.kind === 'slam' || z.kind === 'gust') shake(8); sfx(z.kind === 'cinder' ? 'boom' : 'splat'); }
         dropZone(z);
       }
       continue;
@@ -1455,13 +1472,25 @@ function dodgeBtns(B, x, y, topY) {   // move an edge arrow out from under the t
   return roomUp && Math.abs(y - up) <= Math.abs(x - side) ? [x, up, true] : [side, y, false];
 }
 function edgeBottom() { return phoneLandscape(window.innerWidth || 0, window.innerHeight || 0) ? 90 / view.z : 34; }   // keep edge arrows clear of the thumb controls on a phone held sideways
+function readSafe() {   // the notch and rounded corners, in CSS pixels (0 where the browser doesn't say)
+  var host = ui.run && ui.run.el; if (!host || !window.getComputedStyle) return { t: 0, r: 0, b: 0, l: 0 };
+  var pr = host.querySelector('.lf-safe'); if (!pr) { pr = document.createElement('div'); pr.className = 'lf-safe'; pr.setAttribute('aria-hidden', 'true'); host.appendChild(pr); }
+  var cs = window.getComputedStyle(pr), n = function (k) { return Math.max(0, parseFloat(cs[k]) || 0); };
+  return { t: n('paddingTop'), r: n('paddingRight'), b: n('paddingBottom'), l: n('paddingLeft') };
+}
+function edgeBox(ox, oy, vw, vh) {   // where edge pointers may sit: clear of the screen edge, the notch and the thumb controls
+  var S = view.safe || { t: 0, r: 0, b: 0, l: 0 }, z = view.z || 1, y0 = -oy + 34 + S.t / z;
+  var he = ui.run && ui.run.el && ui.run.el.querySelector('.lf-hud'), hr = he && he.getBoundingClientRect(), cr = cv && cv.getBoundingClientRect();
+  if (hr && cr && hr.height > 0) y0 = Math.max(y0, (hr.bottom - cr.top) / z - oy + 22 / z);   // below the Life bars and the Pause button, with room for the arrow
+  return { x0: -ox + 34 + S.l / z, y0: y0, x1: -ox + vw - 34 - S.r / z, y1: -oy + vh - Math.max(edgeBottom(), 34 + S.b / z) };
+}
 function calm() { return !!(save && save.settings.calm) || !!(reduceMotionMq && reduceMotionMq.matches); }
 function hc() { return !!(save && save.settings.hc); }
 function sizeCanvas() {
   if (!cv) return;
   var r = cv.getBoundingClientRect(), w = Math.max(200, r.width || window.innerWidth), hh = Math.max(200, r.height || window.innerHeight);
   var dpr = Math.min(window.devicePixelRatio || 1, 2), s = Math.min(dpr, 1400 / Math.max(w, hh));
-  view.w = w; view.h = hh; view.s = s; view.z = zoomFor(w, hh);
+  view.w = w; view.h = hh; view.s = s; view.z = zoomFor(w, hh); view.safe = readSafe();
   cv.width = Math.round(w * s); cv.height = Math.round(hh * s);
   darkCv = makeCanvas(cv.width, cv.height);
 }
@@ -1570,22 +1599,22 @@ function draw() {
     if (b.lit) return; g.strokeStyle = hc() ? '#fff' : 'rgba(255,200,130,.75)'; g.lineWidth = 2.5; g.setLineDash([5, 5]); g.beginPath(); g.arc(b.x, b.y, 24, 0, TAU); g.stroke(); g.setLineDash([]);
     if (b.fill > 0) { g.strokeStyle = hc() ? '#fff' : '#ffc46a'; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * b.fill); g.stroke(); }
     g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.9)'; g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('brazier', b.x, b.y + 44);
-    var lx = -ox + 34, ly = -oy + 34, hx = -ox + vw - 34, hy = -oy + vh - edgeBottom();   // off screen: a pointer at the edge of the view
+    var EB = edgeBox(ox, oy, vw, vh), lx = EB.x0, ly = EB.y0, hx = EB.x1, hy = EB.y1;   // off screen: a pointer at the edge of the view
     if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var qd = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(b.x, lx, hx), clamp(b.y, ly, hy), ly), qx = qd[0], qy = qd[1], qa = Math.atan2(b.y - qy, b.x - qx);
       g.save(); g.translate(qx, qy); g.rotate(qa); g.fillStyle = hc() ? '#fff' : '#ffc46a'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-      g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', qx, qy + (qd[2] || qy > -oy + vh / 2 ? -18 : 26)); } });
+      g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', clamp(qx, lx - 6, hx + 6), qy + (qd[2] || qy > -oy + vh / 2 ? -18 : 26)); } });
   if (R.lamp) { var Lp = R.lamp, Bc = BOONS[Lp.boon].col, fl2 = calm() || Lp.used ? 1 : 1 + Math.sin(R.t * 9) * 0.12;   // a post with a flame and its boon written under it
     g.strokeStyle = hc() ? '#fff' : '#8a7a5a'; g.lineWidth = 4; g.beginPath(); g.moveTo(Lp.x, Lp.y + 14); g.lineTo(Lp.x, Lp.y - 10); g.stroke();
     g.fillStyle = '#2a2430'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(Lp.x, Lp.y - 16, 9, 0, TAU); g.fill(); g.stroke();
     if (!Lp.used) { g.fillStyle = Bc; g.beginPath(); g.ellipse(Lp.x, Lp.y - 17, 4.5 * fl2, 7 * fl2, 0, 0, TAU); g.fill(); }
     var lfs = Math.max(14, 14 / view.z); g.font = '600 ' + lfs.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
     g.strokeText(lt, Lp.x, Lp.y + 30); g.fillStyle = hc() ? '#fff' : Lp.used ? 'rgba(220,220,220,.7)' : Bc; g.fillText(lt, Lp.x, Lp.y + 30);
-    var lx2 = -ox + 34, ly2 = -oy + 34, hx2 = -ox + vw - 34, hy2 = -oy + vh - edgeBottom();   // off screen: a pointer at the edge, with the boon's name
+    var EB2 = edgeBox(ox, oy, vw, vh), lx2 = EB2.x0, ly2 = EB2.y0, hx2 = EB2.x1, hy2 = EB2.y1;   // off screen: a pointer at the edge, with the boon's name
     if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var qd2 = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(Lp.x, lx2, hx2), clamp(Lp.y, ly2, hy2), ly2), qx2 = qd2[0], qy2 = qd2[1];
       g.save(); g.translate(qx2, qy2); g.rotate(Math.atan2(Lp.y - qy2, Lp.x - qx2)); g.fillStyle = hc() ? '#fff' : Bc; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-      var pl = 'lamp: ' + BOONS[Lp.boon].name; g.strokeText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); } }
+      var pl = 'lamp: ' + BOONS[Lp.boon].name, phw = g.measureText(pl).width / 2 + 4; qx2 = clamp(qx2, lx2 - 30 + phw, hx2 + 30 - phw); g.strokeText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); } }
   if (!R.boss && R.phase === 'fight' && R.wave >= R.waves && R.en.length && R.en.length <= 3) {   // the last few monsters get an arrow at the edge when they are off screen
-    var mx0 = -ox + 34, my0 = -oy + 34, mx1 = -ox + vw - 34, my1 = -oy + vh - edgeBottom(), groups = [], near = 40 / view.z, BR = btnRect(ox, oy, vw, vh);
+    var EB3 = edgeBox(ox, oy, vw, vh), mx0 = EB3.x0, my0 = EB3.y0, mx1 = EB3.x1, my1 = EB3.y1, groups = [], near = 40 / view.z, BR = btnRect(ox, oy, vw, vh);
     g.font = '600 ' + Math.max(14, 14 / view.z).toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
     R.en.forEach(function (e2) { if (e2.dead || e2.spawnT > 0 || e2.dived || (e2.x >= mx0 && e2.x <= mx1 && e2.y >= my0 && e2.y <= my1 && !inRect(BR, e2.x, e2.y))) return;
       var ad = dodgeBtns(BR, clamp(e2.x, mx0, mx1), clamp(e2.y, my0, my1), my0), ax = ad[0], ay = ad[1], gp = null;   // arrows that would sit on top of each other become one
@@ -1593,7 +1622,7 @@ function draw() {
       if (gp) gp.n++; else groups.push({ ax: ax, ay: ay, ex: e2.x, ey: e2.y, n: 1, up: ad[2] }); });
     groups.forEach(function (q) { var ax = q.ax, ay = q.ay, lab = q.n > 1 ? q.n + ' monsters' : 'monster';
       g.save(); g.translate(ax, ay); g.rotate(Math.atan2(q.ey - ay, q.ex - ax)); g.fillStyle = hc() ? '#fff' : '#ff5f57'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-      var zs = 1 / Math.min(1, view.z), ty = ay + (q.up || ay > -oy + vh / 2 ? -18 : 26) * zs, hw = g.measureText(lab).width / 2 + 4, lx0 = clamp(ax, -ox + hw, -ox + vw - hw); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(lab, lx0, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText(lab, lx0, ty); });
+      var zs = 1 / Math.min(1, view.z), ty = ay + (q.up || ay > -oy + vh / 2 ? -18 : 26) * zs, hw = g.measureText(lab).width / 2 + 4, lx0 = clamp(ax, mx0 - 30 + hw, mx1 + 30 - hw); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(lab, lx0, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText(lab, lx0, ty); });
   }
   if (R.snuffT > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(215,200,245,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r + 16, -Math.PI / 2, -Math.PI / 2 + TAU * R.snuffT / 5); g.stroke(); }
   R.en.forEach(function (e) { if (e.state === 'wind' && e.type === 'shell') { g.strokeStyle = 'rgba(255,120,80,.85)'; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(e.face) * 300, e.y + Math.sin(e.face) * 300); g.stroke(); g.setLineDash([]); }
@@ -1604,7 +1633,8 @@ function draw() {
       g.setLineDash([10, 7]); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(ex2, ey2); g.stroke();
       g.strokeStyle = hc() ? '#fff' : 'rgba(255,200,120,.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(ex2, ey2); g.stroke(); g.setLineDash([]);
       g.save(); g.translate(ex2, ey2); g.rotate(e.face); g.fillStyle = hc() ? '#fff' : 'rgba(255,200,120,.95)'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(10, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.stroke(); g.fill(); g.restore(); }
-    if (e.type === 'soot' && e.state === 'rest') { var rf = Math.max(14, 14 / view.z); g.font = '700 ' + rf.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('resting', e.x, e.y - e.r - 8); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('resting', e.x, e.y - e.r - 8); }
+    if (e.type === 'dig' && e.state === 'dazed') { var df = Math.max(14, 14 / view.z); g.font = '700 ' + df.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('dazed', e.x, e.y - e.r - (e.trait ? 34 : 18)); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('dazed', e.x, e.y - e.r - (e.trait ? 34 : 18)); }
+    if (e.type === 'soot' && e.state === 'rest') { var rf = Math.max(14, 14 / view.z); g.font = '700 ' + rf.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('resting', e.x, e.y - e.r - (e.trait ? 34 : 18)); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('resting', e.x, e.y - e.r - (e.trait ? 34 : 18)); }
     if (e.type === 'archer' && e.aimT > 0) { g.strokeStyle = 'rgba(255,140,90,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(p.x, p.y); g.stroke(); g.setLineDash([]); } });
   R.en.forEach(function (e) { drawEnemyBar(g, e); });
   R.loot.forEach(function (L) { drawLootLabel(g, L); });
@@ -1668,7 +1698,7 @@ function traitCol(t) { return t === 'swift' ? '#9fd8ff' : t === 'burning' ? '#ff
 function drawEnemy(g, e) {
   var E = ENEMY[e.type], t = R.t, col = e.flash > 0 ? '#fff' : E.col;
   if (e.dived) {   // only ripples show where it is under the floor
-    g.save(); g.translate(e.x, e.y); g.strokeStyle = hc() ? '#fff' : 'rgba(160,210,215,.7)'; g.lineWidth = 2;
+    g.save(); g.translate(e.x, e.y); g.strokeStyle = hc() ? '#fff' : e.type === 'dig' ? 'rgba(210,170,120,.75)' : 'rgba(160,210,215,.7)'; g.lineWidth = 2;
     for (var rp = 0; rp < 3; rp++) { var rk = calm() ? rp / 3 : ((t * 1.6 + rp / 3) % 1); g.globalAlpha = 1 - rk; g.beginPath(); g.ellipse(0, 0, 14 + rk * 40, (14 + rk * 40) * 0.6, 0, 0, TAU); g.stroke(); }
     g.restore(); g.globalAlpha = 1; return;
   }
@@ -1690,6 +1720,12 @@ function drawEnemy(g, e) {
     var sw = e.state === 'swoop' ? 0.35 : calm() ? 0.8 : 0.6 + Math.abs(Math.sin(t * 6 + e.wob)) * 0.4; g.rotate(e.face);
     g.fillStyle = col; g.beginPath(); g.moveTo(e.r * 0.9, 0); g.lineTo(-e.r * 0.8, -e.r * 1.5 * sw); g.lineTo(-e.r * 0.3, 0); g.lineTo(-e.r * 0.8, e.r * 1.5 * sw); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#efe2b8'; g.beginPath(); g.moveTo(e.r * 1.35, 0); g.lineTo(e.r * 0.8, -3.5); g.lineTo(e.r * 0.8, 3.5); g.fill();
+  } else if (e.type === 'dig') {   // a squat, hunched digger with pale front claws; it shrinks as it sinks
+    var dk = e.state === 'sink' ? Math.max(0.35, e.st / 0.4) : 1; g.rotate(e.face); g.scale(dk, dk);
+    g.fillStyle = col; g.beginPath(); g.ellipse(-2, 0, e.r * 1.1, e.r * 0.85, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(60,35,15,.5)'; for (var dr = -1; dr <= 1; dr++) { g.beginPath(); g.ellipse(-e.r * 0.45, dr * e.r * 0.35, e.r * 0.35, 2.2, 0, 0, TAU); g.fill(); }
+    g.fillStyle = '#efe2c8'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.85)'; g.lineWidth = 1.5;
+    for (var dc = -1; dc <= 1; dc += 2) { g.beginPath(); g.moveTo(e.r * 0.75, dc * e.r * 0.5); g.lineTo(e.r * 1.35, dc * e.r * 0.75); g.lineTo(e.r * 1.25, dc * e.r * 0.35); g.closePath(); g.fill(); g.stroke(); }
   } else if (e.type === 'bellows') {   // a round leather body with folds and a brass nozzle that points at you
     var br0 = e.r * (e.state === 'inhale' && !calm() ? 1 + Math.min(0.12, e.st * 0.08) : 1); g.rotate(e.face);
     g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, br0, br0 * 0.85, 0, 0, TAU); g.fill(); g.stroke();
@@ -1755,7 +1791,7 @@ function drawEyes(g, e) {   // glints so monsters in the dark can still be seen
   g.beginPath(); g.arc(ex + px, ey + py, s, 0, TAU); g.arc(ex - px, ey - py, s, 0, TAU); g.fill();
 }
 function drawEnemyBar(g, e) {
-  if (e.boss || e.spawnT > 0) return;
+  if (e.boss || e.spawnT > 0 || e.dived) return;
   if (e.shield > 0) { var sw2 = Math.max(24, e.r * 2); g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(e.x - sw2 / 2 - 1, e.y - e.r - 15, sw2 + 2, 5); g.fillStyle = '#ffffff'; var sk2 = clamp(e.shield / (e.maxHp * 0.5), 0, 1), segw = (sw2 - 6) / 4; for (var sg = 0; sg < 4; sg++) { var fillw = clamp(sk2 * 4 - sg, 0, 1) * segw; if (fillw > 0) g.fillRect(e.x - sw2 / 2 + sg * (segw + 2), e.y - e.r - 14, fillw, 3); } }
   if (e.trait) { g.font = '700 11px system-ui,sans-serif'; g.textAlign = 'center'; var label = TRAITS[e.trait] + ' ' + ENEMY[e.type].name, w = g.measureText(label).width + 8;
     var ly = e.shield > 0 ? 4 : 0; g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(e.x - w / 2, e.y - e.r - 28 - ly, w, 15); g.fillStyle = traitCol(e.trait); g.fillText(label, e.x, e.y - e.r - 17 - ly); }
@@ -2084,6 +2120,7 @@ var CSS = [
 '.lf-run .lf-cb.lf-empty{opacity:.7;cursor:default;border-style:dashed!important}.lf-cb.lf-empty span{font-size:11px;font-weight:700}',
 '@media (orientation:landscape) and (max-height:520px) and (min-aspect-ratio:5/4){.lf-run .lf-tip,.lf-run .lf-tip.lf-bossup{max-width:calc(100vw - 320px)}.lf-btns{width:252px;height:262px}.lf-btns .b-a1{right:108px}.lf-btns .b-a2{bottom:108px}.lf-btns .b-dash{right:100px;bottom:100px}.lf-btns .b-ton{bottom:194px}.lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-right)))}.lf-run.lf-lefty .lf-btns .b-a1{right:auto;left:108px}.lf-run.lf-lefty .lf-btns .b-a2{bottom:108px}.lf-run.lf-lefty .lf-btns .b-dash{right:auto;left:100px;bottom:100px}.lf-run.lf-lefty .lf-btns .b-ton{bottom:194px}.lf-run.lf-lefty .lf-stick{width:min(55%,calc(100% - 278px - env(safe-area-inset-left)))}}',
 '.lf-run.lf-pad .lf-ctl,.lf-run.lf-key .lf-ctl{display:none}',
+'.lf-safe{position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}',
 '.lf-padhelp{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8125rem;color:rgba(255,255,255,.7);pointer-events:none;display:none}',
 '.lf-run.lf-pad .lf-padhelp,.lf-run.lf-key .lf-padhelp{display:block}',
 '.lf-dlg{position:absolute;inset:0;background:rgba(3,6,12,.82);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5;pointer-events:auto;overflow:auto}',
@@ -2525,7 +2562,7 @@ function helpSection() {
     h('h3', { text: 'Glints and the Kiln' }),
     h('p', { text: 'Break down items you don’t need (in the Bag) to get Glints. When you have some, a button in the Bag (“Break down … weaker than what you wear”) breaks down every piece of gear that is worse than what you wear and better at nothing. Fabled items are never included. At the Kiln you can spend them to brighten an item (adds a bonus), re-roll one bonus, stoke an item up to your deepest floor, or rank up an Art (stronger and cheaper). When your bag is nearly full, plain items you walk over turn into a Glint instead.' }),
     h('h3', { text: 'During a run' }),
-    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed shapes always show where an attack will land. Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame. When only a few monsters are left, arrows at the screen edge point to them.' }),
+    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed shapes always show where an attack will land (deep down, an Ashdigger’s circle shows where it will burst out of the floor). Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame. When only a few monsters are left, arrows at the screen edge point to them.' }),
     h('h3', { text: 'Journal and save codes' }),
     h('p', { text: 'The Journal keeps every monster, guardian and Fabled item you’ve met, and your best time against each guardian on each floor and difficulty. To move your game to another device, use “Move your game to another device” in Settings. It only moves the game, never your leveling progress.' }),
     h('h3', { text: 'Screen readers' }),
@@ -2808,6 +2845,7 @@ window.Lanternfall = {
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, fillEmptySlots: fillEmptySlots, weakerGear: weakerGear, equipItem: equipItem, BOONS: BOONS, boonOn: boonOn, placeLamp: placeLamp, setLamp: function (k, x, y) { R.lamp = { x: x, y: y, boon: k, used: false }; }, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
+    edgeBox: edgeBox, readSafe: readSafe,
     loopOn: function () { return loop.on; }, inCone: inCone, weekStr: weekStr, weeklyTwists: weeklyTwists, weeklyFloors: weeklyFloors, weeklyStart: weeklyStart, btnRect: btnRect, dodgeBtns: dodgeBtns, fmtT: fmtT, input: input, view: view, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
 };
