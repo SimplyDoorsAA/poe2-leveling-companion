@@ -5,6 +5,7 @@ import fs from 'fs'; import path from 'path';
 
 const results = []; let failed = 0;
 async function check(name, fn) {
+  if (process.env.ONLY && name.indexOf(process.env.ONLY) < 0) return;
   try { await fn(); results.push('PASS  ' + name); }
   catch (e) { failed++; results.push('FAIL  ' + name + '\n      ' + (e && e.message || e)); }
 }

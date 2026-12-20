@@ -1065,6 +1065,55 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.draw()`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.7: the Glass Pilgrim -----
+  await check('game: the Glass Pilgrim guards floor 65 and every 25 after; its shard fans and pane hurt once each, and its copies soak hits until the real one is hit', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`[15, 40, 65, 90].map(${T}.bossFor).join(',')`), 'bell,bell,pilgrim,pilgrim');
+    a.run(`${T}.setSeed(200); ${T}.startHero('Tess', 'rod'); ${T}.save.level = 80; ${T}.save.best = 65; ${T}.save.journal.fast[65] = { normal: 5 }; ${T}.save.journal.fast[40] = { normal: 9 }; ${T}.startRun(1); ${T}.enterFloor(65); ${T}.step(90)`);
+    eq(a.run(`${T}.run.boss.type`), 'pilgrim'); ok(!a.run(`${T}.save.journal.fast[65]`), 'old Bellwright times on its floors are cleared'); eq(a.run(`${T}.save.journal.fast[40].normal`), 9, 'floor 40 keeps its time');
+    const B = `${T}.run.boss`;
+    a.run(`${T}.stats.life = 1e6; ${T}.run.p.hp = 1e6`);
+    // a shard fan hurts once
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'shards'; b.st = 0; b.x = 300; b.y = 500; p.x = 520; p.y = 500; window.__hp = p.hp; ${T}.run.shots = []; ${T}.step(30)`);
+    eq(a.run(`${T}.run.shots.filter(function (s) { return s.kind === 'shard'; }).length`), 5, 'five shards after a short glint');
+    a.run(`for (var i = 0; i < 90; i++) { var p = ${T}.run.p; p.x = 520; p.y = 500; p.iT = 0; ${T}.step(1); }`);
+    { const h = a.run(`window.__hp - ${T}.run.p.hp`); ok(h > 0 && h < a.run(`${B}.dmg`) * 0.9, 'a fan hurts once: ' + h); }
+    // the pane: lands where you stand, then bursts into shards outward
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'pane'; b.st = 0; b.x = 300; b.y = 200; p.x = 600; p.y = 500; ${T}.run.zones = []; ${T}.run.shots = []; ${T}.step(1)`);
+    const z = JSON.parse(a.run(`JSON.stringify(${T}.run.zones.filter(function (z) { return z.kind === 'pane'; })[0])`));
+    ok(z && Math.abs(z.x - 600) < 1 && Math.abs(z.y - 500) < 1 && z.n === 8, 'a pane under you');
+    a.run(`for (var i = 0; i < 80; i++) { var p = ${T}.run.p; p.x = 800; p.y = 500; ${T}.step(1); }`);
+    eq(a.run(`${T}.run.shots.filter(function (s) { return s.kind === 'shard'; }).length`), 8, 'eight shards fly out');
+    eq(a.run(`(function () { var f = {}; ${T}.run.shots.forEach(function (s) { if (s.kind === 'shard') f[s.fan] = 1; }); return Object.keys(f).length; })()`), 1, 'one volley');
+    // the mirror at 75%: copies soak hits, a hit on the real one shatters them
+    a.run(`var b = ${B}; ${T}.run.shots = []; ${T}.run.zones = []; b.state = 'walk'; b.cd = 5; b.hp = b.maxHp * 0.7; ${T}.hitEnemy(b, 1); ${T}.step(2)`);
+    eq(a.run(`${B}.state`), 'mirror'); eq(a.run(`${T}.liveCopies().length`), 2, 'two copies');
+    ok(a.run(`(function () { var p = ${T}.run.p, b = ${B}; return ${T}.liveCopies().concat([b]).every(function (o) { var d = Math.sqrt(Math.pow(o.x - p.x, 2) + Math.pow(o.y - p.y, 2)); return d > 150 && d < 260; }); })()`), 'all three stand around you');
+    a.run(`${T}.step(40)`);
+    { const hp0 = a.run(`${B}.hp`); a.run(`var c = ${T}.liveCopies()[0]; ${T}.hitEnemy(c, 500); ${T}.hitEnemy(c, 500)`); eq(a.run(`${B}.hp`), hp0, 'a copy takes no damage'); eq(a.run(`${T}.liveCopies().length`), 2, 'two cracks do not break it');
+      a.run(`${T}.hitEnemy(${T}.liveCopies()[0], 500)`); eq(a.run(`${T}.liveCopies().length`), 1, 'three cracks break it');
+      a.run(`${T}.hitEnemy(${B}, 1, { dot: true })`); eq(a.run(`${T}.liveCopies().length`), 1, 'a burn tick on the real one does not count');
+      a.run(`${T}.hitEnemy(${B}, 1)`); eq(a.run(`${T}.liveCopies().length`), 0, 'a hit on the real one shatters the copies'); eq(a.run(`${B}.state`), 'walk'); }
+    ok(!a.run(`${T}.save.journal.beaten.pilgrim`), 'copies never count as beaten');
+    // copies fade on their own, and the later mirrors bring three
+    a.run(`var b = ${B}; b.state = 'walk'; b.hp = b.maxHp * 0.4; ${T}.hitEnemy(b, 1); ${T}.step(2)`); eq(a.run(`${T}.liveCopies().length`), 2, 'second mirror');
+    a.run(`for (var i = 0; i < 800; i++) { ${T}.run.p.iT = 1; ${T}.step(1); }`); eq(a.run(`${T}.liveCopies().length`), 0, 'copies fade after a while'); eq(a.run(`${B}.state === 'mirror'`), false);
+    a.run(`var b = ${B}; b.state = 'walk'; b.hp = b.maxHp * 0.15; ${T}.hitEnemy(b, 1); ${T}.step(2)`); eq(a.run(`${T}.liveCopies().length`), 3, 'third mirror: three copies'); ok(a.run(`${B}.enraged`), 'cracks below 35%');
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    // beating it clears the copies
+    a.run(`${T}.step(40); var b = ${B}; b.hp = 1; ${T}.hitEnemy(b, 10); ${T}.step(1)`); ok(!a.run(`${T}.run.boss`), "beaten"); eq(a.run(`${T}.liveCopies().length`), 0); eq(a.run(`${T}.save.journal.beaten.pilgrim`), 1);
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Glass Pilgrim/.test(a.$('gameMount').textContent), 'in the Journal');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the Glass Pilgrim never splits on top of you by a wall, and one huge hit brings only its deepest split', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(201); ${T}.startHero('Tess', 'rod'); ${T}.save.level = 80; ${T}.startRun(1); ${T}.enterFloor(65); ${T}.step(90); ${T}.stats.life = 1e6; ${T}.run.p.hp = 1e6`);
+    a.run(`var b = ${T}.run.boss, p = ${T}.run.p; p.x = 60; p.y = 60; b.state = 'walk'; b.hp = b.maxHp * 0.1; ${T}.hitEnemy(b, 1); ${T}.step(2)`);
+    eq(a.run(`${T}.liveCopies().length`), 3, 'straight to the deepest split'); eq(a.run(`${T}.run.boss.mirN`), 3);
+    ok(a.run(`(function () { var p = ${T}.run.p; return ${T}.liveCopies().concat([${T}.run.boss]).every(function (o) { return Math.hypot(o.x - p.x, o.y - p.y) > 110; }); })()`), 'none on top of you in a corner');
+    a.run(`for (var i = 0; i < 800; i++) ${T}.step(1)`); eq(a.run(`${T}.run.boss.mirrorDue`) || false, false, 'no second split queued');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Weaver', 'Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
