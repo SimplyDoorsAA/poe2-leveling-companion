@@ -147,7 +147,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   });
   await check('game: the floor 15 guardian (the Bellwright) tolls, throws its chain and calls archers without errors', async () => {
     const a = await withGame({ storage: onboarded });
-    eq(a.run(`${T}.bossFor(5) + ',' + ${T}.bossFor(10) + ',' + ${T}.bossFor(15) + ',' + ${T}.bossFor(20)`), 'mire,warden,bell,mire');
+    eq(a.run(`${T}.bossFor(5) + ',' + ${T}.bossFor(10) + ',' + ${T}.bossFor(15) + ',' + ${T}.bossFor(20) + ',' + ${T}.bossFor(25)`), 'mire,warden,bell,eel,mire');
     a.run(`${T}.setSeed(21); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(15)`);
     ok(a.run(`${T}.run.boss.type === 'bell'`), 'Bellwright');
     const seen = new Set();
@@ -321,6 +321,86 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.save.artRanks.orb = 3`);
     const i3 = JSON.parse(a.run(`JSON.stringify(${T}.artInfo(0))`));
     ok(i3.mult > i0.mult * 1.3 && i3.cost < i0.cost, JSON.stringify([i0.mult, i3.mult, i0.cost, i3.cost])); a.close();
+  });
+
+  // ----- 2.0 round B: the Silt Eel, new monsters, chests, new Fabled, journal -----
+  await check('game: the floor 20 guardian (the Silt Eel) dives, spits and pools, and can’t be hit while under the floor', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(31); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 32; ${T}.startRun(1); ${T}.enterFloor(20)`);
+    ok(a.run(`${T}.run.boss.type === 'eel'`), 'Silt Eel');
+    const seen = new Set(); let divedHit = false, aimedAtDived = false, maxPools = 0;
+    for (let i = 0; i < 1500 && seen.size < 4; i++) {
+      a.run(`${T}.run.p.hp = ${T}.stats.life; ${T}.step(6, { mx: Math.cos(${i} / 9) * 0.5, my: Math.sin(${i} / 7) * 0.5 })`);
+      const st = a.run(`${T}.run.boss ? ${T}.run.boss.state : 'gone'`); seen.add(st);
+      if (a.run(`!!(${T}.run.boss && ${T}.run.boss.dived)`)) {
+        const hp = a.run(`${T}.run.boss.hp`); a.run(`${T}.hitEnemy(${T}.run.boss, 50, {})`); if (a.run(`${T}.run.boss.hp`) !== hp) divedHit = true;
+      }
+      maxPools = Math.max(maxPools, a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'mudpool'; }).length`));
+    }
+    ['dive', 'spit', 'pools'].forEach(s => ok(seen.has(s), 'used ' + s + ' (saw ' + [...seen].join(',') + ')'));
+    ok(!divedHit, 'no damage while dived'); ok(maxPools <= 4, 'at most four mud pools');
+    for (let k = 0; k < 6; k++) a.run(`${T}.addPool(100 + ${k} * 50, 100)`); eq(a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'mudpool'; }).length`), 4);
+    a.run(`var b = ${T}.run.boss; b.dived = false; b.state = 'walk'; ${T}.hitEnemy(b, b.maxHp * 0.6, {})`); ok(a.run(`${T}.run.boss.enraged`), 'thrashes below half');
+    a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.maxHp, {})`); ok(a.run(`${T}.save.checkpoints.indexOf(21) >= 0`), 'checkpoint 21');
+    ok(a.run(`!!${T}.run.chest`) || a.run(`${T}.run.en.length`) >= 0, 'ok'); a.run(`${T}.step(10)`); ok(a.run(`!!${T}.run.chest`), 'a guardian floor always has a chest');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the Eel’s mud fan hurts only once, and mud pools slow you but not your dash', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(32); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); var r = ${T}.run; r.en = []; r.p.iT = 0;
+      for (var i = 0; i < 5; i++) r.shots.push({ own: 'e', kind: 'glob', fan: 99, x: r.p.x, y: r.p.y, vx: 0, vy: 0, r: 9, dmg: 10, life: 1 });`);
+    const hp = a.run(`${T}.run.p.hp`); a.run(`${T}.run.p.iT = 0; ${T}.step(1); ${T}.run.p.iT = 0; ${T}.step(1)`);
+    ok(hp - a.run(`${T}.run.p.hp`) < 15, 'one hit from the fan, not five');
+    a.run(`var r = ${T}.run; r.shots = []; r.zones = []; ${T}.addPool(r.p.x, r.p.y)`);
+    const x0 = a.run(`${T}.run.p.x`); a.run(`${T}.step(30, { mx: 1, my: 0 })`); const slow = a.run(`${T}.run.p.x`) - x0;
+    a.run(`var r = ${T}.run; r.zones = []; r.p.x = ${x0}`); a.run(`${T}.step(30, { mx: 1, my: 0 })`); const fast = a.run(`${T}.run.p.x`) - x0;
+    ok(slow < fast * 0.8, 'slowed in mud: ' + slow + ' vs ' + fast); a.close();
+  });
+  await check('game: Chanters shield others and are aimed at first; Fuse Ticks burst unless killed; each is limited per wave', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(33); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 15; ${T}.startRun(1); ${T}.enterFloor(12)`);
+    for (let w = 0; w < 6; w++) {
+      eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'chanter'; }).length <= 1 && ${T}.run.en.filter(function (e) { return e.type === 'tick'; }).length <= 3`), true, 'limits');
+      a.run(`${T}.run.en = []; ${T}.run.wave = 1; ${T}.nextWave()`);
+    }
+    a.run(`var r = ${T}.run; r.en = []; var m = ${T}.spawnEnemy('mud', r.p.x + 200, r.p.y, null); m.spawnT = 0; var c = ${T}.spawnEnemy('chanter', r.p.x + 300, r.p.y + 40, null); c.spawnT = 0; c.cd = 0; ${T}.step(1)`);
+    ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].shield > 0`), 'mudling shielded');
+    const m0 = a.run(`var m = ${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0]; m.hp`); a.run(`var m = ${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0]; ${T}.hitEnemy(m, 5, {})`);
+    eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].hp`), m0, 'shield took the hit');
+    const aim = a.run(`var r = ${T}.run, c = r.en.filter(function (e) { return e.type === 'chanter'; })[0]; Math.abs(${T}.aimDir({}) - Math.atan2(c.y - r.p.y, c.x - r.p.x)) < 0.01`); ok(aim, 'auto-aim picks the Chanter');
+    a.run(`var r = ${T}.run; r.en = []; r.phase = 'clear'; r.p.iT = 0; var k = ${T}.spawnEnemy('tick', r.p.x + 50, r.p.y, null); k.spawnT = 0`);
+    const hp = a.run(`${T}.run.p.hp`); a.run(`${T}.step(70)`); ok(a.run(`${T}.run.p.hp`) < hp, 'tick burst hurt'); eq(a.run(`${T}.run.en.length`), 0, 'tick gone');
+    a.run(`var r = ${T}.run; r.p.hp = ${T}.stats.life; var k = ${T}.spawnEnemy('tick', r.p.x + 50, r.p.y, null); k.spawnT = 0; ${T}.step(5); ${T}.hitEnemy(k, 999, {})`);
+    const hp2 = a.run(`${T}.run.p.hp`); a.run(`${T}.step(70)`); ok(a.run(`${T}.run.p.hp`) >= hp2, 'killing it cancels the burst');
+    a.run(`${T}.draw && ${T}.draw()`); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: chests open on lit floors, and turn into Glints when the bag is full', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(34); ${T}.startHero('Tess', 'rod'); ${T}.startRun(3); ${T}.openChest()`);
+    ok(a.run(`${T}.run.loot.some(function (l) { return l.item && l.item.tier >= 1; })`), 'Bright or better in the chest');
+    a.run(`var s = ${T}.save; while (s.bag.length < 30) s.bag.push(${T}.makeGear('coat', 1, 3)); s.glints = 0; ${T}.run.loot = []; ${T}.openChest()`);
+    ok(a.run(`${T}.save.glints`) >= 3, 'Glints instead'); eq(a.run(`${T}.run.loot.length`), 0); a.close();
+  });
+  await check('game: the four new Fabled items do what they say', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(35); ${T}.startHero('Tess', 'sling'); var F = ${T}.FABLED; function mk(id) { var f = F.filter(function (x) { return x.id === id; })[0]; var it = ${T}.makeGear(f.slot, 3, 5); while (it.fabled !== id) it = ${T}.makeGear(f.slot, 3, 5); return it; }
+      ${T}.save.equip.weapon = mk('undertow'); ${T}.save.equip.coat = mk('gravewax'); ${T}.save.equip.charm = mk('glowworm'); ${T}.startRun(1); ${T}.run.en = []`);
+    a.run(`var r = ${T}.run, m = ${T}.spawnEnemy('mud', r.p.x + 100, r.p.y, null); m.spawnT = 0; r.p.atkT = 0; ${T}.step(1, { attack: true, ax: 1, ay: 0 })`);
+    eq(a.run(`${T}.run.shots.filter(function (s) { return s.own === 'p'; })[0].pierce`), 2, 'stones pass through two more');
+    a.run(`var r = ${T}.run; r.p.fo = 0; ${T}.hitEnemy(r.en[0], 9999, {})`); ok(a.run(`${T}.run.p.fo`) >= 3, 'kill gives Focus');
+    a.run(`var r = ${T}.run; r.p.hp = 10; r.p.iT = 0; r.p.tonics = 2; ${T}.step(1, { tonic: true })`); ok(a.run(`${T}.run.p.iT`) > 1.3, 'untouchable after a Tonic');
+    a.run(`var F = ${T}.FABLED, f = F.filter(function (x) { return x.id === 'chime'; })[0], it = ${T}.makeGear('charm', 3, 5); while (it.fabled !== 'chime') it = ${T}.makeGear('charm', 3, 5); ${T}.save.equip.charm = it; ${T}.refreshStats(); var r = ${T}.run; r.zones = []; r.p.atkN = 4; r.p.atkT = 0; ${T}.step(1, { attack: true, ax: 1, ay: 0 })`);
+    ok(a.run(`${T}.run.zones.some(function (z) { return z.kind === 'ring' && z.own === 'p'; })`), 'fifth attack rings'); a.close();
+  });
+  await check('game: the journal records monsters, guardians, Fabled finds and deepest floors', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(36); ${T}.startHero('Tess', 'blade'); ${T}.startRun(4); ${T}.killAll(); ${T}.step(2)`);
+    ok(a.run(`${T}.save.journal.beaten.mud > 0 || ${T}.save.journal.beaten.moth > 0`), 'beaten counted'); eq(a.run(`${T}.save.journal.deepest.blade`), 4);
+    a.run(`var r = ${T}.run; var it = ${T}.makeGear('coat', 3, 4); r.loot.push({ x: r.p.x, y: r.p.y, item: it, t: 1 }); ${T}.step(1)`);
+    eq(a.run(`Object.keys(${T}.save.journal.fabled).length`), 1, 'Fabled find recorded');
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`);
+    const txt = a.$('gameMount').textContent; ok(/Not found yet/.test(txt) && /Mudling|Moth Flurry/.test(txt) && /Deepest floor/.test(txt), txt.slice(0, 200));
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion'];
