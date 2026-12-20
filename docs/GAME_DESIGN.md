@@ -293,5 +293,18 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Tester: nothing serious.** Fixed: the camp card showed last week's floors on a new week until the first weekly run; clearer Treasure and "no Glints this run" wording. Going back to an older version and forward again within a week would pay the weekly again (accepted).
 - **Automated checks:** 128.
 
+## Lanternfall 3.0 (December 20): the Great Bellows
+
+- **Where:** from floor 45, the guardian that would be the Silt Eel (floors 45, 70, 95 …) is the Great Bellows. Floors 5 to 40 keep their guardians; dailies and the weekly lantern never have guardians.
+- **Inhale:** a dashed circle appears around it and it draws you in at half your own speed for 1.6 s (never during a dash, never into its body); when the circle fills, a gust hits inside it once.
+- **Exhale:** it locks onto where you stand and shows a dashed cone (about 60°, 380 px) for 0.9 s; then one blast of embers, and two small fire patches along the cone for 3 s.
+- **Cinders:** four falling cinders (six when angry) land on and around you one after another, each with a warning circle; one cast hurts at most once.
+- **Angry below 40% Life:** "Roars!", moves come faster, the cone widens to about 70° and its warning lengthens to 1.1 s so it can still be walked out of.
+- **Fair play:** the cone is drawn exactly where it hits; every move can be dashed through; pillars don't block the blast; old Silt Eel best times on its floors are cleared once.
+- **Plan check (Fable):** its own move picker (otherwise it would borrow the Wick Warden's); a gentle half-speed pull instead of the Bellwright's chain; one shared hit for staggered cinders; the cone test matches the drawn wedge; a fairer angry cone; the robot learned to step out of cones.
+- **Balance (robot, floor 45, modest gear):** it won 23 of 24 fights across all three weapons, after its cooldowns were shortened and its cinders and blast strengthened (a first version was too easy). The robot dodges perfectly, so people will find it harder.
+- **Tester: nothing serious.** Fixed: gentler, later-starting fire patches; a doubled pair of eyes; clearer spoken and Journal lines; the warning tip now says "dashed shapes".
+- **Automated checks:** 129.
+
 ## Ideas for later
 - More guardians for the Ember Deeps.
