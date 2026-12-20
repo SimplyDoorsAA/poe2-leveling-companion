@@ -272,6 +272,16 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Testers: nothing serious.** Fixed: How to play now describes the daily lantern and the clean-out button correctly; a Sootwing next to a pillar no longer cancels its own swoop (a tiny rounding overlap counted as a bump, which also affected the Shellback's charge); the line is a warning orange with a dark edge and stops exactly at walls; "resting" is larger and drawn above the dark; it shows its line a little longer and circles closer on a phone held sideways; edge-arrow labels stay on screen; the brazier pointer also keeps clear of the thumb controls; the summary's list reads as separate sentences. Bot runs on floors 43 and 46 cleared about as often as before.
 - **Automated checks:** 125.
 
+## Lanternfall 2.8 (December 20): guardian records
+
+- **Best times:** each guardian fight is timed from the moment it can be hit to its defeat. The fastest win is kept per floor and per difficulty (Gentle, Normal, Hard), because the same guardian is much tougher on floor 30 than on floor 5.
+- **Where it shows:** the guardian's banner and spoken line say the time and whether it is a new record (and by how much); the run summary lists records set that run; the Journal shows the best times for the current difficulty, deepest floors first.
+- **Fair clock:** it only runs while the game runs (pauses and menus add nothing); a tie isn't a record; a guardian that falls in the same moment you do doesn't count; daily runs never have guardians.
+- **Thumb buttons:** on a phone held sideways, edge arrows (braziers, lamps, last monsters) are moved out from under the thumb-button block, on whichever side it is; a monster hidden under the buttons gets an arrow too.
+- **Daily lantern text:** now says its floors are a little shallower than your deepest floor, with the same halls for every hero at that depth that day.
+- **Plan check (Fable):** records keyed by floor and difficulty (not just by guardian); difficulty stamped when the guardian appears; bad saved times are dropped, never clamped; folded into the existing banner and spoken line so nothing gets lost; going back to an older version would lose records (accepted, they are only for fun).
+- **Automated checks:** 127.
+
 ## Ideas for later
 - More guardians for the Ember Deeps.
 - A weekly lantern with a longer run.
