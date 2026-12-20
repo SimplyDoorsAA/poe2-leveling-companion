@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '3.5.0';
+var VERSION = '3.6.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -662,7 +662,7 @@ function spawnTwins(x, y, trait) {   // a pair: the leader moves both; the same 
 }
 function spawnEnemy(type, x, y, trait) {
   var E = ENEMY[type], f = R.floor, d = DIFF[save.settings.diff];
-  var hpM = Math.pow(1.12, f - 1) * d.hp * (E.boss ? 1 + Math.min(10, Math.max(0, f - 10)) * 0.05 : 1), dmM = Math.pow(1.08, f - 1);
+  var deep = Math.max(0, f - 50), hpM = Math.pow(1.12, f - 1) * d.hp * (E.boss ? 1 + Math.min(10, Math.max(0, f - 10)) * 0.05 : 1), dmM = Math.pow(1.08, f - 1 - deep) * Math.pow(1.025, deep);   // past floor 50 monster damage grows more slowly, so one hit never takes a whole Life bar on the deepest floors
   var e = { type: type, x: x, y: y, r: E.r, hp: E.hp * hpM, maxHp: E.hp * hpM, spd: E.spd, dmg: E.dmg * dmM, xp: E.xp * (1 + 0.1 * (f - 1)), trait: trait, boss: !!E.boss,
     face: 0, hitT: 0, cd: rr(0.6, 1.8), aimT: 0, slowT: 0, burnT: 0, burnDps: 0, flash: 0, spawnT: 0.6, state: 'walk', st: 0, wob: rnd() * TAU, kx: 0, ky: 0, trailT: 0, phase: 0, split: 0 };
   if (trait) { e.hp *= 2; e.maxHp *= 2; e.dmg *= 1.25; e.xp *= 3; if (trait === 'swift') e.spd *= 1.5; if (trait === 'stout') { e.hp *= 1.4; e.maxHp *= 1.4; e.r *= 1.25; e.spd *= 0.85; } }
@@ -810,7 +810,7 @@ function killEnemy(e) {
   R.corpses.push({ e: { type: e.type, x: e.x, y: e.y, r: e.r, face: e.face, wob: e.wob, flash: 0, state: 'walk', st: 0, spawnT: 0, enraged: e.enraged }, t: 0 });
   if (e.boss || e.trait) hitStop(e.boss ? 0.12 : 0.06);
   for (var sk = 0; sk < (calm() ? 1 : e.boss ? 10 : 3) && R.fx.length < maxFx(); sk++) { var sa = rnd() * TAU; R.fx.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 120, vy: Math.sin(sa) * 120, life: 1.2, max: 1.2, col: '#ffe08a', size: 3, home: true }); }
-  if (e.type === 'puff') R.zones.push({ own: 'e', kind: 'spore', x: e.x, y: e.y, r: 72, t: 0, delay: 0.7, dmg: 10 * Math.pow(1.1, R.floor - 1) });
+  if (e.type === 'puff') R.zones.push({ own: 'e', kind: 'spore', x: e.x, y: e.y, r: 72, t: 0, delay: 0.7, dmg: 10 * Math.pow(1.1, Math.min(R.floor, 51) - 1) * Math.pow(1.025, Math.max(0, R.floor - 51)) });
   if (e.trait === 'splitting') for (var i = 0; i < 2; i++) { var c = spawnEnemy(e.type, e.x + rr(-14, 14), e.y + rr(-14, 14), null); c.hp = c.maxHp = e.maxHp * 0.2; c.r *= 0.8; c.spawnT = 0.2; }
   dropLoot(e);
   if (e.boss) bossDown(e);
@@ -1617,9 +1617,16 @@ function buildFloor() {
   });
   seed = saved;
 }
+function sparePtr(q, B, BR) {   // keep edge pointers of different kinds (braziers, the lamp, monsters) from landing on top of each other, and off the thumb buttons
+  var gap = 44 / view.z, list = R.ptrs || (R.ptrs = []), x0 = q[0], y0 = q[1], side = Math.abs(x0 - B.x0) < 1 || Math.abs(x0 - B.x1) < 1;
+  var busy = function (x, y) { return list.some(function (o) { return Math.abs(o[0] - x) < gap && Math.abs(o[1] - y) < gap; }); };
+  if (busy(x0, y0)) for (var k = 1; k <= 6; k++) { var step = gap * Math.ceil(k / 2) * (k % 2 ? -1 : 1), nx = side ? x0 : clamp(x0 + step, B.x0, B.x1), ny = side ? clamp(y0 + step, B.y0, B.y1) : y0;   // each try measured from the start, first away from the buttons' usual side
+    if (!busy(nx, ny) && !inRect(BR, nx, ny)) { q[0] = nx; q[1] = ny; break; } }
+  list.push([q[0], q[1]]); return q;
+}
 function draw() {
   if (!cx || !R) return;
-  var g = cx, z = view.z * view.s, p = R.p;
+  var g = cx, z = view.z * view.s, p = R.p; R.ptrs = [];
   if (floorFor !== R.world) buildFloor();
   if (!holeCv) buildHole();
   if (!darkCv || darkCv.width !== cv.width || darkCv.height !== cv.height) darkCv = makeCanvas(cv.width, cv.height);
@@ -1692,7 +1699,7 @@ function draw() {
     if (b.fill > 0) { g.strokeStyle = hc() ? '#fff' : '#ffc46a'; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * b.fill); g.stroke(); }
     g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.9)'; g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('brazier', b.x, b.y + 44);
     var EB = edgeBox(ox, oy, vw, vh), lx = EB.x0, ly = EB.y0, hx = EB.x1, hy = EB.y1;   // off screen: a pointer at the edge of the view
-    if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var qd = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(b.x, lx, hx), clamp(b.y, ly, hy), ly), qx = qd[0], qy = qd[1], qa = Math.atan2(b.y - qy, b.x - qx);
+    if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var BRb = btnRect(ox, oy, vw, vh), qd = sparePtr(dodgeBtns(BRb, clamp(b.x, lx, hx), clamp(b.y, ly, hy), ly), EB, BRb), qx = qd[0], qy = qd[1], qa = Math.atan2(b.y - qy, b.x - qx);
       g.save(); g.translate(qx, qy); g.rotate(qa); g.fillStyle = hc() ? '#fff' : '#ffc46a'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', clamp(qx, lx - 6, hx + 6), qy + (qd[2] || qy > -oy + vh / 2 ? -18 : 26)); } });
   if (R.lamp) { var Lp = R.lamp, Bc = BOONS[Lp.boon].col, fl2 = calm() || Lp.used ? 1 : 1 + Math.sin(R.t * 9) * 0.12;   // a post with a flame and its boon written under it
@@ -1702,7 +1709,7 @@ function draw() {
     var lfs = Math.max(14, 14 / view.z); g.font = '600 ' + lfs.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
     g.strokeText(lt, Lp.x, Lp.y + 30); g.fillStyle = hc() ? '#fff' : Lp.used ? 'rgba(220,220,220,.7)' : Bc; g.fillText(lt, Lp.x, Lp.y + 30);
     var EB2 = edgeBox(ox, oy, vw, vh), lx2 = EB2.x0, ly2 = EB2.y0, hx2 = EB2.x1, hy2 = EB2.y1;   // off screen: a pointer at the edge, with the boon's name
-    if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var qd2 = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(Lp.x, lx2, hx2), clamp(Lp.y, ly2, hy2), ly2), qx2 = qd2[0], qy2 = qd2[1];
+    if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var BRl = btnRect(ox, oy, vw, vh), qd2 = sparePtr(dodgeBtns(BRl, clamp(Lp.x, lx2, hx2), clamp(Lp.y, ly2, hy2), ly2), EB2, BRl), qx2 = qd2[0], qy2 = qd2[1];
       g.save(); g.translate(qx2, qy2); g.rotate(Math.atan2(Lp.y - qy2, Lp.x - qx2)); g.fillStyle = hc() ? '#fff' : Bc; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       var pl = 'lamp: ' + BOONS[Lp.boon].name, phw = g.measureText(pl).width / 2 + 4; qx2 = clamp(qx2, lx2 - 30 + phw, hx2 + 30 - phw); g.strokeText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); } }
   if (!R.boss && R.phase === 'fight' && R.wave >= R.waves && R.en.length && R.en.length <= 3) {   // the last few monsters get an arrow at the edge when they are off screen
@@ -1712,7 +1719,7 @@ function draw() {
       var ad = dodgeBtns(BR, clamp(e2.x, mx0, mx1), clamp(e2.y, my0, my1), my0), ax = ad[0], ay = ad[1], gp = null;   // arrows that would sit on top of each other become one
       groups.forEach(function (q) { if (Math.abs(q.ax - ax) < near && Math.abs(q.ay - ay) < near) gp = q; });
       if (gp) gp.n++; else groups.push({ ax: ax, ay: ay, ex: e2.x, ey: e2.y, n: 1, up: ad[2] }); });
-    groups.forEach(function (q) { var ax = q.ax, ay = q.ay, lab = q.n > 1 ? q.n + ' monsters' : 'monster';
+    groups.forEach(function (q) { var sp4 = sparePtr([q.ax, q.ay], EB3, BR); q.ax = sp4[0]; q.ay = sp4[1]; var ax = q.ax, ay = q.ay, lab = q.n > 1 ? q.n + ' monsters' : 'monster';
       g.save(); g.translate(ax, ay); g.rotate(Math.atan2(q.ey - ay, q.ex - ax)); g.fillStyle = hc() ? '#fff' : '#ff5f57'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       var zs = 1 / Math.min(1, view.z), ty = ay + (q.up || ay > -oy + vh / 2 ? -18 : 26) * zs, hw = g.measureText(lab).width / 2 + 4, lx0 = clamp(ax, mx0 - 30 + hw, mx1 + 30 - hw); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(lab, lx0, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText(lab, lx0, ty); });
   }
@@ -2969,7 +2976,7 @@ window.Lanternfall = {
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, fillEmptySlots: fillEmptySlots, weakerGear: weakerGear, equipItem: equipItem, BOONS: BOONS, boonOn: boonOn, placeLamp: placeLamp, setLamp: function (k, x, y) { R.lamp = { x: x, y: y, boon: k, used: false }; }, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
-    edgeBox: edgeBox, readSafe: readSafe, spawnTwins: spawnTwins,
+    edgeBox: edgeBox, readSafe: readSafe, spawnTwins: spawnTwins, sparePtr: sparePtr,
     loopOn: function () { return loop.on; }, inCone: inCone, weekStr: weekStr, weeklyTwists: weeklyTwists, weeklyFloors: weeklyFloors, weeklyStart: weeklyStart, btnRect: btnRect, dodgeBtns: dodgeBtns, fmtT: fmtT, input: input, view: view, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
 };
