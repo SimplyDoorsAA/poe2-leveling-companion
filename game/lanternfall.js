@@ -1240,53 +1240,53 @@ var CSS = [
 '.lf h2{color:var(--lf-lamp);margin:0 0 4px;font-size:1.5rem;letter-spacing:.5px}',
 '.lf h3{color:var(--lf-teal);margin:16px 0 8px;font-size:1.0625rem}',
 '.lf p{margin:6px 0;line-height:1.45}',
-'.lf .dim{color:var(--lf-dim)}',
+'.lf .lf-dim{color:var(--lf-dim)}',
 '.lf button,.lf-run button{font:inherit;color:var(--lf-text);background:var(--lf-panel2);border:1px solid var(--lf-line);border-radius:12px;min-height:48px;padding:10px 14px;cursor:pointer}',
 '.lf button:hover{border-color:var(--lf-teal)}',
 '.lf button:focus-visible,.lf-run button:focus-visible,.lf input:focus-visible,.lf select:focus-visible{outline:3px solid var(--lf-lamp);outline-offset:2px}',
 '.lf button:disabled{opacity:.55;cursor:not-allowed}',
-'.lf .go{background:linear-gradient(180deg,#ffbf5c,#d98a1f);color:#241300;border-color:#ffd58f;font-weight:800;font-size:1.125rem;min-height:56px;padding:12px 22px}',
-'.lf .sm{min-height:44px;padding:8px 12px;font-size:.9375rem}',
-'.lf .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
-'.lf .card{background:var(--lf-panel);border:1px solid var(--lf-line);border-radius:14px;padding:12px;margin:10px 0}',
-'.lf .hero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}',
-'@media (max-width:560px){.lf .hero{grid-template-columns:1fr}}',
-'.lf .bar{height:10px;background:#0a111b;border:1px solid var(--lf-line);border-radius:6px;overflow:hidden;margin:6px 0 2px}',
-'.lf .bar i{display:block;height:100%;background:linear-gradient(90deg,#d98a1f,#ffcf6b)}',
-'.lf .seg{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}',
-'.lf .seg button[aria-pressed=true]{background:var(--lf-teal);color:#06201a;border-color:#9af0dc;font-weight:800}',
-'.lf .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}',
-'.lf .item{background:var(--lf-panel2);border:2px solid var(--lf-line);border-radius:12px;padding:10px}',
-'.lf .item .nm{font-weight:800}',
-'.lf .item ul{margin:6px 0;padding-left:18px;color:var(--lf-dim);font-size:.9375rem}',
-'.lf .tag{display:inline-block;font-size:.8125rem;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid currentColor;margin-right:6px}',
-'.lf .note{background:#2a1f0d;border:1px solid #7a5a1e;border-radius:10px;padding:10px;margin:8px 0}',
-'.lf .tal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}',
-'.lf .tal .col{display:flex;flex-direction:column;gap:0}',
-'.lf .tal .col h4{margin:0 0 6px;text-align:center;color:var(--lf-lamp)}',
-'.lf .tn{text-align:left;width:100%;font-size:.875rem;line-height:1.3;padding:8px}',
-'.lf .tn b{display:block;font-size:.9375rem}',
-'.lf .tn.on{background:#173d35;border-color:var(--lf-teal)}',
-'.lf .tn.can{border-color:var(--lf-lamp);border-style:dashed}',
-'.lf .tn.cap b::before{content:"★ ";color:var(--lf-lamp)}',
-'.lf .link{width:4px;height:12px;margin:0 auto;background:var(--lf-line)}',
-'.lf .link.on{background:var(--lf-teal)}',
-'@media (max-width:560px){.lf .tal{grid-template-columns:1fr}.lf .tal .col{border-bottom:1px solid var(--lf-line);padding-bottom:10px}}',
-'.lf label.tg{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}',
+'.lf .lf-go{background:linear-gradient(180deg,#ffbf5c,#d98a1f);color:#241300;border-color:#ffd58f;font-weight:800;font-size:1.125rem;min-height:56px;padding:12px 22px}',
+'.lf .lf-sm{min-height:44px;padding:8px 12px;font-size:.9375rem}',
+'.lf .lf-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
+'.lf .lf-card{background:var(--lf-panel);border:1px solid var(--lf-line);border-radius:14px;padding:12px;margin:10px 0}',
+'.lf .lf-hero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}',
+'@media (max-width:560px){.lf .lf-hero{grid-template-columns:1fr}}',
+'.lf .lf-bar{height:10px;background:#0a111b;border:1px solid var(--lf-line);border-radius:6px;overflow:hidden;margin:6px 0 2px}',
+'.lf .lf-bar i{display:block;height:100%;background:linear-gradient(90deg,#d98a1f,#ffcf6b)}',
+'.lf .lf-seg{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}',
+'.lf .lf-seg button[aria-pressed=true]{background:var(--lf-teal);color:#06201a;border-color:#9af0dc;font-weight:800}',
+'.lf .lf-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}',
+'.lf .lf-item{background:var(--lf-panel2);border:2px solid var(--lf-line);border-radius:12px;padding:10px}',
+'.lf .lf-item .lf-nm{font-weight:800}',
+'.lf .lf-item ul{margin:6px 0;padding-left:18px;color:var(--lf-dim);font-size:.9375rem}',
+'.lf .lf-tag{display:inline-block;font-size:.8125rem;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid currentColor;margin-right:6px}',
+'.lf .lf-note{background:#2a1f0d;border:1px solid #7a5a1e;border-radius:10px;padding:10px;margin:8px 0}',
+'.lf .lf-tal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}',
+'.lf .lf-tal .lf-col{display:flex;flex-direction:column;gap:0}',
+'.lf .lf-tal .lf-col h4{margin:0 0 6px;text-align:center;color:var(--lf-lamp)}',
+'.lf .lf-tn{text-align:left;width:100%;font-size:.875rem;line-height:1.3;padding:8px}',
+'.lf .lf-tn b{display:block;font-size:.9375rem}',
+'.lf .lf-tn.lf-on{background:#173d35;border-color:var(--lf-teal)}',
+'.lf .lf-tn.lf-can{border-color:var(--lf-lamp);border-style:dashed}',
+'.lf .lf-tn.lf-cap b::before{content:"★ ";color:var(--lf-lamp)}',
+'.lf .lf-link{width:4px;height:12px;margin:0 auto;background:var(--lf-line)}',
+'.lf .lf-link.lf-on{background:var(--lf-teal)}',
+'@media (max-width:560px){.lf .lf-tal{grid-template-columns:1fr}.lf .lf-tal .lf-col{border-bottom:1px solid var(--lf-line);padding-bottom:10px}}',
+'.lf label.lf-tg{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}',
 '.lf input[type=checkbox],.lf input[type=radio]{width:22px;height:22px;accent-color:#4fd1b5}',
 '.lf input[type=text],.lf select{background:#0a111b;color:var(--lf-text);border:1px solid var(--lf-line);border-radius:10px;padding:10px;min-height:46px;font:inherit}',
-'.lf .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}',
-'.lf .pick label{display:block;background:var(--lf-panel2);border:2px solid var(--lf-line);border-radius:12px;padding:12px;cursor:pointer}',
-'.lf .pick input:checked+span{color:var(--lf-lamp)}',
-'.lf .pick label:has(input:checked){border-color:var(--lf-lamp)}',
-'.lf .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;font-size:.9375rem}',
-'.lf .stats div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--lf-line);padding:3px 0}',
-'.lf .art{display:grid;gap:8px}',
-'.lf .sock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f1a28;border:1px dashed var(--lf-line);border-radius:10px;padding:8px}',
-'.lf .warn{color:#ffb4a8}',
-'.lf .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
-'.lf .placard{display:grid;place-items:center;text-align:center;padding:28px 12px;background:radial-gradient(circle at 50% 30%,rgba(255,181,71,.18),transparent 60%)}',
-'.lf .lamp{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#ffe2a0,#ffb547 45%,rgba(255,181,71,0) 70%);margin:0 auto 6px}',
+'.lf .lf-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}',
+'.lf .lf-pick label{display:block;background:var(--lf-panel2);border:2px solid var(--lf-line);border-radius:12px;padding:12px;cursor:pointer}',
+'.lf .lf-pick input:checked+span{color:var(--lf-lamp)}',
+'.lf .lf-pick label:has(input:checked){border-color:var(--lf-lamp)}',
+'.lf .lf-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;font-size:.9375rem}',
+'.lf .lf-stats div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--lf-line);padding:3px 0}',
+'.lf .lf-art{display:grid;gap:8px}',
+'.lf .lf-sock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f1a28;border:1px dashed var(--lf-line);border-radius:10px;padding:8px}',
+'.lf .lf-warn{color:#ffb4a8}',
+'.lf .lf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+'.lf .lf-placard{display:grid;place-items:center;text-align:center;padding:28px 12px;background:radial-gradient(circle at 50% 30%,rgba(255,181,71,.18),transparent 60%)}',
+'.lf .lf-lamp{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#ffe2a0,#ffb547 45%,rgba(255,181,71,0) 70%);margin:0 auto 6px}',
 /* the run */
 '.lf-run{position:fixed;inset:0;z-index:200;background:#04060b;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;color:#e6eef5;font:1rem/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
 '.lf-run canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}',
@@ -1310,38 +1310,38 @@ var CSS = [
 '.lf-knob i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,207,107,.5);border:2px solid rgba(255,230,180,.8)}',
 '.lf-hint{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));font-size:.8125rem;color:rgba(255,255,255,.65);pointer-events:none}',
 '.lf-btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:auto auto auto;gap:10px;align-items:end;justify-items:center;pointer-events:auto}',
-'.lf-run.lefty .lf-btns{right:auto;left:calc(14px + env(safe-area-inset-left))}.lf-run.lefty .lf-stick{left:auto;right:0}.lf-run.lefty .lf-hint{left:auto;right:calc(28px + env(safe-area-inset-right))}',
+'.lf-run.lf-lefty .lf-btns{right:auto;left:calc(14px + env(safe-area-inset-left))}.lf-run.lf-lefty .lf-stick{left:auto;right:0}.lf-run.lf-lefty .lf-hint{left:auto;right:calc(28px + env(safe-area-inset-right))}',
 '.lf-cb{position:relative;border-radius:50%!important;padding:0!important;display:grid;place-items:center;text-align:center;font-weight:800;font-size:12px;line-height:1.05;background:rgba(10,16,26,.72)!important;border:2px solid rgba(255,255,255,.4)!important;overflow:hidden;touch-action:none}',
-'.lf-cb.big{width:88px;height:88px;font-size:15px;border-color:#ffcf6b!important}',
-'.lf-cb.mid{width:68px;height:68px}',
-'.lf-cb.sm2{width:58px;height:58px}',
-'.lf-cb .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}',
+'.lf-cb.lf-big{width:88px;height:88px;font-size:15px;border-color:#ffcf6b!important}',
+'.lf-cb.lf-mid{width:68px;height:68px}',
+'.lf-cb.lf-sm2{width:58px;height:58px}',
+'.lf-cb .lf-cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}',
 '.lf-cb span{position:relative;padding:0 4px;text-shadow:0 1px 2px #000}',
-'.lf-cb.held{background:rgba(255,207,107,.35)!important}',
-'.lf-cb.empty{opacity:.45}',
-'.lf-run.pad .lf-ctl,.lf-run.key .lf-ctl{display:none}',
+'.lf-cb.lf-held{background:rgba(255,207,107,.35)!important}',
+'.lf-cb.lf-empty{opacity:.45}',
+'.lf-run.lf-pad .lf-ctl,.lf-run.lf-key .lf-ctl{display:none}',
 '.lf-padhelp{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8125rem;color:rgba(255,255,255,.7);pointer-events:none;display:none}',
-'.lf-run.pad .lf-padhelp,.lf-run.key .lf-padhelp{display:block}',
+'.lf-run.lf-pad .lf-padhelp,.lf-run.lf-key .lf-padhelp{display:block}',
 '.lf-dlg{position:absolute;inset:0;background:rgba(3,6,12,.82);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5;pointer-events:auto;overflow:auto}',
-'.lf-dlg .box{background:#132031;border:1px solid #2b4560;border-radius:18px;padding:18px;width:min(520px,100%);max-height:100%;overflow:auto}',
+'.lf-dlg .lf-box{background:#132031;border:1px solid #2b4560;border-radius:18px;padding:18px;width:min(520px,100%);max-height:100%;overflow:auto}',
 '.lf-dlg h2{margin:0 0 8px;color:#ffcf6b}',
-'.lf-dlg .col{display:grid;gap:10px;margin-top:12px}',
+'.lf-dlg .lf-col{display:grid;gap:10px;margin-top:12px}',
 '.lf-dlg button{min-height:52px;font-weight:700}',
-'.lf-dlg .go{background:linear-gradient(180deg,#ffbf5c,#d98a1f);color:#241300;border-color:#ffd58f}',
+'.lf-dlg .lf-go{background:linear-gradient(180deg,#ffbf5c,#d98a1f);color:#241300;border-color:#ffd58f}',
 '.lf-dlg ul{padding-left:18px;margin:6px 0}',
-'@media (max-height:500px){.lf-dlg .col{grid-template-columns:1fr 1fr}}',
+'@media (max-height:500px){.lf-dlg .lf-col{grid-template-columns:1fr 1fr}}',
 '@media (max-width:480px){.lf-bars{flex-basis:46%}}',
 '@media (max-width:420px){.lf-hint{display:none}}',
 '.lf-run:focus{outline:none}',
 '.lf-padnav .lf :focus,.lf-padnav .lf-run :focus{outline:3px solid #ffb547!important;outline-offset:2px}',
-'.lf button.armed{border-color:#e0685a;color:#ffd2cb}'
+'.lf button.lf-armed{border-color:#e0685a;color:#ffd2cb}'
 ].join('\n');
 
 function mount(el, host) {
   ui.host = host || {};
   if (!document.getElementById('lf-style')) { var st = document.createElement('style'); st.id = 'lf-style'; st.textContent = CSS; document.head.appendChild(st); }
   loadSave();
-  ui.body = h('div'); ui.live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
+  ui.body = h('div'); ui.live = h('div', { class: 'lf-sr', role: 'status', 'aria-live': 'polite' });
   ui.root = h('div', { class: 'lf' }, [ui.body, ui.live]);
   el.innerHTML = ''; el.appendChild(ui.root);
   document.addEventListener('pointerdown', function () { document.documentElement.classList.remove('lf-padnav'); }, true);
@@ -1371,13 +1371,13 @@ function renderCamp() {
   var had = document.activeElement && ui.body.contains(document.activeElement) ? document.activeElement : null;
   var keepFocus = had ? had.getAttribute('data-k') : null, keepIdx = had ? focusables(ui.body).indexOf(had) : -1;
   var c = h('div', { class: 'lf-camp' });
-  c.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, [h('div', null, [h('h2', { text: 'Lanternfall' }), h('p', { class: 'dim', text: 'A small action game of light, loot and lanterns. Its save is kept apart from your leveling progress.' })])]));
-  if (saveNote) c.appendChild(h('div', { class: 'note', role: 'alert' }, [saveNote, ' ', h('button', { class: 'sm', text: 'OK', 'data-k': 'notedone', onclick: function () { saveNote = ''; renderCamp(); } })]));
+  c.appendChild(h('div', { class: 'lf-row', style: 'justify-content:space-between' }, [h('div', null, [h('h2', { text: 'Lanternfall' }), h('p', { class: 'lf-dim', text: 'A small action game of light, loot and lanterns. Its save is kept apart from your leveling progress.' })])]));
+  if (saveNote) c.appendChild(h('div', { class: 'lf-note', role: 'alert' }, [saveNote, ' ', h('button', { class: 'lf-sm', text: 'OK', 'data-k': 'notedone', onclick: function () { saveNote = ''; renderCamp(); } })]));
   if (!save.hero) c.appendChild(introCard()); else {
     c.appendChild(heroCard());
     var secs = [['hero', 'Hero'], ['bag', 'Bag (' + save.bag.length + '/' + BAG_MAX + ')'], ['arts', 'Arts'], ['talents', 'Talents' + (talentPoints() - talentsTaken() > 0 && talentsTaken() < TALENTS.length - 1 ? ' (' + Math.min(talentPoints() - talentsTaken(), TALENTS.length - 1 - talentsTaken()) + ')' : '')], ['settings', 'Settings'], ['help', 'How to play']];
-    c.appendChild(h('div', { class: 'seg', role: 'group', 'aria-label': 'Camp sections' }, secs.map(function (s) {
-      return h('button', { class: 'sm', 'aria-pressed': ui.section === s[0] ? 'true' : 'false', 'data-k': 'sec-' + s[0], text: s[1], onclick: function () { ui.section = s[0]; renderCamp(); } });
+    c.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Camp sections' }, secs.map(function (s) {
+      return h('button', { class: 'lf-sm', 'aria-pressed': ui.section === s[0] ? 'true' : 'false', 'data-k': 'sec-' + s[0], text: s[1], onclick: function () { ui.section = s[0]; renderCamp(); } });
     })));
     var body = { hero: heroSection, bag: bagSection, arts: artsSection, talents: talentSection, settings: settingsSection, help: helpSection }[ui.section] || heroSection;
     c.appendChild(body());
@@ -1393,15 +1393,15 @@ function introCard() {
   var name = h('input', { type: 'text', id: 'lfName', maxlength: '20', value: 'Wren', autocomplete: 'off' });
   var choice = 'blade';
   var opts = [['blade', 'Blade', 'Close swings. Starts with Spinning Reel.'], ['sling', 'Sling', 'Quick stones from range. Starts with Thornseed.'], ['rod', 'Rod', 'Piercing bolts. Starts with Cinder Orb.']];
-  var pick = h('div', { class: 'pick', role: 'radiogroup', 'aria-label': 'Starting weapon' }, opts.map(function (o, i) {
+  var pick = h('div', { class: 'lf-pick', role: 'radiogroup', 'aria-label': 'Starting weapon' }, opts.map(function (o, i) {
     var r = h('input', { type: 'radio', name: 'lfw', value: o[0], checked: i === 0 ? true : null, onchange: function () { choice = o[0]; } });
-    return h('label', null, [r, ' ', h('span', null, [h('b', { text: o[1] })]), h('p', { class: 'dim', text: o[2] })]);
+    return h('label', null, [r, ' ', h('span', null, [h('b', { text: o[1] })]), h('p', { class: 'lf-dim', text: o[2] })]);
   }));
-  return h('div', { class: 'card' }, [
-    h('div', { class: 'placard' }, [h('div', { class: 'lamp', 'aria-hidden': 'true' }), h('p', { text: 'Under the drowned town of Lowmere, the halls went dark one by one. You carry the last lantern down, floor by floor, to light them again.' })]),
+  return h('div', { class: 'lf-card' }, [
+    h('div', { class: 'lf-placard' }, [h('div', { class: 'lf-lamp', 'aria-hidden': 'true' }), h('p', { text: 'Under the drowned town of Lowmere, the halls went dark one by one. You carry the last lantern down, floor by floor, to light them again.' })]),
     h('h3', { text: 'Your Lanternbearer' }), h('label', { for: 'lfName', text: 'Name' }), h('div', null, [name]),
     h('h3', { text: 'Pick a weapon' }), pick,
-    h('p', null, [h('button', { class: 'go', 'data-k': 'begin', text: 'Light the lantern', onclick: function () { startHero((name.value || 'Wren').trim().slice(0, 20) || 'Wren', choice); } })])
+    h('p', null, [h('button', { class: 'lf-go', 'data-k': 'begin', text: 'Light the lantern', onclick: function () { startHero((name.value || 'Wren').trim().slice(0, 20) || 'Wren', choice); } })])
   ]);
 }
 function startHero(name, wep) {
@@ -1417,16 +1417,16 @@ function heroCard() {
   var need = xpToNext(save.level), sel = h('select', { id: 'lfStart', 'aria-label': 'Start on floor' }, save.checkpoints.map(function (f) { return h('option', { value: String(f), text: 'Floor ' + f }); }));
   sel.value = String(save.checkpoints[save.checkpoints.length - 1]);
   var pts = talentPoints() - talentsTaken(), left = TALENTS.length - 1 - talentsTaken();
-  return h('div', { class: 'card hero' }, [
+  return h('div', { class: 'lf-card lf-hero' }, [
     h('div', null, [
       h('div', { style: 'font-size:1.25rem;font-weight:800', text: save.hero.name + ' · Level ' + save.level }),
-      save.level < MAX_LEVEL ? h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Experience', 'aria-valuemin': '0', 'aria-valuemax': String(need), 'aria-valuenow': String(Math.floor(save.xp)) }, [h('i', { style: 'width:' + clamp(save.xp / need * 100, 0, 100) + '%' })]) : null,
-      h('div', { class: 'dim', text: (save.level < MAX_LEVEL ? fmt(save.xp) + ' / ' + fmt(need) + ' XP · ' : 'Top level · ') + 'Deepest floor: ' + (save.best || '–') + ' · Bosses beaten: ' + save.stats.bosses }),
+      save.level < MAX_LEVEL ? h('div', { class: 'lf-bar', role: 'progressbar', 'aria-label': 'Experience', 'aria-valuemin': '0', 'aria-valuemax': String(need), 'aria-valuenow': String(Math.floor(save.xp)) }, [h('i', { style: 'width:' + clamp(save.xp / need * 100, 0, 100) + '%' })]) : null,
+      h('div', { class: 'lf-dim', text: (save.level < MAX_LEVEL ? fmt(save.xp) + ' / ' + fmt(need) + ' XP · ' : 'Top level · ') + 'Deepest floor: ' + (save.best || '–') + ' · Bosses beaten: ' + save.stats.bosses }),
       pts > 0 && left > 0 ? h('p', { style: 'color:#ffcf6b;font-weight:700', text: 'You have ' + Math.min(pts, left) + ' talent point' + (Math.min(pts, left) > 1 ? 's' : '') + ' to spend.' }) : null
     ]),
-    h('div', { class: 'row', style: 'justify-content:flex-end' }, [
-      save.checkpoints.length > 1 ? h('label', { class: 'dim', for: 'lfStart', text: 'Start on' }) : null, save.checkpoints.length > 1 ? sel : null,
-      h('button', { class: 'go', 'data-k': 'descend', text: 'Descend', onclick: function () { startRun(Number(sel.value) || 1); } })
+    h('div', { class: 'lf-row', style: 'justify-content:flex-end' }, [
+      save.checkpoints.length > 1 ? h('label', { class: 'lf-dim', for: 'lfStart', text: 'Start on' }) : null, save.checkpoints.length > 1 ? sel : null,
+      h('button', { class: 'lf-go', 'data-k': 'descend', text: 'Descend', onclick: function () { startRun(Number(sel.value) || 1); } })
     ])
   ]);
 }
@@ -1434,11 +1434,11 @@ function itemCard(it, actions, slotNote) {
   var col = itemColor(it), equipped = save.equip[it.kind];
   var better = '';
   if (it.mods && equipped && equipped !== it) { var d = itemScore(it) - itemScore(equipped); better = d > 4 ? 'Looks better than yours' : d < -4 ? 'Looks weaker than yours' : 'About the same as yours'; }
-  return h('div', { class: 'item', style: 'border-color:' + col }, [
-    h('div', null, [h('span', { class: 'tag', style: 'color:' + col }, [itemTag(it), it.tier != null ? h('span', { 'aria-hidden': 'true', text: ' ' + TIERS[it.tier].pips }) : null]), h('span', { class: 'nm', style: 'color:' + col, text: itemName(it) })]),
-    h('div', { class: 'dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Charm' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') + (better ? ' · ' + better : '') }),
+  return h('div', { class: 'lf-item', style: 'border-color:' + col }, [
+    h('div', null, [h('span', { class: 'lf-tag', style: 'color:' + col }, [itemTag(it), it.tier != null ? h('span', { 'aria-hidden': 'true', text: ' ' + TIERS[it.tier].pips }) : null]), h('span', { class: 'lf-nm', style: 'color:' + col, text: itemName(it) })]),
+    h('div', { class: 'lf-dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Charm' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') + (better ? ' · ' + better : '') }),
     h('ul', null, itemLines(it).map(function (l) { return h('li', { text: l }); })),
-    actions && actions.length ? h('div', { class: 'row' }, actions) : null
+    actions && actions.length ? h('div', { class: 'lf-row' }, actions) : null
   ]);
 }
 function heroSection() {
@@ -1446,30 +1446,30 @@ function heroSection() {
   var rows = [['Life', s.life], ['Focus', s.focus], ['Damage', Math.round(s.dmg[0] * (1 + s.power / 100)) + '–' + Math.round(s.dmg[1] * (1 + s.power / 100))], ['Hits a second', s.rate.toFixed(2)], ['Critical chance', Math.round(s.crit) + '%'], ['Less damage taken', Math.round(s.guard) + '%'], ['Move speed', '+' + Math.round(s.stride) + '%'], ['Life per second', s.mend.toFixed(1)], ['Area size', '+' + Math.round(s.area) + '%'], ['Faster cooldowns', Math.round(s.cdr) + '%'], ['Life per kill', Math.round(s.lok)]];
   if (s.spare) rows.push(['Deep Embers', s.spare + ' (+' + s.spare * 2 + '% damage, +' + s.spare * 5 + ' Life)']);
   wrap.appendChild(h('h3', { text: 'Stats' }));
-  wrap.appendChild(h('div', { class: 'stats' }, rows.map(function (r) { return h('div', null, [h('span', { class: 'dim', text: r[0] }), h('b', { text: String(r[1]) })]); })));
+  wrap.appendChild(h('div', { class: 'lf-stats' }, rows.map(function (r) { return h('div', null, [h('span', { class: 'lf-dim', text: r[0] }), h('b', { text: String(r[1]) })]); })));
   wrap.appendChild(h('h3', { text: 'Equipped' }));
-  wrap.appendChild(h('div', { class: 'items' }, ['weapon', 'coat', 'charm'].map(function (slot) {
+  wrap.appendChild(h('div', { class: 'lf-items' }, ['weapon', 'coat', 'charm'].map(function (slot) {
     var it = save.equip[slot];
-    if (!it) return h('div', { class: 'item' }, [h('b', { text: 'No ' + slot }), h('p', { class: 'dim', text: 'Find one in the halls, then equip it from your bag.' })]);
-    return itemCard(it, [h('button', { class: 'sm', 'data-k': 'chg-' + slot, text: 'Change', onclick: function () { ui.section = 'bag'; ui.bagFilter = slot; renderCamp(); } })], 'equipped');
+    if (!it) return h('div', { class: 'lf-item' }, [h('b', { text: 'No ' + slot }), h('p', { class: 'lf-dim', text: 'Find one in the halls, then equip it from your bag.' })]);
+    return itemCard(it, [h('button', { class: 'lf-sm', 'data-k': 'chg-' + slot, text: 'Change', onclick: function () { ui.section = 'bag'; ui.bagFilter = slot; renderCamp(); } })], 'equipped');
   })));
-  wrap.appendChild(h('p', { class: 'dim', text: 'Runs: ' + save.stats.runs + ' · Monsters beaten: ' + fmt(save.stats.kills) + ' · Items found: ' + save.stats.found + ' · Time below: ' + Math.round(save.stats.time / 60) + ' min' }));
+  wrap.appendChild(h('p', { class: 'lf-dim', text: 'Runs: ' + save.stats.runs + ' · Monsters beaten: ' + fmt(save.stats.kills) + ' · Items found: ' + save.stats.found + ' · Time below: ' + Math.round(save.stats.time / 60) + ' min' }));
   return wrap;
 }
 function bagSection() {
   var wrap = h('div'), filters = [['all', 'Everything'], ['weapon', 'Weapons'], ['coat', 'Coats'], ['charm', 'Charms'], ['skill', 'Arts & Lenses']];
-  wrap.appendChild(h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, filters.map(function (f) { return h('button', { class: 'sm', 'aria-pressed': ui.bagFilter === f[0] ? 'true' : 'false', 'data-k': 'bf-' + f[0], text: f[1], onclick: function () { ui.bagFilter = f[0]; renderCamp(); } }); })));
+  wrap.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Show' }, filters.map(function (f) { return h('button', { class: 'lf-sm', 'aria-pressed': ui.bagFilter === f[0] ? 'true' : 'false', 'data-k': 'bf-' + f[0], text: f[1], onclick: function () { ui.bagFilter = f[0]; renderCamp(); } }); })));
   var list = save.bag.slice().reverse().filter(function (it) { return ui.bagFilter === 'all' || (ui.bagFilter === 'skill' ? it.kind === 'art' || it.kind === 'lens' : it.kind === ui.bagFilter); });
   var dims = save.bag.filter(function (it) { return it.tier === 0; }).length;
-  wrap.appendChild(h('div', { class: 'row' }, [h('p', { class: 'dim', text: save.bag.length + ' of ' + BAG_MAX + ' spaces used.' }), dims ? armBtn({ class: 'sm', 'data-k': 'dropdim' }, 'Discard all Dim items (' + dims + ')', 'Press again to discard ' + dims + ' Dim items', function () { save.bag = save.bag.filter(function (it) { return it.tier !== 0; }); writeSave(); renderCamp(); say('Dim items discarded.'); }) : null]));
-  if (!list.length) { wrap.appendChild(h('p', { class: 'dim', text: save.bag.length ? 'Nothing of that kind in your bag.' : 'Your bag is empty. Walk over loot in the halls to pick it up.' })); return wrap; }
-  wrap.appendChild(h('div', { class: 'items' }, list.map(function (it) {
+  wrap.appendChild(h('div', { class: 'lf-row' }, [h('p', { class: 'lf-dim', text: save.bag.length + ' of ' + BAG_MAX + ' spaces used.' }), dims ? armBtn({ class: 'lf-sm', 'data-k': 'dropdim' }, 'Discard all Dim items (' + dims + ')', 'Press again to discard ' + dims + ' Dim items', function () { save.bag = save.bag.filter(function (it) { return it.tier !== 0; }); writeSave(); renderCamp(); say('Dim items discarded.'); }) : null]));
+  if (!list.length) { wrap.appendChild(h('p', { class: 'lf-dim', text: save.bag.length ? 'Nothing of that kind in your bag.' : 'Your bag is empty. Walk over loot in the halls to pick it up.' })); return wrap; }
+  wrap.appendChild(h('div', { class: 'lf-items' }, list.map(function (it) {
     var acts = [];
-    if (it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm') acts.push(h('button', { class: 'sm', 'data-k': 'eq-' + it.id, text: 'Equip', onclick: function () { equipItem(it); } }));
-    if (it.kind === 'art') [0, 1].forEach(function (i) { acts.push(h('button', { class: 'sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } })); });
-    if (it.kind === 'lens') { acts.push(h('button', { class: 'sm', 'data-k': 'lens-' + it.id, text: 'Fit to an Art', onclick: function () { ui.section = 'arts'; renderCamp(); } })); }
+    if (it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm') acts.push(h('button', { class: 'lf-sm', 'data-k': 'eq-' + it.id, text: 'Equip', onclick: function () { equipItem(it); } }));
+    if (it.kind === 'art') [0, 1].forEach(function (i) { acts.push(h('button', { class: 'lf-sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } })); });
+    if (it.kind === 'lens') { acts.push(h('button', { class: 'lf-sm', 'data-k': 'lens-' + it.id, text: 'Fit to an Art', onclick: function () { ui.section = 'arts'; renderCamp(); } })); }
     var dropIt = function () { removeFromBag(it); writeSave(); renderCamp(); say(itemName(it) + ' discarded.'); };
-    acts.push(it.tier >= 2 || it.kind === 'art' ? armBtn({ class: 'sm', 'data-k': 'drop-' + it.id }, 'Discard', 'Press again to discard ' + itemName(it), dropIt) : h('button', { class: 'sm', 'data-k': 'drop-' + it.id, text: 'Discard', 'aria-label': 'Discard ' + itemName(it), onclick: dropIt }));
+    acts.push(it.tier >= 2 || it.kind === 'art' ? armBtn({ class: 'lf-sm', 'data-k': 'drop-' + it.id }, 'Discard', 'Press again to discard ' + itemName(it), dropIt) : h('button', { class: 'lf-sm', 'data-k': 'drop-' + it.id, text: 'Discard', 'aria-label': 'Discard ' + itemName(it), onclick: dropIt }));
     return itemCard(it, acts);
   })));
   return wrap;
@@ -1477,7 +1477,7 @@ function bagSection() {
 function armBtn(attrs, label, armedLabel, fn) {   // first press asks, second press does it
   var armed = false, b = h('button', attrs);
   b.textContent = label;
-  b.addEventListener('click', function () { if (!armed) { armed = true; b.textContent = armedLabel; b.classList.add('armed'); say(armedLabel); return; } fn(); });
+  b.addEventListener('click', function () { if (!armed) { armed = true; b.textContent = armedLabel; b.classList.add('lf-armed'); say(armedLabel); return; } fn(); });
   return b;
 }
 function removeFromBag(it) { var i = save.bag.indexOf(it); if (i >= 0) save.bag.splice(i, 1); }
@@ -1495,26 +1495,26 @@ function useArt(it, i) {
 function artsSection() {
   var wrap = h('div'), s = computeStats(), lensesInBag = save.bag.filter(function (it) { return it.kind === 'lens'; }), artsInBag = save.bag.filter(function (it) { return it.kind === 'art'; });
   ST = s;
-  wrap.appendChild(h('p', { class: 'dim', text: 'You carry two Arts. Each has two slots for Lenses, which change how the Art works. Most Lenses suit every Art; a few only suit some.' }));
+  wrap.appendChild(h('p', { class: 'lf-dim', text: 'You carry two Arts. Each has two slots for Lenses, which change how the Art works. Most Lenses suit every Art; a few only suit some.' }));
   [0, 1].forEach(function (i) {
-    var a = save.arts[i], box = h('div', { class: 'card art' });
+    var a = save.arts[i], box = h('div', { class: 'lf-card lf-art' });
     box.appendChild(h('h3', { style: 'margin-top:0', text: 'Art ' + (i + 1) + (padState() ? (i ? ' (Y button)' : ' (X button)') : input.kind === 'key' ? (i ? ' (L key)' : ' (K key)') : '') }));
-    if (!a) { box.appendChild(h('p', { class: 'dim', text: artsInBag.length ? 'Empty. Pick an Art from your bag below.' : 'Empty. Arts drop from bosses and glowing monsters.' })); }
+    if (!a) { box.appendChild(h('p', { class: 'lf-dim', text: artsInBag.length ? 'Empty. Pick an Art from your bag below.' : 'Empty. Arts drop from bosses and glowing monsters.' })); }
     else {
       var info = artInfo(i);
-      box.appendChild(h('div', null, [h('span', { class: 'tag', style: 'color:#9fd8ff', text: 'Art' }), h('b', { text: ARTS[a.art].name })]));
-      box.appendChild(h('p', { class: 'dim', text: ARTS[a.art].desc + ' Costs ' + info.cost + ' Focus. Cooldown ' + info.cd.toFixed(1) + ' s. ' + lensesFor(a.art) }));
+      box.appendChild(h('div', null, [h('span', { class: 'lf-tag', style: 'color:#9fd8ff', text: 'Art' }), h('b', { text: ARTS[a.art].name })]));
+      box.appendChild(h('p', { class: 'lf-dim', text: ARTS[a.art].desc + ' Costs ' + info.cost + ' Focus. Cooldown ' + info.cd.toFixed(1) + ' s. ' + lensesFor(a.art) }));
       [0, 1].forEach(function (j) {
-        var L = a.lenses[j], sock = h('div', { class: 'sock' });
+        var L = a.lenses[j], sock = h('div', { class: 'lf-sock' });
         if (L) {
           var fits = lensFits(L.lens, a.art);
-          sock.appendChild(h('span', null, [h('b', { style: 'color:#ffb4a8', text: LENSES[L.lens].name }), ' – ' + LENSES[L.lens].desc + ' ', fits ? null : h('span', { class: 'warn', text: '(doesn’t suit this Art)' })]));
-          sock.appendChild(h('button', { class: 'sm', 'data-k': 'unlens-' + i + j, text: 'Take out', 'aria-label': 'Take ' + LENSES[L.lens].name + ' out of slot ' + (j + 1), onclick: function () { if (save.bag.length >= BAG_MAX) { saveNote = 'Your bag is full. Discard something first.'; renderCamp(); return; } a.lenses[j] = null; save.bag.push(L); writeSave(); renderCamp(); } }));
+          sock.appendChild(h('span', null, [h('b', { style: 'color:#ffb4a8', text: LENSES[L.lens].name }), ' – ' + LENSES[L.lens].desc + ' ', fits ? null : h('span', { class: 'lf-warn', text: '(doesn’t suit this Art)' })]));
+          sock.appendChild(h('button', { class: 'lf-sm', 'data-k': 'unlens-' + i + j, text: 'Take out', 'aria-label': 'Take ' + LENSES[L.lens].name + ' out of slot ' + (j + 1), onclick: function () { if (save.bag.length >= BAG_MAX) { saveNote = 'Your bag is full. Discard something first.'; renderCamp(); return; } a.lenses[j] = null; save.bag.push(L); writeSave(); renderCamp(); } }));
         } else {
-          sock.appendChild(h('span', { class: 'dim', text: 'Lens slot ' + (j + 1) + ': empty.' }));
+          sock.appendChild(h('span', { class: 'lf-dim', text: 'Lens slot ' + (j + 1) + ': empty.' }));
           lensesInBag.forEach(function (Lb) {
             var fits = lensFits(Lb.lens, a.art);
-            sock.appendChild(h('button', { class: 'sm', 'data-k': 'putlens-' + i + j + '-' + Lb.id, disabled: fits ? null : true, title: fits ? null : 'Doesn’t suit this Art', text: (fits ? 'Add ' : '') + LENSES[Lb.lens].name + (fits ? '' : ' (doesn’t suit it)'),
+            sock.appendChild(h('button', { class: 'lf-sm', 'data-k': 'putlens-' + i + j + '-' + Lb.id, disabled: fits ? null : true, title: fits ? null : 'Doesn’t suit this Art', text: (fits ? 'Add ' : '') + LENSES[Lb.lens].name + (fits ? '' : ' (doesn’t suit it)'),
               onclick: function () { removeFromBag(Lb); a.lenses[j] = Lb; writeSave(); say(LENSES[Lb.lens].name + ' added to ' + ARTS[a.art].name + '.'); renderCamp(); } }));
           });
         }
@@ -1523,8 +1523,8 @@ function artsSection() {
     }
     wrap.appendChild(box);
   });
-  if (artsInBag.length) { wrap.appendChild(h('h3', { text: 'Arts in your bag' })); wrap.appendChild(h('div', { class: 'items' }, artsInBag.map(function (it) { return itemCard(it, [0, 1].map(function (i) { return h('button', { class: 'sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } }); })); }))); }
-  if (!lensesInBag.length) wrap.appendChild(h('p', { class: 'dim', text: 'No spare Lenses. They drop from glowing monsters and bosses.' }));
+  if (artsInBag.length) { wrap.appendChild(h('h3', { text: 'Arts in your bag' })); wrap.appendChild(h('div', { class: 'lf-items' }, artsInBag.map(function (it) { return itemCard(it, [0, 1].map(function (i) { return h('button', { class: 'lf-sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } }); })); }))); }
+  if (!lensesInBag.length) wrap.appendChild(h('p', { class: 'lf-dim', text: 'No spare Lenses. They drop from glowing monsters and bosses.' }));
   return wrap;
 }
 function talentSection() {
@@ -1532,56 +1532,56 @@ function talentSection() {
   wrap.appendChild(h('p', { text: left <= 0 ? 'Every talent is taken. Each extra level now adds Deep Embers (+2% damage and +5 Life).' : pts > 0 ? 'Points to spend: ' + Math.min(pts, left) + '. Pick a talent next to one you have.' : 'You get a talent point each level.' }));
   var cols = [['Iron', 'i', 'Toughness'], ['Wind', 'w', 'Speed'], ['Ember', 'e', 'Damage and Arts']];
   var heart = TALENT_BY.heart;
-  wrap.appendChild(h('div', { class: 'card', style: 'text-align:center' }, [h('b', { text: '◆ ' + heart.name }), h('div', { class: 'dim', text: heart.text })]));
-  wrap.appendChild(h('div', { class: 'tal' }, cols.map(function (c) {
-    var col = h('div', { class: 'col', role: 'group', 'aria-label': c[0] + ' path: ' + c[2] }, [h('h4', { text: c[0] + ' · ' + c[2] })]);
+  wrap.appendChild(h('div', { class: 'lf-card', style: 'text-align:center' }, [h('b', { text: '◆ ' + heart.name }), h('div', { class: 'lf-dim', text: heart.text })]));
+  wrap.appendChild(h('div', { class: 'lf-tal' }, cols.map(function (c) {
+    var col = h('div', { class: 'lf-col', role: 'group', 'aria-label': c[0] + ' path: ' + c[2] }, [h('h4', { text: c[0] + ' · ' + c[2] })]);
     TALENTS.filter(function (t) { return t.id[0] === c[1]; }).forEach(function (t, idx) {
       var on = !!save.talents[t.id], can = canTake(t.id), back = canRefund(t.id);
-      if (idx) col.appendChild(h('div', { class: 'link' + (on ? ' on' : ''), 'aria-hidden': 'true' }));
-      col.appendChild(h('button', { class: 'tn' + (on ? ' on' : '') + (can ? ' can' : '') + (t.cap ? ' cap' : ''), 'data-k': 'tal-' + t.id, 'aria-pressed': on ? 'true' : 'false',
+      if (idx) col.appendChild(h('div', { class: 'lf-link' + (on ? ' on' : ''), 'aria-hidden': 'true' }));
+      col.appendChild(h('button', { class: 'lf-tn' + (on ? ' on' : '') + (can ? ' can' : '') + (t.cap ? ' cap' : ''), 'data-k': 'tal-' + t.id, 'aria-pressed': on ? 'true' : 'false',
         'aria-label': t.name + ': ' + t.text + '. ' + (on ? 'Taken' + (back ? ', press to give back' : '') : can ? 'Press to take' : 'Locked'), disabled: !on && !can ? true : null,
         onclick: function () { if (on) { if (back) { delete save.talents[t.id]; writeSave(); renderCamp(); } } else if (canTake(t.id)) { save.talents[t.id] = 1; writeSave(); say(t.name + ' taken.'); renderCamp(); } } },
-        [h('b', { text: t.name }), t.text, on ? h('div', { class: 'dim', text: back ? 'Taken · press to give back' : 'Taken' }) : null]));
+        [h('b', { text: t.name }), t.text, on ? h('div', { class: 'lf-dim', text: back ? 'Taken · press to give back' : 'Taken' }) : null]));
     });
     return col;
   })));
-  if (talentsTaken()) wrap.appendChild(h('p', null, [armBtn({ class: 'sm', 'data-k': 'talreset' }, 'Give back all talents', 'Press again to give back every talent (free)', function () { save.talents = { heart: 1 }; writeSave(); renderCamp(); say('All talents given back.'); })]));
+  if (talentsTaken()) wrap.appendChild(h('p', null, [armBtn({ class: 'lf-sm', 'data-k': 'talreset' }, 'Give back all talents', 'Press again to give back every talent (free)', function () { save.talents = { heart: 1 }; writeSave(); renderCamp(); say('All talents given back.'); })]));
   return wrap;
 }
 function toggle(key, label, note) {
   var id = 'lfs-' + key;
-  return h('label', { class: 'tg', for: id }, [h('input', { type: 'checkbox', id: id, 'data-k': id, checked: save.settings[key] ? true : null, onchange: function (e) { save.settings[key] = e.target.checked; if (key === 'sound' || key === 'music') audioUnlock(); writeSave(); renderCamp(); } }), h('span', null, [label, note ? h('span', { class: 'dim', text: ' – ' + note }) : null])]);
+  return h('label', { class: 'lf-tg', for: id }, [h('input', { type: 'checkbox', id: id, 'data-k': id, checked: save.settings[key] ? true : null, onchange: function (e) { save.settings[key] = e.target.checked; if (key === 'sound' || key === 'music') audioUnlock(); writeSave(); renderCamp(); } }), h('span', null, [label, note ? h('span', { class: 'lf-dim', text: ' – ' + note }) : null])]);
 }
 function settingsSection() {
-  var wrap = h('div', { class: 'card' });
+  var wrap = h('div', { class: 'lf-card' });
   wrap.appendChild(h('h3', { style: 'margin-top:0', text: 'Sound' }));
   wrap.appendChild(toggle('sound', 'Sound effects')); wrap.appendChild(toggle('music', 'Low background hum'));
-  wrap.appendChild(h('label', { class: 'tg', for: 'lfVol' }, ['Volume ', h('input', { type: 'range', id: 'lfVol', min: '0', max: '1', step: '0.1', value: String(save.settings.vol), 'data-k': 'lfVol', onchange: function (e) { save.settings.vol = Number(e.target.value); if (master) master.gain.value = 0.35 * save.settings.vol; writeSave(); } })]));
+  wrap.appendChild(h('label', { class: 'lf-tg', for: 'lfVol' }, ['Volume ', h('input', { type: 'range', id: 'lfVol', min: '0', max: '1', step: '0.1', value: String(save.settings.vol), 'data-k': 'lfVol', onchange: function (e) { save.settings.vol = Number(e.target.value); if (master) master.gain.value = 0.35 * save.settings.vol; writeSave(); } })]));
   wrap.appendChild(h('h3', { text: 'Playing' }));
   wrap.appendChild(toggle('auto', 'Auto-attack', 'hit the nearest monster when it’s in reach'));
   wrap.appendChild(toggle('lefty', 'Left-handed touch controls', 'buttons on the left, stick on the right'));
   wrap.appendChild(toggle('nums', 'Damage numbers'));
-  wrap.appendChild(h('div', null, [h('b', { text: 'On-screen buttons' }), h('div', { role: 'radiogroup', 'aria-label': 'On-screen buttons', class: 'row' }, [['auto', 'Automatic'], ['on', 'Always show'], ['off', 'Never show']].map(function (o) {
-    return h('label', { class: 'tg' }, [h('input', { type: 'radio', name: 'lftouch', value: o[0], 'data-k': 'touch-' + o[0], checked: save.settings.touch === o[0] ? true : null, onchange: function () { save.settings.touch = o[0]; writeSave(); } }), o[1]]);
-  })), h('p', { class: 'dim', text: 'Automatic shows the stick and buttons on a touch screen and hides them while you use a controller or keyboard.' })]));
-  var diff = h('div', { role: 'radiogroup', 'aria-label': 'Difficulty', class: 'row' }, ['gentle', 'normal', 'hard'].map(function (d) {
-    return h('label', { class: 'tg' }, [h('input', { type: 'radio', name: 'lfdiff', value: d, 'data-k': 'diff-' + d, checked: save.settings.diff === d ? true : null, onchange: function () { save.settings.diff = d; writeSave(); } }), DIFF[d].label]);
+  wrap.appendChild(h('div', null, [h('b', { text: 'On-screen buttons' }), h('div', { role: 'radiogroup', 'aria-label': 'On-screen buttons', class: 'lf-row' }, [['auto', 'Automatic'], ['on', 'Always show'], ['off', 'Never show']].map(function (o) {
+    return h('label', { class: 'lf-tg' }, [h('input', { type: 'radio', name: 'lftouch', value: o[0], 'data-k': 'touch-' + o[0], checked: save.settings.touch === o[0] ? true : null, onchange: function () { save.settings.touch = o[0]; writeSave(); } }), o[1]]);
+  })), h('p', { class: 'lf-dim', text: 'Automatic shows the stick and buttons on a touch screen and hides them while you use a controller or keyboard.' })]));
+  var diff = h('div', { role: 'radiogroup', 'aria-label': 'Difficulty', class: 'lf-row' }, ['gentle', 'normal', 'hard'].map(function (d) {
+    return h('label', { class: 'lf-tg' }, [h('input', { type: 'radio', name: 'lfdiff', value: d, 'data-k': 'diff-' + d, checked: save.settings.diff === d ? true : null, onchange: function () { save.settings.diff = d; writeSave(); } }), DIFF[d].label]);
   }));
-  wrap.appendChild(h('div', null, [h('b', { text: 'Difficulty' }), diff, h('p', { class: 'dim', text: 'Gentle: monsters hit softer and have less Life. Hard: the other way round.' })]));
+  wrap.appendChild(h('div', null, [h('b', { text: 'Difficulty' }), diff, h('p', { class: 'lf-dim', text: 'Gentle: monsters hit softer and have less Life. Hard: the other way round.' })]));
   wrap.appendChild(h('h3', { text: 'Seeing and comfort' }));
   wrap.appendChild(toggle('shake', 'Screen shake'));
   wrap.appendChild(toggle('calm', 'Calm effects', 'no shaking, blinking or bobbing, fewer sparks. Also on when your device asks for reduced motion.'));
   wrap.appendChild(toggle('hc', 'High contrast', 'lighter dark and white outlines'));
   wrap.appendChild(h('h3', { text: 'Game save' }));
-  wrap.appendChild(h('p', { class: 'dim', text: 'Lanternfall keeps its own save in this browser. It isn’t part of your leveling backups or sync codes, and deleting it never touches your leveling progress.' }));
-  var armed = false, del = h('button', { class: 'sm', 'data-k': 'delsave', style: 'border-color:#e0685a;color:#ffb4a8', text: 'Delete game save', onclick: function () {
+  wrap.appendChild(h('p', { class: 'lf-dim', text: 'Lanternfall keeps its own save in this browser. It isn’t part of your leveling backups or sync codes, and deleting it never touches your leveling progress.' }));
+  var armed = false, del = h('button', { class: 'lf-sm', 'data-k': 'delsave', style: 'border-color:#e0685a;color:#ffb4a8', text: 'Delete game save', onclick: function () {
     if (!armed) { armed = true; del.textContent = 'Press again to delete your hero and items'; return; }
     deleteSave(); ui.section = 'hero'; renderCamp(); say('Game save deleted.'); } });
   wrap.appendChild(del);
   return wrap;
 }
 function helpSection() {
-  return h('div', { class: 'card' }, [
+  return h('div', { class: 'lf-card' }, [
     h('h3', { style: 'margin-top:0', text: 'The goal' }),
     h('p', { text: 'Go down floor by floor. Beat every wave to relight the hall, then step on the glowing stairs. A guardian waits every fifth floor; beat it and you can start later runs below it.' }),
     h('p', { text: 'When you fall, the run ends but you keep your levels and every item you picked up.' }),
@@ -1610,9 +1610,9 @@ function buildRunScreen() {
   // touch controls
   var knob = h('div', { class: 'lf-knob' }, [h('i')]), stick = h('div', { class: 'lf-stick', 'aria-hidden': 'true' }, [knob]);
   function cb(cls, label, key, edge) {
-    var b = h('button', { class: 'lf-cb ' + cls, 'aria-label': label }, [h('div', { class: 'cd' }), h('span', { text: label })]);
-    b.addEventListener('pointerdown', function (e) { e.preventDefault(); audioUnlock(); input.kind = 'touch'; try { b.setPointerCapture(e.pointerId); } catch (x) {} input.btn[key] = true; if (edge) input.btn[key + 'Edge'] = true; b.classList.add('held'); setKind(); });
-    var up = function () { input.btn[key] = false; b.classList.remove('held'); };
+    var b = h('button', { class: 'lf-cb lf-' + cls, 'aria-label': label }, [h('div', { class: 'lf-cd' }), h('span', { text: label })]);
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); audioUnlock(); input.kind = 'touch'; try { b.setPointerCapture(e.pointerId); } catch (x) {} input.btn[key] = true; if (edge) input.btn[key + 'Edge'] = true; b.classList.add('lf-held'); setKind(); });
+    var up = function () { input.btn[key] = false; b.classList.remove('lf-held'); };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
     b.addEventListener('click', function (e) { if (e.detail === 0) { input.btn[key + 'Edge'] = edge; if (!edge) { input.edge[key] = true; } } });   // keyboard "click" on a focused button
     return b;
@@ -1623,7 +1623,7 @@ function buildRunScreen() {
   var ctl = h('div', { class: 'lf-ctl' }, [stick, h('div', { class: 'lf-hint', text: 'Drag here to move' }), btns]);
   el.appendChild(ctl);
   el.appendChild(h('div', { class: 'lf-padhelp', text: 'A attack · X/Y Arts · B dash · RB tonic · Menu pause   |   Keys: WASD · Space · K/L · Shift · Q · Esc' }));
-  var live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' }); el.appendChild(live);
+  var live = h('div', { class: 'lf-sr', role: 'status', 'aria-live': 'polite' }); el.appendChild(live);
   // stick handling
   stick.addEventListener('pointerdown', function (e) {
     e.preventDefault(); audioUnlock(); input.kind = 'touch'; setKind();
@@ -1652,7 +1652,7 @@ var ART_SHORT = { orb: 'Orb', reel: 'Reel', rime: 'Ring', lunge: 'Lunge', wisps:
 function setKind() {
   if (!ui.run) return; var el = ui.run.el;
   var k = input.kind, t = save.settings.touch; if (t === 'on') k = 'touch'; else if (t === 'off' && k === 'touch') k = 'key';
-  el.classList.toggle('pad', k === 'pad'); el.classList.toggle('key', k === 'key');
+  el.classList.toggle('lf-pad', k === 'pad'); el.classList.toggle('lf-key', k === 'key');
 }
 function setText(el, key, txt) { var L = ui.run.last; if (L[key] !== txt) { L[key] = txt; el.textContent = txt; } }
 function setW(el, key, frac) { var L = ui.run.last, v = Math.round(clamp(frac, 0, 1) * 1000) / 10; if (L[key] !== v) { L[key] = v; el.style.width = v + '%'; } }
@@ -1668,7 +1668,7 @@ function updateHud() {
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   [[U.bA1, 0], [U.bA2, 1]].forEach(function (x) {
     var info = artInfo(x[1]), b = x[0], lbl = info ? ART_SHORT[info.art.art] + (p.fo < info.cost ? ' ·' : '') : '—';
-    setText(b.lastChild, 'a' + x[1], lbl); b.classList.toggle('empty', !info);
+    setText(b.lastChild, 'a' + x[1], lbl); b.classList.toggle('lf-empty', !info);
     b.setAttribute('aria-label', info ? ARTS[info.art.art].name : 'No Art');
     b.firstChild.style.height = (info ? clamp(p.artCd[x[1]] / info.cd, 0, 1) * 100 : 0) + '%';
   });
@@ -1686,7 +1686,7 @@ function startRun(floor) {
   var el = buildRunScreen(); document.body.appendChild(el);
   ui.inerted = Array.prototype.filter.call(document.body.children, function (n) { return n !== el && n.tagName !== 'SCRIPT' && !n.inert; });
   ui.inerted.forEach(function (n) { n.inert = true; n.setAttribute('aria-hidden', 'true'); });
-  el.classList.toggle('lefty', !!save.settings.lefty);
+  el.classList.toggle('lf-lefty', !!save.settings.lefty);
   if (padState()) input.kind = 'pad'; else if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) input.kind = 'key';
   setKind();
   document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
@@ -1717,10 +1717,10 @@ function pauseRun(why) {
 function showPause(why) {
   var note = why === 'pad' ? 'Your controller disconnected.' : why === 'hidden' || why === 'blur' || why === 'tab' || why === 'host' ? 'Paused while you were away.' : '';
   openDialog('pause', 'Paused', [
-    note ? h('p', { class: 'dim', text: note }) : null,
+    note ? h('p', { class: 'lf-dim', text: note }) : null,
     h('p', { text: 'Floor ' + R.floor + ' · Level ' + save.level + ' · ' + R.kills + ' monsters · ' + R.found.length + ' items found' }),
-    h('div', { class: 'col' }, [
-      h('button', { class: 'go', text: 'Keep going', onclick: function () { closeDialog(); } }),
+    h('div', { class: 'lf-col' }, [
+      h('button', { class: 'lf-go', text: 'Keep going', onclick: function () { closeDialog(); } }),
       h('button', { text: save.settings.sound ? 'Sound: on' : 'Sound: off', onclick: function (e) { save.settings.sound = !save.settings.sound; e.target.textContent = save.settings.sound ? 'Sound: on' : 'Sound: off'; writeSave(); } }),
       h('button', { text: save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off', onclick: function (e) { save.settings.auto = !save.settings.auto; e.target.textContent = save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off'; writeSave(); } }),
       h('button', { text: 'Leave the run (keep what you found)', onclick: function () { closeDialog(true); endRun(R.phase === 'dead' ? 'fell' : 'left'); } })
@@ -1730,7 +1730,7 @@ function showPause(why) {
 function openDialog(kind, title, kids) {
   if (!ui.run) return;
   if (ui.dlg) ui.dlg.el.remove();
-  var box = h('div', { class: 'box' }, [h('h2', { id: 'lfDlgT', text: title })].concat(kids));
+  var box = h('div', { class: 'lf-box' }, [h('h2', { id: 'lfDlgT', text: title })].concat(kids));
   var el = h('div', { class: 'lf-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'lfDlgT' }, [box]);
   el.addEventListener('keydown', function (e) { if (e.key !== 'Tab') return; var f = el.querySelectorAll('button'); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
   ui.run.el.appendChild(el); ui.dlg = { el: el, kind: kind };
@@ -1751,8 +1751,8 @@ ui.showSummary = function (o) {
     h('p', { text: 'Everything you found is in your bag.' }),
     h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s' }), h('li', { text: 'Items found: ' + o.found.length })]),
     best.length ? h('ul', null, best.map(function (it) { return h('li', { style: 'color:' + itemColor(it) }, [itemTag(it) + ' ', it.tier != null ? h('span', { 'aria-hidden': 'true', text: TIERS[it.tier].pips + ' ' }) : null, itemName(it)]); })) : null,
-    h('div', { class: 'col' }, [
-      h('button', { class: 'go', text: 'Back to camp', onclick: function () { closeDialog(); } }),
+    h('div', { class: 'lf-col' }, [
+      h('button', { class: 'lf-go', text: 'Back to camp', onclick: function () { closeDialog(); } }),
       h('button', { text: 'Descend again from floor ' + cp, onclick: function () { leaveRunScreen(true); startRun(cp); } })
     ])
   ]);
