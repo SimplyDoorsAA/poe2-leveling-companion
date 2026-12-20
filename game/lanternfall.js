@@ -63,7 +63,7 @@ var MODS = {
   mend: { label: 'Mend', fmt: '+{v} Life per second', r: function (l) { return [0.6 + l * 0.15, 1.4 + l * 0.25]; }, dec: 1 },
   area: { label: 'Reach', fmt: '+{v}% area size', r: function () { return [6, 15]; } },
   cdr: { label: 'Quickness', fmt: '{v}% faster cooldowns', r: function () { return [4, 10]; } },
-  lok: { label: 'Harvest', fmt: '+{v} Life per kill', r: function (l) { return [2 + l * 0.3, 5 + l * 0.6]; } },
+  lok: { label: 'Gleaning', fmt: '+{v} Life per kill', r: function (l) { return [2 + l * 0.3, 5 + l * 0.6]; } },
   freg: { label: 'Kindling', fmt: '+{v}% Focus regain', r: function () { return [12, 30]; } }
 };
 var MOD_POOL = { weapon: ['power', 'haste', 'crit', 'lok', 'focus', 'area', 'cdr', 'freg'], coat: ['life', 'guard', 'mend', 'stride', 'focus', 'lok'], charm: ['life', 'focus', 'power', 'crit', 'cdr', 'stride', 'freg', 'area', 'mend'] };
@@ -74,7 +74,7 @@ var ADJ = ['Keen', 'Sturdy', 'Warm', 'Quick', 'Steady', 'Bright-cut', 'Salted', 
 // Fabled items: fixed names with one special effect each.
 var FABLED = [
   { id: 'saltmarrow', slot: 'weapon', base: 'blade', name: 'Saltmarrow', mods: [['power', 20], ['life', 30]], fx: 'Your swings chill monsters, slowing them.' },
-  { id: 'ferryman', slot: 'weapon', base: 'sling', name: 'Ferryman’s Pebble', mods: [['haste', 12], ['crit', 6]], fx: 'Stones bounce once to another monster.' },
+  { id: 'boatwright', slot: 'weapon', base: 'sling', name: 'Boatwright’s Pebble', mods: [['haste', 12], ['crit', 6]], fx: 'Stones bounce once to another monster.' },
   { id: 'lamplighter', slot: 'weapon', base: 'rod', name: 'Lamplighter’s Rod', mods: [['power', 15], ['focus', 20]], fx: 'Bolts leave a patch of burning oil where they stop.' },
   { id: 'lastwick', slot: 'coat', base: 'coat', name: 'The Last Wick', mods: [['life', 45], ['mend', 2]], fx: 'Below a third of your Life, you take 40% less damage.' },
   { id: 'mothsilk', slot: 'coat', base: 'coat', name: 'Moth-Silk Shawl', mods: [['stride', 12], ['guard', 5]], fx: 'Your dash recovers twice as fast.' },
@@ -109,19 +109,19 @@ var TALENTS = [
   { id: 'heart', name: 'Kindled Heart', x: 1, y: 0, links: [], fx: { life: 10 }, text: '+10 Life. Where every path starts.', free: true },
   { id: 'i1', name: 'Thick Skin', x: 0, y: 1, links: ['heart'], fx: { life: 20 }, text: '+20 Life' },
   { id: 'i2', name: 'Braced', x: 0, y: 2, links: ['i1'], fx: { guard: 6 }, text: '+6% less damage taken' },
-  { id: 'i3', name: 'Second Wind', x: 0, y: 3, links: ['i2'], fx: { mend: 1.5 }, text: '+1.5 Life per second' },
-  { id: 'i4', name: 'Oak Heart', x: 0, y: 4, links: ['i3'], fx: { life: 35, lok: 3 }, text: '+35 Life, +3 Life per kill' },
-  { id: 'i5', name: 'Stonewall', x: 0, y: 5, links: ['i4'], fx: { guard: 15, stride: -8 }, text: 'Capstone: 15% less damage taken, but 8% slower', cap: true },
+  { id: 'i3', name: 'Catch Breath', x: 0, y: 3, links: ['i2'], fx: { mend: 1.5 }, text: '+1.5 Life per second' },
+  { id: 'i4', name: 'Rootheart', x: 0, y: 4, links: ['i3'], fx: { life: 35, lok: 3 }, text: '+35 Life, +3 Life per kill' },
+  { id: 'i5', name: 'Stonewall', x: 0, y: 5, links: ['i4'], fx: { guard: 15, stride: -8 }, text: 'Final talent: 15% less damage taken, but 8% slower', cap: true },
   { id: 'w1', name: 'Light Feet', x: 1, y: 1, links: ['heart'], fx: { stride: 8 }, text: '+8% move speed' },
   { id: 'w2', name: 'Quick Hands', x: 1, y: 2, links: ['w1'], fx: { haste: 10 }, text: '+10% attack speed' },
   { id: 'w3', name: 'Sharp Eye', x: 1, y: 3, links: ['w2'], fx: { crit: 6 }, text: '+6% critical chance' },
   { id: 'w4', name: 'Slip Away', x: 1, y: 4, links: ['w3'], fx: { dashcd: 25 }, text: 'Dash recovers 25% faster' },
-  { id: 'w5', name: 'Gale Step', x: 1, y: 5, links: ['w4'], fx: { gale: 1 }, text: 'Capstone: after you dash, your next attack deals double damage', cap: true },
+  { id: 'w5', name: 'Gale Step', x: 1, y: 5, links: ['w4'], fx: { gale: 1 }, text: 'Final talent: after you dash, your next attack deals double damage', cap: true },
   { id: 'e1', name: 'Warm Glow', x: 2, y: 1, links: ['heart'], fx: { power: 10 }, text: '+10% damage' },
   { id: 'e2', name: 'Deep Oil', x: 2, y: 2, links: ['e1'], fx: { focus: 20, freg: 15 }, text: '+20 Focus, +15% Focus regain' },
   { id: 'e3', name: 'Wide Flame', x: 2, y: 3, links: ['e2'], fx: { area: 15 }, text: '+15% area size' },
   { id: 'e4', name: 'Short Wick', x: 2, y: 4, links: ['e3'], fx: { cdr: 12 }, text: 'Cooldowns 12% faster' },
-  { id: 'e5', name: 'Bonfire', x: 2, y: 5, links: ['e4'], fx: { artpow: 30, artcost: 25 }, text: 'Capstone: Arts deal 30% more damage but cost 25% more Focus', cap: true }
+  { id: 'e5', name: 'Roaring Flame', x: 2, y: 5, links: ['e4'], fx: { artpow: 30, artcost: 25 }, text: 'Final talent: Arts deal 30% more damage but cost 25% more Focus', cap: true }
 ];
 var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
@@ -130,13 +130,23 @@ var BAG_MAX = 30;
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
-function defaultSettings() { return { sound: true, music: true, shake: true, calm: false, hc: false, nums: true, auto: true, lefty: false, diff: 'normal', vol: 0.6 }; }
+function defaultSettings() { return { sound: true, music: true, shake: true, calm: false, hc: false, nums: true, auto: true, lefty: false, diff: 'normal', vol: 0.6, touch: 'auto' }; }
 function newSave() {
   return { v: 1, created: Date.now(), hero: null, level: 1, xp: 0, talents: { heart: 1 }, equip: { weapon: null, coat: null, charm: null },
     arts: [null, null], bag: [], checkpoints: [1], best: 0, stats: { runs: 0, kills: 0, bosses: 0, falls: 0, found: 0, time: 0 },
     settings: defaultSettings(), nextId: 1 };
 }
-function validItem(it) { return isObj(it) && typeof it.id === 'number' && typeof it.kind === 'string'; }
+function validItem(it) {   // anything the game can't draw or use is dropped, e.g. after going back to an older version
+  if (!isObj(it) || typeof it.id !== 'number' || typeof it.kind !== 'string') return false;
+  if (it.kind === 'art') return !!ARTS[it.art];
+  if (it.kind === 'lens') return !!LENSES[it.lens];
+  if (['weapon', 'coat', 'charm'].indexOf(it.kind) < 0) return false;
+  if (!(it.tier >= 0 && it.tier <= 3) || typeof it.ilvl !== 'number' || !(it.ilvl >= 1) || typeof it.name !== 'string') return false;
+  if (it.kind === 'weapon' ? !WEAPONS[it.base] : it.base !== it.kind) return false;
+  if (!Array.isArray(it.mods) || !it.mods.every(function (m) { return Array.isArray(m) && MODS[m[0]] && typeof m[1] === 'number' && isFinite(m[1]); })) return false;
+  if (it.fabled && !FABLED.some(function (f) { return f.id === it.fabled; })) return false;
+  return true;
+}
 // Checks and repairs a loaded save. Anything that doesn't fit is dropped rather than crashing the game.
 function cleanSave(s) {
   if (!isObj(s) || s.v !== 1) return null;
@@ -157,6 +167,7 @@ function cleanSave(s) {
   if (isObj(s.stats)) for (k in out.stats) out.stats[k] = Math.max(0, Number(s.stats[k]) || 0);
   if (isObj(s.settings)) for (k in out.settings) if (typeof s.settings[k] === typeof out.settings[k]) out.settings[k] = s.settings[k];
   if (['gentle', 'normal', 'hard'].indexOf(out.settings.diff) < 0) out.settings.diff = 'normal';
+  if (['auto', 'on', 'off'].indexOf(out.settings.touch) < 0) out.settings.touch = 'auto';
   out.settings.vol = clamp(Number(out.settings.vol), 0, 1);
   var maxId = 0; function seen(it) { if (it && it.id > maxId) maxId = it.id; if (it && it.lenses) it.lenses.forEach(seen); }
   out.bag.forEach(seen); out.arts.forEach(seen); ['weapon', 'coat', 'charm'].forEach(function (sl) { seen(out.equip[sl]); });
@@ -206,6 +217,7 @@ function makeGear(slot, tier, ilvl, base) {
   if (tier === 0) name = 'Plain ' + name.toLowerCase();
   return { id: newId(), kind: slot, base: base, tier: tier, ilvl: ilvl, name: name, mods: rollMods(MOD_POOL[slot], n, ilvl) };
 }
+function lensesFor(artId) { var no = Object.keys(LENSES).filter(function (l) { return !lensFits(l, artId); }).map(function (l) { return LENSES[l].name; }); return no.length ? 'Suits every Lens except ' + no.join(', ') + '.' : 'Suits every Lens.'; }
 function makeArt(id) { return { id: newId(), kind: 'art', art: id || pick(Object.keys(ARTS)), name: '', lenses: [null, null] }; }
 function makeLens(id) { return { id: newId(), kind: 'lens', lens: id || pick(Object.keys(LENSES)) }; }
 function itemName(it) {
@@ -216,14 +228,14 @@ function itemName(it) {
 }
 function itemColor(it) { return it.kind === 'art' ? '#9fd8ff' : it.kind === 'lens' ? '#ffb4a8' : TIERS[it.tier].col; }
 function itemTag(it) { return it.kind === 'art' ? 'Art' : it.kind === 'lens' ? 'Lens' : TIERS[it.tier].name; }
-function weaponDmg(it) { var W = WEAPONS[it ? it.base : 'blade'], m = 1 + 0.14 * ((it ? it.ilvl : 1) - 1) * (it ? 1 + 0.06 * it.tier : 1); return [W.min * m, W.max * m]; }
+function weaponDmg(it) { var W = WEAPONS[it ? it.base : 'blade'], l = (it ? it.ilvl : 1) - 1, m = Math.pow(1.1, l) * (1 + 0.04 * l) * (it ? 1 + 0.06 * it.tier : 1); return [W.min * m, W.max * m]; }
 function itemLines(it) {
   var out = [];
   if (it.kind === 'weapon') { var d = weaponDmg(it), W = WEAPONS[it.base]; out.push(W.name + ': ' + Math.round(d[0]) + '–' + Math.round(d[1]) + ' damage, ' + W.rate.toFixed(1) + ' hits a second'); }
   if (it.kind === 'coat') out.push('Base: +' + (10 + it.ilvl * 3) + ' Life, +' + Math.min(12, 2 + Math.floor(it.ilvl / 3)) + '% less damage taken');
   if (it.kind === 'charm') out.push('Base: +' + (6 + it.ilvl) + ' Focus');
-  if (it.kind === 'art') { var A = ARTS[it.art]; out.push(A.desc, 'Costs ' + A.cost + ' Focus, ' + A.cd + ' s cooldown. Works with: ' + A.tags.join(', ') + '.'); }
-  if (it.kind === 'lens') { var L = LENSES[it.lens]; out.push(L.desc, 'Fits Arts that are: ' + (L.tags[0] === '*' ? 'any Art' : L.tags.join(' or ')) + '.'); }
+  if (it.kind === 'art') { var A = ARTS[it.art]; out.push(A.desc, 'Costs ' + A.cost + ' Focus, ' + A.cd + ' s cooldown. ' + lensesFor(it.art)); }
+  if (it.kind === 'lens') { var L = LENSES[it.lens]; out.push(L.desc, 'Suits: ' + (L.tags[0] === '*' ? 'every Art' : Object.keys(ARTS).filter(function (a) { return lensFits(it.lens, a); }).map(function (a) { return ARTS[a].name; }).join(', ')) + '.'); }
   (it.mods || []).forEach(function (m) { out.push(MODS[m[0]].fmt.replace('{v}', m[1])); });
   if (it.fabled) FABLED.forEach(function (f) { if (f.id === it.fabled) out.push(f.fx); });
   return out;
@@ -353,7 +365,7 @@ function spawnPoint() {
 }
 function spawnEnemy(type, x, y, trait) {
   var E = ENEMY[type], f = R.floor, d = DIFF[save.settings.diff];
-  var hpM = Math.pow(1.16, f - 1) * d.hp * (E.boss ? 1 + Math.max(0, f - 10) * 0.08 : 1), dmM = Math.pow(1.1, f - 1);
+  var hpM = Math.pow(1.12, f - 1) * d.hp * (E.boss ? 1 + Math.min(10, Math.max(0, f - 10)) * 0.05 : 1), dmM = Math.pow(1.08, f - 1);
   var e = { type: type, x: x, y: y, r: E.r, hp: E.hp * hpM, maxHp: E.hp * hpM, spd: E.spd, dmg: E.dmg * dmM, xp: E.xp * (1 + 0.1 * (f - 1)), trait: trait, boss: !!E.boss,
     face: 0, hitT: 0, cd: rr(0.6, 1.8), aimT: 0, slowT: 0, burnT: 0, burnDps: 0, flash: 0, spawnT: 0.6, state: 'walk', st: 0, wob: rnd() * TAU, kx: 0, ky: 0, trailT: 0, phase: 0, split: 0 };
   if (trait) { e.hp *= 2; e.maxHp *= 2; e.dmg *= 1.25; e.xp *= 3; if (trait === 'swift') e.spd *= 1.5; if (trait === 'stout') { e.hp *= 2; e.maxHp *= 2; e.r *= 1.25; e.spd *= 0.85; } }
@@ -370,15 +382,13 @@ function aimDir(inp) {
   return p.face;
 }
 function nearestEnemyDist() { var p = R.p, bd = Infinity; R.en.forEach(function (e) { if (e.spawnT > 0) return; var d = Math.sqrt(dist2(p.x, p.y, e.x, e.y)) - e.r; if (d < bd) bd = d; }); return bd; }
-function rollHit(mult) {
-  var d = ST.dmg, v = rr(d[0], d[1]) * (mult || 1) * (1 + ST.power / 100), crit = rnd() * 100 < ST.crit;
-  if (R.p.gale) { v *= 2; R.p.gale = false; }
-  return { v: crit ? v * 1.75 : v, crit: crit };
-}
+function rollBase(mult) { var d = ST.dmg; return rr(d[0], d[1]) * (mult || 1) * (1 + ST.power / 100); }
+function critOf(v) { var crit = rnd() * 100 < ST.crit; return { v: crit ? v * 1.75 : v, crit: crit }; }
+function rollHit(mult) { return critOf(rollBase(mult)); }
 function basicAttack(inp) {
   var p = R.p; if (p.atkT > 0 || p.dashing > 0 || p.lunge) return;
   p.atkT = 1 / ST.rate; var a = aimDir(inp); p.face = a; var W = WEAPONS[ST.wep];
-  var hit = rollHit(1);
+  var hit = rollHit(1), gale = p.gale; if (gale) hit.v *= 2;   // Gale Step doubles the next attack that lands
   if (W.kind === 'melee') {
     R.swings.push({ x: p.x, y: p.y, a: a, t: 0, max: 0.18, r: W.range });
     var any = false;
@@ -387,13 +397,15 @@ function basicAttack(inp) {
       var d = Math.sqrt(dist2(p.x, p.y, e.x, e.y));
       if (d > W.range + e.r) return;
       if (Math.abs(angDiff(Math.atan2(e.y - p.y, e.x - p.x), a)) > W.arc / 2 && d > e.r + p.r + 4) return;
-      hitEnemy(e, hit.v, { crit: hit.crit, chill: !!ST.fx.saltmarrow, fx: p.x, fy: p.y, basic: true }); any = true;
+      hitEnemy(e, hit.v, { crit: hit.crit, chill: !!ST.fx.saltmarrow, fx: p.x, fy: p.y, basic: true, kb: 100 }); any = true;
     });
+    if (any && gale) p.gale = false;
     sfx(any ? 'hit' : 'swing');
   } else {
     var sp = W.speed, r = W.kind === 'bolt' ? 8 : 6;
     R.shots.push({ own: 'p', kind: W.kind, x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: r, dmg: hit.v, crit: hit.crit, life: 1.1,
-      pierce: W.pierce || 0, hits: [], bounce: ST.fx.ferryman ? 1 : 0, oil: ST.fx.lamplighter && W.kind === 'bolt', basic: true });
+      pierce: W.pierce || 0, hits: [], bounce: ST.fx.boatwright ? 1 : 0, oil: ST.fx.lamplighter && W.kind === 'bolt', basic: true, kb: W.kind === 'bolt' ? 35 : 18 });
+    p.gale = false;
     sfx('shot');
   }
 }
@@ -416,24 +428,24 @@ function castArt(slot, inp) {
     var n = info.has.twin ? 2 : 1;
     for (var i = 0; i < n; i++) { var aa = a + (n > 1 ? (i - 0.5) * 0.3 : 0);
       R.shots.push({ own: 'p', kind: 'orb', x: p.x + Math.cos(aa) * 18, y: p.y + Math.sin(aa) * 18, vx: Math.cos(aa) * 330, vy: Math.sin(aa) * 330, r: 11, dmg: hit.v, crit: hit.crit, life: 1.6, pierce: 0, hits: [],
-        boom: 64 * info.area, after: !!info.has.afterglow, opts: artHitOpts(info, { burn: true }) }); }
+        boom: 64 * info.area, after: !!info.has.afterglow, opts: artHitOpts(info, { burnAdd: true, kb: 80 }) }); }
     sfx('orb');
   } else if (id === 'reel') {
-    p.spinT = 1.0; p.spinTick = 0; p.spin = { dmg: hit.v, crit: hit.crit, r: 80 * info.area, opts: artHitOpts(info, {}), after: !!info.has.afterglow }; sfx('spin');
+    p.spinT = 1.0; p.spinTick = 0; p.spin = { dmg: rollBase(info.mult), r: 80 * info.area, opts: artHitOpts(info, { kb: 10 }), after: !!info.has.afterglow }; sfx('spin');
   } else if (id === 'rime') {
-    R.zones.push({ own: 'p', kind: 'ring', x: p.x, y: p.y, r: 0, maxR: 175 * info.area, t: 0, dur: 0.55, dmg: hit.v, crit: hit.crit, hit: [], opts: artHitOpts(info, { chill: true, frost: true }), after: !!info.has.afterglow });
+    R.zones.push({ own: 'p', kind: 'ring', x: p.x, y: p.y, r: 0, maxR: 175 * info.area, t: 0, dur: 0.55, dmg: hit.v, crit: hit.crit, hit: [], opts: artHitOpts(info, { chill: true, frost: true, kb: 110 }), after: !!info.has.afterglow });
     sfx('rime');
   } else if (id === 'lunge') {
-    p.lunge = { a: a, t: 0.24, dmg: hit.v, crit: hit.crit, hit: [], opts: artHitOpts(info, {}) }; p.iT = Math.max(p.iT, 0.3); sfx('dash');
+    p.lunge = { a: a, t: 0.24, dmg: hit.v, crit: hit.crit, hit: [], opts: artHitOpts(info, { kb: 90 }) }; p.iT = Math.max(p.iT, 0.3); sfx('dash');
   } else if (id === 'wisps') {
     var w = info.has.twin ? 3 : 2; R.wisps = [];
-    for (var j = 0; j < w; j++) R.wisps.push({ a: j * TAU / w, life: 12, zapT: 0.4 + j * 0.2, dmg: hit.v, opts: artHitOpts(info, {}) });
+    var wb = rollBase(info.mult); for (var j = 0; j < w; j++) R.wisps.push({ a: j * TAU / w, life: 12, zapT: 0.4 + j * 0.2, dmg: wb, opts: artHitOpts(info, {}) });
     sfx('wisp');
   } else if (id === 'seed') {
     var s = info.has.twin ? 2 : 1;
     for (var k = 0; k < s; k++) { var sa = a + (s > 1 ? (k - 0.5) * 0.7 : 0), dd = 95;
       var sx = clamp(p.x + Math.cos(sa) * dd, 30, R.world.w - 30), sy = clamp(p.y + Math.sin(sa) * dd, 30, R.world.h - 30);
-      R.seeds.push({ x: sx, y: sy, arm: 0.45, life: 9, r: 90 * info.area, dmg: hit.v, crit: hit.crit, opts: artHitOpts(info, {}), after: !!info.has.afterglow }); }
+      R.seeds.push({ x: sx, y: sy, arm: 0.45, life: 9, r: 90 * info.area, dmg: hit.v, crit: hit.crit, opts: artHitOpts(info, { kb: 90 }), after: !!info.has.afterglow }); }
     if (R.seeds.length > 8) R.seeds.splice(0, R.seeds.length - 8);
     sfx('seed');
   }
@@ -466,7 +478,10 @@ function hitEnemy(e, dmg, o) {
   if (o.chill) e.slowT = Math.max(e.slowT, o.frost ? 2.5 : 2);
   if (o.kindle || o.burnAdd) { e.burnT = 3; e.burnDps = Math.max(e.burnDps, dmg * 0.4 / 3); }
   if (o.thirst) R.p.hp = Math.min(ST.life, R.p.hp + dmg * 0.03);
-  if (!e.boss && !o.dot) { var kb = Math.atan2(e.y - R.p.y, e.x - R.p.x), kf = e.trait === 'stout' ? 40 : 110; e.kx += Math.cos(kb) * kf; e.ky += Math.sin(kb) * kf; }
+  if (!e.boss && !o.dot && o.kb) {   // each attack pushes by its own amount (spins and zaps barely push), capped so nothing flies away
+    var ka = Math.atan2(e.y - R.p.y, e.x - R.p.x), kf = o.kb * (e.trait === 'stout' ? 0.4 : 1);
+    e.kx += Math.cos(ka) * kf; e.ky += Math.sin(ka) * kf; var kl = len(e.kx, e.ky); if (kl > 140) { e.kx *= 140 / kl; e.ky *= 140 / kl; }
+  }
   if (save.settings.nums && !o.dot) floatText(e.x + rr(-6, 6), e.y - e.r - 4, fmt(dmg) + (o.crit ? '!' : ''), o.crit ? '#ffe08a' : '#ffffff', o.crit);
   if (!o.dot) puff(e.x, e.y, o.crit ? '#ffe08a' : '#ffd9a8', o.crit ? 6 : 3);
   if (e.boss) checkBossPhase(e);
@@ -508,7 +523,13 @@ function pickupLoot() {
     var L = R.loot[i]; if (L.t < 0.35) continue;
     if (dist2(p.x, p.y, L.x, L.y) > 44 * 44) continue;
     if (L.tonic) { if (p.tonics >= 5) continue; p.tonics++; R.loot.splice(i, 1); floatText(p.x, p.y - 26, '+1 Tonic', '#7ee08a'); sfx('pick'); continue; }
-    if (save.bag.length >= BAG_MAX) { if (R.msgT <= 0) { floatText(p.x, p.y - 26, 'Bag is full', '#ffb4a8'); say('Your bag is full. Make room at camp.'); R.msgT = 4; } continue; }
+    var it = L.item, dimGear = it.tier === 0;
+    if (dimGear && save.bag.length >= BAG_MAX - 6) { if (!L.skipNote) { L.skipNote = true; floatText(L.x, L.y - 20, 'Bag nearly full: Dim items left', '#c9ccd3'); } continue; }
+    if (save.bag.length >= BAG_MAX) {
+      var weak = -1; save.bag.forEach(function (b, k) { if (b.tier === 0 && (weak < 0 || itemScore(b) < itemScore(save.bag[weak]))) weak = k; });
+      if (weak >= 0 && !dimGear) { save.bag.splice(weak, 1); floatText(p.x, p.y - 44, 'Dropped a Dim item to make room', '#c9ccd3'); }
+      else { if (R.msgT <= 0) { floatText(p.x, p.y - 26, 'Bag is full', '#ffb4a8'); say('Your bag is full. Make room at camp.'); R.msgT = 4; } continue; }
+    }
     save.bag.push(L.item); save.stats.found++; R.found.push(L.item); R.loot.splice(i, 1);
     floatText(p.x, p.y - 30, itemName(L.item), itemColor(L.item)); sfx(L.item.kind === 'art' || L.item.kind === 'lens' ? 'pickart' : 'pick' + (L.item.tier || 0));
     if (L.item.tier >= 2 || L.item.kind === 'art') say('Found ' + itemTag(L.item) + ' ' + itemName(L.item) + '.');
@@ -631,12 +652,12 @@ function step(dt, inp) {
   if (wantAtk) basicAttack(inp);
   // spinning reel
   if (p.spinT > 0) { p.spinT -= dt; p.spinTick -= dt;
-    if (p.spinTick <= 0) { p.spinTick = 0.2; var S = p.spin; R.en.forEach(function (o) { if (!o.dead && dist2(o.x, o.y, p.x, p.y) < Math.pow(S.r + o.r, 2)) { var oo = S.opts; oo.crit = S.crit; oo.fx = o.x - Math.cos(o.face) * 5; oo.fy = o.y - Math.sin(o.face) * 5; hitEnemy(o, S.dmg, oo); } }); }
+    if (p.spinTick <= 0) { p.spinTick = 0.2; var S = p.spin; R.en.forEach(function (o) { if (!o.dead && dist2(o.x, o.y, p.x, p.y) < Math.pow(S.r + o.r, 2)) { var oo = S.opts, ch = critOf(S.dmg); oo.crit = ch.crit; oo.fx = p.x; oo.fy = p.y; hitEnemy(o, ch.v, oo); } }); }
     if (p.spinT <= 0 && p.spin && p.spin.after) burnPatch(p.x, p.y, p.spin.r * 0.6, p.spin.dmg * 0.3);
   }
   // enemies
   for (i = 0; i < R.en.length; i++) { e = R.en[i]; if (!e.dead) enemyStep(e, dt); }
-  separate();
+  separate(); for (i = 0; i < R.en.length; i++) if (!R.en[i].dead) collideWorld(R.en[i]);
   // shots, zones, wisps, seeds, beams
   stepShots(dt); stepZones(dt); stepWisps(dt); stepSeeds(dt); stepBeams(dt);
   R.en = R.en.filter(function (o) { return !o.dead; });
@@ -732,7 +753,7 @@ function stepShots(dt) {
         if (dist2(s.x, s.y, e.x, e.y) > Math.pow(s.r + e.r, 2)) continue;
         s.hits.push(e);
         if (s.kind === 'orb') { explode(s); gone = true; break; }
-        hitEnemy(e, s.dmg, { crit: s.crit, fx: s.x - s.vx * 0.05, fy: s.y - s.vy * 0.05, basic: s.basic });
+        hitEnemy(e, s.dmg, { crit: s.crit, fx: s.x - s.vx * 0.05, fy: s.y - s.vy * 0.05, basic: s.basic, kb: s.kb });
         if (s.bounce > 0) { var nb = nearestOther(e, s.hits, 320); if (nb) { s.bounce--; var a = Math.atan2(nb.y - s.y, nb.x - s.x), spd = len(s.vx, s.vy); s.vx = Math.cos(a) * spd; s.vy = Math.sin(a) * spd; s.life = 0.9; continue; } }
         if (s.pierce > 0) { s.pierce--; continue; }
         gone = true; break;
@@ -782,7 +803,7 @@ function stepWisps(dt) {
     var w = R.wisps[i]; w.life -= dt; w.a += dt * 2.4; w.zapT -= dt;
     w.x = p.x + Math.cos(w.a) * 46; w.y = p.y + Math.sin(w.a) * 46;
     if (w.zapT <= 0) { var t = null, bd = 240 * 240; R.en.forEach(function (e) { if (e.dead || e.spawnT > 0) return; var d = dist2(w.x, w.y, e.x, e.y); if (d < bd) { bd = d; t = e; } });
-      if (t) { w.zapT = 0.7; R.beams.push({ zap: true, x1: w.x, y1: w.y, x2: t.x, y2: t.y, life: 0.12 }); var o = w.opts; o.crit = false; o.fx = w.x; o.fy = w.y; hitEnemy(t, w.dmg, o); sfx('zap'); } else w.zapT = 0.2; }
+      if (t) { w.zapT = 0.7; R.beams.push({ zap: true, x1: w.x, y1: w.y, x2: t.x, y2: t.y, life: 0.12 }); var o = w.opts, ch = critOf(w.dmg); o.crit = ch.crit; o.fx = w.x; o.fy = w.y; hitEnemy(t, ch.v, o); sfx('zap'); } else w.zapT = 0.2; }
     if (w.life <= 0) R.wisps.splice(i, 1);
   }
 }
@@ -1090,7 +1111,8 @@ function readPad() {   // returns move/aim/actions from the first controller, wi
   var ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, rx = gp.axes[2] || 0, ry = gp.axes[3] || 0;
   if (len(ax, ay) < 0.22) { ax = 0; ay = 0; } if (len(rx, ry) < 0.35) { rx = 0; ry = 0; }
   if (b[12]) ay = -1; if (b[13]) ay = 1; if (b[14]) ax = -1; if (b[15]) ax = 1;
-  var out = { mx: ax, my: ay, ax: rx, ay: ry, attack: b[0] || b[7], art1: b[2] || b[6], art2: b[3], dash: ed(1) || ed(4), tonic: ed(5), pause: ed(9) || ed(8), any: b.some(Boolean) || !!(ax || ay || rx || ry) };
+  if (ed(1) || ed(4)) input.edge.dash = true; if (ed(5)) input.edge.tonic = true;   // kept until a game step uses them
+  var out = { mx: ax, my: ay, ax: rx, ay: ry, attack: b[0] || b[7], art1: b[2] || b[6], art2: b[3], pause: ed(9) || ed(8), any: b.some(Boolean) || !!(ax || ay || rx || ry) };
   input.padPrev = b;
   return out;
 }
@@ -1107,11 +1129,12 @@ function gatherInput() {
     if (pad.any) input.kind = 'pad';
     if (pad.mx || pad.my) { inp.mx = pad.mx; inp.my = pad.my; }
     if (pad.ax || pad.ay) { inp.ax = pad.ax; inp.ay = pad.ay; }
-    inp.attack = inp.attack || pad.attack; inp.art1 = inp.art1 || pad.art1; inp.art2 = inp.art2 || pad.art2; inp.dash = inp.dash || pad.dash; inp.tonic = inp.tonic || pad.tonic;
+    inp.attack = inp.attack || pad.attack; inp.art1 = inp.art1 || pad.art1; inp.art2 = inp.art2 || pad.art2; inp.dash = inp.dash || input.edge.dash; inp.tonic = inp.tonic || input.edge.tonic;
     if (pad.pause) pauseRun('menu');
   }
-  input.edge = {}; b.dashEdge = false; b.tonicEdge = false;
   return inp;
+}
+function consumeEdges() { input.edge = {}; input.btn.dashEdge = false; input.btn.tonicEdge = false;
 }
 function screenToWorld(px, py) {
   var vw = view.w / view.z, vh = view.h / view.z;
@@ -1205,6 +1228,7 @@ function say(text) {   // polite updates for screen readers, never more than one
   var el = ui.run ? ui.run.live : ui.live; if (!el) return;
   var now = Date.now(); if (now - ui.liveLast < 1500) { ui.liveQueue = text; return; }
   ui.liveLast = now; el.textContent = text;
+  clearTimeout(ui.liveT); ui.liveT = setTimeout(function () { if (ui.liveQueue) { var q = ui.liveQueue; ui.liveQueue = null; ui.liveLast = 0; say(q); } }, 1600);
 }
 function runShown() { return !!(ui.run && ui.run.el.parentNode); }
 ui.dialogOpen = function () { return !!ui.dlg; };
@@ -1269,8 +1293,8 @@ var CSS = [
 '.lf-hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:10px;align-items:flex-start;pointer-events:none}',
 '.lf-bars{flex:0 1 270px;min-width:150px}',
 '.lf-b{position:relative;height:18px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.35);border-radius:9px;overflow:hidden;margin-bottom:4px}',
-'.lf-b i{position:absolute;left:0;top:0;bottom:0;background:#d9534a;transition:width .1s}',
-'.lf-b.fo i{background:#3f8fd0}.lf-b.xp{height:8px}.lf-b.xp i{background:#ffcf6b}',
+'.lf-b i{position:absolute;left:0;top:0;bottom:0;background:#a8352e;transition:width .1s}',
+'.lf-b.fo i{background:#2a64a0}.lf-b.xp{height:8px}.lf-b.xp i{background:#ffcf6b}',
 '.lf-b span{position:relative;display:block;text-align:center;font-size:.75rem;font-weight:800;line-height:16px;text-shadow:0 1px 2px #000,0 0 3px #000}',
 '.lf-mid{flex:1;text-align:center;font-weight:800;text-shadow:0 1px 3px #000;font-size:.9375rem}',
 '.lf-mid small{display:block;font-weight:600;color:#c9d7e4;font-size:.8125rem}',
@@ -1287,8 +1311,8 @@ var CSS = [
 '.lf-hint{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));font-size:.8125rem;color:rgba(255,255,255,.65);pointer-events:none}',
 '.lf-btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:auto auto auto;gap:10px;align-items:end;justify-items:center;pointer-events:auto}',
 '.lf-run.lefty .lf-btns{right:auto;left:calc(14px + env(safe-area-inset-left))}.lf-run.lefty .lf-stick{left:auto;right:0}.lf-run.lefty .lf-hint{left:auto;right:calc(28px + env(safe-area-inset-right))}',
-'.lf-cb{position:relative;border-radius:50%!important;padding:0!important;display:grid;place-items:center;text-align:center;font-weight:800;font-size:.75rem;line-height:1.05;background:rgba(10,16,26,.72)!important;border:2px solid rgba(255,255,255,.4)!important;overflow:hidden;touch-action:none}',
-'.lf-cb.big{width:88px;height:88px;font-size:.9375rem;border-color:#ffcf6b!important}',
+'.lf-cb{position:relative;border-radius:50%!important;padding:0!important;display:grid;place-items:center;text-align:center;font-weight:800;font-size:12px;line-height:1.05;background:rgba(10,16,26,.72)!important;border:2px solid rgba(255,255,255,.4)!important;overflow:hidden;touch-action:none}',
+'.lf-cb.big{width:88px;height:88px;font-size:15px;border-color:#ffcf6b!important}',
 '.lf-cb.mid{width:68px;height:68px}',
 '.lf-cb.sm2{width:58px;height:58px}',
 '.lf-cb .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}',
@@ -1298,24 +1322,35 @@ var CSS = [
 '.lf-run.pad .lf-ctl,.lf-run.key .lf-ctl{display:none}',
 '.lf-padhelp{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8125rem;color:rgba(255,255,255,.7);pointer-events:none;display:none}',
 '.lf-run.pad .lf-padhelp,.lf-run.key .lf-padhelp{display:block}',
-'.lf-dlg{position:absolute;inset:0;background:rgba(3,6,12,.82);display:grid;place-items:center;padding:16px;z-index:5;pointer-events:auto;overflow:auto}',
+'.lf-dlg{position:absolute;inset:0;background:rgba(3,6,12,.82);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5;pointer-events:auto;overflow:auto}',
 '.lf-dlg .box{background:#132031;border:1px solid #2b4560;border-radius:18px;padding:18px;width:min(520px,100%);max-height:100%;overflow:auto}',
 '.lf-dlg h2{margin:0 0 8px;color:#ffcf6b}',
 '.lf-dlg .col{display:grid;gap:10px;margin-top:12px}',
 '.lf-dlg button{min-height:52px;font-weight:700}',
 '.lf-dlg .go{background:linear-gradient(180deg,#ffbf5c,#d98a1f);color:#241300;border-color:#ffd58f}',
-'.lf-dlg ul{padding-left:18px;margin:6px 0}'
+'.lf-dlg ul{padding-left:18px;margin:6px 0}',
+'@media (max-height:500px){.lf-dlg .col{grid-template-columns:1fr 1fr}}',
+'@media (max-width:480px){.lf-bars{flex-basis:46%}}',
+'@media (max-width:420px){.lf-hint{display:none}}',
+'.lf-run:focus{outline:none}',
+'.lf-padnav .lf :focus,.lf-padnav .lf-run :focus{outline:3px solid #ffb547!important;outline-offset:2px}',
+'.lf button.armed{border-color:#e0685a;color:#ffd2cb}'
 ].join('\n');
 
 function mount(el, host) {
   ui.host = host || {};
   if (!document.getElementById('lf-style')) { var st = document.createElement('style'); st.id = 'lf-style'; st.textContent = CSS; document.head.appendChild(st); }
   loadSave();
-  ui.root = h('div', { class: 'lf' });
+  ui.body = h('div'); ui.live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
+  ui.root = h('div', { class: 'lf' }, [ui.body, ui.live]);
   el.innerHTML = ''; el.appendChild(ui.root);
-  ui.live = h('div', { class: 'sr', role: 'status', 'aria-live': 'polite' });
+  document.addEventListener('pointerdown', function () { document.documentElement.classList.remove('lf-padnav'); }, true);
   ui.refresh = renderCamp;
-  renderCamp();
+  try { renderCamp(); }
+  catch (err) {   // last line of defence: never leave the tab blank; keep the old save aside and start fresh
+    try { var raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY_DAMAGED, raw); } catch (e) {}
+    save = newSave(); saveNote = 'Your game save couldn’t be opened, so a fresh one was started. The old one was kept aside.'; renderCamp();
+  }
   window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { pauseRun('hidden'); writeSave(); } });
   window.addEventListener('pagehide', function () { pauseRun('hidden'); writeSave(); });
@@ -1330,9 +1365,11 @@ function mount(el, host) {
 }
 
 /* ----- camp ----- */
+function focusables(scope) { return Array.prototype.filter.call(scope.querySelectorAll('button:not([disabled]),input,select'), function (n) { return n.getClientRects().length || !n.closest('.hidden'); }); }
 function renderCamp() {
   if (!ui.root) return;
-  var keepFocus = document.activeElement && ui.root.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
+  var had = document.activeElement && ui.body.contains(document.activeElement) ? document.activeElement : null;
+  var keepFocus = had ? had.getAttribute('data-k') : null, keepIdx = had ? focusables(ui.body).indexOf(had) : -1;
   var c = h('div', { class: 'lf-camp' });
   c.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' }, [h('div', null, [h('h2', { text: 'Lanternfall' }), h('p', { class: 'dim', text: 'A small action game of light, loot and lanterns. Its save is kept apart from your leveling progress.' })])]));
   if (saveNote) c.appendChild(h('div', { class: 'note', role: 'alert' }, [saveNote, ' ', h('button', { class: 'sm', text: 'OK', 'data-k': 'notedone', onclick: function () { saveNote = ''; renderCamp(); } })]));
@@ -1345,9 +1382,12 @@ function renderCamp() {
     var body = { hero: heroSection, bag: bagSection, arts: artsSection, talents: talentSection, settings: settingsSection, help: helpSection }[ui.section] || heroSection;
     c.appendChild(body());
   }
-  c.appendChild(ui.live);
-  ui.root.innerHTML = ''; ui.root.appendChild(c);
-  if (keepFocus) { var f = ui.root.querySelector('[data-k="' + keepFocus + '"]'); if (f) f.focus(); }
+  ui.body.innerHTML = ''; ui.body.appendChild(c);
+  if (had) {   // put focus back on the same button, or the one now in its place, so a controller or keyboard doesn't jump to the top
+    var f = keepFocus ? ui.body.querySelector('[data-k="' + keepFocus + '"]') : null;
+    if (!f || f.disabled) { var list = focusables(ui.body); f = list[Math.min(Math.max(keepIdx, 0), list.length - 1)]; }
+    if (f) f.focus();
+  }
 }
 function introCard() {
   var name = h('input', { type: 'text', id: 'lfName', maxlength: '20', value: 'Wren', autocomplete: 'off' });
@@ -1395,8 +1435,8 @@ function itemCard(it, actions, slotNote) {
   var better = '';
   if (it.mods && equipped && equipped !== it) { var d = itemScore(it) - itemScore(equipped); better = d > 4 ? 'Looks better than yours' : d < -4 ? 'Looks weaker than yours' : 'About the same as yours'; }
   return h('div', { class: 'item', style: 'border-color:' + col }, [
-    h('div', null, [h('span', { class: 'tag', style: 'color:' + col, text: itemTag(it) + (it.tier != null ? ' ' + TIERS[it.tier].pips : '') }), h('span', { class: 'nm', style: 'color:' + col, text: itemName(it) })]),
-    h('div', { class: 'dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Charm' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · item level ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') + (better ? ' · ' + better : '') }),
+    h('div', null, [h('span', { class: 'tag', style: 'color:' + col }, [itemTag(it), it.tier != null ? h('span', { 'aria-hidden': 'true', text: ' ' + TIERS[it.tier].pips }) : null]), h('span', { class: 'nm', style: 'color:' + col, text: itemName(it) })]),
+    h('div', { class: 'dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Charm' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') + (better ? ' · ' + better : '') }),
     h('ul', null, itemLines(it).map(function (l) { return h('li', { text: l }); })),
     actions && actions.length ? h('div', { class: 'row' }, actions) : null
   ]);
@@ -1421,17 +1461,24 @@ function bagSection() {
   wrap.appendChild(h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, filters.map(function (f) { return h('button', { class: 'sm', 'aria-pressed': ui.bagFilter === f[0] ? 'true' : 'false', 'data-k': 'bf-' + f[0], text: f[1], onclick: function () { ui.bagFilter = f[0]; renderCamp(); } }); })));
   var list = save.bag.slice().reverse().filter(function (it) { return ui.bagFilter === 'all' || (ui.bagFilter === 'skill' ? it.kind === 'art' || it.kind === 'lens' : it.kind === ui.bagFilter); });
   var dims = save.bag.filter(function (it) { return it.tier === 0; }).length;
-  wrap.appendChild(h('div', { class: 'row' }, [h('p', { class: 'dim', text: save.bag.length + ' of ' + BAG_MAX + ' spaces used.' }), dims ? h('button', { class: 'sm', 'data-k': 'dropdim', text: 'Discard all Dim items (' + dims + ')', onclick: function () { if (!window.confirm('Discard all ' + dims + ' Dim items in your bag?')) return; save.bag = save.bag.filter(function (it) { return it.tier !== 0; }); writeSave(); renderCamp(); } }) : null]));
+  wrap.appendChild(h('div', { class: 'row' }, [h('p', { class: 'dim', text: save.bag.length + ' of ' + BAG_MAX + ' spaces used.' }), dims ? armBtn({ class: 'sm', 'data-k': 'dropdim' }, 'Discard all Dim items (' + dims + ')', 'Press again to discard ' + dims + ' Dim items', function () { save.bag = save.bag.filter(function (it) { return it.tier !== 0; }); writeSave(); renderCamp(); say('Dim items discarded.'); }) : null]));
   if (!list.length) { wrap.appendChild(h('p', { class: 'dim', text: save.bag.length ? 'Nothing of that kind in your bag.' : 'Your bag is empty. Walk over loot in the halls to pick it up.' })); return wrap; }
   wrap.appendChild(h('div', { class: 'items' }, list.map(function (it) {
     var acts = [];
     if (it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm') acts.push(h('button', { class: 'sm', 'data-k': 'eq-' + it.id, text: 'Equip', onclick: function () { equipItem(it); } }));
     if (it.kind === 'art') [0, 1].forEach(function (i) { acts.push(h('button', { class: 'sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } })); });
-    if (it.kind === 'lens') { ui.section = ui.section; acts.push(h('button', { class: 'sm', 'data-k': 'lens-' + it.id, text: 'Fit to an Art', onclick: function () { ui.section = 'arts'; renderCamp(); } })); }
-    acts.push(h('button', { class: 'sm', 'data-k': 'drop-' + it.id, text: 'Discard', 'aria-label': 'Discard ' + itemName(it), onclick: function () { if (it.tier >= 2 && !window.confirm('Discard ' + itemName(it) + '?')) return; removeFromBag(it); writeSave(); renderCamp(); } }));
+    if (it.kind === 'lens') { acts.push(h('button', { class: 'sm', 'data-k': 'lens-' + it.id, text: 'Fit to an Art', onclick: function () { ui.section = 'arts'; renderCamp(); } })); }
+    var dropIt = function () { removeFromBag(it); writeSave(); renderCamp(); say(itemName(it) + ' discarded.'); };
+    acts.push(it.tier >= 2 || it.kind === 'art' ? armBtn({ class: 'sm', 'data-k': 'drop-' + it.id }, 'Discard', 'Press again to discard ' + itemName(it), dropIt) : h('button', { class: 'sm', 'data-k': 'drop-' + it.id, text: 'Discard', 'aria-label': 'Discard ' + itemName(it), onclick: dropIt }));
     return itemCard(it, acts);
   })));
   return wrap;
+}
+function armBtn(attrs, label, armedLabel, fn) {   // first press asks, second press does it
+  var armed = false, b = h('button', attrs);
+  b.textContent = label;
+  b.addEventListener('click', function () { if (!armed) { armed = true; b.textContent = armedLabel; b.classList.add('armed'); say(armedLabel); return; } fn(); });
+  return b;
 }
 function removeFromBag(it) { var i = save.bag.indexOf(it); if (i >= 0) save.bag.splice(i, 1); }
 function equipItem(it) {
@@ -1448,26 +1495,26 @@ function useArt(it, i) {
 function artsSection() {
   var wrap = h('div'), s = computeStats(), lensesInBag = save.bag.filter(function (it) { return it.kind === 'lens'; }), artsInBag = save.bag.filter(function (it) { return it.kind === 'art'; });
   ST = s;
-  wrap.appendChild(h('p', { class: 'dim', text: 'You carry two Arts. Each has two sockets for Lenses, which change how the Art works. A Lens only works with Arts of the right kind.' }));
+  wrap.appendChild(h('p', { class: 'dim', text: 'You carry two Arts. Each has two slots for Lenses, which change how the Art works. Most Lenses suit every Art; a few only suit some.' }));
   [0, 1].forEach(function (i) {
     var a = save.arts[i], box = h('div', { class: 'card art' });
-    box.appendChild(h('h3', { style: 'margin-top:0', text: 'Art ' + (i + 1) + (input.kind === 'pad' ? (i ? ' (Y button)' : ' (X button)') : (i ? ' (L key)' : ' (K key)')) }));
+    box.appendChild(h('h3', { style: 'margin-top:0', text: 'Art ' + (i + 1) + (padState() ? (i ? ' (Y button)' : ' (X button)') : input.kind === 'key' ? (i ? ' (L key)' : ' (K key)') : '') }));
     if (!a) { box.appendChild(h('p', { class: 'dim', text: artsInBag.length ? 'Empty. Pick an Art from your bag below.' : 'Empty. Arts drop from bosses and glowing monsters.' })); }
     else {
       var info = artInfo(i);
       box.appendChild(h('div', null, [h('span', { class: 'tag', style: 'color:#9fd8ff', text: 'Art' }), h('b', { text: ARTS[a.art].name })]));
-      box.appendChild(h('p', { class: 'dim', text: ARTS[a.art].desc + ' Costs ' + info.cost + ' Focus. Cooldown ' + info.cd.toFixed(1) + ' s. Kind: ' + ARTS[a.art].tags.join(', ') + '.' }));
+      box.appendChild(h('p', { class: 'dim', text: ARTS[a.art].desc + ' Costs ' + info.cost + ' Focus. Cooldown ' + info.cd.toFixed(1) + ' s. ' + lensesFor(a.art) }));
       [0, 1].forEach(function (j) {
         var L = a.lenses[j], sock = h('div', { class: 'sock' });
         if (L) {
           var fits = lensFits(L.lens, a.art);
-          sock.appendChild(h('span', null, [h('b', { style: 'color:#ffb4a8', text: LENSES[L.lens].name }), ' – ' + LENSES[L.lens].desc + ' ', fits ? null : h('span', { class: 'warn', text: '(won’t work with this Art)' })]));
-          sock.appendChild(h('button', { class: 'sm', 'data-k': 'unlens-' + i + j, text: 'Take out', 'aria-label': 'Take ' + LENSES[L.lens].name + ' out of socket ' + (j + 1), onclick: function () { if (save.bag.length >= BAG_MAX) { saveNote = 'Your bag is full. Discard something first.'; renderCamp(); return; } a.lenses[j] = null; save.bag.push(L); writeSave(); renderCamp(); } }));
+          sock.appendChild(h('span', null, [h('b', { style: 'color:#ffb4a8', text: LENSES[L.lens].name }), ' – ' + LENSES[L.lens].desc + ' ', fits ? null : h('span', { class: 'warn', text: '(doesn’t suit this Art)' })]));
+          sock.appendChild(h('button', { class: 'sm', 'data-k': 'unlens-' + i + j, text: 'Take out', 'aria-label': 'Take ' + LENSES[L.lens].name + ' out of slot ' + (j + 1), onclick: function () { if (save.bag.length >= BAG_MAX) { saveNote = 'Your bag is full. Discard something first.'; renderCamp(); return; } a.lenses[j] = null; save.bag.push(L); writeSave(); renderCamp(); } }));
         } else {
-          sock.appendChild(h('span', { class: 'dim', text: 'Socket ' + (j + 1) + ': empty.' }));
+          sock.appendChild(h('span', { class: 'dim', text: 'Lens slot ' + (j + 1) + ': empty.' }));
           lensesInBag.forEach(function (Lb) {
             var fits = lensFits(Lb.lens, a.art);
-            sock.appendChild(h('button', { class: 'sm', 'data-k': 'putlens-' + i + j + '-' + Lb.id, disabled: fits ? null : true, title: fits ? null : 'Doesn’t fit this Art', text: (fits ? 'Add ' : '') + LENSES[Lb.lens].name + (fits ? '' : ' (won’t fit)'),
+            sock.appendChild(h('button', { class: 'sm', 'data-k': 'putlens-' + i + j + '-' + Lb.id, disabled: fits ? null : true, title: fits ? null : 'Doesn’t suit this Art', text: (fits ? 'Add ' : '') + LENSES[Lb.lens].name + (fits ? '' : ' (doesn’t suit it)'),
               onclick: function () { removeFromBag(Lb); a.lenses[j] = Lb; writeSave(); say(LENSES[Lb.lens].name + ' added to ' + ARTS[a.art].name + '.'); renderCamp(); } }));
           });
         }
@@ -1498,7 +1545,7 @@ function talentSection() {
     });
     return col;
   })));
-  if (talentsTaken()) wrap.appendChild(h('p', null, [h('button', { class: 'sm', 'data-k': 'talreset', text: 'Give back all talents', onclick: function () { if (!window.confirm('Give back every talent point? It’s free, and you can spend them again.')) return; save.talents = { heart: 1 }; writeSave(); renderCamp(); } })]));
+  if (talentsTaken()) wrap.appendChild(h('p', null, [armBtn({ class: 'sm', 'data-k': 'talreset' }, 'Give back all talents', 'Press again to give back every talent (free)', function () { save.talents = { heart: 1 }; writeSave(); renderCamp(); say('All talents given back.'); })]));
   return wrap;
 }
 function toggle(key, label, note) {
@@ -1514,6 +1561,9 @@ function settingsSection() {
   wrap.appendChild(toggle('auto', 'Auto-attack', 'hit the nearest monster when it’s in reach'));
   wrap.appendChild(toggle('lefty', 'Left-handed touch controls', 'buttons on the left, stick on the right'));
   wrap.appendChild(toggle('nums', 'Damage numbers'));
+  wrap.appendChild(h('div', null, [h('b', { text: 'On-screen buttons' }), h('div', { role: 'radiogroup', 'aria-label': 'On-screen buttons', class: 'row' }, [['auto', 'Automatic'], ['on', 'Always show'], ['off', 'Never show']].map(function (o) {
+    return h('label', { class: 'tg' }, [h('input', { type: 'radio', name: 'lftouch', value: o[0], 'data-k': 'touch-' + o[0], checked: save.settings.touch === o[0] ? true : null, onchange: function () { save.settings.touch = o[0]; writeSave(); } }), o[1]]);
+  })), h('p', { class: 'dim', text: 'Automatic shows the stick and buttons on a touch screen and hides them while you use a controller or keyboard.' })]));
   var diff = h('div', { role: 'radiogroup', 'aria-label': 'Difficulty', class: 'row' }, ['gentle', 'normal', 'hard'].map(function (d) {
     return h('label', { class: 'tg' }, [h('input', { type: 'radio', name: 'lfdiff', value: d, 'data-k': 'diff-' + d, checked: save.settings.diff === d ? true : null, onchange: function () { save.settings.diff = d; writeSave(); } }), DIFF[d].label]);
   }));
@@ -1598,9 +1648,11 @@ function buildRunScreen() {
   ui.run = { el: el, life: life, fo: fo, xp: xp, mid: mid, boss: boss, bossName: bossName, bossBar: bossBar, ban: ban, live: live, bAtk: bAtk, bA1: bA1, bA2: bA2, bDash: bDash, bTon: bTon, last: {} };
   return el;
 }
+var ART_SHORT = { orb: 'Orb', reel: 'Reel', rime: 'Ring', lunge: 'Lunge', wisps: 'Wisps', seed: 'Seed' };
 function setKind() {
   if (!ui.run) return; var el = ui.run.el;
-  var k = input.kind; el.classList.toggle('pad', k === 'pad'); el.classList.toggle('key', k === 'key');
+  var k = input.kind, t = save.settings.touch; if (t === 'on') k = 'touch'; else if (t === 'off' && k === 'touch') k = 'key';
+  el.classList.toggle('pad', k === 'pad'); el.classList.toggle('key', k === 'key');
 }
 function setText(el, key, txt) { var L = ui.run.last; if (L[key] !== txt) { L[key] = txt; el.textContent = txt; } }
 function setW(el, key, frac) { var L = ui.run.last, v = Math.round(clamp(frac, 0, 1) * 1000) / 10; if (L[key] !== v) { L[key] = v; el.style.width = v + '%'; } }
@@ -1615,7 +1667,7 @@ function updateHud() {
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
   [[U.bA1, 0], [U.bA2, 1]].forEach(function (x) {
-    var info = artInfo(x[1]), b = x[0], lbl = info ? ARTS[info.art.art].name.split(' ').pop() + (p.fo < info.cost ? ' ·' : '') : '—';
+    var info = artInfo(x[1]), b = x[0], lbl = info ? ART_SHORT[info.art.art] + (p.fo < info.cost ? ' ·' : '') : '—';
     setText(b.lastChild, 'a' + x[1], lbl); b.classList.toggle('empty', !info);
     b.setAttribute('aria-label', info ? ARTS[info.art.art].name : 'No Art');
     b.firstChild.style.height = (info ? clamp(p.artCd[x[1]] / info.cd, 0, 1) * 100 : 0) + '%';
@@ -1632,6 +1684,8 @@ function startRun(floor) {
   if (ui.host.onRunStart) try { ui.host.onRunStart(); } catch (e) {}
   newRun(floor);
   var el = buildRunScreen(); document.body.appendChild(el);
+  ui.inerted = Array.prototype.filter.call(document.body.children, function (n) { return n !== el && n.tagName !== 'SCRIPT' && !n.inert; });
+  ui.inerted.forEach(function (n) { n.inert = true; n.setAttribute('aria-hidden', 'true'); });
   el.classList.toggle('lefty', !!save.settings.lefty);
   if (padState()) input.kind = 'pad'; else if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) input.kind = 'key';
   setKind();
@@ -1650,6 +1704,7 @@ function frame(ts) {
   var inp = gatherInput(), first = true;
   setKind();
   while (loop.acc >= FIXED) { step(FIXED, first ? inp : { mx: inp.mx, my: inp.my, ax: inp.ax, ay: inp.ay, attack: inp.attack, art1: inp.art1, art2: inp.art2 }); first = false; loop.acc -= FIXED; if (!R || R.over || !loop.on) break; }
+  if (!first) consumeEdges();   // a fast screen can draw a frame with no game step; presses wait for the next step
   if (!R) return;
   draw(); loop.hudT -= dt; if (loop.hudT <= 0) { loop.hudT = 0.08; updateHud(); }
 }
@@ -1668,7 +1723,7 @@ function showPause(why) {
       h('button', { class: 'go', text: 'Keep going', onclick: function () { closeDialog(); } }),
       h('button', { text: save.settings.sound ? 'Sound: on' : 'Sound: off', onclick: function (e) { save.settings.sound = !save.settings.sound; e.target.textContent = save.settings.sound ? 'Sound: on' : 'Sound: off'; writeSave(); } }),
       h('button', { text: save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off', onclick: function (e) { save.settings.auto = !save.settings.auto; e.target.textContent = save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off'; writeSave(); } }),
-      h('button', { text: 'Leave the run (keep what you found)', onclick: function () { closeDialog(true); endRun('left'); } })
+      h('button', { text: 'Leave the run (keep what you found)', onclick: function () { closeDialog(true); endRun(R.phase === 'dead' ? 'fell' : 'left'); } })
     ])
   ]);
 }
@@ -1695,7 +1750,7 @@ ui.showSummary = function (o) {
   openDialog('summary', title, [
     h('p', { text: 'Everything you found is in your bag.' }),
     h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s' }), h('li', { text: 'Items found: ' + o.found.length })]),
-    best.length ? h('ul', null, best.map(function (it) { return h('li', { style: 'color:' + itemColor(it), text: itemTag(it) + (it.tier != null ? ' ' + TIERS[it.tier].pips : '') + ' ' + itemName(it) }); })) : null,
+    best.length ? h('ul', null, best.map(function (it) { return h('li', { style: 'color:' + itemColor(it) }, [itemTag(it) + ' ', it.tier != null ? h('span', { 'aria-hidden': 'true', text: TIERS[it.tier].pips + ' ' }) : null, itemName(it)]); })) : null,
     h('div', { class: 'col' }, [
       h('button', { class: 'go', text: 'Back to camp', onclick: function () { closeDialog(); } }),
       h('button', { text: 'Descend again from floor ' + cp, onclick: function () { leaveRunScreen(true); startRun(cp); } })
@@ -1707,6 +1762,7 @@ function leaveRunScreen(quiet) {
   stopLoop(); musicOff(); dropWake();
   if (ui.dlg) { ui.dlg.el.remove(); ui.dlg = null; }
   if (ui.run) { ui.run.el.remove(); ui.run = null; }
+  (ui.inerted || []).forEach(function (n) { n.inert = false; n.removeAttribute('aria-hidden'); }); ui.inerted = null;
   R = null; cv = null; cx = null; floorFor = null;
   document.documentElement.style.overflow = ''; document.body.style.overflow = '';
   writeSave(); renderCamp();
@@ -1730,11 +1786,19 @@ function menuPadTick() {
   var dir = b[12] || ay < -0.6 || b[14] || ax < -0.6 ? -1 : b[13] || ay > 0.6 || b[15] || ax > 0.6 ? 1 : 0;
   if (dir && now > menuPad.rep) {
     menuPad.rep = now + ((prev[12] || prev[13] || prev[14] || prev[15]) ? 140 : 260);
-    var list = Array.prototype.filter.call(scope.querySelectorAll('button:not([disabled]),input,select'), function (n) { return n.getClientRects().length; });
-    var i = list.indexOf(document.activeElement), n = list[i < 0 ? 0 : clamp(i + dir, 0, list.length - 1)];
-    if (n) { n.focus(); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
+    document.documentElement.classList.add('lf-padnav');
+    var ae = document.activeElement, horiz = b[14] || b[15] || Math.abs(ax) > 0.6;
+    if (horiz && ae && scope.contains(ae) && (ae.tagName === 'SELECT' || ae.type === 'range')) {   // left/right changes a list or slider
+      if (ae.tagName === 'SELECT') ae.selectedIndex = clamp(ae.selectedIndex + dir, 0, ae.options.length - 1); else if (dir > 0) ae.stepUp(); else ae.stepDown();
+      ae.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      var list = focusables(scope);
+      var i = list.indexOf(ae), n = list[i < 0 ? 0 : clamp(i + dir, 0, list.length - 1)];
+      if (n) { n.focus(); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
+    }
   } else if (!dir) menuPad.rep = 0;
-  if (b[0] && !prev[0] && document.activeElement && scope.contains(document.activeElement)) { audioUnlock(); document.activeElement.click(); }
+  if (b[0] && !prev[0] && document.activeElement && scope.contains(document.activeElement)) { audioUnlock(); document.documentElement.classList.add('lf-padnav'); var ae2 = document.activeElement; if (ae2.type === 'checkbox' || ae2.type === 'radio') { ae2.click(); } else ae2.click(); }
+  else if (b[0] && !prev[0]) { var fl = focusables(scope); if (fl[0]) { document.documentElement.classList.add('lf-padnav'); fl[0].focus(); } }
   if (b[1] && !prev[1]) { if (ui.dlg) ui.closeDialog(); else if (ui.section !== 'hero') { ui.section = 'hero'; renderCamp(); } }
   if (b[9] && !prev[9] && ui.dlg && ui.dlg.kind === 'pause') closeDialog();
 }

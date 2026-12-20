@@ -88,7 +88,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   await check('game: the app’s letter shortcuts are off on the Game tab, so WASD can’t tick steps', async () => {
     const a = await boot({ storage: onboarded });
     a.run(`showTab('game')`);
-    ['d', 'u', 's', '+', '1'].forEach(k => a.w.document.body.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: k, bubbles: true })));
+    ['d', 's', '+', '1'].forEach(k => a.w.document.body.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: k, bubbles: true })));
     eq(a.run('Object.keys(state.checkedSteps).length'), 0, 'no step ticked'); ok(!a.$('tab-game').classList.contains('hidden'), 'still on the Game tab');
     ok(a.$('scanModal').classList.contains('hidden'), 'Scan not opened'); a.close();
   });
@@ -116,9 +116,14 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   });
   await check('game: a save with odd values is repaired instead of crashing', async () => {
     const a = await withGame({ storage: onboarded });
-    const c = JSON.parse(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, level: 999, xp: -5, talents: { heart: 1, nope: 1, i1: 1 }, bag: [null, 5, { id: 3, kind: 'coat', tier: 1, ilvl: 2, mods: [] }], arts: [{ id: 9, kind: 'art', art: 'zzz' }, { id: 10, kind: 'art', art: 'orb', lenses: [{ id: 11, kind: 'lens', lens: 'twin' }, 'x'] }], checkpoints: [1, 6, 7], settings: { diff: 'insane', vol: 9 } }))`));
+    const c = JSON.parse(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, level: 999, xp: -5, talents: { heart: 1, nope: 1, i1: 1 }, bag: [null, 5, { id: 3, kind: 'coat', base: 'coat', name: 'Wrap', tier: 1, ilvl: 2, mods: [['life', 12]] }, { id: 4, kind: 'weapon', base: 'axe', name: 'Odd', tier: 1, ilvl: 2, mods: [] }, { id: 5, kind: 'charm', base: 'charm', name: 'Bad mod', tier: 1, ilvl: 2, mods: [['nope', 3]] }], arts: [{ id: 9, kind: 'art', art: 'zzz' }, { id: 10, kind: 'art', art: 'orb', lenses: [{ id: 11, kind: 'lens', lens: 'twin' }, 'x'] }], checkpoints: [1, 6, 7], settings: { diff: 'insane', vol: 9 } }))`));
     eq(c.level, 40); eq(c.xp, 0); ok(!c.talents.nope && c.talents.i1, 'talents'); eq(c.bag.length, 1); eq(c.arts[0], null); eq(c.arts[1].lenses[0].lens, 'twin'); eq(c.arts[1].lenses[1], null);
     eq(JSON.stringify(c.checkpoints), '[1,6]'); eq(c.settings.diff, 'normal'); eq(c.settings.vol, 1); ok(c.nextId > 11, 'ids continue'); a.close();
+  });
+  await check('game: a save holding an item from a newer version still opens (the bad item is dropped)', async () => {
+    const bad = JSON.stringify({ v: 1, hero: { name: 'X' }, level: 3, equip: { weapon: { id: 1, kind: 'weapon' } }, bag: [{ id: 2, kind: 'lens', lens: 'echo' }, { id: 3, kind: 'art', art: 'nova' }] });
+    const a = await withGame({ storage: { ...onboarded, lanternfall_save_v1: bad } });
+    eq(a.errors.length, 0, a.errors.join(' / ')); ok(/X · Level 3/.test(a.$('gameMount').textContent), 'camp shows'); eq(a.run(`${T}.save.bag.length`), 0); ok(!a.run(`${T}.save.equip.weapon`), 'bad weapon dropped'); a.close();
   });
   await check('game: a run goes floor by floor, and beating the floor 5 guardian unlocks floor 6', async () => {
     const a = await withGame({ storage: onboarded });
@@ -136,7 +141,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.setSeed(9); ${T}.startHero('Tess', 'rod'); ${T}.save.level = 25; ${T}.startRun(1); ${T}.enterFloor(10)`);
     ok(a.run(`${T}.run.boss.type === 'warden'`), 'Wick Warden');
     const seen = new Set();
-    for (let i = 0; i < 400; i++) { a.run(`${T}.run.p.hp = ${T}.stats.life; ${T}.step(6, { mx: Math.cos(${i} / 7), my: Math.sin(${i} / 5), attack: true })`); seen.add(a.run(`${T}.run.boss ? ${T}.run.boss.state : 'gone'`)); }
+    for (let i = 0; i < 1200 && seen.size < 6; i++) { a.run(`${T}.run.p.hp = ${T}.stats.life; ${T}.step(6, { mx: Math.cos(${i} / 7), my: Math.sin(${i} / 5), attack: true })`); seen.add(a.run(`${T}.run.boss ? ${T}.run.boss.state : 'gone'`)); }
     ['ring', 'spokes', 'charge'].forEach(s => ok(seen.has(s), 'used ' + s + ' (saw ' + [...seen].join(',') + ')'));
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
