@@ -1,0 +1,478 @@
+// Checks for Lanternfall, the game tab (4.17). The most important ones prove the game can't touch the companion's saved progress.
+import fs from 'fs'; import path from 'path';
+
+export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded }) {
+  const gameSrc = fs.readFileSync(path.join(ROOT, 'game/lanternfall.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const T = 'Lanternfall._t';
+  // jsdom doesn't run the injected script tag, so the checks put the file in the page themselves after the tab asks for it.
+  async function withGame(opts = {}) {
+    const a = await boot(opts);
+    a.run(`showTab('game')`);
+    a.w.eval(gameSrc); a.run('mountGame()');
+    return a;
+  }
+  function companionKeys(a) {   // everything in storage that isn't the game's
+    const out = {}; const ls = a.w.localStorage;
+    for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (!k.startsWith('lanternfall_')) out[k] = ls.getItem(k); }
+    return out;
+  }
+  function sameKeys(a, b, what) {
+    const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+    eq(JSON.stringify(ka), JSON.stringify(kb), what + ': same companion keys');
+    for (const k of ka) if (a[k] !== b[k]) throw new Error(what + ': companion key ' + k + ' changed');
+  }
+  function playFloor(a) {   // clear the floor and walk onto the stairs
+    for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) { a.run(`${T}.killAll(); ${T}.step(2)`); }
+    a.run(`var r = ${T}.run; r.stairs.t = 2; r.blessT = 0; r.p.x = r.stairs.x; r.p.y = r.stairs.y; ${T}.step(1)`);
+  }
+
+  await check('game: six tabs, and the phone tab bar has room for all six', async () => {
+    ok(/var TABS = \['campaign', 'skills', 'passives', 'run', 'game', 'backup'\]/.test(html), 'TABS list');
+    ok(/grid-template-columns:repeat\(6,1fr\)/.test(html), 'phone bar has 6 columns');
+    const a = await boot({ storage: onboarded }); eq(a.w.document.querySelectorAll('#tabs [role=tab]').length, 6); a.close();
+  });
+  await check('game: its file is not loaded when the app starts, even if you were last on the Game tab', async () => {
+    const ui = JSON.parse(onboarded.poe2_companion_ui); ui.tab = 'game';
+    const a = await boot({ storage: { poe2_companion_ui: JSON.stringify(ui) } });
+    ok(!a.w.document.querySelector('script[src*="lanternfall"]'), 'no game script yet'); ok(!a.w.Lanternfall, 'no game code yet');
+    ok(a.$('tab-game').classList.contains('hidden'), 'Game tab not opened at start'); ok(!a.$('tab-campaign').classList.contains('hidden'), 'Campaign shown'); a.close();
+  });
+  await check('game: opening the tab asks for the game file once, with the app version', async () => {
+    const a = await boot({ storage: onboarded });
+    a.run(`showTab('game')`); a.run(`showTab('campaign')`); a.run(`showTab('game')`);
+    const tags = a.w.document.querySelectorAll('script[src*="lanternfall"]'); eq(tags.length, 1, 'one script tag');
+    ok(tags[0].getAttribute('src') === 'game/lanternfall.js?v=' + a.run('APP_VERSION'), tags[0].getAttribute('src')); a.close();
+  });
+  await check('game: a failed download shows a Try again button', async () => {
+    const a = await boot({ storage: onboarded });
+    a.run(`showTab('game')`); a.w.document.querySelector('script[src*="lanternfall"]').onerror();
+    ok(a.$('gameRetry'), 'retry button'); ok(/didn.t load|internet/.test(a.$('gameLoadMsg').textContent), a.$('gameLoadMsg').textContent); a.close();
+  });
+  await check('game: the game file only ever uses its own storage keys', async () => {
+    ok(!/poe2_companion/.test(gameSrc), 'mentions a companion key');
+    ok(!/localStorage\.clear|sessionStorage|indexedDB/.test(gameSrc), 'clears or uses other storage');
+    const calls = gameSrc.match(/localStorage\.\w+\([^)]*\)/g) || [];
+    ok(calls.length >= 3, 'found the storage calls');
+    calls.forEach(c => ok(/localStorage\.(getItem|setItem|removeItem)\((KEY|KEY_DAMAGED|KEY_BACKUP|KEY_V1)\b/.test(c), 'unexpected storage use: ' + c));
+    ok(/var KEY = 'lanternfall_save_v1'/.test(gameSrc) && /var KEY_DAMAGED = 'lanternfall_save_v1_damaged'/.test(gameSrc) && /var KEY_BACKUP = 'lanternfall_save_v1_before_load'/.test(gameSrc) && /var KEY_V1 = 'lanternfall_save_v1_before_2'/.test(gameSrc), 'keys start with lanternfall_');
+  });
+  await check('game: playing, equipping and deleting the game save leave every companion key untouched', async () => {
+    const a = await withGame({ storage: fixture });
+    const before = companionKeys(a);
+    a.run(`${T}.setSeed(11); ${T}.startHero('Tess', 'rod'); ${T}.startRun(1)`);
+    for (let i = 0; i < 60; i++) a.run(`${T}.step(30, { mx: Math.sin(${i}), my: Math.cos(${i} * 1.3), attack: true, art1: true, dash: ${i % 5 === 0} })`);
+    playFloor(a); playFloor(a);
+    a.run(`${T}.endRun('left'); ${T}.leave(); var it = ${T}.save.bag.filter(function (x) { return x.kind === 'coat' || x.kind === 'weapon'; })[0]; if (it) ${T}.equipItem(it); ${T}.writeSave();`);
+    ok(a.run(`localStorage.getItem('lanternfall_save_v1') !== null`), 'game saved');
+    sameKeys(before, companionKeys(a), 'after playing');
+    a.run(`${T}.deleteSave()`); ok(a.run(`localStorage.getItem('lanternfall_save_v1') === null`), 'game save deleted');
+    sameKeys(before, companionKeys(a), 'after deleting the game save');
+    eq(a.run('state.level'), 17, 'leveling progress still there'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: companion backups, sync codes and undo never include or change the game save', async () => {
+    const a = await withGame({ storage: fixture });
+    a.run(`${T}.startHero('Tess', 'blade'); ${T}.writeSave()`);
+    const gameSave = a.run(`localStorage.getItem('lanternfall_save_v1')`);
+    ok(!/lanternfall|Tess/.test(a.run('JSON.stringify(backupData())')), 'game in backup');
+    const code = await a.run('encodeSync(true)'); ok(!/lanternfall|Tess/.test(code), 'game in sync code');
+    a.$('rProgress').click(); a.$('toastUndo').click();   // clear progress, then Undo
+    a.$('syncIn').value = code; a.$('syncRestore').click(); await new Promise(r => setTimeout(r, 300)); a.run('restoreSafetyCopy()');
+    eq(a.run(`localStorage.getItem('lanternfall_save_v1')`), gameSave, 'game save unchanged'); eq(a.run('state.level'), 17); a.close();
+  });
+  await check('game: a change to the game save in another tab does not reload the companion', async () => {
+    const a = await boot({ storage: fixture });
+    a.w.dispatchEvent(new a.w.StorageEvent('storage', { key: 'lanternfall_save_v1', newValue: '{}', storageArea: a.w.localStorage }));
+    ok(!a.run('otherTabPending'), 'companion ignored it'); a.close();
+  });
+  await check('game: the app’s letter shortcuts are off on the Game tab, so WASD can’t tick steps', async () => {
+    const a = await boot({ storage: onboarded });
+    a.run(`showTab('game')`);
+    ['d', 's', '+', '1'].forEach(k => a.w.document.body.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: k, bubbles: true })));
+    eq(a.run('Object.keys(state.checkedSteps).length'), 0, 'no step ticked'); ok(!a.$('tab-game').classList.contains('hidden'), 'still on the Game tab');
+    ok(a.$('scanModal').classList.contains('hidden'), 'Scan not opened'); a.close();
+  });
+  await check('game: keys pressed during a run never reach the app', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Tess', 'blade'); ${T}.startRun(1)`);
+    a.run(`showTab = (function (f) { return function (n) { window.__tabTo = n; return f(n); }; })(showTab)`);
+    ['d', 'KeyD'].forEach(() => a.w.document.body.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: 'd', code: 'KeyD', bubbles: true })));
+    a.w.document.body.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: '2', code: 'Digit2', bubbles: true }));
+    eq(a.run('Object.keys(state.checkedSteps).length'), 0, 'no step ticked'); ok(!a.run('window.__tabTo'), 'no tab switch'); a.close();
+  });
+  await check('game: leaving the tab, hiding the app or pressing Escape pauses a run', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Tess', 'blade'); ${T}.startRun(1)`);
+    ok(a.run(`${T}.loopOn()`), 'running'); ok(a.w.document.querySelector('.lf-run'), 'run screen shown');
+    a.run(`showTab('campaign')`); ok(!a.run(`${T}.loopOn()`), 'paused by tab change'); ok(a.w.document.querySelector('.lf-dlg [role=dialog], .lf-dlg'), 'pause menu');
+    a.run(`${T}.closeDialog()`); ok(a.run(`${T}.loopOn()`), 'resumed');
+    a.w.dispatchEvent(new a.w.Event('blur')); ok(!a.run(`${T}.loopOn()`), 'paused on blur'); a.run(`${T}.closeDialog()`);
+    a.w.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true })); ok(!a.run(`${T}.loopOn()`), 'paused by Escape'); a.close();
+  });
+  await check('game: a damaged game save is kept aside and a fresh one starts', async () => {
+    const a = await withGame({ storage: { ...onboarded, lanternfall_save_v1: '{broken' } });
+    eq(a.run(`localStorage.getItem('lanternfall_save_v1_damaged')`), '{broken'); ok(!a.run(`${T}.save.hero`), 'fresh save');
+    ok(/couldn.t be read/.test(a.$('gameMount').textContent), 'note shown'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: a save with odd values is repaired instead of crashing', async () => {
+    const a = await withGame({ storage: onboarded });
+    const c = JSON.parse(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, level: 999, xp: -5, talents: { heart: 1, nope: 1, i1: 1 }, bag: [null, 5, { id: 3, kind: 'coat', base: 'coat', name: 'Wrap', tier: 1, ilvl: 2, mods: [['life', 12]] }, { id: 4, kind: 'weapon', base: 'axe', name: 'Odd', tier: 1, ilvl: 2, mods: [] }, { id: 5, kind: 'charm', base: 'charm', name: 'Bad mod', tier: 1, ilvl: 2, mods: [['nope', 3]] }], arts: [{ id: 9, kind: 'art', art: 'zzz' }, { id: 10, kind: 'art', art: 'orb', lenses: [{ id: 11, kind: 'lens', lens: 'twin' }, 'x'] }], checkpoints: [1, 6, 7], settings: { diff: 'insane', vol: 9 } }))`));
+    eq(c.level, 40); eq(c.xp, 0); ok(!c.talents.nope && c.talents.i1, 'talents'); eq(c.bag.length, 1); eq(c.arts[0], null); eq(c.arts[1].lenses[0].lens, 'twin'); eq(c.arts[1].lenses[1], null);
+    eq(JSON.stringify(c.checkpoints), '[1,6]'); eq(c.settings.diff, 'normal'); eq(c.settings.vol, 1); ok(c.nextId > 11, 'ids continue'); a.close();
+  });
+  await check('game: a save holding an item from a newer version still opens (the bad item is dropped)', async () => {
+    const bad = JSON.stringify({ v: 1, hero: { name: 'X' }, level: 3, equip: { weapon: { id: 1, kind: 'weapon' } }, bag: [{ id: 2, kind: 'lens', lens: 'echo' }, { id: 3, kind: 'art', art: 'nova' }] });
+    const a = await withGame({ storage: { ...onboarded, lanternfall_save_v1: bad } });
+    eq(a.errors.length, 0, a.errors.join(' / ')); ok(/X · Level 3/.test(a.$('gameMount').textContent), 'camp shows'); eq(a.run(`${T}.save.bag.length`), 0); ok(!a.run(`${T}.save.equip.weapon`), 'bad weapon dropped'); a.close();
+  });
+  await check('game: a run goes floor by floor, and beating the floor 5 guardian unlocks floor 6', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(5); ${T}.startHero('Tess', 'sling'); ${T}.startRun(1)`);
+    for (let f = 1; f <= 4; f++) { eq(a.run(`${T}.run.floor`), f, 'floor'); playFloor(a); }
+    eq(a.run(`${T}.run.floor`), 5); ok(a.run(`!!${T}.run.boss && ${T}.run.boss.type === 'mire'`), 'Mother Mire');
+    a.run(`${T}.step(90)`);   // the guardian wakes up
+    a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.maxHp * 0.5, {}); ${T}.hitEnemy(b, b.maxHp, {})`);
+    ok(a.run(`${T}.save.checkpoints.indexOf(6) >= 0`), 'checkpoint 6'); ok(a.run(`!${T}.run.boss`), 'boss gone'); ok(a.run(`${T}.save.level > 1`), 'gained levels');
+    eq(a.run(`${T}.run.loot.filter(function (l) { return l.item; }).length >= 3`), true, 'boss dropped loot');
+    a.run(`${T}.step(5)`); playFloor(a); eq(a.run(`${T}.run.floor`), 6); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the floor 10 guardian fights with all its moves without errors', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(9); ${T}.startHero('Tess', 'rod'); ${T}.save.level = 25; ${T}.startRun(1); ${T}.enterFloor(10)`);
+    ok(a.run(`${T}.run.boss.type === 'warden'`), 'Wick Warden');
+    const seen = new Set();
+    for (let i = 0; i < 1200 && seen.size < 6; i++) { a.run(`${T}.run.p.hp = ${T}.stats.life; ${T}.step(6, { mx: Math.cos(${i} / 7), my: Math.sin(${i} / 5), attack: true })`); seen.add(a.run(`${T}.run.boss ? ${T}.run.boss.state : 'gone'`)); }
+    ['ring', 'spokes', 'charge'].forEach(s => ok(seen.has(s), 'used ' + s + ' (saw ' + [...seen].join(',') + ')'));
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the floor 15 guardian (the Bellwright) tolls, throws its chain and calls archers without errors', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`${T}.bossFor(5) + ',' + ${T}.bossFor(10) + ',' + ${T}.bossFor(15) + ',' + ${T}.bossFor(20) + ',' + ${T}.bossFor(25)`), 'mire,warden,bell,eel,mire');
+    a.run(`${T}.setSeed(21); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(15)`);
+    ok(a.run(`${T}.run.boss.type === 'bell'`), 'Bellwright');
+    const seen = new Set();
+    for (let i = 0; i < 1000 && seen.size < 3; i++) { a.run(`${T}.run.p.hp = ${T}.stats.life; ${T}.step(6, { mx: Math.cos(${i} / 9) * 0.3, my: Math.sin(${i} / 7) * 0.3, attack: true })`); seen.add(a.run(`${T}.run.boss ? ${T}.run.boss.state : 'gone'`)); }
+    ok(seen.has('toll') && seen.has('chain'), 'moves seen: ' + [...seen].join(','));
+    a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.maxHp * 0.6, {})`); ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'archer'; }).length`) >= 3, 'archers called');
+    a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.maxHp, {})`); ok(a.run(`${T}.save.checkpoints.indexOf(16) >= 0`), 'checkpoint 16');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: blessings add up for the run, survive a level-up, and are capped', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(4); ${T}.startHero('Tess', 'rod'); ${T}.startRun(1)`);
+    const base = a.run(`${T}.stats.power`);
+    a.run(`${T}.takeBlessing('coals')`); eq(a.run(`${T}.stats.power`), base + 15, 'damage blessing');
+    a.run(`${T}.gainXp(5000)`); ok(a.run(`${T}.save.level`) > 1, 'levelled'); ok(a.run(`${T}.stats.power`) >= base + 15, 'kept after level-up');
+    for (let i = 0; i < 10; i++) a.run(`${T}.takeBlessing('wick'); ${T}.takeBlessing('wax'); ${T}.takeBlessing('oil')`);
+    ok(a.run(`${T}.stats.dashcd`) <= 60 && a.run(`${T}.stats.guard`) <= 75 && a.run(`${T}.stats.artcost`) >= -50, 'caps hold');
+    ok(a.run(`${T}.blessOffer().indexOf('wick') < 0`), 'no more than three of a kind offered');
+    ok(!/blessings/.test(a.run(`localStorage.getItem('lanternfall_save_v1')`)), 'blessings are not saved');
+    a.run(`${T}.endRun('left'); ${T}.leave(); ${T}.save.checkpoints = [1, 6, 11]; ${T}.startRun(11)`);
+    eq(a.run(`${T}.run.blessings.length`), 4, 'two blessings for each five floors skipped'); a.close();
+  });
+  await check('game: clearing a floor offers a blessing (or Skip), and picking one carries on the run', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(8); ${T}.startHero('Tess', 'sling'); ${T}.startRun(1)`);
+    for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) a.run(`${T}.killAll(); ${T}.step(2)`);
+    a.run(`${T}.step(100)`);
+    const dlg = a.w.document.querySelector('.lf-dlg'); ok(dlg && /Choose a blessing/.test(dlg.textContent), 'blessing menu'); ok(!a.run(`${T}.loopOn()`), 'game waits');
+    const btns = Array.from(dlg.querySelectorAll('button')); eq(btns.length, 4, '3 blessings + Skip');
+    btns[0].click(); eq(a.run(`${T}.run.blessings.length`), 0, 'a press in the first moment is ignored');
+    await new Promise(r => setTimeout(r, 450)); btns[0].click();
+    eq(a.run(`${T}.run.blessings.length`), 1); ok(a.run(`${T}.loopOn()`), 'game carries on'); ok(!a.w.document.querySelector('.lf-dlg'), 'menu closed'); a.close();
+  });
+  await check('game: stepping on the stairs early still offers the blessing first', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(8); ${T}.startHero('Tess', 'sling'); ${T}.startRun(1)`);
+    for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) a.run(`${T}.killAll(); ${T}.step(2)`);
+    a.run(`var r = ${T}.run; r.p.x = r.stairs.x; r.p.y = r.stairs.y; ${T}.step(100)`);
+    eq(a.run(`${T}.run.floor`), 1, 'still on floor 1'); ok(a.w.document.querySelector('.lf-dlg'), 'blessing menu shown'); a.close();
+  });
+  await check('game: a dash breaks the Bellwright’s chain, and dashing can’t be chained forever', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Tess', 'blade'); ${T}.startRun(1); ${T}.run.p.pull = { x: 0, y: 0, stop: 50, t: 1 }; ${T}.step(1, { dash: true, mx: 1 })`);
+    ok(!a.run(`${T}.run.p.pull`), 'chain broken');
+    for (let i = 0; i < 3; i++) a.run(`${T}.takeBlessing('wick')`);
+    a.run(`${T}.run.p.dashT = 0; ${T}.run.p.dashing = 0; ${T}.step(1, { dash: true, mx: 1 })`); ok(a.run(`${T}.run.p.dashT`) >= 0.44, 'dash cooldown floor'); a.close();
+  });
+  await check('game: falling ends the run but keeps your items and levels', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(3); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1)`);
+    for (let i = 0; i < 6; i++) a.run(`${T}.killAll(); ${T}.step(30)`);
+    const bag = a.run(`${T}.save.bag.length`), lvl = a.run(`${T}.save.level`);
+    a.run(`${T}.hurtPlayer(99999); ${T}.step(120)`);
+    eq(a.run(`${T}.run.over && ${T}.run.over.why`), 'fell'); ok(a.w.document.querySelector('.lf-dlg'), 'summary shown');
+    const saved = JSON.parse(a.run(`localStorage.getItem('lanternfall_save_v1')`)); eq(saved.bag.length, bag, 'items kept'); eq(saved.level, lvl, 'level kept'); eq(saved.stats.falls, 1);
+    a.run(`${T}.closeDialog()`); ok(!a.w.document.querySelector('.lf-run'), 'back to camp'); a.close();
+  });
+  await check('game: Lenses only work with the right kind of Art', async () => {
+    const a = await withGame({ storage: onboarded });
+    const f = (l, art) => a.run(`${T}.lensFits('${l}', '${art}')`);
+    ok(f('twin', 'orb') && f('twin', 'wisps') && f('twin', 'seed'), 'twin fits orb, wisps, seed'); ok(!f('twin', 'reel') && !f('twin', 'lunge'), 'twin not for reel or lunge');
+    ok(f('wide', 'rime') && !f('wide', 'lunge') && !f('wide', 'wisps'), 'wide only for areas'); ok(f('quick', 'lunge') && f('force', 'wisps'), 'any-Art lenses');
+    a.run(`${T}.startHero('Tess', 'rod'); var art = ${T}.save.arts[0]; art.lenses = [${T}.makeLens('twin'), ${T}.makeLens('force')]; ${T}.startRun(1)`);
+    const info = JSON.parse(a.run(`var i = ${T}.artInfo(0); JSON.stringify({ twin: !!i.has.twin, force: !!i.has.force, cost: i.cost })`));
+    ok(info.twin && info.force, 'both lenses active'); eq(info.cost, 12, 'Force raises the cost');
+    a.run(`${T}.run.p.fo = 100; ${T}.castArt(0, {})`); eq(a.run(`${T}.run.shots.filter(function (s) { return s.kind === 'orb'; }).length`), 2, 'Twin makes two orbs'); a.close();
+  });
+  await check('game: talents need a neighbour, and only the end of a branch can be given back', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Tess', 'blade'); ${T}.save.level = 4`);
+    ok(a.run(`${T}.canTake('i1')`), 'first of a branch'); ok(!a.run(`${T}.canTake('i2')`), 'not two steps out');
+    a.run(`${T}.save.talents.i1 = 1; ${T}.save.talents.i2 = 1`); ok(!a.run(`${T}.canRefund('i1')`), 'middle node locked'); ok(a.run(`${T}.canRefund('i2')`), 'end node');
+    a.run(`${T}.save.talents.w1 = 1`); ok(!a.run(`${T}.canTake('e1')`), 'out of points at level 4');
+    eq(a.run(`${T}.computeStats().life`), 80 + 3 * 9 + 10 + 20, 'Life adds up'); a.close();
+  });
+  await check('game: every Fabled item and Art can be made and shown', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Tess', 'blade')`);
+    const n = a.run(`var k = 0; for (var i = 0; i < 60; i++) { var it = ${T}.makeGear(['weapon', 'coat', 'charm'][i % 3], 3, 5); if (it.fabled) k++; ${T}.save.bag.length = 0; ${T}.save.bag.push(it); ${T}.ui.section = 'bag'; ${T}.renderCamp(); } k`);
+    eq(n, 60); Object.keys(JSON.parse(a.run(`JSON.stringify(${T}.ARTS)`))).forEach(id => { a.run(`${T}.save.bag = [${T}.makeArt('${id}')]; ${T}.ui.section = 'arts'; ${T}.renderCamp()`); });
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+
+  // ----- 2.0: Kiln, Glints, compare, gear swap, save codes, older saves -----
+  await check('game: a save from version 1 opens unchanged, gets the new parts, and a copy is kept once', async () => {
+    const old = { v: 1, hero: { name: 'Old', weapon: 'rod' }, level: 7, xp: 3, best: 9, checkpoints: [1, 6], talents: { heart: 1 }, equip: { weapon: { id: 4, kind: 'weapon', base: 'rod', tier: 3, ilvl: 8, name: 'Boatwright’s Pebble', fabled: 'boatwright', mods: [['power', 10]] } }, bag: [{ id: 5, kind: 'coat', base: 'coat', tier: 1, ilvl: 6, name: 'Keen wrap', mods: [['life', 20]] }], arts: [], stats: {}, settings: {}, nextId: 6 };
+    const raw = JSON.stringify(old);
+    const a = await withGame({ storage: { ...onboarded, lanternfall_save_v1: raw } });
+    eq(a.errors.length, 0, a.errors.join(' / '));
+    eq(a.run(`${T}.save.level`), 7); eq(a.run(`${T}.save.glints`), 0); eq(a.run(`JSON.stringify(${T}.save.artRanks)`), '{}');
+    ok(a.run(`${T}.save.journal.fabled.boatwright === 1`), 'owned Fabled counts as found');
+    eq(a.w.localStorage.getItem('lanternfall_save_v1_before_2'), raw, 'copy of the 1.x save kept');
+    a.run(`${T}.save.glints = 5; ${T}.writeSave(); ${T}.loadSave()`);
+    eq(a.w.localStorage.getItem('lanternfall_save_v1_before_2'), raw, 'copy not replaced later');
+    a.close();
+  });
+  await check('game: cleaning a save twice gives the same save, and odd new values are clamped', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Kit', 'blade')`);
+    const once = a.run(`JSON.stringify(${T}.cleanSave(JSON.parse(JSON.stringify(${T}.save))))`);
+    const twice = a.run(`JSON.stringify(${T}.cleanSave(JSON.parse(${JSON.stringify(once)})))`);
+    eq(once, twice, 'same after two cleans');
+    const odd = a.run(`var s = JSON.parse(JSON.stringify(${T}.save)); s.glints = -50; s.artRanks = { orb: 99, nope: 3, reel: 'x' }; s.journal = { seen: { mud: 3, dragon: 9 }, beaten: 'no', fabled: { fake: 1, lastwick: 1 }, deepest: { blade: 1e12 } };
+      s.bag = [{ id: 1.5, kind: 'coat', base: 'coat', tier: 1, ilvl: 5, name: 'A', mods: [] }, { id: 9, kind: 'coat', base: 'coat', tier: 1, ilvl: 500, name: 'B', mods: [] }, { id: 10, kind: 'coat', base: 'coat', tier: 1, ilvl: 5, name: 'C', mods: [['life', 1e9]] }, { id: 11, kind: 'coat', base: 'coat', tier: 1, ilvl: 5, name: 'Fine', mods: [['life', 20]] }];
+      JSON.stringify(${T}.cleanSave(s))`);
+    const s = JSON.parse(odd);
+    eq(s.glints, 0); eq(JSON.stringify(s.artRanks), '{"orb":5}'); eq(JSON.stringify(s.journal.seen), '{"mud":3}'); eq(JSON.stringify(s.journal.fabled), '{"lastwick":1}'); eq(s.journal.deepest.blade, 9999);
+    eq(s.bag.map(i => i.name).join(','), 'Fine', 'broken items dropped');
+    a.close();
+  });
+  await check('game: breaking down items gives Glints, and the Kiln spends them', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(3); ${T}.startHero('Kit', 'blade'); var s = ${T}.save; s.best = 12; s.bag = [${T}.makeGear('coat', 0, 3), ${T}.makeGear('coat', 2, 3), ${T}.makeGear('weapon', 3, 3)]`);
+    eq(a.run(`${T}.breakDown(${T}.save.bag[0])`), 1); eq(a.run(`${T}.save.glints`), 1);
+    ok(!a.run(`${T}.brighten(${T}.save.bag[0])`), 'cannot brighten without enough Glints');
+    a.run(`${T}.save.glints = 1000`);
+    const it = `${T}.save.bag[0]`;
+    a.run(`${T}.save.bag[0].tier = 1`);
+    const g0 = a.run(`${T}.save.glints`); ok(a.run(`${T}.brighten(${it})`)); eq(a.run(`${it}.tier`), 2); eq(a.run(`${T}.save.glints`), g0 - 35);
+    ok(!a.run(`${T}.brighten(${it})`), 'Radiant is the top a Kiln can reach');
+    const g1 = a.run(`${T}.save.glints`); a.run(`${T}.reroll(${it}, 0)`); a.run(`${T}.reroll(${it}, 0)`); eq(a.run(`${T}.save.glints`), g1 - 6 - 12, 're-rolls cost more each time');
+    const mods = a.run(`${it}.mods.map(function (m) { return m[0]; }).join()`); eq(new Set(mods.split(',')).size, mods.split(',').length, 'no doubled bonus');
+    ok(a.run(`${T}.stoke(${it})`), 'stoke'); eq(a.run(`${it}.ilvl`), 12); ok(!a.run(`${T}.stoke(${it})`), 'cannot stoke past your deepest floor');
+    const fab = `${T}.save.bag[1]`; ok(a.run(`${fab}.fabled`) && !a.run(`${T}.reroll(${fab}, 0)`) && !a.run(`${T}.brighten(${fab})`), 'no re-roll or brighten on Fabled');
+    ok(a.run(`${T}.rankUp('orb')`)); eq(a.run(`${T}.save.artRanks.orb`), 1);
+    for (let i = 0; i < 6; i++) a.run(`${T}.rankUp('orb')`); eq(a.run(`${T}.save.artRanks.orb`), 5, 'ranks stop at 5');
+    eq(JSON.parse(a.w.localStorage.getItem('lanternfall_save_v1')).artRanks.orb, 5, 'saved right away');
+    a.run(`${T}.ui.section = 'kiln'; ${T}.ui.kilnId = ${T}.save.bag[0].id; ${T}.renderCamp()`);
+    ok(/Glints:/.test(a.$('gameMount').textContent) && /Rank up your Arts/.test(a.$('gameMount').textContent), 'Kiln shows');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: item cards compare against what you wear, and gear can be swapped mid-run only on a cleared floor', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(4); ${T}.startHero('Kit', 'blade'); var c = ${T}.makeGear('coat', 1, 5); c.mods = [['life', 30]]; ${T}.save.equip.coat = c; var n = ${T}.makeGear('coat', 1, 5); n.mods = [['guard', 5]]; ${T}.save.bag = [n]`);
+    const d = JSON.parse(a.run(`JSON.stringify(${T}.itemDiff(${T}.save.bag[0], ${T}.save.equip.coat))`));
+    ok(d.indexOf('−30 Life') >= 0 && d.indexOf('+5% less damage taken') >= 0, d.join(' | '));
+    a.run(`${T}.ui.section = 'bag'; ${T}.renderCamp()`); ok(/Against yours: /.test(a.$('gameMount').textContent), 'compare line on the bag card');
+    a.run(`${T}.startRun(1); ${T}.pauseRun('menu')`);
+    ok(/once the floor is clear/.test(a.w.document.body.textContent), 'no swap during a fight');
+    a.run(`${T}.closeDialog(true); ${T}.killAll(); ${T}.step(2); ${T}.killAll(); ${T}.step(2); ${T}.killAll(); ${T}.step(2)`);
+    a.run(`${T}.closeDialog(true); ${T}.run.phase = 'clear'; ${T}.pauseRun('menu')`);
+    const btn = [...a.w.document.querySelectorAll('button')].find(b => b.textContent === 'Swap gear'); ok(btn, 'Swap gear button'); a.run(`${T}.ui.dlg.t -= 1000`); btn.click();
+    const wear = [...a.w.document.querySelectorAll('button')].find(b => /^Wear /.test(b.getAttribute('aria-label') || '')); ok(wear, 'wear button'); 
+    a.run(`${T}.ui.dlg.t -= 1000`); wear.click();
+    eq(a.run(`${T}.save.equip.coat.mods[0][0]`), 'guard'); eq(a.run(`${T}.save.bag[0].mods[0][0]`), 'life', 'old coat back in the bag');
+    ok(a.run(`${T}.run.p.hp >= 1 && ${T}.run.p.hp <= ${T}.stats.life`), 'life kept in range');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: a save code moves the game, refuses broken codes, keeps a copy and can be undone', async () => {
+    const a = await withGame({ storage: fixture });
+    const before = companionKeys(a);
+    a.run(`${T}.startHero('Mira', 'sling'); ${T}.save.level = 12; ${T}.save.glints = 44; ${T}.save.hero.name = 'Mira ✨ Ünï'; ${T}.writeSave()`);
+    const code = a.run(`${T}.makeCode()`); ok(/^LF1\.[A-Za-z0-9+/=]+\.[a-z0-9]+$/.test(code), 'code shape');
+    const r = JSON.parse(a.run(`JSON.stringify(${T}.readCode(${JSON.stringify(' ' + code + '\n')}))`)); eq(r.save.hero.name, 'Mira ✨ Ünï', 'non-English names survive'); eq(r.save.glints, 44);
+    ok(a.run(`!!${T}.readCode('hello').error`), 'not a code'); ok(a.run(`!!${T}.readCode(${JSON.stringify(code.slice(0, -3) + 'zzz')}).error`), 'checksum');
+    ok(a.run(`!!${T}.readCode(${JSON.stringify(code.slice(0, 40) + code.slice(60))}).error`), 'cut short');
+    ok(a.run(`!!${T}.readCode('LF1.' + 'A'.repeat(400000) + '.x').error`), 'too long');
+    ok(a.run(`!!${T}.readCode('LF1.' + btoa('{"v":1}') + '.' + 'x').error`), 'no hero');
+    a.run(`${T}.deleteSave(); ${T}.startHero('Other', 'rod'); ${T}.writeSave()`);
+    ok(a.run(`${T}.loadFromCode(${T}.readCode(${JSON.stringify(code)}).save)`), 'loaded');
+    eq(a.run(`${T}.save.hero.name`), 'Mira ✨ Ünï'); ok(/Other/.test(a.w.localStorage.getItem('lanternfall_save_v1_before_load')), 'old save kept for undo');
+    ok(a.run(`${T}.undoLoad()`), 'undo'); eq(a.run(`${T}.save.hero.name`), 'Other'); ok(!a.w.localStorage.getItem('lanternfall_save_v1_before_load'), 'undo copy cleared');
+    a.run(`${T}.ui.section = 'settings'; ${T}.renderCamp()`); ok(/Move your game to another device/.test(a.$('gameMount').textContent), 'shown in Settings');
+    a.run(`${T}.deleteSave()`); ['lanternfall_save_v1', 'lanternfall_save_v1_before_load', 'lanternfall_save_v1_before_2', 'lanternfall_save_v1_damaged'].forEach(k => ok(!a.w.localStorage.getItem(k), k + ' removed by Delete'));
+    sameKeys(before, companionKeys(a), 'save code'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: Art ranks make Arts stronger and cheaper', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(9); ${T}.startHero('Kit', 'rod'); ${T}.save.arts = [${T}.makeArt('orb'), null, null, null]; ${T}.startRun(1)`);
+    const i0 = JSON.parse(a.run(`JSON.stringify(${T}.artInfo(0))`));
+    a.run(`${T}.save.artRanks.orb = 3`);
+    const i3 = JSON.parse(a.run(`JSON.stringify(${T}.artInfo(0))`));
+    ok(i3.mult > i0.mult * 1.3 && i3.cost < i0.cost, JSON.stringify([i0.mult, i3.mult, i0.cost, i3.cost])); a.close();
+  });
+
+  // ----- 2.0 round B: the Silt Eel, new monsters, chests, new Fabled, journal -----
+  await check('game: the floor 20 guardian (the Silt Eel) dives, spits and pools, and can’t be hit while under the floor', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(31); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 32; ${T}.startRun(1); ${T}.enterFloor(20)`);
+    ok(a.run(`${T}.run.boss.type === 'eel'`), 'Silt Eel');
+    const seen = new Set(); let divedHit = false, aimedAtDived = false, maxPools = 0;
+    for (let i = 0; i < 1500 && seen.size < 4; i++) {
+      a.run(`${T}.run.p.hp = ${T}.stats.life; ${T}.step(6, { mx: Math.cos(${i} / 9) * 0.5, my: Math.sin(${i} / 7) * 0.5 })`);
+      const st = a.run(`${T}.run.boss ? ${T}.run.boss.state : 'gone'`); seen.add(st);
+      if (a.run(`!!(${T}.run.boss && ${T}.run.boss.dived)`)) {
+        const hp = a.run(`${T}.run.boss.hp`); a.run(`${T}.hitEnemy(${T}.run.boss, 50, {})`); if (a.run(`${T}.run.boss.hp`) !== hp) divedHit = true;
+      }
+      maxPools = Math.max(maxPools, a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'mudpool'; }).length`));
+    }
+    ['dive', 'spit', 'pools'].forEach(s => ok(seen.has(s), 'used ' + s + ' (saw ' + [...seen].join(',') + ')'));
+    ok(!divedHit, 'no damage while dived'); ok(maxPools <= 4, 'at most four mud pools');
+    for (let k = 0; k < 6; k++) a.run(`${T}.addPool(100 + ${k} * 50, 100)`); eq(a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'mudpool'; }).length`), 4);
+    a.run(`var b = ${T}.run.boss; b.dived = false; b.state = 'walk'; ${T}.hitEnemy(b, b.maxHp * 0.6, {})`); ok(a.run(`${T}.run.boss.enraged`), 'thrashes below half');
+    a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.maxHp, {})`); ok(a.run(`${T}.save.checkpoints.indexOf(21) >= 0`), 'checkpoint 21');
+    ok(a.run(`!!${T}.run.chest`) || a.run(`${T}.run.en.length`) >= 0, 'ok'); a.run(`${T}.step(10)`); ok(a.run(`!!${T}.run.chest`), 'a guardian floor always has a chest');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the Eel’s mud fan hurts only once, and mud pools slow you but not your dash', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(32); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); var r = ${T}.run; r.en = []; r.p.iT = 0;
+      for (var i = 0; i < 5; i++) r.shots.push({ own: 'e', kind: 'glob', fan: 99, x: r.p.x, y: r.p.y, vx: 0, vy: 0, r: 9, dmg: 10, life: 1 });`);
+    const hp = a.run(`${T}.run.p.hp`); a.run(`${T}.run.p.iT = 0; ${T}.step(1); ${T}.run.p.iT = 0; ${T}.step(1)`);
+    ok(hp - a.run(`${T}.run.p.hp`) < 15, 'one hit from the fan, not five');
+    a.run(`var r = ${T}.run; r.shots = []; r.zones = []; ${T}.addPool(r.p.x, r.p.y)`);
+    const x0 = a.run(`${T}.run.p.x`); a.run(`${T}.step(30, { mx: 1, my: 0 })`); const slow = a.run(`${T}.run.p.x`) - x0;
+    a.run(`var r = ${T}.run; r.zones = []; r.p.x = ${x0}`); a.run(`${T}.step(30, { mx: 1, my: 0 })`); const fast = a.run(`${T}.run.p.x`) - x0;
+    ok(slow < fast * 0.8, 'slowed in mud: ' + slow + ' vs ' + fast); a.close();
+  });
+  await check('game: Chanters shield others and are aimed at first; Fuse Ticks burst unless killed; each is limited per wave', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(33); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 15; ${T}.startRun(1); ${T}.enterFloor(12)`);
+    for (let w = 0; w < 6; w++) {
+      eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'chanter'; }).length <= 1 && ${T}.run.en.filter(function (e) { return e.type === 'tick'; }).length <= 3`), true, 'limits');
+      a.run(`${T}.run.en = []; ${T}.run.wave = 1; ${T}.nextWave()`);
+    }
+    a.run(`var r = ${T}.run; r.en = []; var m = ${T}.spawnEnemy('mud', r.p.x + 200, r.p.y, null); m.spawnT = 0; var c = ${T}.spawnEnemy('chanter', r.p.x + 300, r.p.y + 40, null); c.spawnT = 0; c.cd = 0; ${T}.step(1)`);
+    ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].shield > 0`), 'mudling shielded');
+    const m0 = a.run(`var m = ${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0]; m.hp`); a.run(`var m = ${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0]; ${T}.hitEnemy(m, 5, {})`);
+    eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].hp`), m0, 'shield took the hit');
+    const aim = a.run(`var r = ${T}.run, c = r.en.filter(function (e) { return e.type === 'chanter'; })[0]; Math.abs(${T}.aimDir({}) - Math.atan2(c.y - r.p.y, c.x - r.p.x)) < 0.01`); ok(aim, 'auto-aim picks the Chanter');
+    a.run(`var r = ${T}.run; r.en = []; r.phase = 'clear'; r.p.iT = 0; var k = ${T}.spawnEnemy('tick', r.p.x + 50, r.p.y, null); k.spawnT = 0`);
+    const hp = a.run(`${T}.run.p.hp`); a.run(`${T}.step(70)`); ok(a.run(`${T}.run.p.hp`) < hp, 'tick burst hurt'); eq(a.run(`${T}.run.en.length`), 0, 'tick gone');
+    a.run(`var r = ${T}.run; r.p.hp = ${T}.stats.life; var k = ${T}.spawnEnemy('tick', r.p.x + 50, r.p.y, null); k.spawnT = 0; ${T}.step(5); ${T}.hitEnemy(k, 999, {})`);
+    const hp2 = a.run(`${T}.run.p.hp`); a.run(`${T}.step(70)`); ok(a.run(`${T}.run.p.hp`) >= hp2, 'killing it cancels the burst');
+    a.run(`${T}.draw && ${T}.draw()`); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: chests open on lit floors, and turn into Glints when the bag is full', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(34); ${T}.startHero('Tess', 'rod'); ${T}.startRun(3); ${T}.openChest()`);
+    ok(a.run(`${T}.run.loot.some(function (l) { return l.item && l.item.tier >= 1; })`), 'Bright or better in the chest');
+    a.run(`var s = ${T}.save; while (s.bag.length < 30) s.bag.push(${T}.makeGear('coat', 1, 3)); s.glints = 0; ${T}.run.loot = []; ${T}.openChest()`);
+    ok(a.run(`${T}.save.glints`) >= 3, 'Glints instead'); eq(a.run(`${T}.run.loot.length`), 0); a.close();
+  });
+  await check('game: the four new Fabled items do what they say', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(35); ${T}.startHero('Tess', 'sling'); var F = ${T}.FABLED; function mk(id) { var f = F.filter(function (x) { return x.id === id; })[0]; var it = ${T}.makeGear(f.slot, 3, 5); while (it.fabled !== id) it = ${T}.makeGear(f.slot, 3, 5); return it; }
+      ${T}.save.equip.weapon = mk('undertow'); ${T}.save.equip.coat = mk('gravewax'); ${T}.save.equip.charm = mk('glowworm'); ${T}.startRun(1); ${T}.run.en = []`);
+    a.run(`var r = ${T}.run, m = ${T}.spawnEnemy('mud', r.p.x + 100, r.p.y, null); m.spawnT = 0; r.p.atkT = 0; ${T}.step(1, { attack: true, ax: 1, ay: 0 })`);
+    eq(a.run(`${T}.run.shots.filter(function (s) { return s.own === 'p'; })[0].pierce`), 2, 'stones pass through two more');
+    a.run(`var r = ${T}.run; r.p.fo = 0; ${T}.hitEnemy(r.en[0], 9999, {})`); ok(a.run(`${T}.run.p.fo`) >= 3, 'kill gives Focus');
+    a.run(`var r = ${T}.run; r.p.hp = 10; r.p.iT = 0; r.p.tonics = 2; ${T}.step(1, { tonic: true })`); ok(a.run(`${T}.run.p.iT`) > 1.3, 'untouchable after a Tonic');
+    a.run(`var F = ${T}.FABLED, f = F.filter(function (x) { return x.id === 'chime'; })[0], it = ${T}.makeGear('charm', 3, 5); while (it.fabled !== 'chime') it = ${T}.makeGear('charm', 3, 5); ${T}.save.equip.charm = it; ${T}.refreshStats(); var r = ${T}.run; r.zones = []; r.p.atkN = 4; r.p.atkT = 0; ${T}.step(1, { attack: true, ax: 1, ay: 0 })`);
+    ok(a.run(`${T}.run.zones.some(function (z) { return z.kind === 'ring' && z.own === 'p'; })`), 'fifth attack rings'); a.close();
+  });
+  await check('game: the journal records monsters, guardians, Fabled finds and deepest floors', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(36); ${T}.startHero('Tess', 'blade'); ${T}.startRun(4); ${T}.killAll(); ${T}.step(2)`);
+    ok(a.run(`${T}.save.journal.beaten.mud > 0 || ${T}.save.journal.beaten.moth > 0`), 'beaten counted'); eq(a.run(`${T}.save.journal.deepest.blade`), 4);
+    a.run(`var r = ${T}.run; var it = ${T}.makeGear('coat', 3, 4); r.loot.push({ x: r.p.x, y: r.p.y, item: it, t: 1 }); ${T}.step(1)`);
+    eq(a.run(`Object.keys(${T}.save.journal.fabled).length`), 1, 'Fabled find recorded');
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`);
+    const txt = a.$('gameMount').textContent; ok(/Not found yet/.test(txt) && /Mudling|Moth Flurry/.test(txt) && /Deepest floor/.test(txt), txt.slice(0, 200));
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+
+  // ----- 2.0 round C: game feel and first-time tips -----
+  await check('game: first-time tips show once, are remembered, and can be turned off', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(40); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); ${T}.step(100)`);
+    ok(a.run(`${T}.save.tips.move === 1`), 'move tip shown'); ok(a.run(`!!${T}.run.tip`), 'tip on screen');
+    const raw = JSON.parse(a.w.localStorage.getItem('lanternfall_save_v1') || '{}'); a.run(`${T}.writeSave()`);
+    ok(JSON.parse(a.w.localStorage.getItem('lanternfall_save_v1')).tips.move === 1, 'remembered in the save');
+    a.run(`${T}.run.tip = null; ${T}.tip('move', 'again')`); ok(a.run(`!${T}.run.tip`), 'not shown twice');
+    a.run(`${T}.save.settings.tips = false; ${T}.tip('loot', 'x')`); ok(a.run(`!${T}.run.tip && !${T}.save.tips.loot`), 'off means off');
+    eq(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'A', weapon: 'rod' }, tips: { move: 1, bogus: 1, loot: 0 } }).tips)`), '{"move":1}');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: big hits pause the picture for a moment without changing the game, and never in calm mode', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(41); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); var r = ${T}.run; r.t = 5; var m = r.en[0]; m.spawnT = 0; m.trait = 'stout'; ${T}.hitEnemy(m, 99999, {})`);
+    ok(a.run(`${T}.run.stop > 0`), 'a pause after an elite falls'); ok(a.run(`${T}.run.corpses.length`) >= 1, 'it fades out instead of vanishing');
+    a.run(`${T}.step(30)`); eq(a.run(`${T}.run.corpses.length`), 0, 'faded');
+    const stepSrc = gameSrc.slice(gameSrc.indexOf('function step(dt, inp)'), gameSrc.indexOf('function floorCleared'));
+    ok(stepSrc.length > 500 && !/R\.stop\b/.test(stepSrc), 'game step never reads the pause');
+    a.run(`var r = ${T}.run; r.stop = 0; r.t = 50; ${T}.save.settings.calm = true; var m = ${T}.spawnEnemy('mud', 100, 100, 'swift'); m.spawnT = 0; ${T}.hitEnemy(m, 99999, {})`);
+    ok(a.run(`!${T}.run.stop`), 'no pause in calm mode'); a.close();
+  });
+  await check('game: a guardian falling to a stone while other shots fly doesn’t break the game', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(42); ${T}.startHero('Tess', 'sling'); ${T}.startRun(1); ${T}.enterFloor(5); var r = ${T}.run, b = r.boss; b.spawnT = 0; b.hp = 1;
+      for (var i = 0; i < 6; i++) r.shots.push({ own: 'e', kind: 'dart', x: 10, y: 10 + i, vx: 0, vy: 0, r: 5, dmg: 1, life: 3 });
+      r.shots.push({ own: 'p', kind: 'shot', x: b.x, y: b.y, vx: 0, vy: 0, r: 6, dmg: 50, life: 1, pierce: 0, hits: [], bounce: 0 });
+      for (var j = 0; j < 4; j++) r.shots.push({ own: 'e', kind: 'dart', x: 20, y: 10 + j, vx: 0, vy: 0, r: 5, dmg: 1, life: 3 });
+      ${T}.step(3)`);
+    ok(a.run(`!${T}.run.boss`), 'guardian down'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+
+  // ----- 2.0 tester fixes -----
+  await check('game: Brighten offers three bonuses to pick from that don’t change when you look again', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(50); ${T}.startHero('Tess', 'blade'); var it = ${T}.makeGear('coat', 1, 5); ${T}.save.bag = [it]; ${T}.save.glints = 500`);
+    const o1 = a.run(`JSON.stringify(${T}.brightenOffer(${T}.save.bag[0]))`), o2 = a.run(`JSON.stringify(${T}.brightenOffer(${T}.save.bag[0]))`);
+    eq(o1, o2); eq(JSON.parse(o1).length, 3);
+    const bad = a.run(`var it = ${T}.save.bag[0], have = it.mods[0][0]; ${T}.brighten(it, have)`); ok(!bad, 'a bonus it already has is not offered');
+    const k = JSON.parse(o1)[1]; ok(a.run(`${T}.brighten(${T}.save.bag[0], '${k}')`), 'picked bonus'); ok(a.run(`${T}.save.bag[0].mods.some(function (m) { return m[0] === '${k}'; })`), 'has the picked bonus');
+    a.run(`${T}.ui.section = 'kiln'; ${T}.ui.kilnId = ${T}.save.bag[0].id; ${T}.renderCamp()`); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: stoking a Fabled item follows its own recipe, and re-rolls never make an item unloadable', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(51); ${T}.startHero('Tess', 'blade'); var it = ${T}.makeGear('coat', 3, 1); while (it.fabled !== 'lastwick') it = ${T}.makeGear('coat', 3, 1); ${T}.save.bag = [it]; ${T}.save.best = 60; ${T}.save.glints = 1e6; ${T}.stoke(it)`);
+    eq(a.run(`JSON.stringify(${T}.save.bag[0].mods)`), JSON.stringify([['life', 45 + 120], ['mend', 2]]));
+    a.run(`var w = ${T}.makeGear('weapon', 2, 5); ${T}.save.equip.weapon = w; for (var i = 0; i < 120; i++) ${T}.reroll(w, 0); ${T}.writeSave(); ${T}.loadSave()`);
+    ok(a.run(`!!${T}.save.equip.weapon && ${T}.save.equip.weapon.rr === 99`), 'weapon kept after many re-rolls'); a.close();
+  });
+  await check('game: the Silt Eel bursts out of a drain grate, and stones fly past it while it is under the floor', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(52); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(20); var b = ${T}.run.boss; b.spawnT = 0; b.state = 'dive'; b.st = 0; ${T}.step(1)`);
+    eq(a.run(`${T}.run.world.grates.length`), 4); ok(a.run(`${T}.run.boss.dived`), 'dived');
+    a.run(`var r = ${T}.run, b = r.boss, m = ${T}.spawnEnemy('mud', b.x + 40, b.y, null); m.spawnT = 0; r.shots.push({ own: 'p', kind: 'shot', x: b.x - 30, y: b.y, vx: 600, vy: 0, r: 6, dmg: 5, life: 1, pierce: 0, hits: [], bounce: 0 })`);
+    const mhp = a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].hp`); a.run(`${T}.step(8)`);
+    ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].hp`) < mhp, 'stone passed the hidden Eel and hit the mudling');
+    a.run(`${T}.step(120)`);
+    ok(a.run(`var r = ${T}.run, b = r.boss; r.world.grates.some(function (g) { return Math.hypot(g.x - b.x, g.y - b.y) < 5; })`), 'came out at a grate'); a.close();
+  });
+  await check('game: breaking down an item keeps focus on the filters, and Undo for a save code survives a reload', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(53); ${T}.startHero('Tess', 'blade'); ${T}.save.bag = [${T}.makeGear('coat', 0, 2), ${T}.makeGear('coat', 0, 2)]; ${T}.ui.section = 'bag'; ${T}.renderCamp()`);
+    const btn = a.w.document.querySelector('[data-k^="drop-"]'); btn.focus(); btn.click();
+    eq(a.run(`${T}.save.bag.length`), 1); ok(/^bf-/.test(a.w.document.activeElement.getAttribute('data-k') || ''), 'focus on the filters, not the next item: ' + a.w.document.activeElement.getAttribute('data-k'));
+    a.run(`var c = ${T}.makeCode(); ${T}.loadFromCode(${T}.readCode(c).save); ${T}.ui.codeUndo = false; ${T}.ui.section = 'settings'; ${T}.renderCamp()`);
+    ok(a.w.document.querySelector('[data-k="undocode"]'), 'Undo still offered'); a.close();
+  });
+  await check('game: no Path of Exile names in the game', async () => {
+    const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass'];
+    const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    banned.forEach(w => ok(!new RegExp('\\b' + w.trim() + '\\b').test(text), 'found "' + w + '"'));
+  });
+}

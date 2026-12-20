@@ -1,0 +1,150 @@
+# Lanternfall — design notes
+
+*An experiment: an AI (Claude) designing and building a small action RPG from start to finish, inside the PoE 2 Leveling Companion. These notes record the decisions and why they were made. Everything in the game — name, world, rules, numbers, pictures and sounds — was made for it.*
+
+## The brief (from Adem, December 19, 2026)
+- "Can we create a mini path of exile 2 like game in app?" Adem picked: a new tab inside the companion.
+- "This is an experiment to see how an AI can build its own game from start to finish. This will be all you… Take it as far as you can go taking inspiration from poe2."
+- Fixed rules: original (no Path of Exile names, classes, items, skills, areas, characters, art, sounds, look or lore); its own save, never touching the leveling progress; loads only when its tab opens; works on iPhone/iPad touch and with an Xbox controller; pauses when you leave the tab; accessible; tested; nothing goes live without Adem's yes.
+
+## What "inspired by the genre" means here
+The game uses ideas that the whole action-RPG genre shares: top-down fighting, loot in quality tiers, levels, a talent tree, two skills you can change with add-ons, a dodge, healing drinks, short runs, and guardians every few floors. The names, monsters, items, skills, places, pictures and sounds are all its own. An originality check compared every name with Path of Exile 1 and 2 (see "Checks" below).
+
+## Name and world
+**Lanternfall.** Under the drowned town of Lowmere lie the Sunken Halls. Their lights went out one by one. You are a Lanternbearer: you carry the last flame down, floor by floor, relighting each hall. The screen is dark outside your lantern's glow; when a floor is cleared, the four braziers in its corners catch fire and the hall brightens.
+
+## The loop
+1. **Camp** (inside the Game tab): hero, bag, Arts, talents, settings, how to play.
+2. **Descend**: each floor is a dark hall. Clear the waves (2 on floors 1–2, then 3) and the braziers light, then step on the glowing stairs.
+3. **Guardians** every 5th floor. Beating one lets later runs start below it (floor 6, 11, …).
+4. After each cleared floor (not guardian floors) you pick one of three **Lantern Blessings**, small boons for the rest of the run (Hot Coals +15% damage, Deep Breath +2 Tonics, Swift Wick, Mending Light, Wide Glow, Keen Edge, Spare Oil, Thick Wax, Tallow Heart, Quick Flame), or skip. At most 3 of each, with caps so nothing breaks (dash, damage taken, Art cost). Starting a run lower down gives two random blessings for every five floors skipped. Blessings aren't saved; they end with the run.
+5. A run ends when you fall or leave. You always keep your levels and every item you picked up: this is meant to be a relaxing game between real play sessions.
+6. Floors go on past 15, the guardians return stronger, and the game records your deepest floor.
+
+## Hero
+- One hero. The **weapon** sets how you attack: **Blade** (close swings that hit everything in front), **Sling** (fast stones), **Rod** (slower bolts that pass through two monsters).
+- Stats: Life, Focus (spent by Arts, refills over time and with each basic hit), damage, attack speed, critical chance, Guard (less damage taken), move speed, Life per second, area size, faster cooldowns, Life per kill.
+- **Dash**: a short dodge that can't be hit, every 1.1 s. **Tonics**: 3 healing drinks, topped up to 3 on each new floor; monsters sometimes drop one.
+
+## Arts and Lenses (skills)
+Two Arts, each with two Lens slots.
+- **Cinder Orb** (a slow fire orb that bursts and sets monsters burning), **Spinning Reel** (spin and hit all around you), **Rime Ring** (a ring of frost that slows), **Lunge** (leap forward, untouchable mid-leap), **Wisp Pair** (two wisps circle you and zap), **Thornseed** (plant a seed that bursts when a monster comes close).
+- **Lenses**: Twin (one more orb, wisp or seed), Wide (bigger area), Quick (shorter cooldown), Kindle (burning), Chill (slow), Thirst (heal from damage), Force (more damage, more Focus), Afterglow (leaves a burning patch).
+- Most Lenses suit every Art; Twin, Wide and Afterglow suit only the Arts where they make sense. The screen says "Suits every Lens except …" rather than showing tags. *(Originality check: matching add-ons by shared tags is how Path of Exile's support gems work, so the game avoids that wording and keeps most Lenses universal.)*
+
+## Loot
+Four tiers, each with a **word + dots + colour**, so colour is never the only clue (colour-blind safe):
+- **Dim ●** (grey, no bonus), **Bright ●●** (teal, one bonus), **Radiant ●●●** (violet, two or three bonuses), **Fabled ★** (pale gold, a named item with a special effect).
+- *(The plan first had grey/blue/yellow/orange. The plan check pointed out that this is Path of Exile's exact rarity ladder, so the colours and names were changed before any code was written.)*
+- Fabled items: Saltmarrow (Blade; swings chill), Boatwright's Pebble (Sling; stones bounce), Lamplighter's Rod (Rod; bolts leave burning oil), The Last Wick (coat; tougher when low on Life), Moth-Silk Shawl (coat; faster dash), Grandmother's Thimble (charm; stronger Tonics).
+- Arts drop as round pickups, Lenses as ovals, gear as diamonds. Items scale with the floor. The bag holds 30. When it's nearly full, Dim items are left on the floor; when it's full, a better find replaces your weakest Dim item.
+
+## Talents
+A start node (Kindled Heart) and three paths of five: **Iron** (toughness), **Wind** (speed; ends in Gale Step: after a dash your next hit deals double), **Ember** (damage and Arts; ends in Roaring Flame). One point per level; a talent needs a neighbour you already have; only the end of a path can be given back; giving everything back is free. Levels after the tree is full become **Deep Embers** (+2% damage and +5 Life each).
+
+## Monsters
+Mudling (slow, tough), Moth Flurry (fast, weak, in groups), Reed Archer (keeps away, aims with a visible line, then shoots), Puffcap (bursts into spores when killed; a warning circle shows first), Shellback (turns to face you, winds up with a visible line, then charges; its front shell halves damage). From floor 3, glowing monsters have one trait (Swift, Burning, Stout or Splitting), written above them.
+Guardians: **Mother Mire** (floor 5; lobs globs with warning circles, slams, splits off mudlings at 2/3 and 1/3 Life), **The Wick Warden** (floor 10; turning flame spokes, rings of embers, calls moths, charges, and blazes up below 30%) and **The Bellwright** (floor 15; a drowned bell-ringer: its Toll sends rolling rings you dash through or stay beyond, its chain shows a line first and pulls you in if it catches you, and at half Life it calls three Reed Archers). Then they come round again, stronger.
+
+## Controls
+- **Touch**: drag on the left side to move; big Attack button (auto-attack is on by default), two Art buttons, Dash and Tonic on the right. Attacks aim at the nearest monster. A left-handed layout and an "on-screen buttons: automatic / always / never" setting are in Settings.
+- **Xbox controller**: left stick moves, right stick aims, A attack, X/Y Arts, B dash, RB Tonic, Menu pauses. In camp the D-pad moves between buttons (with a visible ring), left/right changes lists and the volume slider, A presses, B goes back.
+- **Keyboard**: WASD/arrows, Space or J, K and L, Shift, Q, Esc; a mouse aims.
+
+## Accessibility
+- Text in camp uses normal sizes; every colour pair was measured at 4.5:1 or better; the bars show numbers.
+- Warning circles have a dashed edge plus a growing fill, not just a colour.
+- **Calm effects** (and the device's reduced-motion setting) turn off shaking, blinking and bobbing and cut sparks. **High contrast** brightens the dark and adds white outlines.
+- Screen readers hear floors, level-ups, good finds and the end of a run (at most one message every 1.5 s). The fighting itself needs to be seen, and the How to play page says so.
+- During a run the page behind is made inert so focus can't wander there. Confirmations use "press again" instead of browser pop-ups, which a controller can't answer.
+
+## How it's built
+- **Separate file** `game/lanternfall.js`, loaded the first time the Game tab opens, never at start-up (even if you were last on that tab). The service worker saves it for offline use after that first load.
+- **Separate save** under keys that start with `lanternfall_`. The game never reads, writes or clears any companion key, and the companion's backups, sync codes, undo and "another tab changed this" logic never see the game's keys. Automated checks prove each of these.
+- A damaged save, or one holding an item the game doesn't know (e.g. after going back to an older version), is kept aside and repaired or replaced, never a blank tab.
+- Game rules run in fixed 1/60 s steps, separate from drawing, so tests can play the game without a screen and fast (120 Hz) screens don't change the speed. Presses are kept until a step uses them.
+- The loop only runs during a run, with the tab showing and the app visible. Switching tabs, hiding the app, losing focus or unplugging a controller pauses it. The run screen is full screen above the app.
+- All art is drawn in code on a canvas, capped at about 1400 px on the long side for battery. The darkness is a layer with soft holes cut by the lantern, lit braziers, the stairs and fire.
+- Sound effects and a low background hum are made on the fly with Web Audio, start only after a tap (an iPhone rule), and have their own switches.
+
+## Checks (December 19–20)
+- **Plan check (Fable):** 6 high findings, all taken before building: the app's letter shortcuts would have ticked steps while playing; arrow keys would switch tabs; the game file wouldn't work offline; the inline panel was too small on iPhone (now a full-screen run); the scope needed milestones; and several names and the rarity colours were too close to Path of Exile.
+- **Gameplay tester:** 9 findings, fixed: a save with an unknown item could break the tab; knockback cancelled Spinning Reel and made the Sling too safe; dash and tonic presses were lost on 120 Hz screens; the bag filled by floor 6; floors 15–20 hit a wall (monster Life now grows 12% a floor instead of 16%, weapons grow faster); Gale Step and critical hits were locked in for a whole Art; Cinder Orb never burned; leaving during a fall said "climbed out".
+- **Accessibility and layout tester:** 14 findings, fixed: no visible focus with a controller; focus lost after camp actions; the page behind the run reachable; browser pop-ups a controller can't answer; lists and the slider not changeable by controller; low-contrast bar labels; cut-off button labels; notch and home-bar padding in dialogs; and more.
+- **Originality check:** game code "original enough"; renamed Harvest, Second Wind, Oak Heart, Bonfire and Ferryman's Pebble; reworded the Lens system away from tags and sockets. The name "Lanternfall" is also used by two small hobby games online; fine for a private tab.
+
+- **Extras plan check (Fable):** Blessings were first planned as walk-in shrines; Fable showed that this was unfair on touch and for screen readers, so it became a menu with Skip. It also caught that a level-up would wipe blessings, that stacking could make dashing free or Arts cost less than nothing (caps added), that the new guardian would have used the Warden's moves and been invisible, and that "altar" and a bell's shockwave skill echo Path of Exile (the move is called Toll and there are no altars).
+- **Second round (gameplay and accessibility testers):** confirmed every earlier fix, then found 16 smaller things, all fixed: stepping on the stairs early skipped the blessing; the Bellwright's second ring couldn't be dashed (rings now 1.5 s apart); dash spam made you untouchable (dash now never recovers faster than 0.45 s); a dash now breaks the chain; a beaten guardian's last attacks vanish; Stout monsters had four times the Life (now under three); touch buttons could disappear on an iPad with a paired controller (a touch now always brings them back); controller and keyboard presses from the fight no longer press menu buttons when a menu opens; the move stick no longer reaches under the buttons or the home bar.
+- **A bot played floors 1 to 25** with every weapon: first runs end around floors 7–10, and each weapon reaches floor 25 in 4–5 runs.
+
+## Lanternfall 2.0 (December 20)
+Adem's ask after seeing 1.0: "Go as far as you can with this full polish and full mechanics... take it to the next level." The plan is in [LANTERNFALL_2_PLAN.md](LANTERNFALL_2_PLAN.md). It was built in three rounds.
+
+**Round A: things to do with your loot**
+- **Glints and the Kiln.** Break down items you don't need to get Glints (1 for Dim, 3 Bright, 8 Radiant, 20 Fabled, 10 an Art, 6 a Lens). At the Kiln you can:
+  - **Brighten** an item one tier. You pick the new bonus from three on offer, and the three stay the same for that item, so reopening can't be used to fish.
+  - **Re-roll** one bonus. Each re-roll on the same item costs more.
+  - **Stoke** an item up to your deepest floor. Fabled items are rebuilt from their own recipe.
+  - **Rank up an Art** to rank 5. Each rank gives +12% damage and costs 5% less Focus.
+  - Fabled items can't be brightened or re-rolled. When the bag is nearly full, Dim items you walk over turn into a Glint.
+- **Compare.** Every bag card has a line comparing the item with what you wear, using + and − signs.
+- **Swap gear mid-run.** Once a floor is lit, the pause menu shows your best spare items for each slot, compared with what you wear.
+- **Save codes.** In Settings, "Move your game to another device" gives a code (LF1., the save as text, and a checksum). Loading a code first keeps a copy of the current game save, and Undo stays available even after a reload. The companion's own progress is never part of it.
+- **Older saves.** A 1.x save opens unchanged and gets the new parts. A one-time copy of the 1.x save is kept under its own game key, and Delete game save removes it too.
+
+**Round B: more to meet**
+- **The Silt Eel** (floor 20) is the fourth guardian. Guardians now come round as Mire, Warden, Bellwright, Eel.
+  - It slips into a drain grate and comes out of another one; the grate it will use rattles and shows a warning circle first. Nothing can hit it while it is under the floor, and stones fly past.
+  - It sprays a fan of brine that hurts only once per fan, and leaves up to four patches of slick silt that slow you (a dash is never slowed).
+  - Below half Life it thrashes and moves faster.
+- **Mudling Chanter** (from floor 7) puts a shield on a nearby monster every 6–8 seconds. Ranged auto-aim goes for it first. Only one comes per wave.
+- **Fuse Tick** (from floor 9) lights a 0.9-second fuse when it gets close, then bursts; killing it first cancels the burst. At most three come per wave.
+- **Chests** open on 30% of lit floors and on every guardian floor, holding Bright or better. When the bag is full, they give Glints instead.
+- **Four new Fabled items:**
+  - Undertow Hook (Sling; stones pass through two more monsters)
+  - Gravewax Wrap (coat; untouchable for 1.5 seconds after a Tonic)
+  - Glowworm Bead (trinket; every defeat gives 3 Focus)
+  - Ferrous Chime (trinket; every fifth attack rings out around you)
+- **Journal.** It lists the monsters and guardians you've met (with what they do and how many you've beaten), every Fabled item you've found (with "Not found yet" for the rest), and your deepest floor with each weapon.
+
+**Round C: game feel**
+- A tiny freeze on critical hits, glowing-monster defeats and guardian defeats. It runs in the drawing loop, never in the game rules, and is off in calm mode.
+- Defeated monsters squash and fade, and gold sparks fly to you.
+- A red glow shows at the screen edge when you're hurt or low on Life. It's gentle and steady in calm mode.
+- A soft generated tune plays over the hum, using the game's own clock and not its dice.
+- First-time tips (move, warning circles, dash, tonic, loot, stairs, Arts), each shown once and worded for the controls you're using. They can be turned off or shown again in Settings.
+
+**2.0 checks**
+- **Plan check (Fable):** it split the work into rounds, made save changes safe (clean twice, same save; a frozen 1.x save still opens), and put limits on the Kiln economy and the Eel. It also renamed Embers to Glints, Temper to Stoke, Bogling Shaman to Mudling Chanter, Ember Tick to Fuse Tick and Tidecaller to Undertow Hook. The daily challenge, bag sorting and new-item badges were left for later.
+- **Bot play:** a bot played 12 runs with each weapon.
+  - The bot found a crash in both 1.0 and 2.0: when a guardian fell to a stone while other shots were in the air, the game stopped. It's fixed and has a check.
+  - Blade reached floor 50. Sling and Rod reached floor 35, where the bot never dodges the Bellwright's chain; a person can.
+  - Level 40 is reached around floor 35–45.
+- **Gameplay tester (6 findings, all fixed):**
+  - Stoking low Fabled items made them far too strong.
+  - The 100th re-roll would have dropped the item on the next load.
+  - Shots were swallowed by the hidden Eel.
+  - Music sometimes didn't start on iPhone.
+  - Blade swings turned toward a distant Chanter.
+  - Undo for a save code vanished after a reload.
+- **Accessibility tester (10 findings, all fixed):**
+  - The selected Kiln item was unreadable.
+  - After Break down or Brighten, focus landed on another paid button.
+  - Unaffordable buttons couldn't be reached to hear why.
+  - The paste box made iPhones zoom.
+  - The Fuse Tick and the hurt flash blinked faster than 3 times a second.
+  - The shield bar looked like the slowed-Life bar.
+  - Some buttons had no item names.
+  - Announcements didn't say what changed.
+  - The tip box covered the guardian's bar.
+  - Mud looked smaller than it was.
+- **Originality check:** it passed the hard rule, and these changes were made anyway:
+  - The Eel first came up right under you, which is too much like a burrowing boss in Path of Exile 2's first act, so it now travels between drain grates.
+  - Brighten first added a random bonus, which is too much like an upgrade orb, so you now pick the bonus.
+  - "Thick Skin" became "Weathered", the Charm slot became the Trinket slot, and the Cutlass became a Boathook.
+- **Automated checks:** 96 in all, up from 77.
+
+## Ideas for later
+- A daily challenge floor with its own seed (kept apart from the game's dice).
+- Bag sorting and a "new" badge on items found since you last looked.
+- A fifth guardian, and floor themes that change below floor 20.
