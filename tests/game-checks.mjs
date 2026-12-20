@@ -241,7 +241,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     const raw = JSON.stringify(old);
     const a = await withGame({ storage: { ...onboarded, lanternfall_save_v1: raw } });
     eq(a.errors.length, 0, a.errors.join(' / '));
-    eq(a.run(`${T}.save.level`), 7); eq(a.run(`${T}.save.glints`), 0); eq(a.run(`JSON.stringify(${T}.save.artRanks)`), '{}');
+    eq(a.run(`${T}.save.level`), 7); eq(a.run(`${T}.save.glints`), 40, 'Feats it had already earned: First light, Bright idea, Storied'); eq(a.run(`JSON.stringify(${T}.save.artRanks)`), '{}');
     ok(a.run(`${T}.save.journal.fabled.boatwright === 1`), 'owned Fabled counts as found');
     eq(a.w.localStorage.getItem('lanternfall_save_v1_before_2'), raw, 'copy of the 1.x save kept');
     a.run(`${T}.save.glints = 5; ${T}.writeSave(); ${T}.loadSave()`);
@@ -264,7 +264,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   });
   await check('game: breaking down items gives Glints, and the Kiln spends them', async () => {
     const a = await withGame({ storage: onboarded });
-    a.run(`${T}.setSeed(3); ${T}.startHero('Kit', 'blade'); var s = ${T}.save; s.best = 12; s.bag = [${T}.makeGear('coat', 0, 3), ${T}.makeGear('coat', 2, 3), ${T}.makeGear('weapon', 3, 3)]`);
+    a.run(`${T}.setSeed(3); ${T}.startHero('Kit', 'blade'); var s = ${T}.save; ${T}.FEATS.forEach(function (f) { s.feats[f.id] = 1; }); s.best = 12; s.bag = [${T}.makeGear('coat', 0, 3), ${T}.makeGear('coat', 2, 3), ${T}.makeGear('weapon', 3, 3)]`);
     eq(a.run(`${T}.breakDown(${T}.save.bag[0])`), 1); eq(a.run(`${T}.save.glints`), 1);
     ok(!a.run(`${T}.brighten(${T}.save.bag[0])`), 'cannot brighten without enough Glints');
     a.run(`${T}.save.glints = 1000`);
@@ -486,7 +486,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   });
   await check('game: the daily lantern is the same halls all day, pays once, and never moves your progress', async () => {
     const a = await withGame({ storage: onboarded });
-    a.run(`${T}.setSeed(61); ${T}.startHero('Tess', 'blade'); var s = ${T}.save; s.best = 17; s.checkpoints = [1, 6, 11, 16]; ${T}.writeSave()`);
+    a.run(`${T}.setSeed(61); ${T}.startHero('Tess', 'blade'); var s = ${T}.save; ${T}.FEATS.forEach(function (f) { s.feats[f.id] = 1; }); s.best = 17; s.checkpoints = [1, 6, 11, 16]; ${T}.writeSave()`);
     eq(a.run(`JSON.stringify(${T}.dailyFloors())`), '[13,14,16]', 'three floors, no guardian floor');
     const lay1 = a.run(`${T}.startRun(null, true); JSON.stringify([${T}.run.world.pillars, ${T}.run.en.map(function (e) { return e.type; })])`);
     ok(a.run(`!!${T}.run.daily`), 'daily run');
@@ -651,6 +651,47 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.w.dispatchEvent(new a.w.Event('blur'));
     ok(knob.classList.contains('lf-rest'), 'back at rest after a pause');
     ok(/lf-run\.lf-lefty \.lf-knob\.lf-rest/.test(gameSrc), 'left-handed rest place');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  // ----- 2.4: Feats -----
+  await check('game: Feats pay once: First light on the first lit hall, not again', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(90); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1)`);
+    eq(a.run(`${T}.featCount()`), 0, 'none at the start'); const g0 = a.run(`${T}.save.glints`);
+    playFloor(a); ok(a.run(`!!${T}.save.feats.lit1`), 'First light'); eq(a.run(`${T}.save.glints`) - g0, 5, '+5 Glints');
+    playFloor(a); eq(a.run(`${T}.save.glints`) - g0, 5, 'not paid again');
+    for (let i = 0; i < 400 && a.run(`!${T}.run.banner || !${T}.run.banner.feat`); i++) a.run(`${T}.step(1)`);
+    ok(a.run(`!!(${T}.run.banner && ${T}.run.banner.feat)`), 'its banner shows once the floor banner ends');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: earlier progress earns its Feats once on load, and cleaning never pays', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Kit', 'rod'); var s = ${T}.save; s.best = 26; s.level = 22; s.journal.beaten.mire = 2; s.journal.beaten.warden = 1; s.feats = { lit1: 1, nonsense: 1 }; ${T}.writeSave()`);
+    eq(a.run(`JSON.stringify(${T}.cleanSave(JSON.parse(localStorage.getItem('lanternfall_save_v1'))).feats)`), JSON.stringify({ lit1: 1 }), 'unknown ids dropped, nothing paid');
+    a.run(`${T}.loadSave(); window.__g = ${T}.save.glints; ${T}.renderCamp()`);
+    eq(a.run(`${T}.save.glints - window.__g`), 10 + 15 + 10 + 20 + 10, 'Mire, Warden, floors 10 and 25, level 10');
+    a.run(`${T}.loadSave(); window.__g2 = ${T}.save.glints; ${T}.renderCamp()`); eq(a.run(`${T}.save.glints - window.__g2`), 0, 'nothing more on a second load');
+    ok(/Feats done/.test(a.$('gameMount').textContent), 'camp says so');
+    a.run(`${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/Feats \(6 of 16\)/.test(a.$('gameMount').textContent), 'Journal lists them'); ok(/Done · Ten down/.test(a.$('gameMount').textContent), 'Done in words');
+    const before = companionKeys(a); a.run(`${T}.grantFeats(['lv25'])`); sameKeys(before, companionKeys(a), 'a Feat');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: Untouched needs a floor of 3 or deeper with no hit, and a dodge doesn’t count as a hit', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(91); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 20; ${T}.startRun(1); ${T}.run.p.iT = 99; ${T}.enterFloor(3)`);
+    a.run(`${T}.run.p.iT = 9; ${T}.hurtPlayer(5, 0, 0)`); ok(a.run(`!${T}.run.hitFloor`), 'a hit while safe doesn’t count');
+    a.run(`${T}.killAll(); ${T}.run.wave = ${T}.run.waves; ${T}.step(2)`); ok(a.run(`!!${T}.save.feats.clean`), 'Untouched');
+    a.run(`${T}.save.feats = {}; ${T}.enterFloor(4); ${T}.run.p.iT = 0; ${T}.hurtPlayer(5, 0, 0); ${T}.killAll(); ${T}.run.wave = ${T}.run.waves; ${T}.step(2)`); ok(a.run(`!${T}.save.feats.clean`), 'not after a hit');
+    a.run(`${T}.save.feats = {}; ${T}.enterFloor(2); ${T}.killAll(); ${T}.run.wave = ${T}.run.waves; ${T}.step(2)`); ok(a.run(`!${T}.save.feats.clean`), 'not on floor 2');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: Every corner needs all four braziers lit by you, not the ones a win lights', async () => {
+    const a = await withGame({ storage: onboarded });
+    snufferAt(a, 92); a.run(`var b = ${T}.run.boss; ${T}.hitEnemy(b, b.hp + 1, {}); ${T}.step(2)`);
+    ok(a.run(`!${T}.save.feats.fourlit`), 'a win alone gives nothing'); ok(a.run(`!!${T}.save.feats.g_dim`), 'beating it does');
+    snufferAt(a, 93); a.run(`var r = ${T}.run; r.boss.spawnT = 9; r.braziers.forEach(function (b) { for (var i = 0; i < 70; i++) { r.p.x = b.x + 10; r.p.y = b.y; ${T}.step(1); } })`);
+    eq(a.run(`${T}.litBraziers()`), 4); ok(a.run(`!!${T}.save.feats.fourlit`), 'four lit by you');
+    a.run(`${T}.killAll(); ${T}.step(2)`); a.run(`${T}.leave ? 0 : 0`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: no Path of Exile names in the game', async () => {

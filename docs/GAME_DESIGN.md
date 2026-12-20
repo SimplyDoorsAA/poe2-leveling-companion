@@ -235,6 +235,13 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Tester (touch, looks, originality): nothing serious.** Fixed: the empty Art button was still drawn faint by an older rule; a Safari toolbar moving could drop the stick mid-drag (now only a real turn does); the view was eased back a touch so archers above you stay on screen; long tips no longer cover the Tonic button on small phones; the resting stick fits narrow upright phones; monster outlines are a bit stronger on the brighter floor.
 - **Automated checks:** 112.
 
+## Lanternfall 2.4 (December 20): Feats
+- **16 Feats**, short goals that each pay Glints once (285 in all): first lit hall, each of the five guardians, floors 10/25/40, levels 10/25, a Radiant item (found or made), a Fabled item, a full daily, all four braziers in one Dimkeeper fight, and a floor (3 or deeper) cleared without a hit.
+- **Where they show:** a small banner and one spoken line during a run (several at once share one line; a Feat pushed aside by another banner waits its turn), the run summary, a "Feats (n of 16)" list at the top of the Journal with "Done" in words, and a count on the Hero card.
+- **Earlier progress counts:** an older save gets the Feats it already earned, paid once, with a note at camp.
+- **Plan check (Fable):** "Every corner" would have paid on every Dimkeeper win (a win lights all braziers), so it only counts braziers you light. Banners and spoken lines could be lost, so they queue and combine. First light, Bright idea and Daily done can be seen from the save too. Rolling back to 4.20 and forward again could pay old Feats twice (a known, small risk).
+- **Automated checks:** 116.
+
 ## Ideas for later
 - More guardians or monster kinds for the Ember Deeps.
 - A weekly lantern with a longer run.
