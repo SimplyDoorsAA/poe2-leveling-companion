@@ -244,9 +244,10 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Automated checks:** 116.
 
 ## Lanternfall 2.5 (December 20): wayside lamps
-- **Wayside lamps:** about one normal floor in three has a lamp standing somewhere in the hall (never a guardian floor). Walk onto it for a 20-second boon: **Quickstep** (move 30% faster), **Fury** (40% more damage), **Far Sight** (a wider light) or **Second Wind** (Life comes back quickly).
+- **Wayside lamps:** about one normal floor in three has a lamp standing somewhere in the hall (never a guardian floor). Walk onto it for a 20-second boon: **Quickstep** (move 30% faster), **Fury** (40% more damage), **Far Sight** (a wider light) or **Steady Breath** (Life comes back quickly).
 - **Easy to find and read:** the lamp is drawn above the dark with its boon written under the flame; the floor's spoken line says which way it is ("A wayside lamp glows to the north-east."); the HUD shows the boon and its seconds left in words.
 - **Plan check (Fable):** the lamp uses its own numbers from the floor's seed, so the game's dice, the bots and the daily stay exactly as before; Fury doesn't boost burns twice; names don't clash with the blessings; lamps keep clear of walls and pillars.
+- **Tester: nothing serious.** Fixed: an off-screen lamp now gets an arrow at the edge with its boon's name; lamp labels grow on small screens; the healing boon stops once you fall and the HUD hides it; taking a lamp no longer uses the game's dice; the blessing menu says "blessing" instead of "boon"; Second Wind was renamed Steady Breath (a support gem in another game shares the old name).
 - **Automated checks:** 118.
 
 ## Ideas for later

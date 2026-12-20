@@ -503,7 +503,7 @@ function litBraziers() { return R ? R.braziers.filter(function (b) { return b.li
 function playerLight() { var lit = R.phase === 'clear', base = lit ? 400 : R.snuffT > 0 ? 200 : twist('dim') && !hc() ? 300 : 330; return boonOn('far') && R.snuffT <= 0 ? Math.max(420, base) : base; }
 /* ---------- wayside lamps: walk onto one for a 20-second boon ---------- */
 var BOONS = { quick: { name: 'Quickstep', text: 'you move 30% faster', col: '#8fd6ff' }, fury: { name: 'Fury', text: '40% more damage', col: '#ff9a7a' },
-  far: { name: 'Far Sight', text: 'your light reaches further', col: '#ffe08a' }, wind: { name: 'Second Wind', text: 'your Life comes back quickly', col: '#8ee59a' } };
+  far: { name: 'Far Sight', text: 'your light reaches further', col: '#ffe08a' }, wind: { name: 'Steady Breath', text: 'your Life comes back quickly', col: '#8ee59a' } };
 var BOON_KEYS = ['quick', 'fury', 'far', 'wind'], BOON_TIME = 20;
 function boonOn(k) { return !!(R && R.boon && R.boon.k === k && R.boon.t > 0); }
 function compass(dx, dy) { var a = Math.atan2(dy, dx), i = Math.round(a / (Math.PI / 4)); return ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east', 'west'][(i + 8) % 8]; }
@@ -520,9 +520,9 @@ function placeLamp() {   // uses its own numbers from the floor's seed, so the g
 function lampSay() { return R.lamp ? ' A wayside lamp glows to the ' + compass(R.lamp.x - R.p.x, R.lamp.y - R.p.y) + '.' : ''; }
 function takeLamp() {
   var L = R.lamp, B = BOONS[L.boon]; L.used = true; R.boon = { k: L.boon, t: BOON_TIME };
-  floatText(L.x, L.y - 30, B.name + '!', B.col, true); puff(L.x, L.y, B.col, 16); sfx('pickart');
+  floatText(L.x, L.y - 30, B.name + '!', B.col, true); sfx('pickart');   // no puff: it would use the game's dice
   say(B.name + ' for 20 seconds: ' + B.text + '.');
-}   // the Dimkeeper shrinks it to 200 for a few seconds
+}
 function bossFor(f) { return ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; }   // floors 5, 10, 15, 20, 25, then round again
 
 function newRun(startFloor, daily) {
@@ -1051,7 +1051,7 @@ function step(dt, inp) {
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
   if (R.snuffT > 0) R.snuffT = Math.max(0, R.snuffT - dt);
   if (R.lamp && !R.lamp.used && R.phase !== 'dead' && dist2(p.x, p.y, R.lamp.x, R.lamp.y) < 34 * 34) takeLamp();
-  if (R.boon) { if (R.boon.k === 'wind') p.hp = Math.min(ST.life, p.hp + ST.life * 0.03 * dt); R.boon.t -= dt;
+  if (R.boon && R.phase !== 'dead') { if (R.boon.k === 'wind') p.hp = Math.min(ST.life, p.hp + ST.life * 0.03 * dt); R.boon.t -= dt;
     if (R.boon.t <= 0) { var ended = BOONS[R.boon.k].name; R.boon = null; if (!(ui.liveQ && ui.liveQ.length)) say(ended + ' has ended.'); } }
   if (R.boss && R.boss.type === 'snuffer' && R.phase === 'fight') R.braziers.forEach(function (b) {   // stand by a brazier for a second to light it
     if (b.lit) return;
@@ -1455,8 +1455,12 @@ function draw() {
     g.strokeStyle = hc() ? '#fff' : '#8a7a5a'; g.lineWidth = 4; g.beginPath(); g.moveTo(Lp.x, Lp.y + 14); g.lineTo(Lp.x, Lp.y - 10); g.stroke();
     g.fillStyle = '#2a2430'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(Lp.x, Lp.y - 16, 9, 0, TAU); g.fill(); g.stroke();
     if (!Lp.used) { g.fillStyle = Bc; g.beginPath(); g.ellipse(Lp.x, Lp.y - 17, 4.5 * fl2, 7 * fl2, 0, 0, TAU); g.fill(); }
-    g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
-    g.strokeText(lt, Lp.x, Lp.y + 30); g.fillStyle = hc() ? '#fff' : Lp.used ? 'rgba(220,220,220,.7)' : Bc; g.fillText(lt, Lp.x, Lp.y + 30); }
+    var lfs = Math.max(12, 12 / view.z); g.font = '600 ' + lfs.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
+    g.strokeText(lt, Lp.x, Lp.y + 30); g.fillStyle = hc() ? '#fff' : Lp.used ? 'rgba(220,220,220,.7)' : Bc; g.fillText(lt, Lp.x, Lp.y + 30);
+    var lx2 = -ox + 34, ly2 = -oy + 34, hx2 = -ox + vw - 34, hy2 = -oy + vh - 34;   // off screen: a pointer at the edge, with the boon's name
+    if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var qx2 = clamp(Lp.x, lx2, hx2), qy2 = clamp(Lp.y, ly2, hy2);
+      g.save(); g.translate(qx2, qy2); g.rotate(Math.atan2(Lp.y - qy2, Lp.x - qx2)); g.fillStyle = hc() ? '#fff' : Bc; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+      var pl = 'lamp: ' + BOONS[Lp.boon].name; g.strokeText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); } }
   if (R.snuffT > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(215,200,245,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r + 16, -Math.PI / 2, -Math.PI / 2 + TAU * R.snuffT / 5); g.stroke(); }
   R.en.forEach(function (e) { if (e.state === 'wind' && e.type === 'shell') { g.strokeStyle = 'rgba(255,120,80,.85)'; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(e.face) * 300, e.y + Math.sin(e.face) * 300); g.stroke(); g.setLineDash([]); }
     if (e.type === 'tick' && e.state === 'fuse') { g.strokeStyle = hc() ? '#fff' : 'rgba(255,170,90,.9)'; g.setLineDash([6, 6]); g.lineWidth = 2.5; g.beginPath(); g.arc(e.x, e.y, 85, 0, TAU); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,110,60,0.18)'; g.beginPath(); g.arc(e.x, e.y, 85 * (1 - e.st / 0.9), 0, TAU); g.fill(); }
@@ -2406,7 +2410,7 @@ function updateHud() {
   setW(U.fo.firstChild, 'f', p.fo / ST.focus); setText(U.fo.lastChild, 'ft', 'Focus ' + Math.floor(p.fo) + ' / ' + ST.focus);
   setW(U.xp.firstChild, 'x', save.level >= MAX_LEVEL ? 1 : save.xp / xpToNext(save.level));
   var waveTxt = R.daily && R.phase === 'dead' ? 'Daily ' + (R.daily.idx + 1) + ' of 3' : R.daily && R.phase !== 'fight' ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
-  if (R.boon) waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
+  if (R.boon && R.phase !== 'dead') waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
   if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.classList.toggle('lf-featban', !!R.banner.feat); U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
@@ -2516,7 +2520,7 @@ ui.offerBlessing = function (ids) {
   stopLoop(); clearInput();
   var pick2 = function (id) { takeBlessing(id); say(BLESS_BY[id].name + ': ' + BLESS_BY[id].text + '. The stairs are glowing.'); closeDialog(); };
   openDialog('bless', 'Choose a blessing', [
-    h('p', { class: 'lf-dim lf-desc', text: 'Floor ' + R.floor + ' is lit. Pick one boon for the rest of this run, or skip it.' }),
+    h('p', { class: 'lf-dim lf-desc', text: 'Floor ' + R.floor + ' is lit. Pick one blessing for the rest of this run, or skip it.' }),
     h('div', { class: 'lf-col' }, ids.map(function (id) { var B = BLESS_BY[id], n = blessCount(id);
       return h('button', { 'aria-label': B.name + ': ' + B.text + (n ? ', you have ' + n : ''), onclick: function () { pick2(id); } }, [h('b', { text: B.name }), ' · ' + B.text + (n ? ' (have ' + n + ')' : '')]); })
       .concat([h('button', { text: 'Skip', onclick: function () { ui.closeDialog(); } })]))
