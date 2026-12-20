@@ -207,7 +207,19 @@ Adem played 2.0 on the live site and said: "Keep iterating... keep just going." 
   - Result: with level-appropriate Bright gear, every weapon wins 8 of 8 at floors 25, 30, 35 and 40.
 - **Automated checks:** 104.
 
+## Lanternfall 2.2 (December 20)
+- **A fifth guardian, the Snuffer (floor 25).** A hooded keeper with a dark cone on a pole. Guardians now come in the order Mire, Warden, Bellwright, Eel and Snuffer every five floors, then round again.
+  - **Snuff:** your light shrinks to 200 for 5 s, with a ring around you that counts down.
+  - **Smoke:** three slow clouds with dashed edges drift after you. However many overlap, they hurt at most twice a second.
+  - **Wick lines:** three straight dashed lines warn for 0.9 s, then flare. One volley hurts at most once.
+  - **Braziers:** stand by a corner brazier for a second to light it. With two lit it takes 25% more damage, and its bar says so in words. Below 40% Life, each Snuff puts one out.
+- **Plan check (Fable): 6 high findings, all taken.** An old check expected the Mire at floor 25. The Journal would have dropped the Snuffer on reload. Overlapping smoke could have hurt (and flashed) many times a second. Unlit braziers were hidden in the dark, so they are now drawn on top with a "brazier" label. The Snuffer needed its own move list and drawing. Its lines got their own path so they can't hit twice.
+- **Bot balance pass:** every guardian floor from 25 to 50, with each weapon.
+  - At floor 50 the first version's lines took nearly half your Life, so lines were softened (and smoke a little).
+  - The bot now steps out of warning lines and smoke, as a person would. With that, every weapon wins 8 of 8 on floors 25 to 50.
+  - With weaker Bright gear, the Snuffer at 25 takes longer than the Eel at 20 and less than the Mire at 30, so the climb stays smooth.
+- **Automated checks:** 109.
+
 ## Ideas for later
-- A daily challenge floor with its own seed (kept apart from the game's dice).
-- Bag sorting and a "new" badge on items found since you last looked.
-- A fifth guardian, and floor themes that change below floor 20.
+- More guardians or monster kinds for the Ember Deeps.
+- A weekly lantern with a longer run.
