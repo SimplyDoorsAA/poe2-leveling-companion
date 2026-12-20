@@ -1616,7 +1616,7 @@ var DEFAULT_GUIDE = {
       { id: "a2-02", title: "Traitor's Passage: beat Balbala to unlock the Trial of the Sekhemas" },
       { id: "a2-01", title: "Keth: kill Kabala, Constrictor Queen -> +2 Passives", detail: "Underground pit. Keep the Kabala Clan Relic she drops.", tag: "reward", gain: {passives: 2} },
       { id: "a2-06", title: "Valley of the Titans (Ancient Vows): +1 Charm Slot, pick 30% increased Charm Charges gained", detail: "Place the Sun Clan Relic and Kabala Clan Relic on the Relic Altar.", tag: "reward", gain: {charmSlots: 1} },
-      { id: "a2-03", title: "Ascend Master-at-Arms: take Blood of the Arena", detail: "20% of physical hit damage becomes Blood Loss, plus leech when Blood Loss is consumed or the enemy dies.", tag: "asc" },
+      { id: "a2-03", title: "Ascend Master-at-Arms: take Formative Years and pick Pit Fighter (Blood of the Arena)", detail: "A permanent buff: 20% of your physical hit damage also causes Blood Loss, and you leech life from it when you consume that Blood Loss or kill the enemy.", tag: "asc" },
       { id: "a2-04", title: "Deshar: deliver the Final Letter to Shambrin -> +2 Passives", detail: "Loot it from Fallen Dekhara's corpse.", tag: "reward", gain: {passives: 2} },
       { id: "a2-05", title: "The Spires of Deshar: pray at the Sisters of Garukhan shrine -> +10% Lightning Resistance", tag: "reward", gain: {lightningRes: 10} },
       { id: "a2-07", title: "Add Skewer as your boss opener", tag: "gem" },
@@ -1704,7 +1704,7 @@ var DEFAULT_GUIDE = {
   ],
   passiveWarning: "Staggering Wounds (50% Knockback on Bleeding enemies): refund or skip it before the Act 6 final boss, or The Beast gets knocked off its platform out of melee reach.",
   ascendancy: [
-    { id: "as-01", name: "Blood of the Arena", when: "Act 2 - Trial of the Sekhemas", note: "20% of physical hit damage as Blood Loss, plus leech." },
+    { id: "as-01", name: "Blood of the Arena", when: "Act 2 - Trial of the Sekhemas", note: "Take Formative Years and pick Pit Fighter. Your physical hits also cause Blood Loss, and you leech life from it." },
     { id: "as-02", name: "Manifold Master", when: "Act 3 - Trial of Chaos", note: "Three weapon sets, one mastery each: Ruin / Conviction / Determination." }
   ],
   gear: [
@@ -1724,7 +1724,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.30.0';
+var APP_VERSION = '4.30.1';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -6832,7 +6832,10 @@ function crValidate(d) {
   var asc = ''; c.asc.forEach(function (a) { if (a.toLowerCase() === String(d.asc).toLowerCase()) asc = a; }); d.asc = asc;
   if (!asc) d.ascNodes = [];
   else {
-    var canon = Object.create(null); crAscChoices(asc).forEach(function (o) { canon[ascNorm(o.name)] = o.name; });
+    var canon = Object.create(null); crAscChoices(asc).forEach(function (o) {
+      canon[ascNorm(o.name)] = o.name;
+      o.stats.forEach(function (st) { var k = ascNorm(st); if (/^grants skill:/i.test(st) && k && !canon[k]) canon[k] = o.name; });   // a guide may name the skill a choice grants (Blood of the Arena -> Pit Fighter)
+    });
     var picks = []; d.ascNodes.forEach(function (n) { var k = canon[ascNorm(String(n).replace(/\s*\(or [^)]*\)/i, ''))] || canon[ascNorm(n)]; if (k && picks.indexOf(k) < 0) picks.push(k); });
     while (picks.length && crAscRoute(asc, picks).pts > 8) picks.pop();
     d.ascNodes = picks;
