@@ -885,10 +885,10 @@ function bossDown(e) {
   if (!R.daily && e.t0 != null && R.phase !== 'dead' && DIFF[e.diff]) {
     var tt = Math.max(1, Math.round((R.t - e.t0) * 10)), F = save.journal.fast, old = F[R.floor] && F[R.floor][e.diff];
     if (tt <= 36000 && (!old || tt < old)) { F[R.floor] = F[R.floor] || {}; F[R.floor][e.diff] = tt; rec = { name: ENEMY[e.type].name, floor: R.floor, t: tt, old: old || 0, diff: e.diff }; (R.recs = R.recs || []).push(rec); }
-    else rec = { t: tt, old: old, none: true };
+    else if (old) rec = { t: tt, old: old, none: true };
   }
-  var recB = rec ? fmtT(rec.t) + (rec.none ? ' (record ' + fmtT(rec.old) + ')' : rec.old ? ', new record' : ', first record') + ' · ' : '';
-  var recS = rec ? ' in ' + fmtT(rec.t, true) + (rec.none ? '' : rec.old ? ', a new record, ' + fmtT(rec.old - rec.t, true) + ' faster' : '') : '';
+  var recB = rec ? fmtT(rec.t) + (rec.none ? ' (best ' + fmtT(rec.old) + ')' : rec.old ? ', new record' : ', first record') + ' · ' : '';
+  var recS = rec ? ' in ' + fmtT(rec.t, true) + (rec.none ? ', your best is ' + fmtT(rec.old, true) : rec.old ? ', a new record, ' + fmtT(rec.old - rec.t, true) + ' faster' : ', your first record here') : '';
   banner(ENEMY[e.type].name + ' is gone', recB + 'runs can start on floor ' + cp); say(ENEMY[e.type].name + ' is defeated' + recS + '. You can now start runs on floor ' + cp + '.');
   writeSave();
 }
@@ -1389,16 +1389,19 @@ var reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-mot
 function zoomFor(w, hh) { return clamp(phoneLandscape(w, hh) ? hh / 440 : Math.min(w, hh) / 470, 0.6, 1.5); }   // a phone held sideways gets a closer view
 function phoneLandscape(w, hh) { return w >= hh * 1.25 && hh <= 520; }   // the same test as the landscape CSS below
 function touchShown() { var t = save.settings.touch; return t === 'on' || (t !== 'off' && input.kind === 'touch'); }
-function btnRect(ox, oy, vw, vh) {   // the thumb-button block on a phone held sideways, in world units, or null
-  if (!touchShown() || !phoneLandscape(window.innerWidth || 0, window.innerHeight || 0)) return null;
+function btnRect(ox, oy, vw, vh) {   // the thumb-button block, in world units, or null
+  if (!touchShown()) return null;
+  var be = ui.run && ui.run.el && ui.run.el.querySelector('.lf-btns'), br = be && be.getBoundingClientRect(), cr = cv && cv.getBoundingClientRect();
+  if (br && cr && br.width > 0 && br.height > 0) return { x0: (br.left - cr.left) / view.z - ox, x1: (br.right - cr.left) / view.z - ox, y0: (br.top - cr.top) / view.z - oy, y1: (br.bottom - cr.top) / view.z - oy };   // the real buttons, wherever they sit
+  if (!phoneLandscape(window.innerWidth || 0, window.innerHeight || 0)) return null;
   var w = 290 / view.z, hh = Math.min(270 / view.z, vh - 34 - 34 - 40 / view.z), right = !save.settings.lefty;
   return { x0: right ? -ox + vw - w : -ox, x1: right ? -ox + vw : -ox + w, y0: -oy + vh - hh, y1: -oy + vh };
 }
 function inRect(B, x, y) { return !!B && x >= B.x0 && x <= B.x1 && y >= B.y0 && y <= B.y1; }
-function dodgeBtns(B, x, y) {   // move an edge arrow out from under the thumb buttons: up above them, or to their inner side
-  if (!inRect(B, x, y)) return [x, y];
-  var up = B.y0 - 12 / view.z, side = save.settings.lefty ? B.x1 + 12 / view.z : B.x0 - 12 / view.z;
-  return Math.abs(y - up) <= Math.abs(x - side) ? [x, up] : [side, y];
+function dodgeBtns(B, x, y, topY) {   // move an edge arrow out from under the thumb buttons: up above them (when there is room), or to their inner side
+  if (!inRect(B, x, y)) return [x, y, false];
+  var up = B.y0 - 24 / view.z, side = B.x0 + B.x1 > 2 * x ? B.x1 + 12 / view.z : B.x0 - 12 / view.z, roomUp = up - topY > 60 / view.z;
+  return roomUp && Math.abs(y - up) <= Math.abs(x - side) ? [x, up, true] : [side, y, false];
 }
 function edgeBottom() { return phoneLandscape(window.innerWidth || 0, window.innerHeight || 0) ? 90 / view.z : 34; }   // keep edge arrows clear of the thumb controls on a phone held sideways
 function calm() { return !!(save && save.settings.calm) || !!(reduceMotionMq && reduceMotionMq.matches); }
@@ -1517,9 +1520,9 @@ function draw() {
     if (b.fill > 0) { g.strokeStyle = hc() ? '#fff' : '#ffc46a'; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * b.fill); g.stroke(); }
     g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.9)'; g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('brazier', b.x, b.y + 44);
     var lx = -ox + 34, ly = -oy + 34, hx = -ox + vw - 34, hy = -oy + vh - edgeBottom();   // off screen: a pointer at the edge of the view
-    if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var qd = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(b.x, lx, hx), clamp(b.y, ly, hy)), qx = qd[0], qy = qd[1], qa = Math.atan2(b.y - qy, b.x - qx);
+    if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var qd = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(b.x, lx, hx), clamp(b.y, ly, hy), ly), qx = qd[0], qy = qd[1], qa = Math.atan2(b.y - qy, b.x - qx);
       g.save(); g.translate(qx, qy); g.rotate(qa); g.fillStyle = hc() ? '#fff' : '#ffc46a'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-      g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', qx, qy + (qy > -oy + vh / 2 ? -18 : 26)); } });
+      g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', qx, qy + (qd[2] || qy > -oy + vh / 2 ? -18 : 26)); } });
   if (R.lamp) { var Lp = R.lamp, Bc = BOONS[Lp.boon].col, fl2 = calm() || Lp.used ? 1 : 1 + Math.sin(R.t * 9) * 0.12;   // a post with a flame and its boon written under it
     g.strokeStyle = hc() ? '#fff' : '#8a7a5a'; g.lineWidth = 4; g.beginPath(); g.moveTo(Lp.x, Lp.y + 14); g.lineTo(Lp.x, Lp.y - 10); g.stroke();
     g.fillStyle = '#2a2430'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(Lp.x, Lp.y - 16, 9, 0, TAU); g.fill(); g.stroke();
@@ -1527,19 +1530,19 @@ function draw() {
     var lfs = Math.max(14, 14 / view.z); g.font = '600 ' + lfs.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
     g.strokeText(lt, Lp.x, Lp.y + 30); g.fillStyle = hc() ? '#fff' : Lp.used ? 'rgba(220,220,220,.7)' : Bc; g.fillText(lt, Lp.x, Lp.y + 30);
     var lx2 = -ox + 34, ly2 = -oy + 34, hx2 = -ox + vw - 34, hy2 = -oy + vh - edgeBottom();   // off screen: a pointer at the edge, with the boon's name
-    if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var qd2 = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(Lp.x, lx2, hx2), clamp(Lp.y, ly2, hy2)), qx2 = qd2[0], qy2 = qd2[1];
+    if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var qd2 = dodgeBtns(btnRect(ox, oy, vw, vh), clamp(Lp.x, lx2, hx2), clamp(Lp.y, ly2, hy2), ly2), qx2 = qd2[0], qy2 = qd2[1];
       g.save(); g.translate(qx2, qy2); g.rotate(Math.atan2(Lp.y - qy2, Lp.x - qx2)); g.fillStyle = hc() ? '#fff' : Bc; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-      var pl = 'lamp: ' + BOONS[Lp.boon].name; g.strokeText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); } }
+      var pl = 'lamp: ' + BOONS[Lp.boon].name; g.strokeText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qd2[2] || qy2 > -oy + vh / 2 ? -18 : 26)); } }
   if (!R.boss && R.phase === 'fight' && R.wave >= R.waves && R.en.length && R.en.length <= 3) {   // the last few monsters get an arrow at the edge when they are off screen
     var mx0 = -ox + 34, my0 = -oy + 34, mx1 = -ox + vw - 34, my1 = -oy + vh - edgeBottom(), groups = [], near = 40 / view.z, BR = btnRect(ox, oy, vw, vh);
     g.font = '600 ' + Math.max(14, 14 / view.z).toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
     R.en.forEach(function (e2) { if (e2.dead || e2.spawnT > 0 || e2.dived || (e2.x >= mx0 && e2.x <= mx1 && e2.y >= my0 && e2.y <= my1 && !inRect(BR, e2.x, e2.y))) return;
-      var ad = dodgeBtns(BR, clamp(e2.x, mx0, mx1), clamp(e2.y, my0, my1)), ax = ad[0], ay = ad[1], gp = null;   // arrows that would sit on top of each other become one
+      var ad = dodgeBtns(BR, clamp(e2.x, mx0, mx1), clamp(e2.y, my0, my1), my0), ax = ad[0], ay = ad[1], gp = null;   // arrows that would sit on top of each other become one
       groups.forEach(function (q) { if (Math.abs(q.ax - ax) < near && Math.abs(q.ay - ay) < near) gp = q; });
-      if (gp) gp.n++; else groups.push({ ax: ax, ay: ay, ex: e2.x, ey: e2.y, n: 1 }); });
+      if (gp) gp.n++; else groups.push({ ax: ax, ay: ay, ex: e2.x, ey: e2.y, n: 1, up: ad[2] }); });
     groups.forEach(function (q) { var ax = q.ax, ay = q.ay, lab = q.n > 1 ? q.n + ' monsters' : 'monster';
       g.save(); g.translate(ax, ay); g.rotate(Math.atan2(q.ey - ay, q.ex - ax)); g.fillStyle = hc() ? '#fff' : '#ff5f57'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-      var zs = 1 / Math.min(1, view.z), ty = ay + (ay > -oy + vh / 2 ? -18 : 26) * zs, hw = g.measureText(lab).width / 2 + 4, lx0 = clamp(ax, -ox + hw, -ox + vw - hw); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(lab, lx0, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText(lab, lx0, ty); });
+      var zs = 1 / Math.min(1, view.z), ty = ay + (q.up || ay > -oy + vh / 2 ? -18 : 26) * zs, hw = g.measureText(lab).width / 2 + 4, lx0 = clamp(ax, -ox + hw, -ox + vw - hw); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(lab, lx0, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText(lab, lx0, ty); });
   }
   if (R.snuffT > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(215,200,245,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r + 16, -Math.PI / 2, -Math.PI / 2 + TAU * R.snuffT / 5); g.stroke(); }
   R.en.forEach(function (e) { if (e.state === 'wind' && e.type === 'shell') { g.strokeStyle = 'rgba(255,120,80,.85)'; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(e.face) * 300, e.y + Math.sin(e.face) * 300); g.stroke(); g.setLineDash([]); }
@@ -2154,7 +2157,7 @@ function dailyCard() {
   var back = d.day && today < d.day && dayGap(today, d.day) <= 2;
   return h('div', { class: 'lf-card' }, [h('h3', { style: 'margin-top:0', text: 'Daily lantern' }),
     h('p', null, [h('b', { text: tw.name + ': ' }), tw.text + (dailyTwist(today) === 'dim' && hc() ? ' (No change while High contrast is on.)' : '')]),
-    h('p', { class: 'lf-dim', text: 'Three floors (' + fl.join(', ') + '), a little shallower than your deepest floor, with the same halls for every hero at that depth today. Up to 45 Glints a day, paid floor by floor. It never changes your deepest floor or checkpoints.' }),
+    h('p', { class: 'lf-dim', text: 'Three floors (' + fl.join(', ') + '), near your deepest floor (never past floor 33), with the same halls for every hero at that depth today. Up to 45 Glints a day, paid floor by floor. It never changes your deepest floor or checkpoints.' }),
     h('p', { text: back ? 'Your device’s date looks earlier than your last daily, so this one gives no Glints.' : same && d.paid >= 3 && d.bonus ? 'Done for today: you earned all 45 Glints. You can still play it for fun.' : 'Earned today: ' + earned + ' of 45 Glints.' }),
     h('button', { class: 'lf-sm', 'data-k': 'daily', text: same && d.paid >= 3 ? 'Play today’s again' : 'Light today’s lantern', onclick: function () { startRun(null, true); } })]);
 }
@@ -2293,8 +2296,10 @@ function journalSection() {
   wrap.appendChild(h('h3', { text: 'Deepest floor' }));
   wrap.appendChild(h('p', { text: ['blade', 'sling', 'rod'].map(function (w) { return WEAPONS[w].name + ': ' + (J.deepest[w] || '–'); }).join(' · ') }));
   function recLine(k) {   // best times for this guardian on the current difficulty, deepest floors first
-    var dk = save.settings.diff, out = Object.keys(J.fast).map(Number).filter(function (fl) { return bossFor(fl) === k && J.fast[fl][dk]; }).sort(function (a, b) { return b - a; }).slice(0, 3);
-    return out.length ? h('span', { text: ' · best times (' + DIFF[dk].label + '): ' + out.map(function (fl) { return 'floor ' + fl + ' ' + fmtT(J.fast[fl][dk]); }).join(', ') }) : null;
+    var cur = save.settings.diff, ds = [cur].concat(Object.keys(DIFF).filter(function (d) { return d !== cur; })), parts = [];
+    ds.forEach(function (dk) { var out = Object.keys(J.fast).map(Number).filter(function (fl) { return bossFor(fl) === k && J.fast[fl][dk]; }).sort(function (a, b) { return b - a; }).slice(0, 3);
+      if (out.length) parts.push(DIFF[dk].label + ': ' + out.map(function (fl) { return 'floor ' + fl + ' in ' + fmtT(J.fast[fl][dk]); }).join(', ')); });
+    return parts.length ? h('span', { text: ' · best times, ' + parts.join('; ') }) : null;
   }
   function list(title, keys) {
     wrap.appendChild(h('h3', { text: title }));
@@ -2433,7 +2438,7 @@ function helpSection() {
     h('h3', { text: 'Talents and Feats' }),
     h('p', { text: 'Each new level gives a talent point. Spend it in Talents on a talent next to one you have. Feats are 16 one-time goals, listed in the Journal, that each pay Glints when you first reach them.' }),
     h('h3', { text: 'Daily lantern' }),
-    h('p', { text: 'Each day there is a daily lantern: three floors a little shallower than your deepest floor, with a twist that changes every day. The first time you light them each day they pay up to 45 Glints (10 a floor, plus 15 for all three). Daily runs never change your deepest floor.' }),
+    h('p', { text: 'Each day there is a daily lantern: three floors near your deepest floor (never past floor 33), with a twist that changes every day. The first time you light them each day they pay up to 45 Glints (10 a floor, plus 15 for all three). Daily runs never change your deepest floor.' }),
     h('h3', { text: 'Touch' }),
     h('p', { text: 'Drag anywhere on the left side to move. The big button attacks (auto-attack can do this for you), the two round Art buttons use your Arts, Dash makes you briefly untouchable, and Tonic heals.' }),
     h('h3', { text: 'Xbox controller' }),
@@ -2650,7 +2655,7 @@ ui.showSummary = function (o) {
     h('div', { class: 'lf-desc' }, [h('p', { text: 'Everything you found is in your bag.' + (o.daily ? (o.daily.glints ? ' The daily lantern gave you ' + o.daily.glints + ' Glints.' : !o.daily.pays ? ' No Glints this time: today’s were already earned.' : ' No Glints yet: clear a daily floor to earn 10.') : '') }),
     h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills + '.' }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') + '.' }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s.' }), h('li', { text: 'Items found: ' + o.found.length + '.' })].concat(o.blessings && o.blessings.length ? [h('li', { text: 'Blessings: ' + blessList(o.blessings) + '.' })] : [])),
     o.feats && o.feats.length ? h('p', { text: 'Feats done: ' + o.feats.join(', ') + ' (+' + o.featG + ' Glints).' }) : null,
-    o.recs && o.recs.length ? h('p', { text: o.recs.map(function (r) { return 'Guardian record: ' + r.name + ' on floor ' + r.floor + ', ' + fmtT(r.t) + (r.old ? ' (was ' + fmtT(r.old) + ')' : '') + '.'; }).join(' ') }) : null,
+    o.recs && o.recs.length ? h('p', { text: o.recs.map(function (r) { return 'Guardian record: ' + r.name + ' on floor ' + r.floor + (r.diff !== 'normal' && DIFF[r.diff] ? ' (' + DIFF[r.diff].label + ')' : '') + ', ' + fmtT(r.t) + (r.old ? ' (was ' + fmtT(r.old) + ')' : '') + '.'; }).join(' ') }) : null,
     o.filled && o.filled.length ? h('p', { text: 'Empty slots filled for you: ' + o.filled.join(', ') + '.' }) : null,
     tp ? h('p', { text: 'You have ' + tp + ' talent point' + (tp > 1 ? 's' : '') + ' to spend.' }) : null]),
     best.length ? h('ul', null, best.map(function (it) { return h('li', { style: 'color:' + itemColor(it) }, [itemTag(it) + ' ', it.tier != null ? h('span', { 'aria-hidden': 'true', text: TIERS[it.tier].pips + ' ' }) : null, itemName(it)]); })) : null,

@@ -822,7 +822,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     win(30, 80); eq(a.run(`${T}.save.journal.fast[30].normal`), 800, 'floor 30 is its own record'); eq(a.run(`${T}.save.journal.fast[5].normal`), 300); a.run(`${T}.leave()`);
     win(5, 60, 'hard'); eq(a.run(`${T}.save.journal.fast[5].hard`), 600, 'hard is its own record'); eq(a.run(`${T}.save.journal.fast[5].normal`), 300); a.run(`${T}.leave()`);
     a.run(`${T}.save.settings.diff = 'normal'; ${T}.startRun(1); ${T}.enterFloor(10); ${T}.step(2); ${T}.run.boss.t0 = ${T}.run.t - 5; ${T}.run.phase = 'dead'; ${T}.killAll()`); ok(!a.run(`${T}.save.journal.fast[10]`), 'no record when you fell in the same moment'); a.run(`${T}.leave()`);
-    a.run(`${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/best times \(Normal\): floor 30 1 min 20\.0 s, floor 5 30\.0 s/.test(a.$('gameMount').textContent), 'Journal shows them');
+    a.run(`${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/best times, Normal: floor 30 in 1 min 20\.0 s, floor 5 in 30\.0 s; Hard: floor 5 in 1 min 0\.0 s/.test(a.$('gameMount').textContent), 'Journal shows them');
     eq(a.run(`${T}.readCode(${T}.makeCode()).save.journal.fast[5].hard`), 600, 'survive a save code');
     const c = JSON.parse(a.run(`JSON.stringify(${T}.cleanSave({ v: 1, hero: { name: 'X' }, journal: { fast: { 5: { normal: 0, hard: 99999, gentle: 'a' }, 7: { normal: 50 }, 10: { normal: 12.5 }, 15: { normal: 120, bogus: 3 }, x: { normal: 4 } } } }).journal.fast)`));
     eq(JSON.stringify(c), JSON.stringify({ 15: { normal: 120 } }), 'bad values dropped, not clamped');

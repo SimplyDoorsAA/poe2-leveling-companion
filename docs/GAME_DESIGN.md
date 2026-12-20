@@ -278,8 +278,9 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Where it shows:** the guardian's banner and spoken line say the time and whether it is a new record (and by how much); the run summary lists records set that run; the Journal shows the best times for the current difficulty, deepest floors first.
 - **Fair clock:** it only runs while the game runs (pauses and menus add nothing); a tie isn't a record; a guardian that falls in the same moment you do doesn't count; daily runs never have guardians.
 - **Thumb buttons:** on a phone held sideways, edge arrows (braziers, lamps, last monsters) are moved out from under the thumb-button block, on whichever side it is; a monster hidden under the buttons gets an arrow too.
-- **Daily lantern text:** now says its floors are a little shallower than your deepest floor, with the same halls for every hero at that depth that day.
+- **Daily lantern text:** now says its floors are near your deepest floor (never past floor 33), with the same halls for every hero at that depth that day.
 - **Plan check (Fable):** records keyed by floor and difficulty (not just by guardian); difficulty stamped when the guardian appears; bad saved times are dropped, never clamped; folded into the existing banner and spoken line so nothing gets lost; going back to an older version would lose records (accepted, they are only for fun).
+- **Tester: nothing serious.** Fixed: arrows now avoid the real thumb-button block (read from the page, so it also works upright, with safe areas and left-handed), move sideways when there is no room above, and put their label above them; no "NaN" on a very long first fight; "best" instead of "record" when you didn't beat it; the spoken line also says "your first record here" or your best time; the Journal lists every difficulty that has a record; the summary names the difficulty when it isn't Normal; the daily text says "near your deepest floor (never past floor 33)".
 - **Automated checks:** 127.
 
 ## Ideas for later
