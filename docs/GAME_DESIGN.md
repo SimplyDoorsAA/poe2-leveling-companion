@@ -347,5 +347,10 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - Testers found nothing serious. Fixes from them: figures stand on a flatter ring so they stay on screen on a sideways phone and never land on top of you by a wall, one huge hit brings only the deepest split, a darker hollow core for copies, no eye glints on any of the figures (they gave the real one away), shards with a red edge so they don't look like your own bolts, bolder pane lines, clearer wording ("Copy!", "get closest to it"), and the look-alike tip shows only once.
 - Daily runs are unchanged (checked against the old version's fingerprint).
 
+## Lanternfall 3.8 (December 20): the Gloam Tide
+- **A new guardian on floor 75** (and every 25 floors after), in the Dimkeeper's place deep down. It darkens one side of the hall with a bright dashed line and a LIGHT label: cross the line before the dark side is hit. It sends two rings of dark water, each with one gap marked by bright ticks: walk through each gap in turn, or dash through. It calls two Sootwings as it weakens, and near the end a second dark side follows on the other axis.
+- A tester's fixes: you are safe a few pixels past the line, an arrow beside you points to the light (so it shows even when the line is under the boss bar on a sideways phone), the second dark side gives the full 1.5 s, and a first-time tip for the rings. Robot Blade players were hit by rings that formed right on them, so a ring is harmless while it forms (standing right next to the Tide is safe from rings), its first gap shows before it rolls out, and rings are slower, softer and have wider gaps. Robots then won 21 of 24 (Blade 6, Sling 7, Rod 8), against 22 of 24 for the Dimkeeper there.
+- Daily runs are unchanged (checked against the old version's fingerprint).
+
 ## Ideas for later
-- More guardians for the deepest floors (the Dimkeeper's floors 75, 100 … are next).
+- Rounds are paused here at Adem's request (Dec 20). Next ideas: a guardian for the Great Bellows' deep floors (70, 95), more monsters for the Starless Vaults.

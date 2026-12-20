@@ -1114,6 +1114,40 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`for (var i = 0; i < 800; i++) ${T}.step(1)`); eq(a.run(`${T}.run.boss.mirrorDue`) || false, false, 'no second split queued');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.8: the Gloam Tide -----
+  await check('game: the Gloam Tide guards floor 75 and every 25 after; its dark side hurts once and the light is safe, its rings spare the gap, and it calls Sootwings', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`[25, 50, 75, 100].map(${T}.bossFor).join(',')`), 'snuffer,snuffer,tide,tide');
+    a.run(`${T}.setSeed(210); ${T}.startHero('Tess', 'rod'); ${T}.save.level = 80; ${T}.save.best = 75; ${T}.save.journal.fast[75] = { normal: 5 }; ${T}.save.journal.fast[50] = { normal: 9 }; ${T}.startRun(1); ${T}.enterFloor(75); ${T}.step(90)`);
+    eq(a.run(`${T}.run.boss.type`), 'tide'); ok(!a.run(`${T}.save.journal.fast[75]`), 'old Dimkeeper times on its floors are cleared'); eq(a.run(`${T}.save.journal.fast[50].normal`), 9, 'floor 50 keeps its time');
+    ok(a.run(`${T}.run.braziers.every(function (b) { return b.x === 70 || b.x > 900; })`), 'no Dimkeeper braziers');
+    const B = `${T}.run.boss`;
+    a.run(`${T}.stats.life = 1e6; ${T}.run.p.hp = 1e6`);
+    const dark = (stay) => { a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'eclipse'; b.st = 0; b.x = 900; b.y = 200; p.x = 300; p.y = 600; window.__hp = p.hp; ${T}.run.zones = []; ${T}.step(1)`);
+      const z = JSON.parse(a.run(`JSON.stringify(${T}.run.zones.filter(function (z) { return z.kind === 'eclipse'; })[0])`));
+      for (let i = 0; i < 130; i++) a.run(`var p = ${T}.run.p, z = ${JSON.stringify(z)}; p.iT = 0; ${stay ? '' : "if (z.axis === 'x') p.x = z.line + z.lit * 40; else p.y = z.line + z.lit * 40;"} ${T}.step(1)`);
+      return z; };
+    const z1 = dark(true); ok(z1 && Math.abs((z1.axis === 'x' ? 300 : 600) - z1.line) === 120, 'the line is 120 from you: ' + JSON.stringify(z1));
+    { const h = a.run(`window.__hp - ${T}.run.p.hp`); ok(h > 0 && h < a.run(`${B}.dmg`) * 1.1, 'the dark side hurts once: ' + h); }
+    dark(false); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'the light side is safe');
+    // rings with a gap
+    const ring = (inGap) => { a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'ripples'; b.st = 0; b.x = 300; b.y = 450; p.x = 600; p.y = 450; window.__hp = p.hp; ${T}.run.zones = []; ${T}.step(1)`);
+      for (let i = 0; i < 200; i++) a.run(`var p = ${T}.run.p, b = ${B}, z = ${T}.run.zones.filter(function (z) { return z.kind === 'ripple'; }); p.iT = 0; b.x = 300; b.y = 450; b.state = b.state === 'ripples' ? b.state : 'walk'; b.cd = 9;
+        var zc = z.filter(function (q) { return q.r < 330; }).sort(function (q1, q2) { return q2.r - q1.r; }); if (${inGap} && zc.length) { var zz = zc[0]; p.x = zz.x + Math.cos(zz.ga) * 300; p.y = zz.y + Math.sin(zz.ga) * 300; } ${T}.step(1)`);
+      return a.run(`window.__hp - ${T}.run.p.hp`); };
+    { const h = ring(false); ok(h > 0 && h < a.run(`${B}.dmg`) * 0.9, 'outside the gap the pair hurts once: ' + h); }
+    ok(ring(true) < 1, 'standing in the gap is safe');
+    a.run(`var b = ${B}; b.state = 'walk'; b.hp = b.maxHp * 0.45; ${T}.hitEnemy(b, 1)`); eq(a.run(`${T}.run.en.filter(function (e) { return e.type === 'soot'; }).length`), 2, 'two Sootwings');
+    a.run(`var b = ${B}; b.hp = b.maxHp * 0.3; ${T}.hitEnemy(b, 1)`); ok(a.run(`${B}.enraged`), 'rises below 35%');
+    a.run(`var b = ${B}, p = ${T}.run.p; b.state = 'eclipse'; b.st = 0; p.x = 300; p.y = 600; ${T}.run.zones = []; ${T}.step(1)`);
+    const ax1 = a.run(`${T}.run.zones.filter(function (z) { return z.kind === 'eclipse'; })[0].axis`);
+    a.run(`for (var i = 0; i < 120; i++) { ${T}.run.p.iT = 1; ${T}.step(1); }`);
+    const z2 = a.run(`(function () { var z = ${T}.run.zones.filter(function (z) { return z.kind === 'eclipse'; })[0]; return z ? z.axis : null; })()`);
+    ok(z2 && z2 !== ax1, 'a second dark side follows on the other axis');
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Gloam Tide/.test(a.$('gameMount').textContent), 'in the Journal');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Weaver', 'Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
