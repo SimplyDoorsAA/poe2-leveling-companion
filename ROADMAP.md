@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.23.0)
+**Last updated:** December 20, 2026 (version 4.24.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (122 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (125 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.24** (Dec 20) | **Lanternfall 2.7**: a new monster for the Ember Deeps, the Sootwing (floor 42 and below), which shows a line and then swoops along it; How to play covers talents, Feats, the daily and guardian retries; edge arrows are bigger, merge when they overlap and stay clear of the thumb controls; a welcome note for new heroes. |
 | **4.23** (Dec 20) | **Lanternfall 2.6**: an easier first hour. After a run, empty gear and Art slots are filled from your bag and you're offered to spend talent points; falling at a guardian you've reached offers a retry that keeps your blessings; a one-press clean-out for weaker bag gear; the last few monsters get arrows; equipping says what changed. |
 | **4.22** (Dec 20) | **Lanternfall 2.5**: wayside lamps on about a third of normal floors give a 20-second boon (faster, stronger, wider light or quick healing). |
 | **4.21** (Dec 20) | **Lanternfall 2.4**: Feats, 16 short goals that each pay Glints once, listed in the Journal. Earlier progress counts. |

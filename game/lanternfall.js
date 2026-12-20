@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '2.6.0';
+var VERSION = '2.7.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -149,7 +149,7 @@ var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
 var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art'];
-var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'mire', 'warden', 'bell', 'eel', 'snuffer'];
+var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'mire', 'warden', 'bell', 'eel', 'snuffer'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
 var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
@@ -471,6 +471,7 @@ var ENEMY = {
   shell: { name: 'Shellback', r: 18, hp: 52, spd: 52, dmg: 14, xp: 9, col: '#5a6f9a' },
   chanter: { name: 'Mudling Chanter', r: 14, hp: 34, spd: 62, dmg: 6, xp: 10, col: '#a08f4c' },
   tick: { name: 'Fuse Tick', r: 10, hp: 14, spd: 125, dmg: 15, xp: 4, col: '#c46a3a' },
+  soot: { name: 'Sootwing', r: 14, hp: 40, spd: 80, dmg: 16, xp: 9, col: '#7a6f86' },
   eel: { name: 'The Silt Eel', r: 34, hp: 820, spd: 70, dmg: 19, xp: 260, col: '#3f6f7a', boss: true },
   bell: { name: 'The Bellwright', r: 40, hp: 900, spd: 48, dmg: 19, xp: 300, col: '#4f7a80', boss: true },
   mire: { name: 'Mother Mire', r: 50, hp: 760, spd: 34, dmg: 20, xp: 140, col: '#5f7a3a', boss: true },
@@ -480,6 +481,7 @@ var ENEMY = {
 var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in flurries of three. Weak, but quick.', archer: 'Keeps its distance and shoots darts. A line shows where it aims.',
   puff: 'Bursts into spores when it dies. Step out of the circle.', shell: 'Its front shell halves your damage. Hit it from the side, or after it charges into a wall.',
   chanter: 'Shields a nearby monster every few seconds. Your auto-aim goes for it first.', tick: 'Lights its fuse when it gets close, then bursts. Kill it or step away.',
+  soot: 'Floor 42 and below. Circles at a distance, shows a straight line, then swoops along it. Step to the side, then hit it while it rests.',
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes (the spot right next to it is safe), ember rings, moths and a charge.',
   bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
@@ -497,7 +499,7 @@ function dailyTwist(day) { var k = Object.keys(TWISTS); return k[hashNum('twist'
 function dailyFloors() { var f = clamp((save.best || 1) - 4, 1, 30), out = []; while (out.length < 3) { if (!isBossFloor(f)) out.push(f); f++; } return out; }
 function twist(k) { return !!(R && R.daily && R.daily.twist === k); }
 var TRAITS = { swift: 'Swift', burning: 'Burning', stout: 'Stout', splitting: 'Splitting' };
-function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); return p; }
+function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); if (f >= 42) p.push('soot'); return p; }
 function isBossFloor(f) { return f % 5 === 0; }
 function litBraziers() { return R ? R.braziers.filter(function (b) { return b.lit; }).length : 0; }
 function playerLight() { var lit = R.phase === 'clear', base = lit ? 400 : R.snuffT > 0 ? 200 : twist('dim') && !hc() ? 300 : 330; return boonOn('far') && R.snuffT <= 0 ? Math.max(420, base) : base; }
@@ -592,14 +594,15 @@ function nextWave() {
   R.wave++;
   var keepW = null; if (R.daily) { keepW = seed; seed = hashNum(R.daily.day + ':floor' + R.floor + ':wave' + R.wave); }
   var f = R.floor, pool = floorPool(f), n = Math.min(twist('crowded') ? 30 : 24, Math.round((5 + f * 1.1 + R.wave * 2) * (twist('crowded') ? 1.4 : 1)));
-  var eliteChance = f >= 3 ? 0.07 + f * 0.004 : 0, forced = f >= 6, chanters = 0, ticks = 0;
+  var eliteChance = f >= 3 ? 0.07 + f * 0.004 : 0, forced = f >= 6, chanters = 0, ticks = 0, soots = 0;
   for (var i = 0; i < n; i++) {
     var type = pick(pool); if (type === 'moth' && rnd() < 0.5) type = pick(pool);
     if (type === 'chanter' && chanters++ >= 1) type = 'mud';   // one Chanter a wave
     if (type === 'tick' && ticks++ >= 3) type = 'moth';         // three Ticks a wave at most
+    if (type === 'soot' && soots++ >= 2) type = 'mud';          // two Sootwings a wave at most
     var pos = spawnPoint(), trait = null;
     if ((forced && i === 0) || rnd() < eliteChance) trait = pick(Object.keys(TRAITS));
-    if (trait === 'splitting' && (type === 'chanter' || type === 'tick')) trait = 'stout';   // their limits would break if they split
+    if (trait === 'splitting' && (type === 'chanter' || type === 'tick' || type === 'soot')) trait = 'stout';   // their limits would break if they split
     var cnt = type === 'moth' ? 3 : 1;
     for (var j = 0; j < cnt; j++) spawnEnemy(type, pos.x + rr(-30, 30), pos.y + rr(-30, 30), j === 0 ? trait : null);
   }
@@ -1127,6 +1130,18 @@ function enemyStep(e, dt) {
       if (ally) { ally.shield = ally.maxHp * 0.5; R.beams.push({ zap: true, shieldZap: true, x1: e.x, y1: e.y, x2: ally.x, y2: ally.y, life: 0.3 }); floatText(ally.x, ally.y - ally.r - 10, 'Shielded', '#bfe8ff'); sfx('zap'); e.cd = rr(6, 8); }
       else e.cd = 1;
     }
+  } else if (e.type === 'soot') {   // circles, shows a straight line, swoops along it once, then rests
+    e.cd -= dt;
+    if (e.state === 'aim') { e.kx = e.ky = 0; e.st -= dt; if (e.st <= 0) { e.state = 'swoop'; e.st = e.reach / 520; e.struck = false; sfx('swing'); } }
+    else if (e.state === 'swoop') { e.kx = e.ky = 0; e.st -= dt; e.x += Math.cos(e.face) * 520 * dt; e.y += Math.sin(e.face) * 520 * dt;
+      if (!e.struck && dist2(p.x, p.y, e.x, e.y) < Math.pow(e.r + p.r + 2, 2)) { e.struck = true; hurtPlayer(e.dmg, e.x, e.y); }
+      if (e.st <= 0 || e.bumped) { e.state = 'rest'; e.st = 0.8; e.bumped = false; } }
+    else if (e.state === 'rest') { e.st -= dt; if (e.st <= 0) { e.state = 'walk'; e.cd = 2.6 + (e.wob % 1); } }
+    else {
+      var nearP = phoneLandscape(window.innerWidth || 0, window.innerHeight || 0), want4 = d < (nearP ? 200 : 240) ? -1 : d > (nearP ? 280 : 340) ? 1 : 0, side4 = Math.sin(R.t * 0.9 + e.wob);
+      e.x += (dx / d * want4 + -dy / d * side4 * 0.7) * sp * dt; e.y += (dy / d * want4 + dx / d * side4 * 0.7) * sp * dt; e.face = Math.atan2(dy, dx);
+      if (e.cd <= 0 && d < 360) { e.state = 'aim'; e.st = 0.85; e.face = Math.atan2(dy, dx); e.reach = Math.min(364, d + 60); sfx('shot'); }
+    }
   } else if (e.type === 'tick') {
     if (e.state === 'fuse') {
       e.st -= dt;
@@ -1155,20 +1170,20 @@ function enemyStep(e, dt) {
     var wob = e.type === 'moth' ? Math.sin(R.t * 7 + e.wob) * 0.9 : 0;
     e.x += (dx / d + -dy / d * wob) * sp * dt; e.y += (dy / d + dx / d * wob) * sp * dt; e.face = Math.atan2(dy, dx);
   }
-  if (e.state !== 'charge' && d < e.r + p.r + 2 && e.hitT <= 0 && e.type !== 'archer' && e.type !== 'tick') { e.hitT = e.type === 'moth' ? 0.8 : 1.0; hurtPlayer(e.dmg, e.x, e.y); }
+  if (e.state !== 'charge' && d < e.r + p.r + 2 && e.hitT <= 0 && e.type !== 'archer' && e.type !== 'tick' && e.type !== 'soot') { e.hitT = e.type === 'moth' ? 0.8 : 1.0; hurtPlayer(e.dmg, e.x, e.y); }
   collideWorld(e);
 }
 function collideWorld(o) {
   var W = R.world, bumped = false;
   if (o.x < o.r + 12) { o.x = o.r + 12; bumped = true; } if (o.x > W.w - o.r - 12) { o.x = W.w - o.r - 12; bumped = true; }
   if (o.y < o.r + 12) { o.y = o.r + 12; bumped = true; } if (o.y > W.h - o.r - 12) { o.y = W.h - o.r - 12; bumped = true; }
-  W.pillars.forEach(function (q) { var dx = o.x - q.x, dy = o.y - q.y, d = len(dx, dy) || 1, m = q.r + o.r; if (d < m) { o.x = q.x + dx / d * m; o.y = q.y + dy / d * m; bumped = true; } });
-  if (bumped && o.state === 'charge') o.bumped = true;
+  W.pillars.forEach(function (q) { var dx = o.x - q.x, dy = o.y - q.y, d = len(dx, dy) || 1, m = q.r + o.r; if (d < m) { o.x = q.x + dx / d * m; o.y = q.y + dy / d * m; if (m - d > 0.5) bumped = true; } });
+  if (bumped && (o.state === 'charge' || o.state === 'swoop')) o.bumped = true;
 }
 function separate() {
   var en = R.en;
   for (var i = 0; i < en.length; i++) for (var j = i + 1; j < en.length; j++) {
-    var a = en[i], b = en[j]; if (a.dead || b.dead || a.dived || b.dived) continue;
+    var a = en[i], b = en[j]; if (a.dead || b.dead || a.dived || b.dived || a.state === 'swoop' || b.state === 'swoop' || a.state === 'aim' || b.state === 'aim') continue;
     var dx = b.x - a.x, dy = b.y - a.y, m = a.r + b.r; if (Math.abs(dx) > m || Math.abs(dy) > m) continue;
     var d = len(dx, dy) || 0.01; if (d >= m) continue;
     var push = (m - d) / 2, nx = dx / d, ny = dy / d, wa = a.boss ? 0 : b.boss ? 1 : 0.5;
@@ -1362,6 +1377,7 @@ var cv = null, cx = null, view = { w: 0, h: 0, s: 1, z: 1 }, floorCv = null, flo
 var reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 function zoomFor(w, hh) { return clamp(phoneLandscape(w, hh) ? hh / 440 : Math.min(w, hh) / 470, 0.6, 1.5); }   // a phone held sideways gets a closer view
 function phoneLandscape(w, hh) { return w >= hh * 1.25 && hh <= 520; }   // the same test as the landscape CSS below
+function edgeBottom() { return phoneLandscape(window.innerWidth || 0, window.innerHeight || 0) ? 90 / view.z : 34; }   // keep edge arrows clear of the thumb controls on a phone held sideways
 function calm() { return !!(save && save.settings.calm) || !!(reduceMotionMq && reduceMotionMq.matches); }
 function hc() { return !!(save && save.settings.hc); }
 function sizeCanvas() {
@@ -1477,7 +1493,7 @@ function draw() {
     if (b.lit) return; g.strokeStyle = hc() ? '#fff' : 'rgba(255,200,130,.75)'; g.lineWidth = 2.5; g.setLineDash([5, 5]); g.beginPath(); g.arc(b.x, b.y, 24, 0, TAU); g.stroke(); g.setLineDash([]);
     if (b.fill > 0) { g.strokeStyle = hc() ? '#fff' : '#ffc46a'; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * b.fill); g.stroke(); }
     g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.9)'; g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('brazier', b.x, b.y + 44);
-    var lx = -ox + 34, ly = -oy + 34, hx = -ox + vw - 34, hy = -oy + vh - 34;   // off screen: a pointer at the edge of the view
+    var lx = -ox + 34, ly = -oy + 34, hx = -ox + vw - 34, hy = -oy + vh - edgeBottom();   // off screen: a pointer at the edge of the view
     if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var qx = clamp(b.x, lx, hx), qy = clamp(b.y, ly, hy), qa = Math.atan2(b.y - qy, b.x - qx);
       g.save(); g.translate(qx, qy); g.rotate(qa); g.fillStyle = hc() ? '#fff' : '#ffc46a'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', qx, qy + (qy > -oy + vh / 2 ? -18 : 26)); } });
@@ -1485,22 +1501,33 @@ function draw() {
     g.strokeStyle = hc() ? '#fff' : '#8a7a5a'; g.lineWidth = 4; g.beginPath(); g.moveTo(Lp.x, Lp.y + 14); g.lineTo(Lp.x, Lp.y - 10); g.stroke();
     g.fillStyle = '#2a2430'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(Lp.x, Lp.y - 16, 9, 0, TAU); g.fill(); g.stroke();
     if (!Lp.used) { g.fillStyle = Bc; g.beginPath(); g.ellipse(Lp.x, Lp.y - 17, 4.5 * fl2, 7 * fl2, 0, 0, TAU); g.fill(); }
-    var lfs = Math.max(12, 12 / view.z); g.font = '600 ' + lfs.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
+    var lfs = Math.max(14, 14 / view.z); g.font = '600 ' + lfs.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
     g.strokeText(lt, Lp.x, Lp.y + 30); g.fillStyle = hc() ? '#fff' : Lp.used ? 'rgba(220,220,220,.7)' : Bc; g.fillText(lt, Lp.x, Lp.y + 30);
-    var lx2 = -ox + 34, ly2 = -oy + 34, hx2 = -ox + vw - 34, hy2 = -oy + vh - 34;   // off screen: a pointer at the edge, with the boon's name
+    var lx2 = -ox + 34, ly2 = -oy + 34, hx2 = -ox + vw - 34, hy2 = -oy + vh - edgeBottom();   // off screen: a pointer at the edge, with the boon's name
     if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var qx2 = clamp(Lp.x, lx2, hx2), qy2 = clamp(Lp.y, ly2, hy2);
       g.save(); g.translate(qx2, qy2); g.rotate(Math.atan2(Lp.y - qy2, Lp.x - qx2)); g.fillStyle = hc() ? '#fff' : Bc; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       var pl = 'lamp: ' + BOONS[Lp.boon].name; g.strokeText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); } }
   if (!R.boss && R.phase === 'fight' && R.wave >= R.waves && R.en.length && R.en.length <= 3) {   // the last few monsters get an arrow at the edge when they are off screen
-    var mx0 = -ox + 34, my0 = -oy + 34, mx1 = -ox + vw - 34, my1 = -oy + vh - 34;
-    g.font = '600 ' + Math.max(12, 12 / view.z).toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
+    var mx0 = -ox + 34, my0 = -oy + 34, mx1 = -ox + vw - 34, my1 = -oy + vh - edgeBottom(), groups = [], near = 40 / view.z;
+    g.font = '600 ' + Math.max(14, 14 / view.z).toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
     R.en.forEach(function (e2) { if (e2.dead || e2.spawnT > 0 || e2.dived || (e2.x >= mx0 && e2.x <= mx1 && e2.y >= my0 && e2.y <= my1)) return;
-      var ax = clamp(e2.x, mx0, mx1), ay = clamp(e2.y, my0, my1); g.save(); g.translate(ax, ay); g.rotate(Math.atan2(e2.y - ay, e2.x - ax)); g.fillStyle = hc() ? '#fff' : '#ff5f57'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
-      var ty = ay + (ay > -oy + vh / 2 ? -18 : 26); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('monster', ax, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText('monster', ax, ty); });
+      var ax = clamp(e2.x, mx0, mx1), ay = clamp(e2.y, my0, my1), gp = null;   // arrows that would sit on top of each other become one
+      groups.forEach(function (q) { if (Math.abs(q.ax - ax) < near && Math.abs(q.ay - ay) < near) gp = q; });
+      if (gp) gp.n++; else groups.push({ ax: ax, ay: ay, ex: e2.x, ey: e2.y, n: 1 }); });
+    groups.forEach(function (q) { var ax = q.ax, ay = q.ay, lab = q.n > 1 ? q.n + ' monsters' : 'monster';
+      g.save(); g.translate(ax, ay); g.rotate(Math.atan2(q.ey - ay, q.ex - ax)); g.fillStyle = hc() ? '#fff' : '#ff5f57'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+      var zs = 1 / Math.min(1, view.z), ty = ay + (ay > -oy + vh / 2 ? -18 : 26) * zs, hw = g.measureText(lab).width / 2 + 4, lx0 = clamp(ax, -ox + hw, -ox + vw - hw); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(lab, lx0, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText(lab, lx0, ty); });
   }
   if (R.snuffT > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(215,200,245,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r + 16, -Math.PI / 2, -Math.PI / 2 + TAU * R.snuffT / 5); g.stroke(); }
   R.en.forEach(function (e) { if (e.state === 'wind' && e.type === 'shell') { g.strokeStyle = 'rgba(255,120,80,.85)'; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(e.face) * 300, e.y + Math.sin(e.face) * 300); g.stroke(); g.setLineDash([]); }
     if (e.type === 'tick' && e.state === 'fuse') { g.strokeStyle = hc() ? '#fff' : 'rgba(255,170,90,.9)'; g.setLineDash([6, 6]); g.lineWidth = 2.5; g.beginPath(); g.arc(e.x, e.y, 85, 0, TAU); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,110,60,0.18)'; g.beginPath(); g.arc(e.x, e.y, 85 * (1 - e.st / 0.9), 0, TAU); g.fill(); }
+    if (e.type === 'soot' && e.state === 'aim') { var W0 = R.world, cs0 = Math.cos(e.face), sn0 = Math.sin(e.face), L0 = e.reach;   // stop the line where it meets a wall, keeping its direction
+      if (cs0 > 0.001) L0 = Math.min(L0, (W0.w - 12 - e.x) / cs0); else if (cs0 < -0.001) L0 = Math.min(L0, (12 - e.x) / cs0); if (sn0 > 0.001) L0 = Math.min(L0, (W0.h - 12 - e.y) / sn0); else if (sn0 < -0.001) L0 = Math.min(L0, (12 - e.y) / sn0); L0 = Math.max(0, L0);
+      var ex2 = e.x + cs0 * L0, ey2 = e.y + sn0 * L0;
+      g.setLineDash([10, 7]); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(ex2, ey2); g.stroke();
+      g.strokeStyle = hc() ? '#fff' : 'rgba(255,200,120,.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(ex2, ey2); g.stroke(); g.setLineDash([]);
+      g.save(); g.translate(ex2, ey2); g.rotate(e.face); g.fillStyle = hc() ? '#fff' : 'rgba(255,200,120,.95)'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(10, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+    if (e.type === 'soot' && e.state === 'rest') { var rf = Math.max(14, 14 / view.z); g.font = '700 ' + rf.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('resting', e.x, e.y - e.r - 8); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('resting', e.x, e.y - e.r - 8); }
     if (e.type === 'archer' && e.aimT > 0) { g.strokeStyle = 'rgba(255,140,90,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(p.x, p.y); g.stroke(); g.setLineDash([]); } });
   R.en.forEach(function (e) { drawEnemyBar(g, e); });
   R.loot.forEach(function (L) { drawLootLabel(g, L); });
@@ -1582,6 +1609,10 @@ function drawEnemy(g, e) {
     var flap = calm() ? 0.7 : 0.45 + Math.abs(Math.sin(t * 18 + e.wob)) * 0.6; g.rotate(e.face);
     g.fillStyle = col; g.beginPath(); g.ellipse(-2, -e.r * flap, e.r * 0.8, e.r * flap, 0.3, 0, TAU); g.ellipse(-2, e.r * flap, e.r * 0.8, e.r * flap, -0.3, 0, TAU); g.fill(); g.stroke();
     g.fillStyle = '#3a2e22'; g.beginPath(); g.ellipse(0, 0, e.r * 0.7, 3, 0, 0, TAU); g.fill();
+  } else if (e.type === 'soot') {   // a dark bird shape with swept-back wings and a pale beak
+    var sw = e.state === 'swoop' ? 0.35 : calm() ? 0.8 : 0.6 + Math.abs(Math.sin(t * 6 + e.wob)) * 0.4; g.rotate(e.face);
+    g.fillStyle = col; g.beginPath(); g.moveTo(e.r * 0.9, 0); g.lineTo(-e.r * 0.8, -e.r * 1.5 * sw); g.lineTo(-e.r * 0.3, 0); g.lineTo(-e.r * 0.8, e.r * 1.5 * sw); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#efe2b8'; g.beginPath(); g.moveTo(e.r * 1.35, 0); g.lineTo(e.r * 0.8, -3.5); g.lineTo(e.r * 0.8, 3.5); g.fill();
   } else if (e.type === 'archer') {
     g.rotate(e.face); g.fillStyle = col; g.beginPath(); g.arc(0, 0, e.r, 0, TAU); g.fill(); g.stroke();
     g.strokeStyle = '#a6c78f'; g.lineWidth = 2; for (var k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(-4, k * 5); g.lineTo(-e.r - 9, k * 8); g.stroke(); }
@@ -2020,7 +2051,7 @@ function renderCamp() {
   var keepFocus = had ? had.getAttribute('data-k') : null, keepIdx = had ? focusables(ui.body).indexOf(had) : -1;
   var c = h('div', { class: 'lf-camp' });
   c.appendChild(h('div', { class: 'lf-row', style: 'justify-content:space-between' }, [h('div', null, [h('h2', { text: 'Lanternfall' }), h('p', { class: 'lf-dim', text: 'A small action game of light, loot and lanterns. Its save is kept apart from your leveling progress.' })])]));
-  if (ui.eqNote) c.appendChild(h('div', { class: 'lf-note' }, [ui.eqNote, ' ', h('button', { class: 'lf-sm', text: 'OK', 'data-k': 'eqdone', onclick: function () { ui.eqNote = ''; renderCamp(); } })]));
+  if (ui.eqNote) c.appendChild(h('div', { class: 'lf-note' }, [ui.eqNote, ' ', h('button', { class: 'lf-sm', text: 'OK', 'aria-label': 'OK, hide this note', 'data-k': 'eqdone', onclick: function () { ui.eqNote = ''; renderCamp(); } })]));
   if (ui.featNote) c.appendChild(h('div', { class: 'lf-note', role: 'status' }, [ui.featNote, ' ', h('button', { class: 'lf-sm', text: 'OK', 'data-k': 'featdone', onclick: function () { ui.featNote = ''; renderCamp(); } })]));
   if (saveNote) c.appendChild(h('div', { class: 'lf-note', role: 'alert' }, [saveNote, ' ', h('button', { class: 'lf-sm', text: 'OK', 'data-k': 'notedone', onclick: function () { saveNote = ''; renderCamp(); } })]));
   if (!save.hero) c.appendChild(introCard()); else {
@@ -2061,9 +2092,10 @@ function startHero(name, wep) {
   save.equip.weapon = makeGear('weapon', 0, 1, wep); save.equip.weapon.name = 'Old ' + WEAPONS[wep].name.toLowerCase();
   save.arts[0] = makeArt(wep === 'blade' ? 'reel' : wep === 'sling' ? 'seed' : 'orb');
   if (lensFits('quick', save.arts[0].art)) save.arts[0].lenses = [makeLens('quick'), null]; else save.bag.push(makeLens('quick'));
+  ui.eqNote = 'Welcome, ' + name + '. Your first Art already has a Quick Lens fitted (its cooldown is shorter). Press Descend to start your first run.';
   writeSave(); ui.section = 'hero'; renderCamp();
-  say('Welcome, ' + name + '. Your first Art already has a Quick Lens fitted. Press Descend to start your first run.');
   var b = ui.root.querySelector('[data-k="descend"]'); if (b) b.focus();
+  say('Welcome, ' + name + '. Your first Art already has a Quick Lens fitted. Press Descend to start your first run.');
 }
 function heroCard() {
   var need = xpToNext(save.level), sel = h('select', { id: 'lfStart', 'aria-label': 'Start on floor' }, save.checkpoints.map(function (f) { return h('option', { value: String(f), text: 'Floor ' + f }); }));
@@ -2370,7 +2402,11 @@ function helpSection() {
   return h('div', { class: 'lf-card' }, [
     h('h3', { style: 'margin-top:0', text: 'The goal' }),
     h('p', { text: 'Go down floor by floor. Beat every wave to relight the hall, pick a blessing for the rest of the run, then step on the glowing stairs. A guardian waits every fifth floor; beat it and you can start later runs below it.' }),
-    h('p', { text: 'When you fall, the run ends but you keep your levels and every item you picked up.' }),
+    h('p', { text: 'When you fall, the run ends but you keep your levels and every item you picked up. Empty gear and Art slots are filled from your bag for you. If you fall at a guardian you’ve already reached, the summary lets you try it again, keeping your blessings.' }),
+    h('h3', { text: 'Talents and Feats' }),
+    h('p', { text: 'Each new level gives a talent point. Spend it in Talents on a talent next to one you have. Feats are 16 one-time goals, listed in the Journal, that each pay Glints when you first reach them.' }),
+    h('h3', { text: 'Daily lantern' }),
+    h('p', { text: 'Each day there is a daily lantern: three floors picked from just above your deepest floor, with a twist that changes every day. The first time you light them each day they pay up to 45 Glints (10 a floor, plus 15 for all three). Daily runs never change your deepest floor.' }),
     h('h3', { text: 'Touch' }),
     h('p', { text: 'Drag anywhere on the left side to move. The big button attacks (auto-attack can do this for you), the two round Art buttons use your Arts, Dash makes you briefly untouchable, and Tonic heals.' }),
     h('h3', { text: 'Xbox controller' }),
@@ -2380,9 +2416,9 @@ function helpSection() {
     h('h3', { text: 'Loot' }),
     h('p', { text: 'Items come in four kinds of glow, shown by word and dots, not only colour: Dim ● (plain), Bright ●● (one bonus), Radiant ●●● (two or three bonuses) and Fabled ★ (a named item with a special effect). Arts are round, Lenses are oval.' }),
     h('h3', { text: 'Glints and the Kiln' }),
-    h('p', { text: 'Break down items you don’t need (in the Bag) to get Glints. At the Kiln you can spend them to brighten an item (adds a bonus), re-roll one bonus, stoke an item up to your deepest floor, or rank up an Art (stronger and cheaper). When your bag is nearly full, plain items you walk over turn into a Glint instead.' }),
+    h('p', { text: 'Break down items you don’t need (in the Bag) to get Glints. When you have some, a button in the Bag (“Break down … weaker than what you wear”) breaks down every piece of gear that is worse than what you wear and better at nothing. Fabled items are never included. At the Kiln you can spend them to brighten an item (adds a bonus), re-roll one bonus, stoke an item up to your deepest floor, or rank up an Art (stronger and cheaper). When your bag is nearly full, plain items you walk over turn into a Glint instead.' }),
     h('h3', { text: 'During a run' }),
-    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed circles always show where an attack will land. Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame.' }),
+    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed circles always show where an attack will land. Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame. When only a few monsters are left, arrows at the screen edge point to them.' }),
     h('h3', { text: 'Journal and save codes' }),
     h('p', { text: 'The Journal keeps every monster, guardian and Fabled item you’ve met. To move your game to another device, use “Move your game to another device” in Settings. It only moves the game, never your leveling progress.' }),
     h('h3', { text: 'Screen readers' }),
@@ -2584,11 +2620,11 @@ ui.showSummary = function (o) {
   var tp = TALENTS.some(function (t) { return canTake(t.id); }) ? Math.max(0, Math.min(talentPoints() - talentsTaken(), TALENTS.length - 1 - talentsTaken())) : 0;
   var retry = o.why === 'fell' && !o.daily && isBossFloor(o.floor) && o.floor <= save.best;
   openDialog('summary', title, [
-    h('p', { text: 'Everything you found is in your bag.' + (o.daily ? (o.daily.glints ? ' The daily lantern gave you ' + o.daily.glints + ' Glints.' : !o.daily.pays ? ' No Glints this time: today’s were already earned.' : ' No Glints yet: clear a daily floor to earn 10.') : '') }),
-    h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s' }), h('li', { text: 'Items found: ' + o.found.length })].concat(o.blessings && o.blessings.length ? [h('li', { text: 'Blessings: ' + blessList(o.blessings) })] : [])),
+    h('div', { class: 'lf-desc' }, [h('p', { text: 'Everything you found is in your bag.' + (o.daily ? (o.daily.glints ? ' The daily lantern gave you ' + o.daily.glints + ' Glints.' : !o.daily.pays ? ' No Glints this time: today’s were already earned.' : ' No Glints yet: clear a daily floor to earn 10.') : '') }),
+    h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills + '.' }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') + '.' }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s.' }), h('li', { text: 'Items found: ' + o.found.length + '.' })].concat(o.blessings && o.blessings.length ? [h('li', { text: 'Blessings: ' + blessList(o.blessings) + '.' })] : [])),
     o.feats && o.feats.length ? h('p', { text: 'Feats done: ' + o.feats.join(', ') + ' (+' + o.featG + ' Glints).' }) : null,
     o.filled && o.filled.length ? h('p', { text: 'Empty slots filled for you: ' + o.filled.join(', ') + '.' }) : null,
-    tp ? h('p', { text: 'You have ' + tp + ' talent point' + (tp > 1 ? 's' : '') + ' to spend.' }) : null,
+    tp ? h('p', { text: 'You have ' + tp + ' talent point' + (tp > 1 ? 's' : '') + ' to spend.' }) : null]),
     best.length ? h('ul', null, best.map(function (it) { return h('li', { style: 'color:' + itemColor(it) }, [itemTag(it) + ' ', it.tier != null ? h('span', { 'aria-hidden': 'true', text: TIERS[it.tier].pips + ' ' }) : null, itemName(it)]); })) : null,
     h('div', { class: 'lf-col' }, [
       h('button', { class: 'lf-go', text: 'Back to camp', onclick: function () { closeDialog(); } }),
@@ -2597,7 +2633,7 @@ ui.showSummary = function (o) {
       o.daily ? null : h('button', { text: 'Descend again from floor ' + cp, onclick: function () { leaveRunScreen(true); startRun(cp); } })
     ])
   ]);
-  say(title + '. ' + o.kills + ' monsters beaten, ' + o.found.length + ' items found.' + (o.filled && o.filled.length ? ' Empty slots filled for you: ' + o.filled.join(', ') + '.' : '') + (tp ? ' You have ' + tp + ' talent point' + (tp > 1 ? 's' : '') + ' to spend.' : ''));
+  say(o.kills + (o.kills === 1 ? ' monster' : ' monsters') + ' beaten, ' + o.found.length + (o.found.length === 1 ? ' item' : ' items') + ' found.');
 };
 function leaveRunScreen(quiet) {
   stopLoop(); musicOff(); dropWake();
@@ -2663,7 +2699,7 @@ window.Lanternfall = {
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, fillEmptySlots: fillEmptySlots, weakerGear: weakerGear, equipItem: equipItem, BOONS: BOONS, boonOn: boonOn, placeLamp: placeLamp, setLamp: function (k, x, y) { R.lamp = { x: x, y: y, boon: k, used: false }; }, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
-    loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
+    loopOn: function () { return loop.on; }, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
 };
 })();
