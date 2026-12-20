@@ -434,8 +434,44 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
       ${T}.step(3)`);
     ok(a.run(`!${T}.run.boss`), 'guardian down'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+
+  // ----- 2.0 tester fixes -----
+  await check('game: Brighten offers three bonuses to pick from that don’t change when you look again', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(50); ${T}.startHero('Tess', 'blade'); var it = ${T}.makeGear('coat', 1, 5); ${T}.save.bag = [it]; ${T}.save.glints = 500`);
+    const o1 = a.run(`JSON.stringify(${T}.brightenOffer(${T}.save.bag[0]))`), o2 = a.run(`JSON.stringify(${T}.brightenOffer(${T}.save.bag[0]))`);
+    eq(o1, o2); eq(JSON.parse(o1).length, 3);
+    const bad = a.run(`var it = ${T}.save.bag[0], have = it.mods[0][0]; ${T}.brighten(it, have)`); ok(!bad, 'a bonus it already has is not offered');
+    const k = JSON.parse(o1)[1]; ok(a.run(`${T}.brighten(${T}.save.bag[0], '${k}')`), 'picked bonus'); ok(a.run(`${T}.save.bag[0].mods.some(function (m) { return m[0] === '${k}'; })`), 'has the picked bonus');
+    a.run(`${T}.ui.section = 'kiln'; ${T}.ui.kilnId = ${T}.save.bag[0].id; ${T}.renderCamp()`); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: stoking a Fabled item follows its own recipe, and re-rolls never make an item unloadable', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(51); ${T}.startHero('Tess', 'blade'); var it = ${T}.makeGear('coat', 3, 1); while (it.fabled !== 'lastwick') it = ${T}.makeGear('coat', 3, 1); ${T}.save.bag = [it]; ${T}.save.best = 60; ${T}.save.glints = 1e6; ${T}.stoke(it)`);
+    eq(a.run(`JSON.stringify(${T}.save.bag[0].mods)`), JSON.stringify([['life', 45 + 120], ['mend', 2]]));
+    a.run(`var w = ${T}.makeGear('weapon', 2, 5); ${T}.save.equip.weapon = w; for (var i = 0; i < 120; i++) ${T}.reroll(w, 0); ${T}.writeSave(); ${T}.loadSave()`);
+    ok(a.run(`!!${T}.save.equip.weapon && ${T}.save.equip.weapon.rr === 99`), 'weapon kept after many re-rolls'); a.close();
+  });
+  await check('game: the Silt Eel bursts out of a drain grate, and stones fly past it while it is under the floor', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(52); ${T}.startHero('Tess', 'sling'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(20); var b = ${T}.run.boss; b.spawnT = 0; b.state = 'dive'; b.st = 0; ${T}.step(1)`);
+    eq(a.run(`${T}.run.world.grates.length`), 4); ok(a.run(`${T}.run.boss.dived`), 'dived');
+    a.run(`var r = ${T}.run, b = r.boss, m = ${T}.spawnEnemy('mud', b.x + 40, b.y, null); m.spawnT = 0; r.shots.push({ own: 'p', kind: 'shot', x: b.x - 30, y: b.y, vx: 600, vy: 0, r: 6, dmg: 5, life: 1, pierce: 0, hits: [], bounce: 0 })`);
+    const mhp = a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].hp`); a.run(`${T}.step(8)`);
+    ok(a.run(`${T}.run.en.filter(function (e) { return e.type === 'mud'; })[0].hp`) < mhp, 'stone passed the hidden Eel and hit the mudling');
+    a.run(`${T}.step(120)`);
+    ok(a.run(`var r = ${T}.run, b = r.boss; r.world.grates.some(function (g) { return Math.hypot(g.x - b.x, g.y - b.y) < 5; })`), 'came out at a grate'); a.close();
+  });
+  await check('game: breaking down an item keeps focus on the filters, and Undo for a save code survives a reload', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(53); ${T}.startHero('Tess', 'blade'); ${T}.save.bag = [${T}.makeGear('coat', 0, 2), ${T}.makeGear('coat', 0, 2)]; ${T}.ui.section = 'bag'; ${T}.renderCamp()`);
+    const btn = a.w.document.querySelector('[data-k^="drop-"]'); btn.focus(); btn.click();
+    eq(a.run(`${T}.save.bag.length`), 1); ok(/^bf-/.test(a.w.document.activeElement.getAttribute('data-k') || ''), 'focus on the filters, not the next item: ' + a.w.document.activeElement.getAttribute('data-k'));
+    a.run(`var c = ${T}.makeCode(); ${T}.loadFromCode(${T}.readCode(c).save); ${T}.ui.codeUndo = false; ${T}.ui.section = 'settings'; ${T}.renderCamp()`);
+    ok(a.w.document.querySelector('[data-k="undocode"]'), 'Undo still offered'); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
-    const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion'];
+    const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     banned.forEach(w => ok(!new RegExp('\\b' + w.trim() + '\\b').test(text), 'found "' + w + '"'));
   });

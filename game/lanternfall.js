@@ -69,7 +69,7 @@ var MODS = {
   freg: { label: 'Kindling', fmt: '+{v}% Focus regain', r: function () { return [12, 30]; } }
 };
 var MOD_POOL = { weapon: ['power', 'haste', 'crit', 'lok', 'focus', 'area', 'cdr', 'freg'], coat: ['life', 'guard', 'mend', 'stride', 'focus', 'lok'], charm: ['life', 'focus', 'power', 'crit', 'cdr', 'stride', 'freg', 'area', 'mend'] };
-var BASE_NAMES = { blade: ['Blade', 'Cutlass', 'Hookblade'], sling: ['Sling', 'Shotcord', 'Pebble Sling'], rod: ['Rod', 'Wand', 'Lantern Rod'], coat: ['Coat', 'Oilcloak', 'Wader Vest'], charm: ['Charm', 'Locket', 'Shell Token'] };
+var BASE_NAMES = { blade: ['Blade', 'Boathook', 'Hookblade'], sling: ['Sling', 'Shotcord', 'Pebble Sling'], rod: ['Rod', 'Wand', 'Lantern Rod'], coat: ['Coat', 'Oilcloak', 'Wader Vest'], charm: ['Trinket', 'Locket', 'Shell Token'] };
 var WORDS_A = ['Gloam', 'Tallow', 'Brine', 'Wick', 'Lamp', 'Mire', 'Hollow', 'Ember', 'Silt', 'Lantern', 'Moth', 'Drift', 'Ash', 'Reed', 'Tide'];
 var WORDS_B = { blade: ['Fang', 'Edge', 'Tooth', 'Sliver'], sling: ['Whip', 'Coil', 'Flick', 'Snap'], rod: ['Spire', 'Staff', 'Needle', 'Wand'], coat: ['Mantle', 'Wrap', 'Shroud', 'Hide'], charm: ['Token', 'Knot', 'Bead', 'Eye'] };
 var ADJ = ['Keen', 'Sturdy', 'Warm', 'Quick', 'Steady', 'Bright-cut', 'Salted', 'Waxed', 'Polished', 'Tarred'];
@@ -113,7 +113,7 @@ function lensFits(lensId, artId) {
 // Talents: a small tree. Each node needs a neighbour you already have.
 var TALENTS = [
   { id: 'heart', name: 'Kindled Heart', x: 1, y: 0, links: [], fx: { life: 10 }, text: '+10 Life. Where every path starts.', free: true },
-  { id: 'i1', name: 'Thick Skin', x: 0, y: 1, links: ['heart'], fx: { life: 20 }, text: '+20 Life' },
+  { id: 'i1', name: 'Weathered', x: 0, y: 1, links: ['heart'], fx: { life: 20 }, text: '+20 Life' },
   { id: 'i2', name: 'Braced', x: 0, y: 2, links: ['i1'], fx: { guard: 6 }, text: '+6% less damage taken' },
   { id: 'i3', name: 'Catch Breath', x: 0, y: 3, links: ['i2'], fx: { mend: 1.5 }, text: '+1.5 Life per second' },
   { id: 'i4', name: 'Rootheart', x: 0, y: 4, links: ['i3'], fx: { life: 35, lok: 3 }, text: '+35 Life, +3 Life per kill' },
@@ -160,7 +160,8 @@ function newSave() {
 }
 function validItem(it) {   // anything the game can't draw or use is dropped, e.g. after going back to an older version
   if (!isObj(it) || !Number.isInteger(it.id) || it.id < 0 || typeof it.kind !== 'string') return false;
-  if (it.rr != null && !(Number.isInteger(it.rr) && it.rr >= 0 && it.rr < 100)) return false;
+  if (it.rr != null && !(Number.isInteger(it.rr) && it.rr >= 0)) return false;
+  if (it.rr > 99) it.rr = 99;
   if (it.kind === 'art') return !!ARTS[it.art];
   if (it.kind === 'lens') return !!LENSES[it.lens];
   if (['weapon', 'coat', 'charm'].indexOf(it.kind) < 0) return false;
@@ -279,14 +280,21 @@ function itemLines(it) {
 /* ----- Glints and the Kiln (crafting) ----- */
 function glintValue(it) { return it.kind === 'art' ? 10 : it.kind === 'lens' ? 6 : [1, 3, 8, 20][it.tier] || 1; }
 function brightenCost(it) { return it.tier === 0 ? 12 : it.tier === 1 ? 35 : 0; }
-function rerollCost(it) { return 6 * (1 + (it.rr || 0)); }
+function rerollCost(it) { return 6 * (1 + Math.min(it.rr || 0, 99)); }
 function stokeCost(it, to) { var c = 0; for (var l = it.ilvl + 1; l <= to; l++) c += 2 + Math.floor(l / 4); return c; }
 var RANK_COST = [15, 30, 50, 80, 120];
 function spend(n) { if (save.glints < n) return false; save.glints -= n; return true; }
-function brighten(it) {
-  var c = brightenCost(it); if (!c || it.fabled || !spend(c)) return false;
+function brightenOffer(it) {   // three bonuses to choose from, fixed for this item and tier so reopening doesn't change them
   var have = it.mods.map(function (m) { return m[0]; }), pool = MOD_POOL[it.kind].filter(function (k) { return have.indexOf(k) < 0; });
-  it.tier++; it.mods = it.mods.concat(rollMods(pool, it.tier === 2 && it.mods.length < 1 ? 2 : 1, it.ilvl));
+  var x = (it.id * 2654435761 + it.tier * 40503 + (it.rr || 0) * 97) >>> 0;
+  for (var i = pool.length - 1; i > 0; i--) { x = (Math.imul(x ^ (x >>> 15), 2246822519) + 1013904223) >>> 0; var j = x % (i + 1), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  return pool.slice(0, 3);
+}
+function brighten(it, key) {
+  var c = brightenCost(it), offer = it.fabled ? [] : brightenOffer(it); if (key == null) key = offer[0];
+  if (!c || it.fabled || offer.indexOf(key) < 0 || !spend(c)) return false;
+  it.tier++; it.mods = it.mods.concat(rollMods([key], 1, it.ilvl));
+  if (it.mods.length < TIERS[it.tier].mods[0]) { var have2 = it.mods.map(function (m) { return m[0]; }); it.mods = it.mods.concat(rollMods(MOD_POOL[it.kind].filter(function (k) { return have2.indexOf(k) < 0; }), TIERS[it.tier].mods[0] - it.mods.length, it.ilvl)); }
   if (it.tier === 1 && /^Plain /.test(it.name)) it.name = pick(ADJ) + ' ' + it.name.slice(6);
   else if (it.tier === 2) it.name = pick(WORDS_A) + ' ' + pick(WORDS_B[it.base]);
   writeSave(); return true;
@@ -294,10 +302,12 @@ function brighten(it) {
 function reroll(it, i) {
   if (it.fabled || !it.mods[i] || !spend(rerollCost(it))) return false;
   var have = it.mods.map(function (m) { return m[0]; }), pool = MOD_POOL[it.kind].filter(function (k) { return have.indexOf(k) < 0 || k === have[i]; });
-  it.mods[i] = rollMods(pool, 1, it.ilvl)[0]; it.rr = (it.rr || 0) + 1; writeSave(); return true;
+  it.mods[i] = rollMods(pool, 1, it.ilvl)[0]; it.rr = Math.min(99, (it.rr || 0) + 1); writeSave(); return true;
 }
 function stoke(it) {
   var to = Math.min(99, save.best); if (to <= it.ilvl || !spend(stokeCost(it, to))) return false;
+  var F = it.fabled ? FABLED.filter(function (x) { return x.id === it.fabled; })[0] : null;
+  if (F) { it.mods = F.mods.map(function (m) { return [m[0], m[0] === 'life' || m[0] === 'focus' ? Math.round(m[1] + to * 2) : m[1]]; }); it.ilvl = to; writeSave(); return true; }
   var scale = function (k, v) { var r0 = MODS[k].r(it.ilvl), r1 = MODS[k].r(to); return r1[1] === r0[1] ? v : Math.round(v * (r1[1] / r0[1]) * 10) / 10; };
   it.mods = it.mods.map(function (m) { return [m[0], MODS[m[0]].dec ? scale(m[0], m[1]) : Math.round(scale(m[0], m[1]))]; });
   it.ilvl = to; writeSave(); return true;
@@ -414,7 +424,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   puff: 'Bursts into spores when it dies. Step out of the circle.', shell: 'Its front shell halves your damage. Hit it from the side, or after it charges into a wall.',
   chanter: 'Shields a nearby monster every few seconds. Your auto-aim goes for it first.', tick: 'Lights its fuse when it gets close, then bursts. Kill it or step away.',
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes, ember rings, moths and a charge.',
-  bell: 'Floor 15. Rolling rings you can dash through, and a chain that pulls you in.', eel: 'Floor 20. Dives under the floor and surfaces where you stand. Spits mud and leaves slowing pools.' };
+  bell: 'Floor 15. Rolling rings you can dash through, and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.' };
 var TRAITS = { swift: 'Swift', burning: 'Burning', stout: 'Stout', splitting: 'Splitting' };
 function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); return p; }
 function isBossFloor(f) { return f % 5 === 0; }
@@ -437,7 +447,7 @@ function totalXp() { var t = save.xp; for (var L = 1; L < save.level; L++) t += 
 function enterFloor(f) {
   R.floor = f; R.en = []; R.shots = []; R.zones = []; R.loot = []; R.wisps = []; R.seeds = []; R.beams = []; R.stairs = null; R.boss = null; R.wave = 0;
   var boss = isBossFloor(f), W = boss ? 1100 : 1300, H = boss ? 900 : 1000;
-  R.world = { w: W, h: H, pillars: [], puddles: [], seed: Math.floor(rnd() * 1e9) };
+  R.world = { w: W, h: H, pillars: [], puddles: [], grates: [], seed: Math.floor(rnd() * 1e9) };
   var tries = 0;
   while (R.world.pillars.length < (boss ? 2 : ri(3, 6)) && tries++ < 200) {
     var pr = rr(24, 44), px = rr(140, W - 140), py = rr(140, H - 140);
@@ -457,6 +467,8 @@ function enterFloor(f) {
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
     var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; R.boss = b;
+    if (b.type === 'eel') { R.world.grates = [[0.2, 0.25], [0.8, 0.25], [0.2, 0.78], [0.8, 0.78]].map(function (c) { return { x: W * c[0], y: H * c[1] }; });
+      R.world.pillars = R.world.pillars.filter(function (q) { return !R.world.grates.some(function (gr) { return dist2(q.x, q.y, gr.x, gr.y) < Math.pow(q.r + 120, 2); }); }); }
     banner(ENEMY[b.type].name, 'Floor ' + f); say('Floor ' + f + '. A guardian: ' + ENEMY[b.type].name + '.'); sfx('boss');
   } else {
     R.waves = f <= 2 ? 2 : 3; R.phase = 'fight'; nextWave();
@@ -507,6 +519,7 @@ function aimDir(inp) {
   var best = null, bd = 460 * 460;
   R.en.forEach(function (e) { if (e.spawnT > 0 || e.dived) return; var d = dist2(p.x, p.y, e.x, e.y); if (d < bd) { bd = d; best = e; } });
   var ch = null, cd = 380 * 380;   // a Chanter in reach is the first target
+  var Wk = WEAPONS[ST.wep]; if (Wk.kind === 'melee') cd = Math.pow(Wk.range + 20, 2);
   R.en.forEach(function (e) { if (e.type !== 'chanter' || e.spawnT > 0) return; var d = dist2(p.x, p.y, e.x, e.y); if (d < cd) { cd = d; ch = e; } });
   if (ch) best = ch;
   if (best) return Math.atan2(best.y - p.y, best.x - p.x);
@@ -748,21 +761,29 @@ function bossAI(e, dt) {
   }
   e.st += dt;
   var dm = e.dmg;
-  if (e.state === 'dive') {   // under the floor (nothing can hit it), then it bursts up where you stood
-    var under = e.enraged ? 1.0 : 1.4;
-    if (e.st < dt * 1.5) { e.dived = true; e.burnT = 0; floatText(e.x, e.y - e.r - 12, 'Dives!', '#9fd8e0'); say('The Silt Eel dives under the floor.'); sfx('splat'); }
-    if (e.st < under) { var dsp = 230; e.x += dx / d * Math.min(dsp * dt, d); e.y += dy / d * Math.min(dsp * dt, d); }
-    else if (!e.rising) { e.rising = true; R.zones.push({ own: 'e', kind: 'burst', x: e.x, y: e.y, r: 85, t: 0, delay: 0.6, dmg: dm * 1.2 }); }
-    if (e.st > under + 0.6) { e.dived = false; e.rising = false; puff(e.x, e.y, '#8a9a6a', 24); shake(7); if (e.enraged) addPool(e.x, e.y); e.state = 'walk'; e.cd = rr(1, 1.6); }
+  if (e.state === 'dive') {   // into the nearest drain, then out of another one; the grate it will burst from rattles first
+    if (e.st < dt * 1.5) {
+      e.dived = true; e.rising = false; e.burnT = 0; e.shield = 0;
+      var gs = (R.world.grates || []).slice().sort(function (a, b) { return dist2(a.x, a.y, p.x, p.y) - dist2(b.x, b.y, p.x, p.y); });
+      var from = gs.slice().sort(function (a, b) { return dist2(a.x, a.y, e.x, e.y) - dist2(b.x, b.y, e.x, e.y); })[0];
+      var opts = gs.filter(function (gr) { return gr !== from; }).slice(0, 2); e.tg = opts.length ? pick(opts) : { x: p.x, y: p.y };
+      if (R.t - (R.eelSaid || -99) > 10) { R.eelSaid = R.t; say('The Eel dives into a drain. Watch for the rattling grate.'); }
+      floatText(e.x, e.y - e.r - 12, 'Dives!', '#9fd8e0'); sfx('splat');
+    }
+    if (!e.rising) {
+      var tx = e.tg.x - e.x, ty = e.tg.y - e.y, td = len(tx, ty);
+      if (td > 4) { var step2 = Math.min(td, 380 * dt); e.x += tx / td * step2; e.y += ty / td * step2; }
+      if (td <= 4 || e.st > 1.5) { e.x = e.tg.x; e.y = e.tg.y; e.rising = true; e.riseT = e.st; e.tg.rattle = 0.9; R.zones.push({ own: 'e', kind: 'burst', x: e.x, y: e.y, r: 95, t: 0, delay: 0.9, dmg: dm * 1.2 }); }
+    } else if (e.st > e.riseT + 0.9) { e.dived = false; e.rising = false; puff(e.x, e.y, '#8aa6a8', 24); shake(7); if (e.enraged) addPool(e.x, e.y); e.state = 'walk'; e.cd = rr(1, 1.6); }
     return;
   }
   if (e.state === 'spit') {
-    if (e.st < dt * 1.5) { var fan = (R.fanN = (R.fanN || 0) + 1), nn = e.enraged ? 7 : 5, base2 = Math.atan2(dy, dx); for (var s2 = 0; s2 < nn; s2++) { var ang2 = base2 + (s2 - (nn - 1) / 2) * 0.2; R.shots.push({ own: 'e', kind: 'glob', fan: fan, x: e.x, y: e.y, vx: Math.cos(ang2) * 240, vy: Math.sin(ang2) * 240, r: 9, dmg: dm * 0.75, life: 2.6 }); } sfx('lob'); }
+    if (e.st < dt * 1.5) { var fan = (R.fanN = (R.fanN || 0) + 1), nn = e.enraged ? 7 : 5, base2 = Math.atan2(dy, dx); for (var s2 = 0; s2 < nn; s2++) { var ang2 = base2 + (s2 - (nn - 1) / 2) * 0.2; R.shots.push({ own: 'e', kind: 'brine', fan: fan, x: e.x, y: e.y, vx: Math.cos(ang2) * 240, vy: Math.sin(ang2) * 240, r: 9, dmg: dm * 0.75, life: 2.6 }); } sfx('lob'); }
     if (e.st > 0.9) { e.state = 'walk'; e.cd = rr(1.1, 1.8); }
     return;
   }
   if (e.state === 'pools') {
-    if (e.st < dt * 1.5) { for (var q2 = 0; q2 < 2; q2++) { var pa = rnd() * TAU, pr2 = rr(70, 150); addPool(p.x + Math.cos(pa) * pr2, p.y + Math.sin(pa) * pr2); } floatText(e.x, e.y - e.r - 12, 'Mud!', '#c7b98a'); sfx('splat'); }
+    if (e.st < dt * 1.5) { for (var q2 = 0; q2 < 2; q2++) { var pa = rnd() * TAU, pr2 = rr(70, 150); addPool(p.x + Math.cos(pa) * pr2, p.y + Math.sin(pa) * pr2); } floatText(e.x, e.y - e.r - 12, 'Silt!', '#c7b98a'); sfx('splat'); }
     if (e.st > 0.8) { e.state = 'walk'; e.cd = rr(1, 1.6); }
     return;
   }
@@ -867,6 +888,7 @@ function step(dt, inp) {
   if (R.tipLater && R.blessT <= 0 && !ui.dlg) { R.tipLater = null; tip('clear', 'The stairs glow in the middle of the hall. Step on them to go deeper.'); }
   if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); enterFloor(R.floor + 1); } }
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
+  (R.world.grates || []).forEach(function (gr) { if (gr.rattle > 0) gr.rattle -= dt; });
   // camera follows
   R.cam.x = lerp(R.cam.x, p.x, Math.min(1, dt * 8)); R.cam.y = lerp(R.cam.y, p.y, Math.min(1, dt * 8));
   stepFx(dt);
@@ -887,7 +909,7 @@ function openChest() {   // appears when a floor is lit; holds Bright or better
   R.chest = { x: x, y: y, t: 0 };
   var items = []; for (var i = 0; i < n; i++) items.push(makeGear(wpick({ weapon: 40, coat: 30, charm: 30 }), Number(wpick({ 1: 60, 2: 35, 3: 5 })), R.floor + 1));
   if (save.bag.length > BAG_MAX - 2 - n) { var g = 0; items.forEach(function (it) { g += glintValue(it); }); save.glints += g; floatText(x, y - 30, 'Chest: +' + g + ' Glints (bag full)', '#ffe08a'); say('A chest opened. Your bag is full, so it gave ' + g + ' Glints.'); }
-  else { items.forEach(function (it, k) { addLoot(x + (k ? 26 : 0), y + 26, it); }); say('A chest opened.'); }
+  else { items.forEach(function (it, k) { addLoot(x + (k ? 26 : 0), y + 26, it); }); say('A chest opened beside you. Walk over its items to take them.'); }
   puff(x, y, '#ffe08a', 16); sfx('pick2');
 }
 function enemyStep(e, dt) {
@@ -978,7 +1000,7 @@ function stepShots(dt) {
       if (!gone && dist2(s.x, s.y, p.x, p.y) < Math.pow(s.r + p.r, 2) && p.iT <= 0) { if (!s.fan || !R.fans[s.fan]) { hurtPlayer(s.dmg, s.x, s.y); if (s.fan) R.fans[s.fan] = 1; } gone = true; }
     } else if (!gone) {
       for (var j = 0; j < R.en.length; j++) {
-        var e = R.en[j]; if (e.dead || e.spawnT > 0 || s.hits.indexOf(e) >= 0) continue;
+        var e = R.en[j]; if (e.dead || e.spawnT > 0 || e.dived || s.hits.indexOf(e) >= 0) continue;
         if (dist2(s.x, s.y, e.x, e.y) > Math.pow(s.r + e.r, 2)) continue;
         s.hits.push(e);
         if (s.kind === 'orb') { explode(s); gone = true; break; }
@@ -1173,8 +1195,11 @@ function draw() {
   g.drawImage(floorCv, 0, 0);
   // ground effects
   R.zones.forEach(function (zn) { if (zn.kind === 'oil' || zn.kind === 'fire') { g.globalAlpha = 0.55 * (1 - zn.t / zn.dur) + 0.2; g.fillStyle = zn.kind === 'oil' ? '#7a3a10' : '#a8321c'; g.beginPath(); g.arc(zn.x, zn.y, zn.r, 0, TAU); g.fill(); g.globalAlpha = 1; } });
-  R.zones.forEach(function (zn) { if (zn.kind !== 'mudpool') return; var fade = Math.min(1, (zn.dur - zn.t) / 1.2, zn.t / 0.3); g.globalAlpha = 0.75 * fade; g.fillStyle = '#4a4026'; g.beginPath(); g.ellipse(zn.x, zn.y, zn.r, zn.r * 0.8, 0, 0, TAU); g.fill();
+  R.zones.forEach(function (zn) { if (zn.kind !== 'mudpool') return; var fade = Math.min(1, (zn.dur - zn.t) / 1.2, zn.t / 0.3); g.globalAlpha = 0.8 * fade; g.fillStyle = '#5a4c2a'; g.beginPath(); g.arc(zn.x, zn.y, zn.r, 0, TAU); g.fill();
     g.strokeStyle = hc() ? '#fff' : '#8a7a4a'; g.lineWidth = 2; g.setLineDash([4, 6]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; });
+  (R.world.grates || []).forEach(function (gr) { var rt = gr.rattle > 0 && !calm() ? rr(-2, 2) : 0; g.save(); g.translate(gr.x + rt, gr.y);
+    g.fillStyle = '#10161c'; g.fillRect(-26, -20, 52, 40); g.strokeStyle = gr.rattle > 0 ? (hc() ? '#fff' : '#ffb05a') : '#4a5560'; g.lineWidth = gr.rattle > 0 ? 4 : 3; g.strokeRect(-26, -20, 52, 40);
+    g.lineWidth = 3; for (var gb = -1; gb <= 1; gb++) { g.beginPath(); g.moveTo(gb * 13, -18); g.lineTo(gb * 13, 18); g.stroke(); } g.restore(); });
   if (R.chest) drawChest(g, R.chest);
   R.braziers.forEach(function (b) { g.fillStyle = '#2a2622'; g.beginPath(); g.arc(b.x, b.y, 18, 0, TAU); g.fill(); g.strokeStyle = '#5a4b3a'; g.lineWidth = 3; g.stroke(); });
   if (R.stairs) drawStairs(g, R.stairs);
@@ -1198,6 +1223,7 @@ function draw() {
   R.braziers.forEach(function (b) { if (b.lit) hole(b.x, b.y, Math.min(260, 60 + b.t * 220)); });
   if (R.stairs) hole(R.stairs.x, R.stairs.y, 150);
   if (R.chest) hole(R.chest.x, R.chest.y, 110);
+  (R.world.grates || []).forEach(function (gr) { hole(gr.x, gr.y, gr.rattle > 0 ? 150 : 90); });
   R.shots.forEach(function (s) { if (s.kind === 'orb' || s.kind === 'ember' || s.kind === 'bolt') hole(s.x, s.y, 70); });
   R.zones.forEach(function (zn) { if (zn.kind === 'oil' || zn.kind === 'fire' || zn.kind === 'boom') hole(zn.x, zn.y, zn.r * 1.8); });
   if (R.boss) hole(R.boss.x, R.boss.y, R.boss.type === 'warden' ? 200 : 150);
@@ -1222,7 +1248,7 @@ function draw() {
     if (e.type === 'archer' && e.aimT > 0) { g.strokeStyle = 'rgba(255,140,90,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(p.x, p.y); g.stroke(); g.setLineDash([]); } });
   R.en.forEach(function (e) { drawEnemyBar(g, e); });
   R.loot.forEach(function (L) { drawLootLabel(g, L); });
-  var low = p.hp < ST.life * 0.3 && R.phase !== 'dead', va = Math.max(0, p.hurtT) / 0.25 * 0.3 + (low ? (calm() ? 0.14 : 0.1 + Math.sin(R.t * 4) * 0.05) : 0);
+  var low = p.hp < ST.life * 0.3 && R.phase !== 'dead', va = (calm() ? (p.hurtT > -0.15 ? 0.12 : 0) : Math.max(0, p.hurtT) / 0.25 * 0.3) + (low ? (calm() ? 0.14 : 0.1 + Math.sin(R.t * 4) * 0.05) : 0);
   if (va > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); var vw2 = cv.width, vh2 = cv.height, vg = g.createRadialGradient(vw2 / 2, vh2 / 2, Math.min(vw2, vh2) * 0.35, vw2 / 2, vh2 / 2, Math.max(vw2, vh2) * 0.75);
     vg.addColorStop(0, 'rgba(160,20,10,0)'); vg.addColorStop(1, 'rgba(160,20,10,' + Math.min(0.5, va) + ')'); g.fillStyle = vg; g.fillRect(0, 0, vw2, vh2); W(); }
   R.nums.forEach(function (n) { g.globalAlpha = clamp(1.2 - n.t * 1.3, 0, 1); g.font = (n.big ? '700 17px' : '600 13px') + ' system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(n.text, n.x, n.y); g.fillStyle = n.col; g.fillText(n.text, n.x, n.y); }); g.globalAlpha = 1;
@@ -1260,7 +1286,7 @@ function drawLootLabel(g, L) {
   g.fillStyle = itemColor(it); g.fillText(txt, L.x, L.y - 18);
 }
 function drawHero(g, p) {
-  var blink = p.iT > 0 && p.hurtT > -0.2 && !calm() && Math.floor(R.t * 20) % 2 === 0;
+  var blink = p.iT > 0 && p.hurtT > -0.2 && !calm() && Math.floor(R.t * 6) % 2 === 0;
   g.save(); g.translate(p.x, p.y);
   g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(2, 6, p.r, p.r * 0.6, 0, 0, TAU); g.fill();
   if (p.spinT > 0) { g.strokeStyle = 'rgba(255,240,210,.55)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, p.spin.r, R.t * 20, R.t * 20 + 4); g.stroke(); }
@@ -1320,7 +1346,7 @@ function drawEnemy(g, e) {
     g.strokeStyle = '#6a5a30'; g.lineWidth = 3; g.beginPath(); g.moveTo(e.r * 0.8, e.r * 0.8); g.lineTo(e.r * 0.9, -e.r * 1.2); g.stroke();
     g.fillStyle = '#bfe8ff'; g.beginPath(); g.arc(e.r * 0.9, -e.r * 1.25, 3.5, 0, TAU); g.fill();
   } else if (e.type === 'tick') {
-    var blink = e.state === 'fuse' && (calm() || Math.sin(t * 30) > 0);
+    var blink = e.state === 'fuse' && (calm() || Math.sin(t * 15) > 0);
     g.fillStyle = blink ? '#ffe0b0' : col; g.beginPath(); g.arc(0, 0, e.r, 0, TAU); g.fill(); g.stroke();
     g.strokeStyle = '#3a2a1a'; g.lineWidth = 2; for (var lg = -1; lg <= 1; lg += 2) for (var lk = 0; lk < 3; lk++) { var la = lk * 0.6 - 0.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(la) * (e.r + 5) * lg, Math.sin(la) * (e.r + 5)); g.stroke(); }
     g.strokeStyle = '#d9c07a'; g.beginPath(); g.moveTo(0, -e.r); g.quadraticCurveTo(5, -e.r - 6, 2, -e.r - 10); g.stroke();
@@ -1353,14 +1379,14 @@ function drawEyes(g, e) {   // glints so monsters in the dark can still be seen
 }
 function drawEnemyBar(g, e) {
   if (e.boss || e.spawnT > 0) return;
-  if (e.shield > 0) { var sw2 = Math.max(24, e.r * 2); g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(e.x - sw2 / 2 - 1, e.y - e.r - 15, sw2 + 2, 5); g.fillStyle = '#bfe8ff'; g.fillRect(e.x - sw2 / 2, e.y - e.r - 14, sw2 * clamp(e.shield / (e.maxHp * 0.5), 0, 1), 3); }
+  if (e.shield > 0) { var sw2 = Math.max(24, e.r * 2); g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(e.x - sw2 / 2 - 1, e.y - e.r - 15, sw2 + 2, 5); g.fillStyle = '#ffffff'; var sk2 = clamp(e.shield / (e.maxHp * 0.5), 0, 1), segw = (sw2 - 6) / 4; for (var sg = 0; sg < 4; sg++) { var fillw = clamp(sk2 * 4 - sg, 0, 1) * segw; if (fillw > 0) g.fillRect(e.x - sw2 / 2 + sg * (segw + 2), e.y - e.r - 14, fillw, 3); } }
   if (e.trait) { g.font = '700 11px system-ui,sans-serif'; g.textAlign = 'center'; var label = TRAITS[e.trait] + ' ' + ENEMY[e.type].name, w = g.measureText(label).width + 8;
-    g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(e.x - w / 2, e.y - e.r - 28, w, 15); g.fillStyle = traitCol(e.trait); g.fillText(label, e.x, e.y - e.r - 17); }
+    var ly = e.shield > 0 ? 4 : 0; g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(e.x - w / 2, e.y - e.r - 28 - ly, w, 15); g.fillStyle = traitCol(e.trait); g.fillText(label, e.x, e.y - e.r - 17 - ly); }
   if (e.hp < e.maxHp) { var bw = Math.max(24, e.r * 2); g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(e.x - bw / 2 - 1, e.y - e.r - 10, bw + 2, 6); g.fillStyle = e.burnT > 0 ? '#ff9a3c' : e.slowT > 0 ? '#9fd8ff' : '#e05a4a'; g.fillRect(e.x - bw / 2, e.y - e.r - 9, bw * clamp(e.hp / e.maxHp, 0, 1), 4); }
 }
 function drawShot(g, s) {
   g.save(); g.translate(s.x, s.y); g.rotate(Math.atan2(s.vy, s.vx));
-  if (s.own === 'e' && s.kind === 'glob') { g.fillStyle = '#8f7d3e'; g.strokeStyle = '#2a2208'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, s.r, 0, TAU); g.fill(); g.stroke(); }
+  if (s.own === 'e' && s.kind === 'brine') { g.fillStyle = '#7fb3bd'; g.strokeStyle = '#0e2a30'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, s.r, 0, TAU); g.fill(); g.stroke(); }
   else if (s.own === 'e') { g.fillStyle = s.kind === 'ember' ? '#ffb05a' : '#ff7a6a'; g.strokeStyle = '#3a0a04'; g.lineWidth = 2; g.beginPath(); if (s.kind === 'dart') g.ellipse(0, 0, 9, 3, 0, 0, TAU); else g.arc(0, 0, s.r, 0, TAU); g.fill(); g.stroke(); }
   else if (s.kind === 'orb') { g.fillStyle = '#ff8a3a'; g.beginPath(); g.arc(0, 0, s.r, 0, TAU); g.fill(); g.fillStyle = '#ffe2a0'; g.beginPath(); g.arc(2, 0, s.r * 0.5, 0, TAU); g.fill(); }
   else if (s.kind === 'bolt') { g.fillStyle = '#8fe6ff'; g.beginPath(); g.ellipse(0, 0, 13, 4, 0, 0, TAU); g.fill(); }
@@ -1527,7 +1553,8 @@ function sfx(name) {
   } catch (e) {}
 }
 function musicOn() {
-  if (!AC || !save.settings.music || music || AC.state !== 'running') return;
+  if (!AC || !save.settings.music || music) return;
+  if (AC.state !== 'running') { if (AC.resume && !musicOn.waiting) { musicOn.waiting = true; AC.resume().then(function () { musicOn.waiting = false; if (loop.on && R && !R.over && !ui.dlg) musicOn(); }, function () { musicOn.waiting = false; }); } return; }
   try {
     var g = AC.createGain(), f = AC.createBiquadFilter(), l = AC.createOscillator(), lg = AC.createGain();
     g.gain.value = 0.05; f.type = 'lowpass'; f.frequency.value = 420; f.connect(g); g.connect(master);
@@ -1555,7 +1582,7 @@ var wake = null;
 function say(text) {   // polite updates for screen readers, never more than one every 1.5 s
   var el = ui.run ? ui.run.live : ui.live; if (!el) return;
   var now = Date.now(); ui.liveQ = ui.liveQ || [];
-  if (now - ui.liveLast < 1500) { if (ui.liveQ.length < 3) ui.liveQ.push(text); }
+  if (now - ui.liveLast < 1500) { if (ui.liveQ.length < 5) ui.liveQ.push(text); }
   else { ui.liveLast = now; el.textContent = text; }
   clearTimeout(ui.liveT); ui.liveT = setTimeout(function () { if (ui.liveQ.length) { var q = ui.liveQ.shift(); ui.liveLast = 0; say(q); } }, 1600);
 }
@@ -1573,7 +1600,7 @@ var CSS = [
 '.lf button,.lf-run button{font:inherit;color:var(--lf-text);background:var(--lf-panel2);border:1px solid var(--lf-line);border-radius:12px;min-height:48px;padding:10px 14px;cursor:pointer}',
 '.lf button:hover{border-color:var(--lf-teal)}',
 '.lf button:focus-visible,.lf-run button:focus-visible,.lf input:focus-visible,.lf select:focus-visible{outline:3px solid var(--lf-lamp);outline-offset:2px}',
-'.lf button:disabled{opacity:.55;cursor:not-allowed}',
+'.lf button:disabled,.lf button[aria-disabled=true]{opacity:.55;cursor:not-allowed}',
 '.lf .lf-go{background:linear-gradient(180deg,#ffbf5c,#d98a1f);color:#241300;border-color:#ffd58f;font-weight:800;font-size:1.125rem;min-height:56px;padding:12px 22px}',
 '.lf .lf-sm{min-height:44px;padding:8px 12px;font-size:.9375rem}',
 '.lf .lf-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
@@ -1614,8 +1641,9 @@ var CSS = [
 '.lf .lf-sock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f1a28;border:1px dashed var(--lf-line);border-radius:10px;padding:8px}',
 '.lf .lf-warn{color:#ffb4a8}',
 '.lf-run .lf-tip{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);background:rgba(8,14,22,.9);border:1px solid #3a5a7a;border-radius:12px;padding:9px 14px;font-size:1rem;line-height:1.35;color:#eef3f8;pointer-events:none;text-align:center;z-index:3}',
+'.lf-run .lf-tip.lf-bossup{top:calc(env(safe-area-inset-top,0px) + 118px)}',
 '.lf .lf-cmp{font-size:.875rem;color:#cfe3f2;margin-top:4px}',
-'.lf textarea.lf-code{width:100%;background:#0a111b;color:var(--lf-text);border:1px solid var(--lf-line);border-radius:10px;padding:8px;font:12px ui-monospace,Menlo,monospace;margin:6px 0}',
+'.lf textarea.lf-code{width:100%;background:#0a111b;color:var(--lf-text);border:1px solid var(--lf-line);border-radius:10px;padding:8px;font:16px ui-monospace,Menlo,monospace;margin:6px 0}',
 '.lf .lf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
 '.lf .lf-placard{display:grid;place-items:center;text-align:center;padding:28px 12px;background:radial-gradient(circle at 50% 30%,rgba(255,181,71,.18),transparent 60%)}',
 '.lf .lf-lamp{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#ffe2a0,#ffb547 45%,rgba(255,181,71,0) 70%);margin:0 auto 6px}',
@@ -1700,7 +1728,7 @@ function mount(el, host) {
 }
 
 /* ----- camp ----- */
-function focusables(scope) { return Array.prototype.filter.call(scope.querySelectorAll('button:not([disabled]),input,select'), function (n) { return n.getClientRects().length || !n.closest('.hidden'); }); }
+function focusables(scope) { return Array.prototype.filter.call(scope.querySelectorAll('button:not([disabled]),input,select,textarea'), function (n) { return n.getClientRects().length || !n.closest('.hidden'); }); }
 function renderCamp() {
   if (!ui.root) return;
   var had = document.activeElement && ui.body.contains(document.activeElement) ? document.activeElement : null;
@@ -1718,8 +1746,10 @@ function renderCamp() {
     c.appendChild(body());
   }
   ui.body.innerHTML = ''; ui.body.appendChild(c);
+  var forced = ui.focusK; ui.focusK = null;
   if (had) {   // put focus back on the same button, or the one now in its place, so a controller or keyboard doesn't jump to the top
-    var f = keepFocus ? ui.body.querySelector('[data-k="' + keepFocus + '"]') : null;
+    var f = forced ? ui.body.querySelector('[data-k="' + forced + '"]') : null;
+    if (!f && keepFocus) f = ui.body.querySelector('[data-k="' + keepFocus + '"]');
     if (!f || f.disabled) { var list = focusables(ui.body); f = list[Math.min(Math.max(keepIdx, 0), list.length - 1)]; }
     if (f) f.focus();
   }
@@ -1770,7 +1800,7 @@ function itemCard(it, actions, slotNote) {
   var cmp = it.mods && equipped !== it ? itemDiff(it, equipped).slice(0, 4) : [];
   return h('div', { class: 'lf-item', style: 'border-color:' + col }, [
     h('div', null, [h('span', { class: 'lf-tag', style: 'color:' + col }, [itemTag(it), it.tier != null ? h('span', { 'aria-hidden': 'true', text: ' ' + TIERS[it.tier].pips }) : null]), h('span', { class: 'lf-nm', style: 'color:' + col, text: itemName(it) })]),
-    h('div', { class: 'lf-dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Charm' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') }),
+    h('div', { class: 'lf-dim', style: 'font-size:.875rem', text: (it.kind === 'weapon' ? 'Weapon' : it.kind === 'coat' ? 'Coat' : it.kind === 'charm' ? 'Trinket' : it.kind === 'art' ? 'Art' : 'Lens') + (it.ilvl ? ' · strength ' + it.ilvl : '') + (slotNote ? ' · ' + slotNote : '') }),
     cmp.length ? h('div', { class: 'lf-cmp', text: (equipped ? 'Against yours: ' : 'Against nothing worn: ') + cmp.join(' · ') }) : null,
     h('ul', null, itemLines(it).map(function (l) { return h('li', { text: l }); })),
     actions && actions.length ? h('div', { class: 'lf-row' }, actions) : null
@@ -1792,7 +1822,7 @@ function heroSection() {
   return wrap;
 }
 function bagSection() {
-  var wrap = h('div'), filters = [['all', 'Everything'], ['weapon', 'Weapons'], ['coat', 'Coats'], ['charm', 'Charms'], ['skill', 'Arts & Lenses']];
+  var wrap = h('div'), filters = [['all', 'Everything'], ['weapon', 'Weapons'], ['coat', 'Coats'], ['charm', 'Trinkets'], ['skill', 'Arts & Lenses']];
   wrap.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Show' }, filters.map(function (f) { return h('button', { class: 'lf-sm', 'aria-pressed': ui.bagFilter === f[0] ? 'true' : 'false', 'data-k': 'bf-' + f[0], text: f[1], onclick: function () { ui.bagFilter = f[0]; renderCamp(); } }); })));
   var list = save.bag.slice().reverse().filter(function (it) { return ui.bagFilter === 'all' || (ui.bagFilter === 'skill' ? it.kind === 'art' || it.kind === 'lens' : it.kind === ui.bagFilter); });
   var dims = save.bag.filter(function (it) { return it.tier === 0; }).length;
@@ -1803,8 +1833,8 @@ function bagSection() {
     if (it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm') acts.push(h('button', { class: 'lf-sm', 'data-k': 'eq-' + it.id, text: 'Equip', onclick: function () { equipItem(it); } }));
     if (it.kind === 'art') [0, 1].forEach(function (i) { acts.push(h('button', { class: 'lf-sm', 'data-k': 'art' + i + '-' + it.id, text: 'Use as Art ' + (i + 1), onclick: function () { useArt(it, i); } })); });
     if (it.kind === 'lens') { acts.push(h('button', { class: 'lf-sm', 'data-k': 'lens-' + it.id, text: 'Fit to an Art', onclick: function () { ui.section = 'arts'; renderCamp(); } })); }
-    var dropIt = function () { var g = breakDown(it); renderCamp(); say(itemName(it) + ' broken down: +' + g + ' Glints.'); }, gl = '+' + glintValue(it) + ' Glints';
-    acts.push(it.tier >= 2 || it.kind === 'art' ? armBtn({ class: 'lf-sm', 'data-k': 'drop-' + it.id }, 'Break down (' + gl + ')', 'Press again to break down ' + itemName(it), dropIt) : h('button', { class: 'lf-sm', 'data-k': 'drop-' + it.id, text: 'Break down (' + gl + ')', 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + ' Glints', onclick: dropIt }));
+    var dropIt = function () { var g = breakDown(it); ui.focusK = 'bf-' + ui.bagFilter; renderCamp(); say(itemName(it) + ' broken down: +' + g + ' Glints, ' + save.glints + ' in all.'); }, gl = '+' + glintValue(it) + ' Glints';
+    acts.push(it.tier >= 1 || it.kind === 'art' || it.kind === 'lens' ? armBtn({ class: 'lf-sm', 'data-k': 'drop-' + it.id, 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + ' Glints' }, 'Break down (' + gl + ')', 'Press again to break down ' + itemName(it), dropIt) : h('button', { class: 'lf-sm', 'data-k': 'drop-' + it.id, text: 'Break down (' + gl + ')', 'aria-label': 'Break down ' + itemName(it) + ' for ' + glintValue(it) + ' Glints', onclick: dropIt }));
     return itemCard(it, acts);
   })));
   return wrap;
@@ -1812,7 +1842,7 @@ function bagSection() {
 function armBtn(attrs, label, armedLabel, fn) {   // first press asks, second press does it
   var armed = false, b = h('button', attrs);
   b.textContent = label;
-  b.addEventListener('click', function () { if (!armed) { armed = true; b.textContent = armedLabel; b.classList.add('lf-armed'); say(armedLabel); return; } fn(); });
+  b.addEventListener('click', function () { if (!armed) { armed = true; b.textContent = armedLabel; if (b.getAttribute('aria-label')) b.setAttribute('aria-label', armedLabel); b.classList.add('lf-armed'); say(armedLabel); return; } fn(); });
   return b;
 }
 function removeFromBag(it) { var i = save.bag.indexOf(it); if (i >= 0) save.bag.splice(i, 1); }
@@ -1902,7 +1932,7 @@ function journalSection() {
   list('Guardians', ['mire', 'warden', 'bell', 'eel']);
   wrap.appendChild(h('h3', { text: 'Fabled items (' + Object.keys(J.fabled).length + ' of ' + FABLED.length + ')' }));
   FABLED.forEach(function (f) {
-    wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, J.fabled[f.id] ? [h('b', { style: 'color:' + TIERS[3].col, text: f.name }), h('br'), h('span', { class: 'lf-dim', text: f.fx })] : [h('b', { text: 'Not found yet' }), h('span', { class: 'lf-dim', text: ' · a ' + (f.slot === 'weapon' ? WEAPONS[f.base].name.toLowerCase() : f.slot) })])]));
+    wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, J.fabled[f.id] ? [h('b', { style: 'color:' + TIERS[3].col, text: f.name }), h('br'), h('span', { class: 'lf-dim', text: f.fx })] : [h('b', { text: 'Not found yet' }), h('span', { class: 'lf-dim', text: ' · a ' + (f.slot === 'weapon' ? WEAPONS[f.base].name.toLowerCase() : f.slot === 'charm' ? 'trinket' : f.slot) })])]));
   });
   return wrap;
 }
@@ -1916,17 +1946,18 @@ function kilnSection() {
   if (!gear.length) wrap.appendChild(h('p', { class: 'lf-dim', text: 'You have no gear yet.' }));
   wrap.appendChild(h('div', { class: 'lf-seg', role: 'group', 'aria-label': 'Choose an item' }, gear.map(function (it) {
     var worn = save.equip[it.kind] === it;
-    return h('button', { class: 'lf-sm', 'aria-pressed': it === sel ? 'true' : 'false', 'data-k': 'kpick-' + it.id, style: 'color:' + itemColor(it), text: itemName(it) + (worn ? ' (worn)' : ''), onclick: function () { ui.kilnId = it.id; renderCamp(); } });
+    return h('button', { class: 'lf-sm', 'aria-pressed': it === sel ? 'true' : 'false', 'data-k': 'kpick-' + it.id, style: it === sel ? null : 'color:' + itemColor(it), text: TIERS[it.tier].pips + ' ' + itemName(it) + (worn ? ' (worn)' : ''), 'aria-label': itemTag(it) + ' ' + itemName(it) + (worn ? ', worn' : ''), onclick: function () { ui.kilnId = it.id; renderCamp(); } });
   })));
   if (sel) {
     var acts = [], c;
     function act(key, label, cost, fn, what) {
       var ok = save.glints >= cost;
-      acts.push(h('button', { class: 'lf-sm', 'data-k': key, disabled: ok ? null : true, text: label + ' (' + cost + ' Glints)', 'aria-label': label + ', costs ' + cost + ' Glints' + (ok ? '' : ', not enough Glints'),
-        onclick: function () { if (fn()) { say(what); renderCamp(); } } }));
+      acts.push(h('button', { class: 'lf-sm', 'data-k': key, 'aria-disabled': ok ? null : 'true', text: label + ' (' + cost + ' Glints' + (ok ? '' : ', need ' + (cost - save.glints) + ' more') + ')', 'aria-label': label + ', costs ' + cost + ' Glints' + (ok ? '' : ', you need ' + (cost - save.glints) + ' more'),
+        onclick: function () { if (save.glints < cost) { say('You need ' + (cost - save.glints) + ' more Glints.'); return; } if (fn()) { ui.focusK = 'kpick-' + sel.id; say((typeof what === 'function' ? what() : what) + ' ' + save.glints + ' Glints left.'); renderCamp(); } } }));
     }
-    if (!sel.fabled && (c = brightenCost(sel))) act('kb-' + sel.id, 'Brighten to ' + TIERS[sel.tier + 1].name + ' (adds a bonus)', c, function () { return brighten(sel); }, itemName(sel) + ' is now ' + TIERS[sel.tier].name + '.');
-    if (!sel.fabled) sel.mods.forEach(function (m, i) { act('kr-' + sel.id + '-' + i, 'Re-roll “' + MODS[m[0]].fmt.replace('{v}', m[1]) + '”', rerollCost(sel), function () { return reroll(sel, i); }, 'Bonus re-rolled.'); });
+    function modText(m) { return MODS[m[0]].fmt.replace('{v}', m[1]); }
+    if (!sel.fabled && (c = brightenCost(sel))) brightenOffer(sel).forEach(function (k) { act('kb-' + sel.id + '-' + k, 'Brighten to ' + TIERS[sel.tier + 1].name + ', adding ' + MODS[k].label, c, function () { return brighten(sel, k); }, function () { return itemName(sel) + ' is now ' + TIERS[sel.tier].name + ' with ' + modText(sel.mods[sel.mods.length - 1]) + '.'; }); });
+    if (!sel.fabled) sel.mods.forEach(function (m, i) { act('kr-' + sel.id + '-' + i, 'Re-roll “' + modText(m) + '”', rerollCost(sel), function () { return reroll(sel, i); }, function () { return 'New bonus: ' + modText(sel.mods[i]) + '.'; }); });
     var to = Math.min(99, save.best);
     if (to > sel.ilvl) act('ks-' + sel.id, 'Stoke to strength ' + to, stokeCost(sel, to), function () { return stoke(sel); }, itemName(sel) + ' is now strength ' + to + '.');
     wrap.appendChild(itemCard(sel, acts, save.equip[sel.kind] === sel ? 'worn' : null));
@@ -1940,7 +1971,8 @@ function kilnSection() {
   ids.forEach(function (id) {
     var r = save.artRanks[id] || 0, cost = RANK_COST[r];
     wrap.appendChild(h('div', { class: 'lf-sock' }, [h('span', null, [h('b', { text: ARTS[id].name }), ' · rank ' + r + ' of 5' + (r ? ' (+' + r * 12 + '% damage, −' + r * 5 + '% Focus)' : '')]),
-      r < 5 ? h('button', { class: 'lf-sm', 'data-k': 'rank-' + id, disabled: save.glints >= cost ? null : true, text: 'Rank up (' + cost + ' Glints)', onclick: function () { if (rankUp(id)) { say(ARTS[id].name + ' is now rank ' + (r + 1) + '.'); renderCamp(); } } }) : h('span', { class: 'lf-dim', text: 'Top rank' })]));
+      r < 5 ? h('button', { class: 'lf-sm', 'data-k': 'rank-' + id, 'aria-disabled': save.glints >= cost ? null : 'true', text: 'Rank up (' + cost + ' Glints' + (save.glints >= cost ? '' : ', need ' + (cost - save.glints) + ' more') + ')', 'aria-label': 'Rank up ' + ARTS[id].name + ' to rank ' + (r + 1) + ', costs ' + cost + ' Glints' + (save.glints >= cost ? '' : ', you need ' + (cost - save.glints) + ' more'),
+        onclick: function () { if (save.glints < cost) { say('You need ' + (cost - save.glints) + ' more Glints.'); return; } if (rankUp(id)) { ui.focusK = r + 1 < 5 ? 'rank-' + id : 'sec-kiln'; say(ARTS[id].name + ' is now rank ' + (r + 1) + '. ' + save.glints + ' Glints left.'); renderCamp(); } } }) : h('span', { class: 'lf-dim', text: 'Top rank' })]));
   });
   return wrap;
 }
@@ -1986,7 +2018,8 @@ function codeCard() {
     act.appendChild(armBtn({ class: 'lf-sm', 'data-k': 'loadcode' }, 'Replace this device’s game save', 'Press again to replace it', function () { if (loadFromCode(c)) { ui.section = 'hero'; renderCamp(); say('Save code loaded. You can undo this in Settings.'); } else renderCamp(); }));
   } })]));
   box.appendChild(msg); box.appendChild(act);
-  if (ui.codeUndo) box.appendChild(h('p', null, [h('button', { class: 'lf-sm', 'data-k': 'undocode', text: 'Undo the last loaded code', onclick: function () { if (undoLoad()) { renderCamp(); say('Your earlier game save is back.'); } } })]));
+  var hasCopy = false; try { hasCopy = !!localStorage.getItem(KEY_BACKUP); } catch (e) {}
+  if (ui.codeUndo || hasCopy) box.appendChild(h('p', null, [h('button', { class: 'lf-sm', 'data-k': 'undocode', text: 'Undo the last loaded code', onclick: function () { if (undoLoad()) { renderCamp(); say('Your earlier game save is back.'); } } })]));
   return box;
 }
 function settingsSection() {
@@ -2111,7 +2144,7 @@ function updateHud() {
   if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
   else if (U.last.ban) { U.last.ban = null; U.ban.innerHTML = ''; }
-  if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
+  if (R.tip && !R.banner) { if (U.last.tip !== R.tip) { U.last.tip = R.tip; U.tipEl.textContent = R.tip.text; } U.tipEl.hidden = false; U.tipEl.classList.toggle('lf-bossup', !!R.boss); U.tipEl.style.opacity = R.tip.t > 6.3 ? String((7 - R.tip.t) / 0.7) : '1'; } else if (!U.tipEl.hidden) { U.tipEl.hidden = true; U.last.tip = null; }
   [[U.bA1, 0], [U.bA2, 1]].forEach(function (x) {
     var info = artInfo(x[1]), b = x[0], lbl = info ? ART_SHORT[info.art.art] + (p.fo < info.cost ? ' ·' : '') : '—';
     setText(b.lastChild, 'a' + x[1], lbl); b.classList.toggle('lf-empty', !info);
@@ -2171,26 +2204,28 @@ function showPause(why) {
       h('button', { class: 'lf-go', text: 'Keep going', onclick: function () { closeDialog(); } }),
       h('button', { text: save.settings.sound ? 'Sound: on' : 'Sound: off', onclick: function (e) { save.settings.sound = !save.settings.sound; e.target.textContent = save.settings.sound ? 'Sound: on' : 'Sound: off'; writeSave(); } }),
       h('button', { text: save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off', onclick: function (e) { save.settings.auto = !save.settings.auto; e.target.textContent = save.settings.auto ? 'Auto-attack: on' : 'Auto-attack: off'; writeSave(); } }),
-      R.phase === 'clear' ? h('button', { text: 'Swap gear', onclick: function () { showGear(); } }) : h('p', { class: 'lf-dim', text: 'You can swap gear here once the floor is clear.' }),
+      R.phase === 'clear' ? h('button', { text: 'Swap gear', 'data-k': 'swapgear', onclick: function () { showGear(); } }) : h('p', { class: 'lf-dim', text: 'You can swap gear here once the floor is clear.' }),
       h('button', { text: 'Leave the run (keep what you found)', onclick: function () { closeDialog(true); endRun(R.phase === 'dead' ? 'fell' : 'left'); } })
     ])
   ]);
 }
-function showGear() {
+function showGear(focusSlot) {
   var rows = [];
   ['weapon', 'coat', 'charm'].forEach(function (slot) {
     var worn = save.equip[slot], opts = save.bag.filter(function (it) { return it.kind === slot; }).sort(function (a, b) { return itemScore(b) - itemScore(a); }).slice(0, 4);
-    rows.push(h('h3', { style: 'margin:12px 0 4px', text: (slot === 'weapon' ? 'Weapon' : slot === 'coat' ? 'Coat' : 'Charm') + ': ' + (worn ? itemName(worn) : 'none') }));
+    rows.push(h('h3', { style: 'margin:12px 0 4px', text: (slot === 'weapon' ? 'Weapon' : slot === 'coat' ? 'Coat' : 'Trinket') + ': ' + (worn ? itemName(worn) : 'none') }));
     if (!opts.length) rows.push(h('p', { class: 'lf-dim', text: 'Nothing else in your bag.' }));
     opts.forEach(function (it) {
       var d = itemDiff(it, worn).slice(0, 3);
-      rows.push(h('button', { style: 'text-align:left;width:100%;margin-bottom:6px', 'aria-label': 'Wear ' + itemTag(it) + ' ' + itemName(it) + (d.length ? ': ' + d.join(', ') : ''), onclick: function () {
-        var frac = R.p.hp / ST.life; swapEquip(it); refreshStats(); R.p.hp = Math.max(1, Math.round(ST.life * frac)); R.p.fo = Math.min(R.p.fo, ST.focus); writeSave(); say('Now wearing ' + itemName(it) + '.'); showGear(); } },
-        [h('b', { style: 'color:' + itemColor(it), text: itemTag(it) + ' ' + itemName(it) }), h('br'), h('span', { class: 'lf-dim', text: d.length ? d.join(' · ') : 'About the same' })]));
+      rows.push(h('button', { style: 'text-align:left;width:100%;margin-bottom:6px', 'data-gs': slot, 'aria-label': 'Wear ' + itemTag(it) + ' ' + itemName(it) + (d.length ? ': ' + d.join(', ') : ''), onclick: function () {
+        var frac = R.p.hp / ST.life; swapEquip(it); refreshStats(); R.p.hp = Math.max(1, Math.round(ST.life * frac)); R.p.fo = Math.min(R.p.fo, ST.focus); writeSave(); say('Now wearing ' + itemName(it) + '.'); showGear(slot); } },
+        [h('b', { style: 'color:' + itemColor(it), text: 'Wear: ' + itemTag(it) + ' ' + itemName(it) }), h('br'), h('span', { class: 'lf-dim', text: d.length ? d.join(' · ') : 'About the same' })]));
     });
   });
-  openDialog('gear', 'Swap gear', [h('p', { class: 'lf-dim lf-desc', text: 'Your best spare items for each slot, compared with what you wear.' })].concat(rows).concat([h('div', { class: 'lf-col' }, [h('button', { class: 'lf-go', text: 'Done', onclick: function () { closeDialog(true); showPause('menu'); } })])]));
+  openDialog('gear', 'Swap gear', [h('p', { class: 'lf-dim lf-desc', text: 'Your best spare items for each slot, compared with what you wear.' })].concat(rows).concat([h('div', { class: 'lf-col' }, [h('button', { class: 'lf-go', text: 'Done', onclick: function () { backToPause(); } })])]));
+  if (focusSlot && ui.dlg) { var fb = ui.dlg.el.querySelector('[data-gs="' + focusSlot + '"]') || ui.dlg.el.querySelector('.lf-go'); if (fb) fb.focus(); }
 }
+function backToPause() { closeDialog(true); showPause('menu'); var sb = ui.dlg && ui.dlg.el.querySelector('[data-k="swapgear"]'); if (sb) sb.focus(); }
 function openDialog(kind, title, kids) {
   if (!ui.run) return;
   if (ui.dlg) ui.dlg.el.remove();
@@ -2207,7 +2242,7 @@ function closeDialog(noResume) {
   if ((kind === 'pause' || kind === 'bless') && !noResume && R && !R.over) { audioUnlock(); ui.run.el.focus(); musicOn(); takeWake(); resumeLoop(); }
   if (kind === 'summary') leaveRunScreen();
 }
-ui.closeDialog = function () { if (ui.dlg && ui.dlg.kind === 'bless') { say('Blessing skipped.'); closeDialog(); } else if (ui.dlg && ui.dlg.kind === 'gear') { closeDialog(true); showPause('menu'); } else if (ui.dlg) closeDialog(); };
+ui.closeDialog = function () { if (ui.dlg && ui.dlg.kind === 'bless') { say('Blessing skipped.'); closeDialog(); } else if (ui.dlg && ui.dlg.kind === 'gear') backToPause(); else if (ui.dlg) closeDialog(); };
 ui.offerBlessing = function (ids) {
   if (!runShown()) { takeBlessing(ids[0]); return; }   // no screen (tests): take the first
   stopLoop(); clearInput();
@@ -2297,7 +2332,7 @@ window.Lanternfall = {
     step: function (n, inp) { for (var i = 0; i < (n || 1); i++) step(FIXED, inp || {}); }, endRun: endRun, leave: function () { leaveRunScreen(true); },
     makeGear: makeGear, makeArt: makeArt, makeLens: makeLens, lensFits: lensFits, computeStats: computeStats, canTake: canTake, canRefund: canRefund, equipItem: equipItem, useArt: useArt,
     killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
-    itemScore: itemScore, talentPoints: talentPoints, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
+    itemScore: itemScore, talentPoints: talentPoints, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BLESSINGS: BLESSINGS, bossFor: bossFor,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
     loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
