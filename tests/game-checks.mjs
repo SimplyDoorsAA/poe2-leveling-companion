@@ -696,6 +696,35 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.killAll(); ${T}.step(2)`); a.run(`${T}.leave ? 0 : 0`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 2.5: wayside lamps -----
+  await check('game: wayside lamps use their own numbers, skip guardian floors, sit clear of pillars, and match on a daily replay', async () => {
+    const a = await withGame({ storage: onboarded });
+    const line = (extra) => a.run(`${T}.setSeed(95); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 20; ${T}.startRun(1); ${T}.enterFloor(3); ${extra} ${T}.run.en = []; ${T}.nextWave(); JSON.stringify(${T}.run.en.map(function (e) { return e.type + Math.round(e.x); }))`);
+    eq(line(''), line(`${T}.placeLamp(); ${T}.placeLamp();`), 'placing a lamp leaves the game’s dice alone');
+    const stats = a.run(`var n = 0, bad = 0, boss = 0; for (var i = 1; i <= 200; i++) { ${T}.setSeed(i); ${T}.enterFloor(3 + (i % 2)); var L = ${T}.run.lamp; if (L) { n++; if (${T}.run.world.pillars.some(function (q) { return Math.hypot(L.x - q.x, L.y - q.y) < q.r + 20; })) bad++; } ${T}.enterFloor(5 * (1 + i % 5)); if (${T}.run.lamp) boss++; } JSON.stringify([n, bad, boss])`);
+    const [n, bad, boss] = JSON.parse(stats); ok(n > 40 && n < 100, 'about one floor in three: ' + n); eq(bad, 0, 'never inside a pillar'); eq(boss, 0, 'never on a guardian floor');
+    a.run(`${T}.leave(); ${T}.FEATS.forEach(function (f) { ${T}.save.feats[f.id] = 1; })`);
+    const l1 = a.run(`${T}.startRun(null, true); JSON.stringify(${T}.run.lamp)`); a.run(`${T}.leave(); ${T}.setSeed(7)`); const l2 = a.run(`${T}.startRun(null, true); JSON.stringify(${T}.run.lamp)`);
+    eq(l1, l2, 'the same daily floor has the same lamp');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: each boon lasts 20 seconds, does what it says, and ends on the next floor', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(96); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 20; ${T}.startRun(1); ${T}.enterFloor(3); var r = ${T}.run; r.en.forEach(function (e) { e.spawnT = 99; e.spd = 0; e.cd = 99; }); ${T}.setLamp('fury', r.p.x, r.p.y); ${T}.step(1)`);
+    ok(a.run(`${T}.boonOn('fury') && ${T}.run.lamp.used`), 'Fury taken');
+    a.run(`var e = ${T}.run.en[0]; e.spawnT = 0; e.hp = e.maxHp = 1e6; ${T}.hitEnemy(e, 100, {}); window.__f = 1e6 - e.hp; e.hp = 1e6; ${T}.hitEnemy(e, 100, { dot: true }); window.__d = 1e6 - e.hp`);
+    eq(a.run(`window.__f`), 140, 'Fury: 40% more'); eq(a.run(`window.__d`), 100, 'burns are not boosted twice');
+    a.run(`${T}.updateHud()`); ok(/Fury \d+s/.test(a.w.document.body.textContent), 'shown in words with seconds');
+    a.run(`for (var i = 0; i < 20 * 60 + 5; i++) { ${T}.run.p.hp = ${T}.stats.life; ${T}.step(1); }`); ok(a.run(`!${T}.boonOn('fury')`), 'ended after 20 s');
+    a.run(`var r = ${T}.run; ${T}.setLamp('far', r.p.x, r.p.y); ${T}.step(1)`); eq(a.run(`${T}.playerLight()`), 420, 'Far Sight');
+    a.run(`${T}.enterFloor(4)`); ok(a.run(`!${T}.run.boon`), 'gone on the next floor'); eq(a.run(`${T}.playerLight()`), 330);
+    a.run(`var r = ${T}.run; r.en.forEach(function (e) { e.spawnT = 99; }); ${T}.setLamp('quick', r.p.x, r.p.y); ${T}.step(1); window.__x = r.p.x; ${T}.step(30, { mx: 1, my: 0 }); window.__dq = r.p.x - window.__x`);
+    a.run(`var r = ${T}.run; r.boon = null; r.p.x = r.world.w / 2; window.__x = r.p.x; ${T}.step(30, { mx: 1, my: 0 }); window.__dn = r.p.x - window.__x`);
+    ok(a.run(`window.__dq / window.__dn`) > 1.25, 'Quickstep moves faster: ' + a.run(`window.__dq / window.__dn`));
+    a.run(`var r = ${T}.run; ${T}.setLamp('wind', r.p.x, r.p.y); r.p.hp = ${T}.stats.life / 2; ${T}.step(60)`); ok(a.run(`${T}.run.p.hp > ${T}.stats.life / 2 + ${T}.stats.life * 0.025`), 'Second Wind heals');
+    a.run(`${T}.save.settings.calm = true; ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.calm = false; ${T}.save.settings.hc = false; ${T}.draw()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');

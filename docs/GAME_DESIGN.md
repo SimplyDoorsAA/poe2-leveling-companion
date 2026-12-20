@@ -243,6 +243,12 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Tester: no double or lost pay.** Fixed: Feat lines are now spoken when their banner shows, so a boss kill no longer drops "the stairs are glowing"; first-time tips wait while a banner covers them; a level-up banner isn't swallowed by "The hall is lit"; the daily's end waits for a waiting Feat; camp notes add up instead of replacing each other; a controller can scroll past the last button to read the Journal; two Feat texts were reworded.
 - **Automated checks:** 116.
 
+## Lanternfall 2.5 (December 20): wayside lamps
+- **Wayside lamps:** about one normal floor in three has a lamp standing somewhere in the hall (never a guardian floor). Walk onto it for a 20-second boon: **Quickstep** (move 30% faster), **Fury** (40% more damage), **Far Sight** (a wider light) or **Second Wind** (Life comes back quickly).
+- **Easy to find and read:** the lamp is drawn above the dark with its boon written under the flame; the floor's spoken line says which way it is ("A wayside lamp glows to the north-east."); the HUD shows the boon and its seconds left in words.
+- **Plan check (Fable):** the lamp uses its own numbers from the floor's seed, so the game's dice, the bots and the daily stay exactly as before; Fury doesn't boost burns twice; names don't clash with the blessings; lamps keep clear of walls and pillars.
+- **Automated checks:** 118.
+
 ## Ideas for later
 - More guardians or monster kinds for the Ember Deeps.
 - A weekly lantern with a longer run.

@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '2.4.0';
+var VERSION = '2.5.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -500,7 +500,29 @@ var TRAITS = { swift: 'Swift', burning: 'Burning', stout: 'Stout', splitting: 'S
 function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); return p; }
 function isBossFloor(f) { return f % 5 === 0; }
 function litBraziers() { return R ? R.braziers.filter(function (b) { return b.lit; }).length : 0; }
-function playerLight() { var lit = R.phase === 'clear'; return lit ? 400 : R.snuffT > 0 ? 200 : twist('dim') && !hc() ? 300 : 330; }   // the Dimkeeper shrinks it to 200 for a few seconds
+function playerLight() { var lit = R.phase === 'clear', base = lit ? 400 : R.snuffT > 0 ? 200 : twist('dim') && !hc() ? 300 : 330; return boonOn('far') && R.snuffT <= 0 ? Math.max(420, base) : base; }
+/* ---------- wayside lamps: walk onto one for a 20-second boon ---------- */
+var BOONS = { quick: { name: 'Quickstep', text: 'you move 30% faster', col: '#8fd6ff' }, fury: { name: 'Fury', text: '40% more damage', col: '#ff9a7a' },
+  far: { name: 'Far Sight', text: 'your light reaches further', col: '#ffe08a' }, wind: { name: 'Second Wind', text: 'your Life comes back quickly', col: '#8ee59a' } };
+var BOON_KEYS = ['quick', 'fury', 'far', 'wind'], BOON_TIME = 20;
+function boonOn(k) { return !!(R && R.boon && R.boon.k === k && R.boon.t > 0); }
+function compass(dx, dy) { var a = Math.atan2(dy, dx), i = Math.round(a / (Math.PI / 4)); return ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east', 'west'][(i + 8) % 8]; }
+function placeLamp() {   // uses its own numbers from the floor's seed, so the game's dice (and dailies) are untouched
+  var w = R.world, h = hashNum(w.seed + ':lamp'); R.lamp = null;
+  if (isBossFloor(R.floor) || h % 3 !== 0) return;
+  for (var t = 0; t < 30; t++) {
+    var hx = hashNum(w.seed + ':lamp' + t), x = 140 + (hx % 1000) / 1000 * (w.w - 280), y = 140 + ((hx >>> 10) % 1000) / 1000 * (w.h - 280);
+    if (dist2(x, y, w.w / 2, w.h / 2) < 260 * 260) continue;
+    if (w.pillars.some(function (q) { return dist2(x, y, q.x, q.y) < Math.pow(q.r + 60, 2); })) continue;
+    R.lamp = { x: x, y: y, boon: BOON_KEYS[(h >>> 4) % 4], used: false }; return;
+  }
+}
+function lampSay() { return R.lamp ? ' A wayside lamp glows to the ' + compass(R.lamp.x - R.p.x, R.lamp.y - R.p.y) + '.' : ''; }
+function takeLamp() {
+  var L = R.lamp, B = BOONS[L.boon]; L.used = true; R.boon = { k: L.boon, t: BOON_TIME };
+  floatText(L.x, L.y - 30, B.name + '!', B.col, true); puff(L.x, L.y, B.col, 16); sfx('pickart');
+  say(B.name + ' for 20 seconds: ' + B.text + '.');
+}   // the Dimkeeper shrinks it to 200 for a few seconds
 function bossFor(f) { return ['snuffer', 'mire', 'warden', 'bell', 'eel'][(f / 5) % 5]; }   // floors 5, 10, 15, 20, 25, then round again
 
 function newRun(startFloor, daily) {
@@ -539,6 +561,7 @@ function enterFloor(f) {
   for (var i = 0; i < 7; i++) R.world.puddles.push({ x: rr(80, W - 80), y: rr(80, H - 80), r: rr(30, 90) });
   R.braziers = [[70, 70], [W - 70, 70], [70, H - 70], [W - 70, H - 70]].map(function (c) { return { x: c[0], y: c[1], lit: false, t: 0, fill: 0 }; });
   if (keep != null) seed = keep;
+  placeLamp();
   R.p.x = W / 2; R.p.y = H / 2; R.p.dashing = 0; R.p.spinT = 0; R.p.lunge = null; R.p.pull = null; R.blessT = 0;
   R.p.tonics = Math.max(R.p.tonics, 3);
   R.p.hp = Math.min(ST.life, R.p.hp + ST.life * 0.3); R.p.fo = ST.focus;
@@ -548,7 +571,7 @@ function enterFloor(f) {
     if (f > (save.journal.deepest[ST.wep] || 0)) save.journal.deepest[ST.wep] = f;
   }
   sweepFeats();
-  R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = []; R.snuffT = 0; R.smokeT = 0; R.hitFloor = false;
+  R.chest = null; R.fans = {}; R.p.mudT = 0; R.corpses = []; R.snuffT = 0; R.smokeT = 0; R.hitFloor = false; R.boon = null;
   if (boss) {
     R.waves = 1; R.wave = 1; R.phase = 'fight';
     var b = spawnEnemy(bossFor(f), W / 2, 170, null); b.spawnT = 1.2; R.boss = b;
@@ -559,8 +582,8 @@ function enterFloor(f) {
   } else {
     R.waves = f <= 2 ? 2 : 3; R.phase = 'fight'; nextWave();
     var region = regionName(f);
-    if (R.daily) { banner('Daily lantern · ' + (R.daily.idx + 1) + ' of 3', TWISTS[R.daily.twist].name + ' · floor ' + f); say('Daily lantern, floor ' + (R.daily.idx + 1) + ' of 3. ' + TWISTS[R.daily.twist].name + ': ' + TWISTS[R.daily.twist].text); }
-    else { banner('Floor ' + f, region && (f === 21 || f === 41 || f === R.startFloor) ? region : f === 1 ? 'Relight the hall' : 'Clear ' + R.waves + ' waves'); say('Floor ' + f + '.' + (region && (f === 21 || f === 41 || f === R.startFloor) ? ' You are in ' + region + '.' : '')); }
+    if (R.daily) { banner('Daily lantern · ' + (R.daily.idx + 1) + ' of 3', TWISTS[R.daily.twist].name + ' · floor ' + f); say('Daily lantern, floor ' + (R.daily.idx + 1) + ' of 3. ' + TWISTS[R.daily.twist].name + ': ' + TWISTS[R.daily.twist].text + lampSay()); }
+    else { banner('Floor ' + f, region && (f === 21 || f === 41 || f === R.startFloor) ? region : f === 1 ? 'Relight the hall' : 'Clear ' + R.waves + ' waves'); say('Floor ' + f + '.' + (region && (f === 21 || f === 41 || f === R.startFloor) ? ' You are in ' + region + '.' : '') + lampSay()); }
   }
   saveSoon();
 }
@@ -716,6 +739,7 @@ function drinkTonic() {
 function hitEnemy(e, dmg, o) {
   if (e.dead || e.spawnT > 0 || e.dived) return;
   o = o || {};
+  if (!o.dot && boonOn('fury')) dmg *= 1.4;   // burns already carry the boosted hit, so they aren't boosted twice
   if (e.shield > 0) { var soak = Math.min(e.shield, dmg); e.shield -= soak; dmg -= soak; e.flash = 0.08; if (e.shield <= 0) { e.shield = 0; floatText(e.x, e.y - e.r - 10, 'Shield broken', '#bfe8ff'); } if (dmg <= 0) return; }
   if (e.type === 'shell' && o.fx != null && e.state !== 'stun') {   // a Shellback's front shell halves damage
     if (Math.abs(angDiff(Math.atan2(o.fy - e.y, o.fx - e.x), e.face)) < 0.95) { dmg *= 0.5; if (rnd() < 0.3) floatText(e.x, e.y - e.r - 8, 'Shell!', '#9fb4dd'); }
@@ -989,7 +1013,7 @@ function step(dt, inp) {
     if (pd <= P.stop || P.t <= 0) p.pull = null; else { var ps = Math.min(720 * dt, pd - P.stop); p.x += pdx / pd * ps; p.y += pdy / pd * ps; }
   } else if (p.dashing > 0) { p.dashing -= dt; p.x += p.dvx * dt; p.y += p.dvy * dt; if (rnd() < 0.6) puff(p.x, p.y, '#9fd8ff', 1); }
   else {
-    var sp = ST.speed * (p.spinT > 0 ? 0.7 : 1) * (p.mudT > 0 ? 0.6 : 1);
+    var sp = ST.speed * (p.spinT > 0 ? 0.7 : 1) * (p.mudT > 0 ? 0.6 : 1) * (boonOn('quick') ? 1.3 : 1);
     p.x += mx * sp * dt; p.y += my * sp * dt;
     if (ml > 0.15) { p.walk += dt * 10 * ml; if (!(inp.ax || inp.ay) && !(R.en.length && inp.attack)) p.face = Math.atan2(my, mx); }
   }
@@ -1026,6 +1050,9 @@ function step(dt, inp) {
   if (R.finishT > 0) { R.finishT -= dt; if (R.finishT <= 0 && !R.over) { collectAll(); endRun('daily'); } }
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
   if (R.snuffT > 0) R.snuffT = Math.max(0, R.snuffT - dt);
+  if (R.lamp && !R.lamp.used && R.phase !== 'dead' && dist2(p.x, p.y, R.lamp.x, R.lamp.y) < 34 * 34) takeLamp();
+  if (R.boon) { if (R.boon.k === 'wind') p.hp = Math.min(ST.life, p.hp + ST.life * 0.03 * dt); R.boon.t -= dt;
+    if (R.boon.t <= 0) { var ended = BOONS[R.boon.k].name; R.boon = null; if (!(ui.liveQ && ui.liveQ.length)) say(ended + ' has ended.'); } }
   if (R.boss && R.boss.type === 'snuffer' && R.phase === 'fight') R.braziers.forEach(function (b) {   // stand by a brazier for a second to light it
     if (b.lit) return;
     if (dist2(p.x, p.y, b.x, b.y) > 70 * 70) { b.fill = Math.max(0, b.fill - dt * 0.5); return; }
@@ -1270,6 +1297,7 @@ function stepBeams(dt) {
 }
 function endRun(why) {
   if (!R || R.over) return;
+  R.boon = null;
   R.over = { daily: R.daily ? { cleared: R.daily.cleared, glints: R.daily.glints, twist: R.daily.twist, pays: R.daily.pays } : null, blessings: R.blessings.slice(), why: why, floor: R.floor, kills: R.kills, found: R.found.slice(), xp: Math.max(0, Math.round(totalXp() - R.xp0)), levels: save.level - R.lvl0, time: R.t, feats: (R.featsRun || []).slice(), featG: R.featG || 0 };
   writeSave();
   if (ui.showSummary) ui.showSummary(R.over);
@@ -1393,6 +1421,7 @@ function draw() {
   hole(p.x, p.y, playerLight() + (calm() ? 0 : Math.sin(R.t * 2.3) * 6));
   R.braziers.forEach(function (b) { if (b.lit) hole(b.x, b.y, Math.min(260, 60 + b.t * 220)); });
   if (R.stairs) hole(R.stairs.x, R.stairs.y, 150);
+  if (R.lamp && !R.lamp.used) hole(R.lamp.x, R.lamp.y, 90);
   if (R.chest) hole(R.chest.x, R.chest.y, 110);
   (R.world.grates || []).forEach(function (gr) { hole(gr.x, gr.y, gr.rattle > 0 ? 150 : 90); });
   R.shots.forEach(function (s) { if (s.kind === 'orb' || s.kind === 'ember' || s.kind === 'bolt') hole(s.x, s.y, 70); });
@@ -1422,6 +1451,12 @@ function draw() {
     if (b.x < lx || b.x > hx || b.y < ly || b.y > hy) { var qx = clamp(b.x, lx, hx), qy = clamp(b.y, ly, hy), qa = Math.atan2(b.y - qy, b.x - qx);
       g.save(); g.translate(qx, qy); g.rotate(qa); g.fillStyle = hc() ? '#fff' : '#ffc46a'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       g.fillStyle = hc() ? '#fff' : 'rgba(255,220,170,.95)'; g.fillText('brazier', qx, qy + (qy > -oy + vh / 2 ? -18 : 26)); } });
+  if (R.lamp) { var Lp = R.lamp, Bc = BOONS[Lp.boon].col, fl2 = calm() || Lp.used ? 1 : 1 + Math.sin(R.t * 9) * 0.12;   // a post with a flame and its boon written under it
+    g.strokeStyle = hc() ? '#fff' : '#8a7a5a'; g.lineWidth = 4; g.beginPath(); g.moveTo(Lp.x, Lp.y + 14); g.lineTo(Lp.x, Lp.y - 10); g.stroke();
+    g.fillStyle = '#2a2430'; g.strokeStyle = hc() ? '#fff' : 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(Lp.x, Lp.y - 16, 9, 0, TAU); g.fill(); g.stroke();
+    if (!Lp.used) { g.fillStyle = Bc; g.beginPath(); g.ellipse(Lp.x, Lp.y - 17, 4.5 * fl2, 7 * fl2, 0, 0, TAU); g.fill(); }
+    g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; var lt = Lp.used ? 'lamp (used)' : BOONS[Lp.boon].name;
+    g.strokeText(lt, Lp.x, Lp.y + 30); g.fillStyle = hc() ? '#fff' : Lp.used ? 'rgba(220,220,220,.7)' : Bc; g.fillText(lt, Lp.x, Lp.y + 30); }
   if (R.snuffT > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(215,200,245,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r + 16, -Math.PI / 2, -Math.PI / 2 + TAU * R.snuffT / 5); g.stroke(); }
   R.en.forEach(function (e) { if (e.state === 'wind' && e.type === 'shell') { g.strokeStyle = 'rgba(255,120,80,.85)'; g.setLineDash([10, 8]); g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(e.face) * 300, e.y + Math.sin(e.face) * 300); g.stroke(); g.setLineDash([]); }
     if (e.type === 'tick' && e.state === 'fuse') { g.strokeStyle = hc() ? '#fff' : 'rgba(255,170,90,.9)'; g.setLineDash([6, 6]); g.lineWidth = 2.5; g.beginPath(); g.arc(e.x, e.y, 85, 0, TAU); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,110,60,0.18)'; g.beginPath(); g.arc(e.x, e.y, 85 * (1 - e.st / 0.9), 0, TAU); g.fill(); }
@@ -2297,7 +2332,7 @@ function helpSection() {
     h('h3', { text: 'Glints and the Kiln' }),
     h('p', { text: 'Break down items you don’t need (in the Bag) to get Glints. At the Kiln you can spend them to brighten an item (adds a bonus), re-roll one bonus, stoke an item up to your deepest floor, or rank up an Art (stronger and cheaper). When your bag is nearly full, plain items you walk over turn into a Glint instead.' }),
     h('h3', { text: 'During a run' }),
-    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed circles always show where an attack will land.' }),
+    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed circles always show where an attack will land. Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame.' }),
     h('h3', { text: 'Journal and save codes' }),
     h('p', { text: 'The Journal keeps every monster, guardian and Fabled item you’ve met. To move your game to another device, use “Move your game to another device” in Settings. It only moves the game, never your leveling progress.' }),
     h('h3', { text: 'Screen readers' }),
@@ -2371,6 +2406,7 @@ function updateHud() {
   setW(U.fo.firstChild, 'f', p.fo / ST.focus); setText(U.fo.lastChild, 'ft', 'Focus ' + Math.floor(p.fo) + ' / ' + ST.focus);
   setW(U.xp.firstChild, 'x', save.level >= MAX_LEVEL ? 1 : save.xp / xpToNext(save.level));
   var waveTxt = R.daily && R.phase === 'dead' ? 'Daily ' + (R.daily.idx + 1) + ' of 3' : R.daily && R.phase !== 'fight' ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
+  if (R.boon) waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
   if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
   if (R.banner) { var a = R.banner.t < 0.3 ? R.banner.t / 0.3 : R.banner.t > 2.4 ? (3 - R.banner.t) / 0.6 : 1; if (U.last.ban !== R.banner) { U.last.ban = R.banner; U.ban.classList.toggle('lf-featban', !!R.banner.feat); U.ban.innerHTML = '<b>' + esc(R.banner.a) + '</b><span>' + esc(R.banner.b) + '</span>'; } U.ban.style.opacity = String(clamp(a, 0, 1)); }
@@ -2567,7 +2603,7 @@ window.Lanternfall = {
     makeGear: makeGear, makeArt: makeArt, makeLens: makeLens, lensFits: lensFits, computeStats: computeStats, canTake: canTake, canRefund: canRefund, equipItem: equipItem, useArt: useArt,
     updateHud: function () { updateHud(); }, killAll: function () { R.en.slice().forEach(function (e) { if (!e.dead) killEnemy(e); }); R.en = R.en.filter(function (e) { return !e.dead; }); },
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
-    takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
+    takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, BOONS: BOONS, boonOn: boonOn, placeLamp: placeLamp, setLamp: function (k, x, y) { R.lamp = { x: x, y: y, boon: k, used: false }; }, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
     loopOn: function () { return loop.on; }, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
