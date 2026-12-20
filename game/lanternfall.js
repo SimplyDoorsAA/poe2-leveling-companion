@@ -5,7 +5,7 @@
 'use strict';
 if (window.Lanternfall && window.Lanternfall.mounted) return;
 
-var VERSION = '2.8.0';
+var VERSION = '2.9.0';
 var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
@@ -204,7 +204,7 @@ function sweepFeats() {   // Feats that the save itself shows (so earlier progre
 function newSave() {
   return { v: 1, created: Date.now(), hero: null, level: 1, xp: 0, talents: { heart: 1 }, equip: { weapon: null, coat: null, charm: null },
     arts: [null, null], bag: [], checkpoints: [1], best: 0, stats: { runs: 0, kills: 0, bosses: 0, falls: 0, found: 0, time: 0 },
-    settings: defaultSettings(), nextId: 1, glints: 0, artRanks: {}, journal: { seen: {}, beaten: {}, fabled: {}, deepest: {}, fast: {} }, tips: {}, daily: { day: '', paid: 0, bonus: 0, best: 0 }, feats: {} };
+    settings: defaultSettings(), nextId: 1, glints: 0, artRanks: {}, journal: { seen: {}, beaten: {}, fabled: {}, deepest: {}, fast: {} }, tips: {}, daily: { day: '', paid: 0, bonus: 0, best: 0 }, weekly: { week: '', paid: 0, bonus: 0, start: 0 }, feats: {} };
 }
 function validItem(it) {   // anything the game can't draw or use is dropped, e.g. after going back to an older version
   if (!isObj(it) || !Number.isInteger(it.id) || it.id < 0 || typeof it.kind !== 'string') return false;
@@ -258,6 +258,9 @@ function cleanSave(s) {
   }
   if (isObj(s.daily) && typeof s.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.daily.day)) {
     out.daily = { day: s.daily.day, paid: clamp(Math.floor(Number(s.daily.paid)) || 0, 0, 3), bonus: s.daily.bonus ? 1 : 0, best: clamp(Math.floor(Number(s.daily.best)) || 0, 0, 3) };
+  }
+  if (isObj(s.weekly) && typeof s.weekly.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.weekly.week)) {
+    out.weekly = { week: s.weekly.week, paid: clamp(Math.floor(Number(s.weekly.paid)) || 0, 0, 5), bonus: s.weekly.bonus ? 1 : 0, start: clamp(Math.floor(Number(s.weekly.start)) || 0, 0, 30) };
   }
   if (['new', 'best', 'kind'].indexOf(out.settings.bagSort) < 0) out.settings.bagSort = 'new';
   if (isObj(s.tips)) TIP_KEYS.forEach(function (t) { if (s.tips[t]) out.tips[t] = 1; });
@@ -489,7 +492,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
 var TWISTS = {
   swift: { name: 'Swift halls', text: 'Every monster moves faster.' },
-  treasure: { name: 'Treasure', text: 'A chest opens on every floor (on your first run today).' },
+  treasure: { name: 'Treasure', text: 'A chest opens on every floor the first time you light it for the lantern’s Glints.' },
   glass: { name: 'Glass lantern', text: 'Your hits are half again as strong, but you have a third less Life.' },
   dim: { name: 'Dim halls', text: 'Your lantern light is a little smaller.' },
   crowded: { name: 'Crowded', text: 'More monsters in every wave.' }
@@ -499,7 +502,11 @@ function hashNum(str) { var x = 2166136261; for (var i = 0; i < str.length; i++)
 function dayGap(a, b) { return Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5) || 0; }   // days from a to b
 function dailyTwist(day) { var k = Object.keys(TWISTS); return k[hashNum('twist' + day) % k.length]; }
 function dailyFloors() { var f = clamp((save.best || 1) - 4, 1, 30), out = []; while (out.length < 3) { if (!isBossFloor(f)) out.push(f); f++; } return out; }
-function twist(k) { return !!(R && R.daily && R.daily.twist === k); }
+function weekStr(d) { d = d || new Date(); return dayStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))); }   // that week's Monday, the device's own date
+function weeklyTwists(wk) { var k = Object.keys(TWISTS), a = hashNum('twistW' + wk) % k.length, b = (a + 1 + hashNum('twist2W' + wk) % (k.length - 1)) % k.length; return [k[a], k[b]]; }   // two different twists
+function weeklyStart() { return (save.weekly.week === weekStr() && save.weekly.start) || clamp((save.best || 1) - 6, 1, 30); }   // a start saved for an earlier week doesn't count
+function weeklyFloors(st) { var f = st || weeklyStart(), out = []; while (out.length < 5) { if (!isBossFloor(f)) out.push(f); f++; } return out; }
+function twist(k) { return !!(R && R.daily && (R.daily.twist === k || R.daily.twist2 === k)); }
 var TRAITS = { swift: 'Swift', burning: 'Burning', stout: 'Stout', splitting: 'Splitting' };
 function floorPool(f) { var p = ['mud', 'moth']; if (f >= 2) p.push('archer'); if (f >= 3) p.push('puff'); if (f >= 4) p.push('shell'); if (f >= 7) p.push('chanter'); if (f >= 9) p.push('tick'); if (f >= 42) p.push('soot'); return p; }
 function isBossFloor(f) { return f % 5 === 0; }
@@ -535,11 +542,18 @@ function newRun(startFloor, daily, keepBless) {
     stairs: null, braziers: [], corpses: [], tip: null, stop: 0, startFloor: startFloor || 1, kills: 0, found: [], xp0: totalXp(), lvl0: save.level, boss: null, banner: null, shake: 0, cam: { x: 0, y: 0 }, msgT: 0, endT: 0, over: null,
     p: { x: 0, y: 0, r: 14, hp: ST.life, fo: ST.focus, face: 0, atkT: 0, dashT: 0, dashing: 0, dvx: 0, dvy: 0, iT: 0, tonics: 3, artCd: [0, 0], gale: false, spinT: 0, spinTick: 0, spin: null, hurtT: 0, walk: 0, lunge: null }
   };
-  if (daily) {   // the day is stamped when the run starts; a clock moved back never pays twice
+  if (daily === 'week') {   // the week is stamped when the run starts; a clock moved back never pays twice
+    var wk = weekStr(), W0 = save.weekly;
+    if (!W0.week || wk > W0.week || dayGap(wk, W0.week) > 7) save.weekly = W0 = { week: wk, paid: 0, bonus: 0, start: 0 };
+    if (wk === W0.week && !W0.start) W0.start = weeklyStart();   // the week's floors stay put all week
+    var tw2 = weeklyTwists(wk), wf = weeklyFloors(wk === W0.week ? W0.start : 0);
+    R.daily = { kind: 'week', name: 'Weekly lantern', short: 'Weekly', n: 5, per: 15, bonusG: 25, store: 'weekly', key: wk, day: 'W' + wk, twist: tw2[0], twist2: tw2[1], floors: wf, idx: 0, pays: wk === W0.week && (W0.paid < 5 || !W0.bonus), glints: 0, cleared: 0 };
+    startFloor = wf[0]; R.floor = wf[0]; R.startFloor = wf[0];
+  } else if (daily) {   // the day is stamped when the run starts; a clock moved back never pays twice
     var today = dayStr();
     if (!save.daily.day || today > save.daily.day || dayGap(today, save.daily.day) > 2) save.daily = { day: today, paid: 0, bonus: 0, best: 0 };
     var fl = dailyFloors();
-    R.daily = { day: today, twist: dailyTwist(today), floors: fl, idx: 0, pays: today === save.daily.day && (save.daily.paid < 3 || !save.daily.bonus), glints: 0, cleared: 0 };
+    R.daily = { kind: 'day', name: 'Daily lantern', short: 'Daily', n: 3, per: 10, bonusG: 15, store: 'daily', key: today, day: today, twist: dailyTwist(today), floors: fl, idx: 0, pays: today === save.daily.day && (save.daily.paid < 3 || !save.daily.bonus), glints: 0, cleared: 0 };
     startFloor = fl[0]; R.floor = fl[0]; R.startFloor = fl[0];
   }
   save.stats.runs++; saveSoon();
@@ -587,7 +601,8 @@ function enterFloor(f) {
   } else {
     R.waves = f <= 2 ? 2 : 3; R.phase = 'fight'; nextWave();
     var region = regionName(f);
-    if (R.daily) { banner('Daily lantern · ' + (R.daily.idx + 1) + ' of 3', TWISTS[R.daily.twist].name + ' · floor ' + f); say('Daily lantern, floor ' + (R.daily.idx + 1) + ' of 3. ' + TWISTS[R.daily.twist].name + ': ' + TWISTS[R.daily.twist].text + lampSay()); }
+    if (R.daily) { var D0 = R.daily, twn = TWISTS[D0.twist].name + (D0.twist2 ? ' + ' + TWISTS[D0.twist2].name : ''); banner(D0.name + ' · ' + (D0.idx + 1) + ' of ' + D0.n, twn + ' · floor ' + f);
+      say(D0.name + ', floor ' + (D0.idx + 1) + ' of ' + D0.n + '. ' + (D0.idx === 0 ? TWISTS[D0.twist].name + ': ' + TWISTS[D0.twist].text + (D0.twist2 ? ' ' + TWISTS[D0.twist2].name + ': ' + TWISTS[D0.twist2].text : '') : twn + '.') + lampSay()); }
     else { banner('Floor ' + f, region && (f === 21 || f === 41 || f === R.startFloor) ? region : f === 1 ? 'Relight the hall' : 'Clear ' + R.waves + ' waves'); say('Floor ' + f + '.' + (region && (f === 21 || f === 41 || f === R.startFloor) ? ' You are in ' + region + '.' : '') + lampSay()); }
   }
   saveSoon();
@@ -1061,7 +1076,7 @@ function step(dt, inp) {
   }
   if (R.blessT > 0) { R.blessT -= dt; if (R.blessT <= 0) { R.blessT = 0; var offer = blessOffer(); if (offer.length && ui.offerBlessing) ui.offerBlessing(offer); } }
   if (R.tipLater && R.blessT <= 0 && !ui.dlg) { R.tipLater = null; tip('clear', 'The stairs glow in the middle of the hall. Step on them to go deeper.'); }
-  if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); if (R.daily) { R.daily.idx++; enterFloor(R.daily.floors[R.daily.idx]); } else enterFloor(R.floor + 1); } }
+  if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); if (R.daily) { if (R.daily.idx + 1 < R.daily.floors.length) { R.daily.idx++; enterFloor(R.daily.floors[R.daily.idx]); } } else enterFloor(R.floor + 1); } }
   if (R.finishT > 0) { R.finishT -= dt; if (R.finishT <= 0 && !R.over) { collectAll(); endRun('daily'); } }
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
   if (R.snuffT > 0) R.snuffT = Math.max(0, R.snuffT - dt);
@@ -1088,15 +1103,15 @@ function floorCleared() {
   R.stairs = { x: R.world.w / 2, y: R.world.h / 2 - (isBossFloor(R.floor) ? 0 : 0), t: 0 };
   if (dist2(R.stairs.x, R.stairs.y, R.p.x, R.p.y) < 80 * 80) R.stairs.y += 160;
   if (R.daily) {
-    var D = R.daily, i = D.idx; D.cleared = i + 1;
-    var firstPay = D.pays && save.daily.day === D.day && i + 1 > save.daily.paid;
-    if (D.pays && save.daily.day === D.day) {   // paid floor by floor, so a reload never loses or repeats it
-      if (i + 1 > save.daily.paid) { save.daily.paid = i + 1; save.glints += 10; D.glints += 10; floatText(R.p.x, R.p.y - 40, '+10 Glints', '#ffe08a'); say('+10 Glints.'); }
-      if (save.daily.paid >= 3 && !save.daily.bonus) { save.daily.bonus = 1; save.glints += 15; D.glints += 15; }
+    var D = R.daily, i = D.idx, S0 = save[D.store], sameK = (D.kind === 'week' ? S0.week : S0.day) === D.key; D.cleared = i + 1;
+    var firstPay = D.pays && sameK && i + 1 > S0.paid;
+    if (D.pays && sameK) {   // paid floor by floor, so a reload never loses or repeats it
+      if (i + 1 > S0.paid) { S0.paid = i + 1; save.glints = Math.min(999999, save.glints + D.per); D.glints += D.per; floatText(R.p.x, R.p.y - 40, '+' + D.per + ' Glints', '#ffe08a'); say('+' + D.per + ' Glints.'); }
+      if (S0.paid >= D.n && !S0.bonus) { S0.bonus = 1; save.glints = Math.min(999999, save.glints + D.bonusG); D.glints += D.bonusG; }
     }
-    save.daily.best = save.daily.day === D.day ? Math.max(save.daily.best, i + 1) : save.daily.best;
+    if (D.kind === 'day') save.daily.best = save.daily.day === D.day ? Math.max(save.daily.best, i + 1) : save.daily.best;
     if (twist('treasure') && firstPay) openChest(); else if (rnd() < 0.3) openChest();
-    if (i >= 2) { grantFeats(['daily3']); R.stairs = null; R.braziers.forEach(function (b) { b.lit = true; b.t = 0; }); banner('Daily lantern lit', D.glints ? '+' + D.glints + ' Glints' : 'All three floors'); say('Daily lantern complete.' + (D.glints ? ' ' + D.glints + ' Glints earned.' : '')); sfx('clear'); R.finishT = Math.min(9, 2.2 + 3 * (R.featQ || []).filter(function (q) { return q.say; }).length); writeSave(); return; }
+    if (i >= D.n - 1) { if (D.kind === 'day') grantFeats(['daily3']); R.stairs = null; R.braziers.forEach(function (b) { b.lit = true; b.t = 0; }); banner(D.name + ' lit', D.glints ? '+' + D.glints + ' Glints' : D.kind === 'day' ? 'All three floors' : 'All five floors'); say(D.name + ' complete.' + (D.glints ? ' ' + D.glints + ' Glints earned.' : '')); sfx('clear'); R.finishT = Math.min(9, 2.2 + 3 * (R.featQ || []).filter(function (q) { return q.say; }).length); writeSave(); return; }
   } else if (isBossFloor(R.floor) || rnd() < 0.3) openChest();
   if (!isBossFloor(R.floor)) { banner('The hall is lit', 'A blessing, then the glowing stairs'); R.blessT = 1.3; R.tipLater = 'clear'; }
   else say('Floor ' + R.floor + ' is clear. The stairs down are glowing.');
@@ -1354,7 +1369,7 @@ function endRun(why) {
   if (!R || R.over) return;
   R.boon = null;
   var filled = fillEmptySlots();
-  R.over = { recs: (R.recs || []).slice(), daily: R.daily ? { cleared: R.daily.cleared, glints: R.daily.glints, twist: R.daily.twist, pays: R.daily.pays } : null, blessings: R.blessings.slice(), why: why, floor: R.floor, kills: R.kills, found: R.found.slice(), xp: Math.max(0, Math.round(totalXp() - R.xp0)), levels: save.level - R.lvl0, time: R.t, feats: (R.featsRun || []).slice(), featG: R.featG || 0, filled: filled };
+  R.over = { recs: (R.recs || []).slice(), daily: R.daily ? { cleared: R.daily.cleared, glints: R.daily.glints, twist: R.daily.twist, pays: R.daily.pays, kind: R.daily.kind, n: R.daily.n, per: R.daily.per, name: R.daily.name } : null, blessings: R.blessings.slice(), why: why, floor: R.floor, kills: R.kills, found: R.found.slice(), xp: Math.max(0, Math.round(totalXp() - R.xp0)), levels: save.level - R.lvl0, time: R.t, feats: (R.featsRun || []).slice(), featG: R.featG || 0, filled: filled };
   writeSave();
   if (ui.showSummary) ui.showSummary(R.over);
 }
@@ -2161,9 +2176,19 @@ function dailyCard() {
     h('p', { text: back ? 'Your device’s date looks earlier than your last daily, so this one gives no Glints.' : same && d.paid >= 3 && d.bonus ? 'Done for today: you earned all 45 Glints. You can still play it for fun.' : 'Earned today: ' + earned + ' of 45 Glints.' }),
     h('button', { class: 'lf-sm', 'data-k': 'daily', text: same && d.paid >= 3 ? 'Play today’s again' : 'Light today’s lantern', onclick: function () { startRun(null, true); } })]);
 }
+function weeklyCard() {
+  if ((save.best || 0) < 7) return h('div', { class: 'lf-card' }, [h('h3', { style: 'margin-top:0', text: 'Weekly lantern' }), h('p', { class: 'lf-dim', text: 'Reach floor 7 to light the weekly lantern: five floors with two twists, up to 100 Glints a week.' })]);
+  var wk = weekStr(), W = save.weekly, same = W.week === wk, tw = weeklyTwists(wk), earned = same ? W.paid * 15 + (W.bonus ? 25 : 0) : 0, fl = weeklyFloors(same && W.start ? W.start : 0);
+  var back = W.week && wk < W.week && dayGap(wk, W.week) <= 7;
+  function tl(k) { return h('p', null, [h('b', { text: TWISTS[k].name + ': ' }), TWISTS[k].text + (k === 'dim' && hc() ? ' (No change while High contrast is on.)' : '')]); }
+  return h('div', { class: 'lf-card' }, [h('h3', { style: 'margin-top:0', text: 'Weekly lantern' }), tl(tw[0]), tl(tw[1]),
+    h('p', { class: 'lf-dim', text: 'Five floors (' + fl.join(', ') + '), the same halls for every hero at that depth all week (Monday to Sunday). Up to 100 Glints a week: 15 a floor and 25 more for all five. It never changes your deepest floor or checkpoints.' }),
+    h('p', { text: back ? 'Your device’s date looks earlier than your last weekly lantern, so this one gives no Glints.' : same && W.paid >= 5 && W.bonus ? 'Done for this week: you earned all 100 Glints. You can still play it for fun.' : 'Earned this week: ' + earned + ' of 100 Glints.' }),
+    h('button', { class: 'lf-sm', 'data-k': 'weekly', text: same && W.paid >= 5 ? 'Play this week’s again' : 'Light this week’s lantern', onclick: function () { startRun(null, 'week'); } })]);
+}
 function heroSection() {
   var s = computeStats(), wrap = h('div');
-  wrap.appendChild(dailyCard());
+  wrap.appendChild(dailyCard()); wrap.appendChild(weeklyCard());
   var rows = [['Life', s.life], ['Focus', s.focus], ['Damage', Math.round(s.dmg[0] * (1 + s.power / 100)) + '–' + Math.round(s.dmg[1] * (1 + s.power / 100))], ['Hits a second', s.rate.toFixed(2)], ['Critical chance', Math.round(s.crit) + '%'], ['Less damage taken', Math.round(s.guard) + '%'], ['Move speed', '+' + Math.round(s.stride) + '%'], ['Life per second', s.mend.toFixed(1)], ['Area size', '+' + Math.round(s.area) + '%'], ['Faster cooldowns', Math.round(s.cdr) + '%'], ['Life per kill', Math.round(s.lok)]];
   if (s.spare) rows.push(['Deep Embers', s.spare + ' (+' + s.spare * 2 + '% damage, +' + s.spare * 5 + ' Life)']);
   wrap.appendChild(h('h3', { text: 'Stats' }));
@@ -2439,6 +2464,8 @@ function helpSection() {
     h('p', { text: 'Each new level gives a talent point. Spend it in Talents on a talent next to one you have. Feats are 16 one-time goals, listed in the Journal, that each pay Glints when you first reach them.' }),
     h('h3', { text: 'Daily lantern' }),
     h('p', { text: 'Each day there is a daily lantern: three floors near your deepest floor (never past floor 33), with a twist that changes every day. The first time you light them each day they pay up to 45 Glints (10 a floor, plus 15 for all three). Daily runs never change your deepest floor.' }),
+    h('h3', { text: 'Weekly lantern' }),
+    h('p', { text: 'From floor 7, a weekly lantern gives five floors with two twists at once, the same all week (Monday to Sunday). The first time you light each floor that week it pays 15 Glints, plus 25 more for all five: up to 100 a week.' }),
     h('h3', { text: 'Touch' }),
     h('p', { text: 'Drag anywhere on the left side to move. The big button attacks (auto-attack can do this for you), the two round Art buttons use your Arts, Dash makes you briefly untouchable, and Tonic heals.' }),
     h('h3', { text: 'Xbox controller' }),
@@ -2523,7 +2550,7 @@ function updateHud() {
   setW(U.life.firstChild, 'l', p.hp / ST.life); setText(U.life.lastChild, 'lt', 'Life ' + Math.ceil(p.hp) + ' / ' + ST.life);
   setW(U.fo.firstChild, 'f', p.fo / ST.focus); setText(U.fo.lastChild, 'ft', 'Focus ' + Math.floor(p.fo) + ' / ' + ST.focus);
   setW(U.xp.firstChild, 'x', save.level >= MAX_LEVEL ? 1 : save.xp / xpToNext(save.level));
-  var waveTxt = R.daily && R.phase === 'dead' ? 'Daily ' + (R.daily.idx + 1) + ' of 3' : R.daily && R.phase !== 'fight' ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? 'Daily ' + (R.daily.idx + 1) + ' of 3 · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
+  var dTag = R.daily ? R.daily.short + ' ' + (R.daily.idx + 1) + ' of ' + R.daily.n : '', waveTxt = R.daily && R.phase === 'dead' ? dTag : R.daily && R.phase !== 'fight' ? dTag + ' · ' + (R.finishT > 0 ? 'done' : 'find the stairs') : R.daily ? dTag + ' · wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left' : isBossFloor(R.floor) ? 'Guardian' : R.phase === 'clear' ? 'Find the stairs' : 'Wave ' + R.wave + ' of ' + R.waves + ' · ' + R.en.length + ' left';
   if (R.boon && R.phase !== 'dead') waveTxt += ' · ' + BOONS[R.boon.k].name + ' ' + Math.ceil(R.boon.t) + 's';
   if (U.last.mid2 !== R.floor + waveTxt + save.level) { U.last.mid2 = R.floor + waveTxt + save.level; U.mid.innerHTML = 'Floor ' + R.floor + ' · Lv ' + save.level + '<small>' + esc(waveTxt) + '</small>'; }
   if (R.boss) { U.boss.hidden = false; setText(U.bossName, 'bn', ENEMY[R.boss.type].name + (R.boss.dived ? ' (under the floor)' : R.boss.enraged ? (R.boss.type === 'eel' ? ' (thrashing)' : ' (blazing)') : '') + (R.boss.type === 'snuffer' ? (R.boss.low ? ' (putting out braziers)' : '') + ' · braziers ' + litBraziers() + ' of 4' + (litBraziers() >= 2 ? ', takes more damage' : '') : '')); setW(U.bossBar.firstChild, 'b', R.boss.hp / R.boss.maxHp); } else U.boss.hidden = true;
@@ -2646,13 +2673,13 @@ ui.offerBlessing = function (ids) {
 function blessList(list) { var c = {}; list.forEach(function (id) { c[id] = (c[id] || 0) + 1; }); return Object.keys(c).map(function (id) { return BLESS_BY[id].name + (c[id] > 1 ? ' ×' + c[id] : ''); }).join(', '); }
 ui.showSummary = function (o) {
   stopLoop(); musicOff(); dropWake();
-  var title = o.daily ? (o.why === 'fell' ? 'The light dims on daily floor ' + (o.daily.cleared + 1) + ' of 3' : 'Daily lantern: ' + o.daily.cleared + ' of 3 floors lit') : o.why === 'fell' ? 'The light dims on floor ' + o.floor : 'You climbed out from floor ' + o.floor;
+  var title = o.daily ? (o.why === 'fell' ? 'The light dims on ' + o.daily.name.toLowerCase().replace(' lantern', '') + ' floor ' + (o.daily.cleared + 1) + ' of ' + o.daily.n : o.daily.name + ': ' + o.daily.cleared + ' of ' + o.daily.n + ' floors lit') : o.why === 'fell' ? 'The light dims on floor ' + o.floor : 'You climbed out from floor ' + o.floor;
   var best = o.found.slice().sort(function (a, b) { return (b.tier || 0) - (a.tier || 0); }).slice(0, 6);
   var cp = save.checkpoints[save.checkpoints.length - 1];
   var tp = TALENTS.some(function (t) { return canTake(t.id); }) ? Math.max(0, Math.min(talentPoints() - talentsTaken(), TALENTS.length - 1 - talentsTaken())) : 0;
   var retry = o.why === 'fell' && !o.daily && isBossFloor(o.floor) && o.floor <= save.best;
   openDialog('summary', title, [
-    h('div', { class: 'lf-desc' }, [h('p', { text: 'Everything you found is in your bag.' + (o.daily ? (o.daily.glints ? ' The daily lantern gave you ' + o.daily.glints + ' Glints.' : !o.daily.pays ? ' No Glints this time: today’s were already earned.' : ' No Glints yet: clear a daily floor to earn 10.') : '') }),
+    h('div', { class: 'lf-desc' }, [h('p', { text: 'Everything you found is in your bag.' + (o.daily ? (o.daily.glints ? ' The ' + o.daily.name.toLowerCase() + ' gave you ' + o.daily.glints + ' Glints.' : !o.daily.pays ? ' No Glints this time: ' + (o.daily.kind === 'week' ? 'this week’s' : 'today’s') + ' were already earned, or your device’s date is earlier than your last one.' : ' No Glints this run: each floor you light for the first time pays ' + o.daily.per + '.') : '') }),
     h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills + '.' }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') + '.' }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s.' }), h('li', { text: 'Items found: ' + o.found.length + '.' })].concat(o.blessings && o.blessings.length ? [h('li', { text: 'Blessings: ' + blessList(o.blessings) + '.' })] : [])),
     o.feats && o.feats.length ? h('p', { text: 'Feats done: ' + o.feats.join(', ') + ' (+' + o.featG + ' Glints).' }) : null,
     o.recs && o.recs.length ? h('p', { text: o.recs.map(function (r) { return 'Guardian record: ' + r.name + ' on floor ' + r.floor + (r.diff !== 'normal' && DIFF[r.diff] ? ' (' + DIFF[r.diff].label + ')' : '') + ', ' + fmtT(r.t) + (r.old ? ' (was ' + fmtT(r.old) + ')' : '') + '.'; }).join(' ') }) : null,
@@ -2732,7 +2759,7 @@ window.Lanternfall = {
     itemScore: itemScore, talentPoints: talentPoints, dayStr: dayStr, dailyTwist: dailyTwist, dailyFloors: dailyFloors, TWISTS: TWISTS, regionName: regionName, tip: tip, openChest: openChest, addPool: addPool, spawnEnemy: spawnEnemy, nextWave: nextWave, aimDir: aimDir, ABOUT: ABOUT, brighten: brighten, brightenOffer: brightenOffer, reroll: reroll, stoke: stoke, rankUp: rankUp, breakDown: breakDown, itemDiff: itemDiff, makeCode: makeCode, readCode: readCode, loadFromCode: loadFromCode, undoLoad: undoLoad, showGear: showGear, glintValue: glintValue,
     takeBlessing: takeBlessing, blessOffer: blessOffer, refreshStats: refreshStats, fillEmptySlots: fillEmptySlots, weakerGear: weakerGear, equipItem: equipItem, BOONS: BOONS, boonOn: boonOn, placeLamp: placeLamp, setLamp: function (k, x, y) { R.lamp = { x: x, y: y, boon: k, used: false }; }, FEATS: FEATS, sweepFeats: sweepFeats, grantFeats: grantFeats, featCount: featCount, floorCleared: floorCleared, phoneLandscape: phoneLandscape, zoomFor: zoomFor, sizeCanvas: sizeCanvas, view: view, screenToWorld: function (x, y) { return screenToWorld(x, y); }, BLESSINGS: BLESSINGS, bossFor: bossFor, litBraziers: litBraziers, playerLight: playerLight, checkBossPhase: checkBossPhase,
     hitEnemy: hitEnemy, castArt: castArt, artInfo: artInfo, hurtPlayer: hurtPlayer, gainXp: gainXp, enterFloor: enterFloor, pauseRun: pauseRun, closeDialog: closeDialog, renderCamp: renderCamp,
-    loopOn: function () { return loop.on; }, btnRect: btnRect, dodgeBtns: dodgeBtns, fmtT: fmtT, input: input, view: view, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
+    loopOn: function () { return loop.on; }, weekStr: weekStr, weeklyTwists: weeklyTwists, weeklyFloors: weeklyFloors, weeklyStart: weeklyStart, btnRect: btnRect, dodgeBtns: dodgeBtns, fmtT: fmtT, input: input, view: view, floorPool: floorPool, nextWave: nextWave, ui: ui, TALENTS: TALENTS, ARTS: ARTS, LENSES: LENSES, FABLED: FABLED, ENEMY: ENEMY, TIERS: TIERS, xpToNext: xpToNext, draw: draw
   }
 };
 })();

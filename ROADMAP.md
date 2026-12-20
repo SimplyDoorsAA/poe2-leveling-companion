@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.25.0)
+**Last updated:** December 20, 2026 (version 4.26.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (127 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (128 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.26** (Dec 20) | **Lanternfall 2.9**: a Weekly lantern from floor 7: five floors with two twists at once, the same all week, paying up to 100 Glints a week (15 a floor and 25 more for all five). |
 | **4.25** (Dec 20) | **Lanternfall 2.8**: guardian records. Your best time against each guardian is kept per floor and difficulty, shown when you win, in the run summary and in the Journal. Edge arrows also stay clear of the thumb buttons on a phone held sideways, and the daily lantern's text is clearer. |
 | **4.24** (Dec 20) | **Lanternfall 2.7**: a new monster for the Ember Deeps, the Sootwing (floor 42 and below), which shows a line and then swoops along it; How to play covers talents, Feats, the daily and guardian retries; edge arrows are bigger, merge when they overlap and stay clear of the thumb controls; a welcome note for new heroes. |
 | **4.23** (Dec 20) | **Lanternfall 2.6**: an easier first hour. After a run, empty gear and Art slots are filled from your bag and you're offered to spend talent points; falling at a guardian you've reached offers a retry that keeps your blessings; a one-press clean-out for weaker bag gear; the last few monsters get arrows; equipping says what changed. |
@@ -43,7 +44,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 ## Next (best first)
 
-- **Lanternfall ideas:** more monster kinds for the Ember Deeps, and a weekly lantern with a longer run.
+- **Lanternfall ideas:** more guardians for the Ember Deeps.
 
 1. **Watch the first real weekly data job.** It runs on Mondays and has never run with real new data since 4.14. Check that the app still opens and the gem list looks right afterwards.
 2. **Loot filter help card.** A short "How to get a loot filter on GeForce NOW" card. A filter file can't be dropped into the game there, but a filter you **follow** on the Path of Exile website, or sync from FilterBlade, does work. It needs your website login, so the app would only show the steps.
