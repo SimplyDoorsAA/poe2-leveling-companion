@@ -620,6 +620,39 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     eq([...seen].sort().join(','), 'lines,smoke,snuff'); a.run(`${T}.draw()`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 2.3: sideways phone polish -----
+  await check('game: a phone held sideways gets a closer view, and desktop and portrait stay the same', async () => {
+    const a = await withGame({ storage: onboarded });
+    const z = (w, h) => a.run(`${T}.zoomFor(${w}, ${h})`);
+    ok(z(932, 430) > z(430, 932) * 1.05, 'iPhone sideways is closer than upright: ' + z(932, 430) + ' vs ' + z(430, 932));
+    ok(Math.abs(z(1000, 600) - 600 / 470) < 1e-9, 'short desktop window unchanged'); eq(z(1366, 1024), Math.min(1.5, 1024 / 470), 'iPad sideways unchanged');
+    ok(Math.abs(z(667, 375) - 375 / 440) < 1e-9, 'small phone sideways'); ok(Math.abs(z(1280, 500) - 500 / 470) > 0 && z(600, 500) === 500 / 470, 'nearly square window unchanged');
+    a.run(`${T}.setSeed(80); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(25); var v = ${T}.view; v.w = 932; v.h = 430; v.z = ${T}.zoomFor(932, 430); window.__p = ${T}.screenToWorld(466, 215)`);
+    a.run(`${T}.save.settings.calm = true; ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.calm = false; ${T}.save.settings.hc = false; ${T}.draw()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: an empty Art button says Empty in words, and a filled one names its Art', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(81); ${T}.startHero('Tess', 'blade'); ${T}.save.arts = [${T}.makeArt('reel'), null]; ${T}.startRun(1); ${T}.updateHud()`);
+    const b1 = a.w.document.querySelector('.lf-cb.b-a1'), b2 = a.w.document.querySelector('.lf-cb.b-a2');
+    eq(b2.lastChild.textContent, 'Empty'); eq(b2.getAttribute('aria-disabled'), 'true'); ok(/Art 2: empty/.test(b2.getAttribute('aria-label')), b2.getAttribute('aria-label'));
+    ok(/^Reel/.test(b1.lastChild.textContent), b1.lastChild.textContent); ok(/^Art 1: /.test(b1.getAttribute('aria-label')) && !b1.hasAttribute('aria-disabled'), b1.getAttribute('aria-label'));
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the move stick rests in view, follows your thumb, and goes back when you let go or pause', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(82); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1)`);
+    const d = a.w.document, stick = d.querySelector('.lf-stick'), knob = d.querySelector('.lf-knob');
+    ok(knob.classList.contains('lf-rest'), 'resting at the start');
+    const ev = (type, x, y) => { const e = new a.w.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }); Object.defineProperty(e, 'pointerId', { value: 7 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); stick.dispatchEvent(e); };
+    ev('pointerdown', 120, 300); ok(!knob.classList.contains('lf-rest') && knob.style.display === 'block', 'jumps to the thumb');
+    ev('pointerup', 120, 300); ok(knob.classList.contains('lf-rest') && knob.style.left === '', 'back at rest');
+    ev('pointerdown', 120, 300);
+    a.w.dispatchEvent(new a.w.Event('blur'));
+    ok(knob.classList.contains('lf-rest'), 'back at rest after a pause');
+    ok(/lf-run\.lf-lefty \.lf-knob\.lf-rest/.test(gameSrc), 'left-handed rest place');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
