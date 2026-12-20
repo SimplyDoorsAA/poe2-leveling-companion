@@ -357,27 +357,27 @@ function seedTwoWeeks(a, prevPlay) {
 }
 await check('week: compares with the 7 days before when the kept sessions reach back that far', async () => {
   const a = await boot({ storage: { ...fixture, ...onboarded } }); seedTwoWeeks(a, 60 * 60000);
-  const L = a.run(`weekLines(weekRecap(), true).join(' ')`); ok(/about 1 h more than the 7 days before\./.test(L), L);
-  ok(/more than the 7 days before/.test(a.$('wkCard').textContent), 'shown on the card');
-  seedTwoWeeks(a, 240 * 60000); ok(/about 2 h less than the 7 days before\./.test(a.run(`weekLines(weekRecap(), true).join(' ')`)), 'less');
-  seedTwoWeeks(a, 115 * 60000); ok(/about the same play time/.test(a.run(`weekLines(weekRecap(), true).join(' ')`)), 'same');
-  seedTwoWeeks(a, 0); ok(/In the 7 days before, you didn\u2019t play\./.test(a.run(`weekLines(weekRecap(), false).join(' ')`)), 'no play before');
+  const L = a.run(`weekLines(weekRecap(), true).join(' ')`); ok(/about 1 h more than the week before\./.test(L), L);
+  ok(/more than the week before/.test(a.$('wkCard').textContent), 'shown on the card');
+  seedTwoWeeks(a, 240 * 60000); ok(/about 2 h less than the week before\./.test(a.run(`weekLines(weekRecap(), true).join(' ')`)), 'less');
+  seedTwoWeeks(a, 115 * 60000); ok(/About the same play time as the week before/.test(a.run(`weekLines(weekRecap(), true).join(' ')`)), 'same');
+  seedTwoWeeks(a, 0); ok(/No play sessions were saved for this character the week before\./.test(a.run(`weekLines(weekRecap(), false).join(' ')`)), 'no play before');
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
 });
 await check('week: no comparison when older sessions might be missing, and nothing new is saved', async () => {
   const a = await boot({ storage: { ...fixture, ...onboarded } }); seedWeek(a);   // oldest kept session is 10 days old: the week before isn't fully known
-  ok(!/7 days before/.test(a.run(`weekLines(weekRecap(), false).join(' ')`)), 'no comparison');
+  ok(!/week before/.test(a.run(`weekLines(weekRecap(), false).join(' ')`)), 'no comparison');
   seedTwoWeeks(a, 60 * 60000); const key = a.run('sesKey()'), before = a.w.localStorage.getItem(key);
   a.run('weekRecap(); renderRun();'); eq(a.w.localStorage.getItem(key), before, 'sessions untouched');
   ok(!('prev' in JSON.parse(before)), 'no new saved field'); a.close();
 });
 await check('loot filter card: on the Run tab, links open in a new tab, PC text differs', async () => {
   const a = await boot({ storage: { ...fixture, ...onboarded } }); a.run(`showTab('run')`);
-  const c = a.$('lootCard'); ok(c, 'card'); ok(/GeForce NOW/.test(c.textContent), 'cloud text by default');
+  const c = a.$('lootCard'); ok(c, 'card'); ok(/GeForce NOW/.test(c.textContent), 'cloud text by default'); ok(/Semi-Strict/.test(c.textContent) && /Save & Sync/.test(c.textContent), 'fact-checked wording');
   const links = Array.from(c.querySelectorAll('a')); eq(links.length, 2, 'two links');
   links.forEach(l => { eq(l.target, '_blank'); ok(/noopener/.test(l.rel)); ok(/^https:\/\/www\.(pathofexile\.com|filterblade\.xyz)\//.test(l.href), l.href); ok(/opens in a new tab/.test(l.textContent)); });
   ok(c.querySelector('details') && !c.querySelector('details').open, 'steps folded');
-  a.run(`setGamePlace('pc'); renderRun();`); ok(/download a \.filter file/.test(a.$('lootCard').textContent), 'pc text');
+  a.run(`setGamePlace('pc'); renderRun();`); ok(/On a PC you can also put a downloaded \.filter file/.test(a.$('lootCard').textContent), 'pc text'); a.run(`setGamePlace('deck'); renderRun();`); ok(/Steam Deck you can also/.test(a.$('lootCard').textContent), 'deck text');
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
 });
 await check('Build Creator: Make the game file works on an unsaved draft and records nothing as sent', async () => {
@@ -386,7 +386,7 @@ await check('Build Creator: Make the game file works on an unsaved draft and rec
   const gem = a.run(`BUILTIN_GUIDES[0].guide.skills.map(function (s) { return gemFind(s.name); }).filter(function (g) { return g && !g.support && g.gameId && g.source !== 2 && g.source !== 3; })[0].name`);
   a.run(`openCreator({ draft: { name: 'Test plan', cls: 'Mercenary', skills: [{ n: ${JSON.stringify(gem)}, lv: 1, sup: [] }] }, step: CR_STEPS.length - 1 });`); await new Promise(r => setTimeout(r, 300));
   const btn = a.w.document.querySelector('[data-cid="cr:send"]'); ok(btn && !btn.disabled, 'button ready'); eq(btn.getAttribute('aria-expanded'), 'false');
-  const sentBefore = a.run('JSON.stringify(gameSentGet())');
+  const sentBefore = a.run('JSON.stringify(gameSentGet())'), guideBefore = a.run('JSON.stringify(state.guide)');
   btn.click(); await new Promise(r => setTimeout(r, 300));
   eq(btn.getAttribute('aria-expanded'), 'true'); const reg = a.$('crGexp'); ok(!reg.hidden, 'shown');
   ok(/Test plan/.test(reg.textContent), reg.textContent.slice(0, 200)); ok(/skill gem/.test(reg.textContent), 'lists the gem');
@@ -394,9 +394,12 @@ await check('Build Creator: Make the game file works on an unsaved draft and rec
   await new Promise(r => setTimeout(r, 500)); reg.querySelector('[data-cid="gx:dl"]').click();
   ok(/Downloaded Test plan\.build/.test(reg.textContent), 'download message');
   eq(a.run('JSON.stringify(gameSentGet())'), sentBefore, 'nothing recorded as sent');
-  ok(a.run('!isCustom() || true') && a.run('state.guide.meta.title') !== 'Test plan', 'the character still follows its old build');
+  eq(a.run('JSON.stringify(state.guide)'), guideBefore, 'the character still follows its old build');
+  ok(a.w.document.querySelectorAll('[id="crxName"]').length === 1 && !a.$('gxName'), 'creator ids are its own');
   btn.click(); ok(a.$('crGexp').hidden, 'hides again'); eq(btn.getAttribute('aria-expanded'), 'false');
-  a.run(`cr.d = crClean({ cls: '', skills: [] }); crGo(CR_STEPS.length - 1);`); ok(a.w.document.querySelector('[data-cid="cr:send"]').disabled, 'disabled with no class');
+  a.run('closeCreator()'); ok(!a.$('crGexp'), 'nothing left in the page after closing');
+  a.run(`openCreator({ draft: { cls: '', skills: [] }, step: CR_STEPS.length - 1 })`); await new Promise(r => setTimeout(r, 300));
+  ok(a.w.document.querySelector('[data-cid="cr:send"]').disabled, 'disabled with no class');
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
 });
 

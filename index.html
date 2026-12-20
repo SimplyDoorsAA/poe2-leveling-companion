@@ -1167,11 +1167,12 @@ body.hudOn .jumppill{display:none}
 body.crOn .jumppill,body.crOn #ambient{display:none}
 body.crOn .toast{bottom:calc(var(--crfooth,64px) + 22px + env(safe-area-inset-bottom))}
 .creator{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.lootdet summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--gold)}.lootdet summary::before{content:'\25B8';margin-right:8px}.lootdet[open] summary::before{content:'\25BE'}
+.lootdet summary{list-style:none;min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--gold)}.lootdet summary::before{content:'\25B8';margin-right:8px}.lootdet[open] summary::before{content:'\25BE'}.lootdet summary::-webkit-details-marker{display:none}
 .lootsteps{margin:4px 0 10px;padding-left:22px}.lootsteps li{margin:0 0 8px;line-height:1.5}.lootdet a{color:var(--gold,#e0b45a);font-weight:600}
 .crsend{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
 .crgexp{margin-top:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r);background:rgba(0,0,0,.18)}
 .crgexp:focus{outline:none}
+.crgexp h4{margin:12px 0 6px;font-size:1rem}
 .crsteps{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent);scroll-behavior:smooth}
 .crbody h3[tabindex="-1"]:focus{outline:none}
 .crtree .ascbox{display:none}
@@ -7087,9 +7088,10 @@ function openGameExport() {
 }
 function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft that isn't saved yet, so nothing is recorded as sent
   opts = opts || {};
+  var P = opts.draft ? 'crx' : 'gx', H3 = opts.draft ? 'h4' : 'h3';   // the creator copy gets its own ids and sits one heading level lower
   clear(body).appendChild(el('p', { class: 'dim', role: 'status', text: 'Getting the passive tree and gem list ready…' }));
   Promise.all([loadTree(), loadGems(), loadGameIds()]).then(function () {
-    if (!document.contains(body)) return;
+    if (!document.contains(body) || body.hidden) return;
     body.removeAttribute('aria-busy');
     var r = buildFileFor(g), name = buildFileName(g), s = r.sum, readyAt = Date.now();
     function settled() { return Date.now() - readyAt > 450; }   // a double press on the opener mustn't download or copy
@@ -7107,10 +7109,10 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
     if (s.gear) what.push(plural(s.gear, 'gear tip', 'gear tips'));
     body.appendChild(el('ul', { class: 'plain sm gexpwhat', role: 'list' }, what.map(function (t) { return el('li', { text: t }); })));
     if (r.weapon.length) body.appendChild(el('p', { class: 'dim sm', text: 'Not included: ' + r.weapon.join(', ') + ', because ' + (r.weapon.length > 1 ? 'they come' : 'it comes') + ' with your weapon, shield or ascendancy, not from a gem.' }));
-    if (r.missed.length) body.appendChild(el('p', { class: 'sm gexpmiss', id: 'gxMiss', 'data-ic': 'warn', text: 'Left out because the game data doesn’t have them: ' + r.missed.slice(0, 6).join(', ') + (r.missed.length > 6 ? ' and ' + (r.missed.length - 6) + ' more' : '') + '.' }));
+    if (r.missed.length) body.appendChild(el('p', { class: 'sm gexpmiss', id: P + 'Miss', 'data-ic': 'warn', text: 'Left out because the game data doesn’t have them: ' + r.missed.slice(0, 6).join(', ') + (r.missed.length > 6 ? ' and ' + (r.missed.length - 6) + ' more' : '') + '.' }));
     var file = null; try { file = new File([r.json], name, { type: 'application/octet-stream' }); } catch (e) {}   // not JSON's type, so phones don't add .json to the name
     var canShare = !!(file && navigator.canShare && navigator.share && (function () { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
-    var hash = strHash(r.json), sent = opts.draft ? null : gameSentGet(), sentNote = el('p', { class: 'dim sm gexpsent', id: 'gxSent' });
+    var hash = strHash(r.json), sent = opts.draft ? null : gameSentGet(), sentNote = el('p', { class: 'dim sm gexpsent', id: P + 'Sent' });
     function showSent() {
       sent = opts.draft ? null : gameSentGet(); clear(sentNote);
       if (!sent) { sentNote.hidden = true; return; }
@@ -7123,11 +7125,11 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
     var lastAct = 0;
     function once() { var t = Date.now(); if (!settled() || t - lastAct < 1200) return false; lastAct = t; return true; }   // a double press makes one file, not two
     showSent(); body.appendChild(sentNote);
-    body.appendChild(el('h3', { id: 'gxWhereLbl', text: 'Where do you play?' }));
-    var where = el('div', { class: 'seg gexpwhere', role: 'group', 'aria-labelledby': 'gxWhereLbl', 'aria-describedby': 'gxWhereHint' });
+    body.appendChild(el(H3, { id: P + 'WhereLbl', text: 'Where do you play?' }));
+    var where = el('div', { class: 'seg gexpwhere', role: 'group', 'aria-labelledby': P + 'WhereLbl', 'aria-describedby': P + 'WhereHint' });
     GAME_PLACES.forEach(function (p) { where.appendChild(el('button', { type: 'button', 'data-place': p[0], 'aria-pressed': gamePlace() === p[0] ? 'true' : 'false', text: p[1] })); });
     body.appendChild(where);
-    body.appendChild(el('p', { class: 'dim sm', id: 'gxWhereHint', text: 'Cloud: GeForce NOW, Boosteroid and the like. Console: PlayStation or Xbox.' }));
+    body.appendChild(el('p', { class: 'dim sm', id: P + 'WhereHint', text: 'Cloud: GeForce NOW, Boosteroid and the like. Console: PlayStation or Xbox.' }));
     var region = el('div', { class: 'gexpregion' });
     body.appendChild(region);
     where.addEventListener('click', function (e) {
@@ -7135,15 +7137,16 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
       setGamePlace(b.getAttribute('data-place'));
       Array.prototype.forEach.call(where.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       fillRegion(); showSent();
+      if (!opts.draft && !$('tab-run').classList.contains('hidden')) try { renderRun(); } catch (eR) {}   // the loot filter card follows where you play
     });
     function fillRegion() {
       var place = gamePlace(), cloud = place === 'cloud';
       var msg = el('div', { class: 'gexpmsg', 'aria-live': 'polite', 'aria-atomic': 'true' });
       var next = { pc: 'Now move it into the BuildPlanner folder (below).', cloud: 'Now upload it on the Path of Exile website (below).', deck: 'Now upload it, or copy it into the folder (below).' }[place] || 'Pick where you play (above) to see the next step.';
       clear(region);
-      region.appendChild(el('p', { class: 'dim sm gexpname', id: 'gxName', text: 'File name: ' + name }));
+      region.appendChild(el('p', { class: 'dim sm gexpname', id: P + 'Name', text: 'File name: ' + name }));
       region.appendChild(el('div', { class: 'row gexpbtns' },
-        el('button', { class: 'gold', 'data-ic': 'download', 'data-cid': 'gx:dl', text: 'Download the build file', 'aria-describedby': (r.missed.length ? 'gxMiss ' : '') + 'gxSent gxName', onclick: function () {
+        el('button', { class: 'gold', 'data-ic': 'download', 'data-cid': 'gx:dl', text: 'Download the build file', 'aria-describedby': (r.missed.length ? P + 'Miss ' : '') + P + 'Sent ' + P + 'Name', onclick: function () {
           if (!once()) return;
           var url = URL.createObjectURL(new Blob([r.json], { type: 'application/octet-stream' })), a = el('a', { href: url, download: name });
           document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
@@ -7162,7 +7165,7 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
       var notShowing = el('p', { class: 'dim sm', text: place === 'pc' ? 'Not showing up? Close and reopen the passive tree.' : 'Not showing up? Close and reopen the passive tree. For a build from the website, log out and back in, or restart the game.' });
       if (!place) region.appendChild(el('p', { class: 'sm gexppick', text: 'Pick where you play (above) to see what to do with the file.' }));
       else if (place === 'pc') {
-        region.appendChild(el('h3', { text: 'Then, on your gaming PC' }));
+        region.appendChild(el(H3, { text: 'Then, on your gaming PC' }));
         region.appendChild(el('ol', { class: 'sm gexpsteps' },
           el('li', null, 'Open File Explorer, click the address bar at the top, paste this and press Enter:', pathBox(GAME_FOLDER, '\\'),
             copyBtn('gx:path', 'Copy the folder address', GAME_FOLDER, 'Folder address copied.'),
@@ -7170,7 +7173,7 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
           el('li', { text: 'Move ' + name + ' into that folder.' }), plannerStep));
         region.appendChild(notShowing);
       } else if (place === 'cloud' || place === 'deck') {
-        region.appendChild(el('h3', { text: cloud ? 'Then, on the Path of Exile website' : 'Then, the easy way: the Path of Exile website' }));
+        region.appendChild(el(H3, { text: cloud ? 'Then, on the Path of Exile website' : 'Then, the easy way: the Path of Exile website' }));
         region.appendChild(el('ol', { class: 'sm gexpsteps' },
           el('li', null, 'Open the upload page and sign in with the Path of Exile account you play on, using the same login as in the game (Steam, Epic, PlayStation, Xbox, or the email for Grinding Gear Games’ own launcher).' + (cloud ? ' On GeForce NOW and Boosteroid that’s the login of the version you play there.' : ''),
             linkBtn(GAME_UPLOAD_URL, 'Open the upload page', 'gx:upload'),
@@ -7180,7 +7183,7 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
         region.appendChild(notShowing);
         if (cloud) region.appendChild(el('p', { class: 'dim sm', text: 'This works on PS5 and Xbox too: Grinding Gear Games says builds from the website reach both PC and consoles.' }));
         else {
-          region.appendChild(el('h3', { text: 'Or copy it into the folder' }));
+          region.appendChild(el(H3, { text: 'Or copy it into the folder' }));
           region.appendChild(el('ol', { class: 'sm gexpsteps' },
             el('li', null, 'In Desktop Mode, open the Dolphin file manager, press Ctrl+H to show hidden folders, and go to:', pathBox(DECK_FOLDER, '/'),
               copyBtn('gx:deck', 'Copy the folder path', DECK_FOLDER, 'Folder path copied.'),
@@ -7191,6 +7194,7 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
       region.appendChild(el('p', { class: 'dim sm', text: 'Grinding Gear Games calls this file format experimental, so a game patch could change it. If the build doesn’t show up, download it again after the next app update.' }));
     }
     fillRegion();
+    if (opts.draft) { if (opts.onReady) opts.onReady(); return; }   // in the Build Creator focus stays where you are; a live line says the steps are ready
     var dl = gamePlace() ? body.querySelector('[data-cid="gx:dl"]') : where.firstChild, ae = document.activeElement, sh = body.closest('.sheet');   // no place yet: start on the question
     if (dl && (!ae || ae === document.body || ae === $('dlgClose') || !$('dlgModal').contains(ae))) {   // don't pull focus away from something you're already reading
       if (sh) sh.scrollTop = 0;
@@ -7198,10 +7202,10 @@ function gameExportFill(g, body, opts) {   // opts.draft: a Build Creator draft 
       if (sh && dl.getBoundingClientRect().bottom > sh.getBoundingClientRect().bottom) dl.scrollIntoView({ block: 'nearest' });
     }
   }, function () {
-    if (!document.contains(body)) return;
+    if (!document.contains(body) || body.hidden) return;
     body.removeAttribute('aria-busy');
-    clear(body).appendChild(el('p', { class: 'msg err', role: 'alert', id: 'gxErr', text: 'The passive tree, gem list or game ids couldn’t load. This needs an internet connection the first time. Try again in a moment.' }));
-    var again = el('button', { class: 'small', 'data-cid': 'gx:retry', 'aria-describedby': 'gxErr', text: 'Try again', onclick: function () { gameExportFill(g, body, opts); var c = opts.draft ? body : $('dlgClose'); if (c) c.focus(); } });
+    clear(body).appendChild(el('p', { class: 'msg err', role: 'alert', id: P + 'Err', text: 'The passive tree, gem list or game ids couldn’t load. This needs an internet connection the first time. Try again in a moment.' }));
+    var again = el('button', { class: 'small', 'data-cid': 'gx:retry', 'aria-describedby': P + 'Err', text: 'Try again', onclick: function () { gameExportFill(g, body, opts); var c = opts.draft ? (opts.focusEl || body) : $('dlgClose'); if (c) c.focus(); } });
     body.appendChild(again); again.focus();
   });
 }
@@ -7235,7 +7239,7 @@ function closeCreator(discard) {
   if (!cr) return;
   var ae = document.activeElement; if (ae && $('creator').contains(ae) && ae.blur) ae.blur();   // commit a field still being typed in
   if (discard === true) crForget(cr.editing); else crStore();
-  var back = cr.lastFocus; cr = null;
+  var back = cr.lastFocus; cr = null; clear($('crBody'));   // nothing of the creator (like its game file steps) stays in the page
   $('creator').classList.add('hidden'); document.body.style.overflow = ''; setInert(false); document.body.classList.remove('crOn');
   treeCardEl = null; treeView = null; ascView = null;
   if (!$('tab-passives').classList.contains('hidden')) showTab('passives');
@@ -7574,15 +7578,18 @@ function crStepSave(body) {
 function crSendEl(d, ready) {
   var box = el('div', { class: 'crsend' }), region = el('div', { class: 'gexp crgexp', id: 'crGexp', tabindex: '-1', hidden: true });
   box.appendChild(el('h3', { text: 'Send it to the game' }));
-  box.appendChild(el('p', { class: 'dim sm', id: 'crSendHint', text: ready ? 'Make a .build file for Path of Exile 2\u2019s own Build Planner from this plan as it is now, even before you save it.' : 'Choose a class and add a skill gem first.' }));
-  var btn = el('button', { type: 'button', 'data-ic': 'upload', 'data-cid': 'cr:send', disabled: !ready, 'aria-expanded': 'false', 'aria-controls': 'crGexp', 'aria-describedby': 'crSendHint', text: 'Make the game file', onclick: function () {
+  if (ready) box.appendChild(el('p', { class: 'dim sm', id: 'crSendHint', text: 'Make a .build file for Path of Exile 2\u2019s own Build Planner from this plan as it is now, even before you save it.' }));
+  var live = el('p', { class: 'vh', 'aria-live': 'polite' });
+  var btn = el('button', { type: 'button', 'data-ic': 'upload', 'data-cid': 'cr:send', disabled: !ready, 'aria-expanded': 'false', 'aria-controls': 'crGexp', 'aria-describedby': ready ? 'crSendHint' : 'crNotReady', text: 'Make the game file', onclick: function () {
+    live.textContent = '';
     if (!region.hidden) { region.hidden = true; clear(region); btn.setAttribute('aria-expanded', 'false'); btn.textContent = 'Make the game file'; return; }
     var g = crToGuide(cr.d), errs = validateGuide(g);
     region.hidden = false; btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Hide the game file steps';
     if (errs.length) { clear(region).appendChild(el('p', { class: 'msg err', role: 'alert', text: 'This plan can\u2019t be made into a file yet: ' + errs.slice(0, 2).join('; ') })); return; }
-    gameExportFill(g, region, { draft: true });
+    gameExportFill(g, region, { draft: true, focusEl: btn, onReady: function () { live.textContent = 'The game file steps are ready below.'; } });
   } });
   box.appendChild(el('div', { class: 'row' }, btn));
+  box.appendChild(live);
   box.appendChild(region);
   return box;
 }
@@ -7979,7 +7986,7 @@ function listJoin(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(
    sessions reach back past its start: then none from that week were dropped and tracking was already on. */
 function weekBefore(o, from) {
   var d = new Date(from); d.setDate(d.getDate() - WEEK_DAYS); var pf = d.getTime(), oldest = Infinity;
-  o.past.forEach(function (p) { if (p.start <= p.end && p.start < oldest) oldest = p.start; });
+  o.past.forEach(function (p) { if (p.start <= p.end && p.start > 1.6e12 && p.start < oldest) oldest = p.start; });   // a damaged start (before 2020) proves nothing
   if (!(oldest <= pf)) return null;
   var r = { n: 0, play: 0 };
   o.past.forEach(function (p) { if (p.end >= pf && p.end < from && p.start <= p.end) { r.n++; r.play += p.play || 0; } });
@@ -7987,10 +7994,10 @@ function weekBefore(o, from) {
 }
 function weekCompare(r) {   // one sentence, or '' when there's nothing fair to say
   var p = r.prev; if (!p || !r.n || r.capped) return '';
-  if (!p.n) return 'In the 7 days before, you didn\u2019t play.';
-  var diff = r.play - p.play, big = Math.max(r.play, p.play);
-  if (Math.abs(diff) < 10 * 60000 || Math.abs(diff) < big * 0.1) return 'That\u2019s about the same play time as the 7 days before.';
-  return 'That\u2019s about ' + fmtPlay(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than the 7 days before.';
+  if (!p.n) return 'No play sessions were saved for this character the week before.';
+  var diff = r.play - p.play, big = Math.max(r.play, p.play), lead = r.play >= 60000 ? 'That\u2019s about ' : 'Your play time was about ';
+  if (Math.abs(diff) < 10 * 60000 || Math.abs(diff) < big * 0.1) return 'About the same play time as the week before.';
+  return lead + fmtPlay(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than the week before.';
 }
 function weekOf(o, from, now) {   // sessions in the window, newest first; damaged or future-dated ones are left out
   return o.past.filter(function (p) { return p.end >= from && p.end <= now + 60000 && p.start <= p.end; });
@@ -8101,19 +8108,22 @@ function openWeek() {
 var LOOT_LADDER_URL = 'https://www.pathofexile.com/item-filter/ladder/follower', LOOT_FB_URL = 'https://www.filterblade.xyz/?game=Poe2', lootOpen = false;
 function lootLink(href, text, cid) { return el('a', { href: href, target: '_blank', rel: 'noopener noreferrer', 'data-cid': cid }, text, el('span', { class: 'vh', text: ' (opens in a new tab)' })); }
 function lootCard() {
-  var place = gamePlace(), card = el('div', { class: 'card lootcard', id: 'lootCard' });
+  var place = gamePlace(), fileOk = place === 'pc' || place === 'deck', card = el('div', { class: 'card lootcard', id: 'lootCard' });
   card.appendChild(el('h2', { 'data-ic': 'diamond', text: 'Loot filter' }));
-  card.appendChild(el('p', { class: 'sm', text: place === 'pc' ? 'A loot filter hides junk drops and makes the good ones stand out. The easy way is one saved to your Path of Exile account, which also updates itself.' : 'A loot filter hides junk drops and makes the good ones stand out. On GeForce NOW and consoles you can\u2019t add a filter file, but a filter saved to your Path of Exile account works there too.' }));
-  var det = el('details', { class: 'lootdet', open: lootOpen, ontoggle: function (e) { lootOpen = e.currentTarget.open; } }, el('summary', { 'data-cid': 'loot:sum', text: 'How to get one' }));
+  card.appendChild(el('p', { class: 'sm', text: 'A loot filter hides junk drops and makes the good ones stand out. ' + (fileOk ? 'The easy way is one saved to your Path of Exile account, which keeps itself up to date.' : 'On GeForce NOW and consoles you can\u2019t add a filter file, but a filter saved to your Path of Exile account works there too.') }));
+  var det = el('details', { class: 'lootdet', open: lootOpen, ontoggle: function (e) { lootOpen = e.currentTarget.open; } }, el('summary', { 'data-cid': 'loot:sum', text: 'How to get a loot filter' }));
   det.appendChild(el('h3', { class: 'sm', text: 'The easy way: follow a filter' }));
   det.appendChild(el('ol', { class: 'sm lootsteps' },
-    el('li', null, 'On your phone or computer, open the ', lootLink(LOOT_LADDER_URL, 'Item Filters page', 'loot:ladder'), ' on the Path of Exile website and sign in with the account you play on (the same login as in the game).'),
-    el('li', { text: 'Switch the game at the top of the list to PoE2, pick a filter and press Follow. NeverSink\u2019s filter is the most used; its Regular or Semi-strict version suits the campaign.' }),
-    el('li', { text: 'Restart the game, then open Options, go to the Game tab and choose the filter in the item filter list.' })));
-  det.appendChild(el('p', { class: 'dim sm', text: 'A followed filter updates by itself when its maker changes it.' }));
+    el('li', null, 'On your phone or computer, open ', lootLink(LOOT_LADDER_URL, 'Popular Item Filters', 'loot:ladder'), ' on the Path of Exile website and sign in with the account you play on (the same login as in the game).'),
+    el('li', { text: 'Set Game Type at the top to PoE2. Open a filter and press Follow. NeverSink\u2019s is one of the most followed; its Semi-Strict version is a good level for the campaign.' }),
+    el('li', { text: 'In the game, open Options, go to the Game tab and find Item Filter. Press the round reload arrow beside it, pick your filter and press Save. Still not listed? Log out and back in.' })));
+  det.appendChild(el('p', { class: 'dim sm', text: 'A followed filter updates by itself when its maker changes it, but you can\u2019t change it yourself.' }));
   det.appendChild(el('h3', { class: 'sm', text: 'Want to change it? Use FilterBlade' }));
-  det.appendChild(el('p', { class: 'sm' }, 'On ', lootLink(LOOT_FB_URL, 'FilterBlade', 'loot:fb'), ', make your changes, then save it with Sync to send it to your Path of Exile account. Pick it in the game the same way. A synced filter doesn\u2019t update by itself, so sync it again after a big game patch.'));
-  det.appendChild(el('p', { class: 'dim sm', text: place === 'pc' ? 'On a PC you can also download a .filter file and put it in Documents \u203a My Games \u203a Path of Exile 2, but an account filter is easier to keep up to date.' : 'A downloaded .filter file only works on a PC, where it goes in Documents \u203a My Games \u203a Path of Exile 2.' }));
+  det.appendChild(el('p', { class: 'sm' }, 'On ', lootLink(LOOT_FB_URL, 'FilterBlade', 'loot:fb'), ', make your changes, then go to the Export to PoE tab, press Sync or Download, then Save & Sync. That sends it to your Path of Exile account; pick it in the game the same way.'));
+  det.appendChild(el('p', { class: 'dim sm', text: 'A synced filter doesn\u2019t update by itself, so sync it again on FilterBlade after each big game patch.' }));
+  det.appendChild(el('p', { class: 'dim sm', text: place === 'deck' ? 'On a Steam Deck you can also put a downloaded .filter file in the game\u2019s own My Games \u203a Path of Exile 2 folder (the folder button beside Item Filter opens it), but an account filter is easier to keep up to date.'
+    : place === 'pc' ? 'On a PC you can also put a downloaded .filter file straight into Documents \u203a My Games \u203a Path of Exile 2 (the folder button beside Item Filter opens it), but an account filter is easier to keep up to date.'
+    : 'A downloaded .filter file only works where the game runs on your own PC or Steam Deck, in the My Games \u203a Path of Exile 2 folder.' }));
   card.appendChild(det);
   return card;
 }
