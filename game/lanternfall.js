@@ -148,7 +148,7 @@ var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
-var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig', 'twin'];
+var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig', 'twin', 'star'];
 var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'twin', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows', 'wright', 'astro'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
@@ -497,7 +497,7 @@ var ABOUT = { mud: 'Slow and sturdy. Walks straight at you.', moth: 'Comes in fl
   mire: 'Floor 5. Lobs mud and splits off mudlings as it weakens.', warden: 'Floor 10. Spinning fire spokes (the spot right next to it is safe), ember rings, moths and a charge.',
   bell: 'Floor 15. Rolling rings you can dash through (each toll hurts at most once), and a chain that pulls you in.', eel: 'Floor 20. Swims between the drain grates, and a rattling grate shows where it will burst out. Sprays brine and leaves slick silt that slows you.',
   bellows: 'Floor 45. Draws you in toward it (walk or dash out of the circle), blows a cone of embers where you stood, and drops falling cinders. Pillars don’t block the blast.',
-  astro: 'Floor 60. Marks bright circles on the floor, then starlight falls everywhere else: get into a bright circle before it lands. Also sends quick lines of falling stars at you, and calls Twinwicks as it weakens.',
+  astro: 'Floor 60. Marks bright circles labelled SAFE, then starlight falls everywhere else: stand inside a bright circle before it lands. Also sends quick lines of falling stars at you, and calls Twinwicks as it weakens.',
   wright: 'Floor 55. Lays a row of dashed threads across the hall that flare a moment later: stand in the gap in the row, or step out of it. Spins sticky webs that slow you, and calls Ashdiggers as it weakens. Near the end its rows cross both ways: stand where the two gaps cross.',
   snuffer: 'Floor 25. Shrinks your light for a few seconds (a ring around you shows how long), sends drifting smoke and flaring lines. Stand by a brazier to light it: with two lit, it takes much more damage.' };
 var TWISTS = {
@@ -1026,15 +1026,18 @@ function bossAI(e, dt) {
   if (e.state === 'starfall') {   // bright safe circles, then starlight everywhere else (one hit at most); the nearest circle is always in walking reach
     if (e.st < dt * 1.5) {
       var W3 = R.world.w, H3 = R.world.h, nC = e.enraged ? 2 : 3, cr = e.enraged ? 58 : 70, base3 = Math.atan2(H3 / 2 - p.y, W3 / 2 - p.x) + ((e.sfN = (e.sfN || 0) + 1) % 2 ? 0.5 : -0.5), circles = [];
-      for (var ci = 0; ci < nC; ci++) { var ca3 = base3 + ci * TAU / nC, cd3 = ci ? 240 : 150; circles.push({ x: clamp(p.x + Math.cos(ca3) * cd3, cr + 20, W3 - cr - 20), y: clamp(p.y + Math.sin(ca3) * cd3, cr + 20, H3 - cr - 20), r: cr }); }
-      R.zones.push({ own: 'e', kind: 'starfall', fan: (R.fanN = (R.fanN || 0) + 1), x: W3 / 2, y: H3 / 2, r: 0, circles: circles, t: 0, delay: e.sfN === 1 ? 1.9 : 1.55, dmg: dm * 1.1 });
-      sfx('ring'); if (R.t - (R.starSaid || -99) > 10) { R.starSaid = R.t; say('Starlight is coming. Get into a bright circle.'); }
+      for (var ci = 0; ci < nC; ci++) { var ca3 = base3 + ci * TAU / nC, cd3 = ci ? 240 : 150, cc = null;
+        for (var tr3 = 0; tr3 < 8; tr3++) { var ang3 = ca3 + (tr3 % 2 ? 1 : -1) * Math.ceil(tr3 / 2) * 0.35, cx3 = clamp(p.x + Math.cos(ang3) * cd3, cr + 20, W3 - cr - 20), cy3 = clamp(p.y + Math.sin(ang3) * cd3, cr + 20, H3 - cr - 20);   // keep clear of pillars and of the Astronomer itself
+          cc = { x: cx3, y: cy3, r: cr }; if (!R.world.pillars.some(function (q) { return dist2(cx3, cy3, q.x, q.y) < Math.pow(q.r + cr * 0.6, 2); }) && dist2(cx3, cy3, e.x, e.y) > Math.pow(e.r + cr, 2)) break; }
+        circles.push(cc); }
+      R.zones.push({ own: 'e', kind: 'starfall', fan: (R.fanN = (R.fanN || 0) + 1), x: W3 / 2, y: H3 / 2, r: 0, circles: circles, t: 0, delay: e.sfN === 1 ? 1.9 : 1.55, dmg: dm * 0.8 });
+      sfx('ring'); if (R.t - (R.starSaid || -99) > 10) { R.starSaid = R.t; say('Starlight is coming. Stand inside a bright circle marked SAFE.'); }
     }
     if (e.st > 2.2) { e.state = 'walk'; e.cd = rr(0.8, 1.3); }
     return;
   }
   if (e.state === 'comets') {   // three quick lines of falling stars aimed at you; one volley hurts at most once
-    if (e.st < dt * 1.5) { var cf = (R.fanN = (R.fanN || 0) + 1), cA = Math.atan2(dy, dx); for (var cl = 0; cl < 3; cl++) R.beams.push({ wick: true, star: true, fan: cf, x0: e.x, y0: e.y, a: cA + (cl - 1) * 0.3, warn: 0.8, life: 0.3, len: 620, w: 13, dmg: dm * 0.6 }); sfx('beam'); }
+    if (e.st < dt * 1.5) { var cf = (R.fanN = (R.fanN || 0) + 1), cA = Math.atan2(dy, dx); for (var cl = 0; cl < 3; cl++) R.beams.push({ wick: true, star: true, fan: cf, x0: e.x, y0: e.y, a: cA + (cl - 1) * 0.38, warn: 0.8, life: 0.3, len: 620, w: 13, dmg: dm * 0.6 }); sfx('beam'); }
     if (e.st > 1.3) { e.state = 'walk'; e.cd = rr(0.7, 1.2); }
     return;
   }
@@ -1122,7 +1125,8 @@ function step(dt, inp) {
   if (R.t > 1.5 && R.floor === R.startFloor && !R.tip) tip('move', ctl('Drag on the left side to move. You attack the nearest monster on your own.', 'Move with WASD or the arrow keys. You attack the nearest monster on your own.', 'Move with the left stick. You attack the nearest monster on your own.'));
   if (!R.tip && R.en.some(function (e) { return e.type === 'twin' && e.lead && e.spawnT <= 0 && e.mate && !e.mate.dead; })) tip('twin', 'Twinwicks: two sparks joined by a crackling line. Keep out of the line, even when it swings toward you (a dash is safe). Beat either spark to break it.');
   if (!R.tip && save.tips.warn && R.zones.some(function (z) { return z.kind === 'dig'; })) tip('dig', 'An Ashdigger went under the floor. It bursts out in the dashed circle: step out, then hit it while it is dazed.');
-  if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
+  if (!R.tip && R.zones.some(function (z) { return z.kind === 'starfall'; })) tip('star', 'Starfall: stand INSIDE a bright circle marked SAFE. Everywhere else gets hit.');
+  if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null && z.kind !== 'starfall'; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
   if (!R.tip && R.p.hp < ST.life * 0.45 && R.p.tonics > 0) tip('tonic', ctl('Life is low: tap Tonic to drink one. Monsters sometimes drop more.', 'Life is low: press Q to drink a Tonic. Monsters sometimes drop more.', 'Life is low: press RB to drink a Tonic. Monsters sometimes drop more.'));
   if (!R.tip && R.loot.some(function (l) { return l.item; })) tip('loot', 'Walk near items to pick them up. Brighter colours are better finds.');
   if (!R.tip && R.p.fo >= ST.focus && save.arts.some(function (a) { return a; }) && R.t > 20) tip('art', ctl('Your Focus is full: tap Art 1 or Art 2 to use an Art.', 'Your Focus is full: press K or L to use an Art.', 'Your Focus is full: press X or Y to use an Art.'));
@@ -1397,7 +1401,7 @@ function stepZones(dt) {
       continue;
     }
     if (z.kind === 'starfall') {   // safe inside a bright circle; everywhere else is hit once
-      if (z.t >= z.delay) { var safeIn = z.circles.some(function (c) { return dist2(p.x, p.y, c.x, c.y) < Math.pow(c.r, 2); });
+      if (z.t >= z.delay) { var safeIn = z.circles.some(function (c) { return dist2(p.x, p.y, c.x, c.y) < Math.pow(c.r + p.r * 0.5, 2); });
         if (!safeIn && !R.fans[z.fan] && p.iT <= 0) { R.fans[z.fan] = 1; hurtPlayer(z.dmg, p.x, p.y - 40); }
         z.circles.forEach(function (c) { puff(c.x, c.y, '#e8ecff', 6); }); shake(6); sfx('boom'); dropZone(z); }
       continue;
@@ -1920,11 +1924,11 @@ function drawShot(g, s) {
 function drawZone(g, z) {
   if (z.kind === 'starfall') {   // the whole hall dims and shimmers; the safe circles are bright, solid and labelled
     var ks = clamp(z.t / z.delay, 0, 1);
-    g.fillStyle = 'rgba(120,140,220,' + (0.06 + ks * 0.16) + ')'; g.fillRect(0, 0, R.world.w, R.world.h);
+    g.fillStyle = 'rgba(255,90,50,' + (0.06 + ks * 0.2) + ')'; g.beginPath(); g.rect(0, 0, R.world.w, R.world.h); z.circles.forEach(function (c) { g.moveTo(c.x + c.r, c.y); g.arc(c.x, c.y, c.r, 0, TAU, true); }); g.fill('evenodd');   // danger everywhere but the circles, filling up until it lands
     z.circles.forEach(function (c) {
       g.fillStyle = 'rgba(255,250,225,' + (0.22 + ks * 0.1) + ')'; g.beginPath(); g.arc(c.x, c.y, c.r, 0, TAU); g.fill();
       g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 6; g.stroke(); g.strokeStyle = hc() ? '#fff' : '#fff6d8'; g.lineWidth = 3; g.stroke();
-      var sf3 = Math.max(14, 14 / view.z); g.font = '700 ' + sf3.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('safe', c.x, c.y + 5); g.fillStyle = hc() ? '#fff' : '#3a3420'; g.fillText('safe', c.x, c.y + 5); });
+      var sf3 = Math.max(14, 14 / view.z); g.font = '700 ' + sf3.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('SAFE', c.x, c.y + 5); g.fillStyle = hc() ? '#fff' : '#fff6d8'; g.fillText('SAFE', c.x, c.y + 5); });
     return;
   }
   if (z.kind === 'cone' && z.delay != null) {   // a warning cone: a dashed edge plus a fill that grows outward until it lands
