@@ -15,7 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
-| **4.34** (Dec 20) | **Lanternfall 3.6**: fairer deep floors (monsters grow more slowly past floor 50) and edge pointers that never overlap. |
+| **4.34** (Dec 20) | **Lanternfall 3.6**: fairer deep floors (monster damage grows more slowly past floor 50) and edge pointers that never overlap. |
 | **4.33** (Dec 20) | **Lanternfall 3.5**: a new guardian from floor 60, the Pale Astronomer: get into a bright circle before starlight falls everywhere else. |
 | **4.32** (Dec 20) | **Lanternfall 3.4**: a new region from floor 61, the Starless Vaults, and a new monster there, Twinwicks: pairs of sparks joined by a crackling line. |
 | **4.31** (Dec 20) | **Lanternfall 3.3**: a new guardian from floor 55, the Threadwright: rows of threads with one gap, sticky webs, and Ashdiggers it calls as it weakens. |

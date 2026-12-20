@@ -339,7 +339,7 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - Testers found nothing serious. Fixes from them: a first-time tip ("stand INSIDE a bright circle marked SAFE"), a warm danger colour that fills up everywhere outside the circles, a light "SAFE" label, circles kept clear of pillars and the Astronomer, a slightly kinder safe edge, a softer starfall hit, and a wider gap between the star lines.
 
 ## Lanternfall 3.6 (December 20): fairer deep floors
-- **Past floor 50 monsters grow more slowly** (damage 2.5% a floor instead of 8%, Life 8% instead of 12%), so one hit no longer takes a whole Life bar on floors 70 to 90. Floors 1 to 50 and daily runs are unchanged.
+- **Past floor 50 monster damage grows more slowly** (2.5% a floor instead of 8%; Puffcap spores too), so one hit no longer takes a whole Life bar on floors 70 to 90. Monster Life grows as before, so guardian fights keep their length. Floors 1 to 50 and daily runs are unchanged.
 - **Edge pointers** for braziers, the lamp and the last monsters no longer sit on top of each other.
 
 ## Ideas for later
