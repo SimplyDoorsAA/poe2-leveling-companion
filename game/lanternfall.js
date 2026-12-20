@@ -285,7 +285,7 @@ function writeSave() {
   catch (e) { saveFailed = true; saveNote = 'The game couldn’t save (the browser’s storage may be full). Your leveling progress is not affected.'; if (ui.refresh) ui.refresh(); return false; }
 }
 function saveSoon() { if (!saveTimer) saveTimer = setTimeout(writeSave, 600); }
-function deleteSave() { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_DAMAGED); localStorage.removeItem(KEY_BACKUP); localStorage.removeItem(KEY_V1); localStorage.removeItem(KEY_FEATS); } catch (e) {} save = newSave(); saveNote = ''; ui.codeUndo = false; }
+function deleteSave() { ui.eqNote = ''; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_DAMAGED); localStorage.removeItem(KEY_BACKUP); localStorage.removeItem(KEY_V1); localStorage.removeItem(KEY_FEATS); } catch (e) {} save = newSave(); saveNote = ''; ui.codeUndo = false; }
 
 /* ---------- items ---------- */
 function newId() { return save.nextId++; }
@@ -540,7 +540,7 @@ function newRun(startFloor, daily, keepBless) {
   }
   save.stats.runs++; saveSoon();
   // starting below floor 1 skips blessings, so you get two for every five floors skipped
-  if (keepBless) R.blessings = keepBless.filter(function (id) { return BLESS_BY[id]; }).slice(0, 12);   // a guardian retry keeps the blessings of the run that fell
+  if (keepBless) { R.blessings = keepBless.filter(function (id) { return BLESS_BY[id]; }).slice(0, 30); R.p.tonics = Math.min(5, 3 + 2 * R.blessings.filter(function (id) { return id === 'breath'; }).length); }   // a guardian retry keeps the blessings (and Tonics) of the run that fell
   else for (var k = 0; k < (R.daily ? 0 : 2 * Math.floor(((startFloor || 1) - 1) / 5)); k++) { var o = blessOffer().filter(function (b) { return b !== 'breath'; }); if (o.length) R.blessings.push(o[0]); }
   refreshStats(); R.p.hp = ST.life; R.p.fo = ST.focus;
   enterFloor(R.floor);
@@ -1052,8 +1052,8 @@ function step(dt, inp) {
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
   if (R.snuffT > 0) R.snuffT = Math.max(0, R.snuffT - dt);
   if (R.phase === 'fight' && !R.boss && !R.lastSaid && R.wave >= R.waves && R.en.length && R.en.length <= 3 && R.t > 1) {   // say where the last few are
-    R.lastSaid = true; var ne = null, nd = 1e12; R.en.forEach(function (o) { var d0 = dist2(o.x, o.y, p.x, p.y); if (d0 < nd) { nd = d0; ne = o; } });
-    if (ne && nd > 300 * 300) say(R.en.length + (R.en.length > 1 ? ' monsters left. The nearest is to the ' : ' monster left, to the ') + compass(ne.x - p.x, ne.y - p.y) + '.'); }
+    var ne = null, nd = 1e12; R.en.forEach(function (o) { var d0 = dist2(o.x, o.y, p.x, p.y); if (d0 < nd) { nd = d0; ne = o; } });
+    if (ne && nd > 300 * 300) { R.lastSaid = true; say(R.en.length + (R.en.length > 1 ? ' monsters left. The nearest is to the ' : ' monster left, to the ') + compass(ne.x - p.x, ne.y - p.y) + '.'); } }
   if (R.lamp && !R.lamp.used && R.phase !== 'dead' && dist2(p.x, p.y, R.lamp.x, R.lamp.y) < 34 * 34) takeLamp();
   if (R.boon && R.phase !== 'dead') { if (R.boon.k === 'wind') p.hp = Math.min(ST.life, p.hp + ST.life * 0.03 * dt); R.boon.t -= dt;
     if (R.boon.t <= 0) { var ended = BOONS[R.boon.k].name; R.boon = null; if (!(ui.liveQ && ui.liveQ.length)) say(ended + ' has ended.'); } }
@@ -1313,11 +1313,15 @@ function fillEmptySlots() {   // at the end of a run, wear something in any empt
   });
   return out;
 }
-function weakerGear() {   // bag gear that is worse than what you wear in the same slot (a weapon only against the same kind of weapon)
+function weakerGear() {   // bag gear that is no better than what you wear at anything (a weapon only against the same kind of weapon)
   return save.bag.filter(function (it) {
     var w = save.equip[it.kind]; if (!w || it.fabled || (it.nw && it.tier >= 2)) return false;
     if (it.kind === 'weapon' && it.base !== w.base) return false;
-    return (it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm') && itemScore(it) < itemScore(w);
+    if (!(it.kind === 'weapon' || it.kind === 'coat' || it.kind === 'charm')) return false;
+    var a = itemStats(it), b = itemStats(w), k, worse = false;   // only when it is better at nothing and worse at something
+    for (k in a) { if ((a[k] || 0) > (b[k] || 0) + 0.001) return false; if ((a[k] || 0) < (b[k] || 0) - 0.001) worse = true; }
+    for (k in b) if (!(k in a) && b[k] > 0.001) worse = true;
+    return worse;
   });
 }
 function endRun(why) {
@@ -1487,11 +1491,11 @@ function draw() {
     if (!Lp.used && (Lp.x < lx2 || Lp.x > hx2 || Lp.y < ly2 || Lp.y > hy2)) { var qx2 = clamp(Lp.x, lx2, hx2), qy2 = clamp(Lp.y, ly2, hy2);
       g.save(); g.translate(qx2, qy2); g.rotate(Math.atan2(Lp.y - qy2, Lp.x - qx2)); g.fillStyle = hc() ? '#fff' : Bc; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       var pl = 'lamp: ' + BOONS[Lp.boon].name; g.strokeText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); g.fillStyle = hc() ? '#fff' : Bc; g.fillText(pl, qx2, qy2 + (qy2 > -oy + vh / 2 ? -18 : 26)); } }
-  if (!R.boss && R.phase === 'fight' && R.en.length && R.en.length <= 3) {   // the last few monsters get an arrow at the edge when they are off screen
+  if (!R.boss && R.phase === 'fight' && R.wave >= R.waves && R.en.length && R.en.length <= 3) {   // the last few monsters get an arrow at the edge when they are off screen
     var mx0 = -ox + 34, my0 = -oy + 34, mx1 = -ox + vw - 34, my1 = -oy + vh - 34;
     g.font = '600 ' + Math.max(12, 12 / view.z).toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
     R.en.forEach(function (e2) { if (e2.dead || e2.spawnT > 0 || e2.dived || (e2.x >= mx0 && e2.x <= mx1 && e2.y >= my0 && e2.y <= my1)) return;
-      var ax = clamp(e2.x, mx0, mx1), ay = clamp(e2.y, my0, my1); g.save(); g.translate(ax, ay); g.rotate(Math.atan2(e2.y - ay, e2.x - ax)); g.fillStyle = hc() ? '#fff' : '#ff9a7a'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+      var ax = clamp(e2.x, mx0, mx1), ay = clamp(e2.y, my0, my1); g.save(); g.translate(ax, ay); g.rotate(Math.atan2(e2.y - ay, e2.x - ax)); g.fillStyle = hc() ? '#fff' : '#ff5f57'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
       var ty = ay + (ay > -oy + vh / 2 ? -18 : 26); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('monster', ax, ty); g.fillStyle = hc() ? '#fff' : '#ffc2b0'; g.fillText('monster', ax, ty); });
   }
   if (R.snuffT > 0) { g.strokeStyle = hc() ? '#fff' : 'rgba(215,200,245,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r + 16, -Math.PI / 2, -Math.PI / 2 + TAU * R.snuffT / 5); g.stroke(); }
@@ -1894,11 +1898,11 @@ var CSS = [
 '.lf .lf-tal .lf-col h4{margin:0 0 6px;text-align:center;color:var(--lf-lamp)}',
 '.lf .lf-tn{text-align:left;width:100%;font-size:.875rem;line-height:1.3;padding:8px}',
 '.lf .lf-tn b{display:block;font-size:.9375rem}',
-'.lf .lf-tn.lf-on{background:#173d35;border-color:var(--lf-teal)}',
-'.lf .lf-tn.lf-can{border-color:var(--lf-lamp);border-style:dashed}',
+'.lf .lf-tn.on{background:#173d35;border-color:var(--lf-teal)}',
+'.lf .lf-tn.can{border-color:var(--lf-lamp);border-style:dashed}',
 '.lf .lf-tn.lf-cap b::before{content:"★ ";color:var(--lf-lamp)}',
 '.lf .lf-link{width:4px;height:12px;margin:0 auto;background:var(--lf-line)}',
-'.lf .lf-link.lf-on{background:var(--lf-teal)}',
+'.lf .lf-link.on{background:var(--lf-teal)}',
 '@media (max-width:560px){.lf .lf-tal{grid-template-columns:1fr}.lf .lf-tal .lf-col{border-bottom:1px solid var(--lf-line);padding-bottom:10px}}',
 '.lf label.lf-tg{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}',
 '.lf input[type=checkbox],.lf input[type=radio]{width:22px;height:22px;accent-color:#4fd1b5}',
@@ -2155,9 +2159,9 @@ function equipItem(it) {
   if (Math.round(a.life) !== Math.round(b.life)) ch.push('Life ' + Math.round(a.life) + ' → ' + Math.round(b.life));
   if (dmg(a) !== dmg(b)) ch.push('Damage ' + dmg(a) + ' → ' + dmg(b));
   if (Math.round(a.guard) !== Math.round(b.guard)) ch.push('Less damage taken ' + Math.round(a.guard) + '% → ' + Math.round(b.guard) + '%');
-  else if (Math.round(a.crit) !== Math.round(b.crit)) ch.push('Critical chance ' + Math.round(a.crit) + '% → ' + Math.round(b.crit) + '%');
+  if (Math.round(a.crit) !== Math.round(b.crit)) ch.push('Critical chance ' + Math.round(a.crit) + '% → ' + Math.round(b.crit) + '%');
   ui.eqNote = 'Equipped ' + itemName(it) + '.' + (ch.length ? ' ' + ch.slice(0, 3).join(' · ') + '.' : '');
-  writeSave(); renderCamp(); say(ui.eqNote);
+  writeSave(); ui.focusK = 'eqdone'; renderCamp(); say(ui.eqNote.replace(/ → /g, ' to ').replace(/ · /g, '. ').replace(/(\d)–(\d)/g, '$1 to $2'));
 }
 function useArt(it, i) {
   var old = save.arts[i]; removeFromBag(it); delete it.nw;
@@ -2304,7 +2308,7 @@ function readCode(text) {   // returns { save } or { error }
 }
 function loadFromCode(c) {
   var raw; try { raw = localStorage.getItem(KEY); localStorage.setItem(KEY_BACKUP, raw || JSON.stringify(newSave())); } catch (e) { saveNote = 'Couldn’t keep a copy of your current game save, so nothing was changed.'; return false; }
-  save = c; save.nextId = Math.max(save.nextId, 1); if (!writeSave()) return false;
+  ui.eqNote = ''; save = c; save.nextId = Math.max(save.nextId, 1); if (!writeSave()) return false;
   saveNote = ''; ui.codeUndo = true; return true;
 }
 function undoLoad() {
@@ -2470,7 +2474,7 @@ function updateHud() {
 
 /* ----- run control ----- */
 function startRun(floor, daily, keepBless) {
-  if (!save.hero) return;
+  if (!save.hero) return; ui.eqNote = '';
   if (!daily && floor && floor !== 1 && save.checkpoints.indexOf(floor) < 0 && !(isBossFloor(floor) && floor <= save.best)) floor = save.checkpoints[save.checkpoints.length - 1];   // only floors you have reached
   audioUnlock();
   if (ui.host.onRunStart) try { ui.host.onRunStart(); } catch (e) {}
@@ -2550,7 +2554,8 @@ function openDialog(kind, title, kids) {
   el.addEventListener('click', function (e) { if (ui.dlg && Date.now() - ui.dlg.t < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
   ui.run.el.appendChild(el); ui.dlg = { el: el, kind: kind, t: Date.now(), downs: {} }; menuPad.rep = Date.now() + 500;
   var desc = el.querySelector('.lf-desc'); if (desc) { desc.id = 'lfDlgD'; el.setAttribute('aria-describedby', 'lfDlgD'); }
-  var first = el.querySelector('button'); if (first) first.focus();
+  var first = el.querySelector('button'); if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+  var box0 = el.querySelector('.lf-box') || el; box0.scrollTop = 0;
 }
 function closeDialog(noResume) {
   if (!ui.dlg) return; var kind = ui.dlg.kind; ui.dlg.el.remove(); ui.dlg = null;
@@ -2576,23 +2581,23 @@ ui.showSummary = function (o) {
   var title = o.daily ? (o.why === 'fell' ? 'The light dims on daily floor ' + (o.daily.cleared + 1) + ' of 3' : 'Daily lantern: ' + o.daily.cleared + ' of 3 floors lit') : o.why === 'fell' ? 'The light dims on floor ' + o.floor : 'You climbed out from floor ' + o.floor;
   var best = o.found.slice().sort(function (a, b) { return (b.tier || 0) - (a.tier || 0); }).slice(0, 6);
   var cp = save.checkpoints[save.checkpoints.length - 1];
-  var tp = TALENTS.some(function (t) { return canTake(t.id); }) ? Math.max(0, talentPoints() - talentsTaken()) : 0;
+  var tp = TALENTS.some(function (t) { return canTake(t.id); }) ? Math.max(0, Math.min(talentPoints() - talentsTaken(), TALENTS.length - 1 - talentsTaken())) : 0;
   var retry = o.why === 'fell' && !o.daily && isBossFloor(o.floor) && o.floor <= save.best;
   openDialog('summary', title, [
     h('p', { text: 'Everything you found is in your bag.' + (o.daily ? (o.daily.glints ? ' The daily lantern gave you ' + o.daily.glints + ' Glints.' : !o.daily.pays ? ' No Glints this time: today’s were already earned.' : ' No Glints yet: clear a daily floor to earn 10.') : '') }),
     h('ul', null, [h('li', { text: 'Monsters beaten: ' + o.kills }), h('li', { text: 'XP gained: ' + fmt(o.xp) + (o.levels ? ' (' + o.levels + ' level' + (o.levels > 1 ? 's' : '') + ' up)' : '') }), h('li', { text: 'Time: ' + Math.floor(o.time / 60) + ' min ' + Math.round(o.time % 60) + ' s' }), h('li', { text: 'Items found: ' + o.found.length })].concat(o.blessings && o.blessings.length ? [h('li', { text: 'Blessings: ' + blessList(o.blessings) })] : [])),
     o.feats && o.feats.length ? h('p', { text: 'Feats done: ' + o.feats.join(', ') + ' (+' + o.featG + ' Glints).' }) : null,
-    o.filled && o.filled.length ? h('p', { text: 'Put on for you: ' + o.filled.join(', ') + '.' }) : null,
+    o.filled && o.filled.length ? h('p', { text: 'Empty slots filled for you: ' + o.filled.join(', ') + '.' }) : null,
     tp ? h('p', { text: 'You have ' + tp + ' talent point' + (tp > 1 ? 's' : '') + ' to spend.' }) : null,
     best.length ? h('ul', null, best.map(function (it) { return h('li', { style: 'color:' + itemColor(it) }, [itemTag(it) + ' ', it.tier != null ? h('span', { 'aria-hidden': 'true', text: TIERS[it.tier].pips + ' ' }) : null, itemName(it)]); })) : null,
     h('div', { class: 'lf-col' }, [
       h('button', { class: 'lf-go', text: 'Back to camp', onclick: function () { closeDialog(); } }),
-      retry ? h('button', { 'data-k': 'retry', text: 'Try ' + ENEMY[bossFor(o.floor)].name + ' again', onclick: function () { leaveRunScreen(true); startRun(o.floor, false, o.blessings); } }) : null,
+      retry ? h('button', { 'data-k': 'retry', text: 'Try ' + ENEMY[bossFor(o.floor)].name.replace(/^The /, 'the ') + ' again, keeping your blessings', onclick: function () { leaveRunScreen(true); startRun(o.floor, false, o.blessings); } }) : null,
       tp ? h('button', { 'data-k': 'spendtal', text: 'Spend talent points', onclick: function () { ui.section = 'talents'; leaveRunScreen(true); var t = ui.root && ui.root.querySelector('.lf-tn.can'); if (t) t.focus(); } }) : null,
       o.daily ? null : h('button', { text: 'Descend again from floor ' + cp, onclick: function () { leaveRunScreen(true); startRun(cp); } })
     ])
   ]);
-  say(title + '. ' + o.kills + ' monsters beaten, ' + o.found.length + ' items found.' + (o.filled && o.filled.length ? ' Put on for you: ' + o.filled.join(', ') + '.' : '') + (tp ? ' You have ' + tp + ' talent point' + (tp > 1 ? 's' : '') + ' to spend.' : ''));
+  say(title + '. ' + o.kills + ' monsters beaten, ' + o.found.length + ' items found.' + (o.filled && o.filled.length ? ' Empty slots filled for you: ' + o.filled.join(', ') + '.' : '') + (tp ? ' You have ' + tp + ' talent point' + (tp > 1 ? 's' : '') + ' to spend.' : ''));
 };
 function leaveRunScreen(quiet) {
   stopLoop(); musicOff(); dropWake();

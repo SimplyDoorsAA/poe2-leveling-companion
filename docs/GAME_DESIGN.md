@@ -255,10 +255,11 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - **Why:** a play-through as a brand-new player found talent points left unspent, empty gear and Art slots, a bag that filled fast, guardian fights that sent you back to the last checkpoint, and a lot of time spent hunting the last few monsters.
 - **After a run:** empty coat, charm and Art slots are filled from your bag (it never replaces what you wear), and the summary says what was put on. If you have talent points, a **Spend talent points** button takes you straight to Talents.
 - **Retry a guardian:** falling on a guardian floor you've reached offers **Try (guardian) again**, starting on that floor with the blessings you had. Your deepest floor and checkpoints don't change.
-- **Cleaner bag:** **Break down weaker items** (press twice) clears bag gear that scores lower than what you wear in the same slot. Weapons are only compared with the same kind of weapon; Fabled items and new Radiant finds are kept.
+- **Cleaner bag:** **Break down weaker items** (press twice) clears bag gear that is better at nothing than what you wear in the same slot. Weapons are only compared with the same kind of weapon; Fabled items and new Radiant finds are kept.
 - **First steps:** a new hero starts with the Quick Lens fitted. Equipping shows what changed (Life, damage, less damage taken or critical chance).
 - **Last monsters:** when three or fewer are left on the last wave, each gets an arrow at the screen edge, and a spoken line says so once.
 - **Plan check (Fable):** the retry is only offered on guardian floors you've reached and doesn't move your checkpoints; the clean-out leaves other weapon kinds alone; no new dice rolls, so dailies and the bots stay the same.
+- **Testers: two serious finds, both fixed.** The clean-out button now only breaks down gear that is better at nothing (it could have broken real upgrades), and the guardian retry keeps all your blessings and extra Tonics (it had cut them to 12). Also fixed: arrows only on the last wave, a monster-arrow colour of its own, a stale equip note, a capped talent count, plainer spoken numbers, and the talent tree's taken and can-take styles, which had never shown.
 - **Automated checks:** 122.
 
 ## Ideas for later

@@ -733,7 +733,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     eq(a.run(`${T}.readCode(${T}.makeCode()).save.arts[0].lenses[0].lens`), 'quick', 'survives a save code');
     a.run(`var s = ${T}.save, c1 = ${T}.makeGear('coat', 0, 2), c2 = ${T}.makeGear('coat', 2, 2), ar = ${T}.makeArt('wisps'); s.bag.push(c1, c2, ar); window.__best = c2.id; ${T}.startRun(1); ${T}.endRun('left')`);
     eq(a.run(`${T}.save.equip.coat.id`), a.run(`window.__best`), 'best coat put on'); ok(a.run(`!!${T}.save.arts[1]`), 'empty Art 2 filled');
-    ok(a.run(`${T}.run.over.filled.length`) === 2, 'listed on the summary'); ok(/Put on for you/.test(a.w.document.body.textContent), 'summary says so');
+    ok(a.run(`${T}.run.over.filled.length`) === 2, 'listed on the summary'); ok(/Empty slots filled for you/.test(a.w.document.body.textContent), 'summary says so');
     a.run(`${T}.closeDialog(); var s = ${T}.save, c3 = ${T}.makeGear('coat', 3, 9); s.bag.push(c3); window.__worn = s.equip.coat.id; ${T}.startRun(1); ${T}.endRun('left')`);
     eq(a.run(`${T}.save.equip.coat.id`), a.run(`window.__worn`), 'never replaces a worn coat');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
@@ -742,18 +742,19 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     const a = await withGame({ storage: onboarded });
     a.run(`${T}.setSeed(101); ${T}.startHero('Tess', 'blade'); var s = ${T}.save; ${T}.FEATS.forEach(function (f) { s.feats[f.id] = 1; }); s.equip.coat = ${T}.makeGear('coat', 1, 8); s.equip.weapon = ${T}.makeGear('weapon', 1, 8, 'blade');
       var weak = ${T}.makeGear('coat', 0, 1), sling = ${T}.makeGear('weapon', 0, 1, 'sling'), weakBlade = ${T}.makeGear('weapon', 0, 1, 'blade'), fab = ${T}.makeGear('weapon', 3, 1, 'blade'), rad = ${T}.makeGear('coat', 2, 1); rad.nw = 1;
-      s.bag = [weak, sling, weakBlade, fab, rad]; window.__ids = [weak.id, weakBlade.id]`);
+      var better = ${T}.makeGear('coat', 0, 1); better.mods = [['life', 999]];
+      weak.mods = []; weakBlade.mods = []; s.bag = [weak, sling, weakBlade, fab, rad, better]; window.__ids = [weak.id, weakBlade.id]`);
     eq(a.run(`JSON.stringify(${T}.weakerGear().map(function (i) { return i.id; }).sort())`), a.run(`JSON.stringify(window.__ids.sort())`));
     a.run(`${T}.ui.section = 'bag'; ${T}.renderCamp()`); const g0 = a.run(`${T}.save.glints`);
     const b = a.w.document.querySelector('[data-k="dropweak"]'); ok(b, 'button shown'); b.click(); a.w.document.querySelector('[data-k="dropweak"]').click();
-    eq(a.run(`${T}.save.bag.length`), 3, 'two broken down'); ok(a.run(`${T}.save.glints`) > g0, 'paid their Glints');
+    eq(a.run(`${T}.save.bag.length`), 4, 'two broken down, the coat with more Life kept'); ok(a.run(`${T}.save.glints`) > g0, 'paid their Glints');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: falling on a reached guardian floor offers a retry that keeps your blessings; unreached floors are refused', async () => {
     const a = await withGame({ storage: onboarded });
-    a.run(`${T}.setSeed(102); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 8; ${T}.save.best = 5; ${T}.startRun(1); ${T}.enterFloor(5); ${T}.run.blessings = ['coals', 'wick']; window.__bl = ${T}.run.blessings.slice(); ${T}.hurtPlayer(1e6); ${T}.step(120)`);
+    a.run(`${T}.setSeed(102); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 8; ${T}.save.best = 5; ${T}.startRun(1); ${T}.enterFloor(5); ${T}.run.blessings = ['coals', 'coals', 'coals', 'wick', 'wick', 'wick', 'breath', 'breath', 'breath', 'coals', 'wick', 'breath', 'coals', 'wick']; window.__bl = ${T}.run.blessings.slice(); ${T}.hurtPlayer(1e6); ${T}.step(120)`);
     const btn = a.w.document.querySelector('[data-k="retry"]'); ok(btn && /Mother Mire/.test(btn.textContent), 'retry offered'); const best = a.run(`${T}.save.best`), cps = a.run(`JSON.stringify(${T}.save.checkpoints)`);
-    a.run(`${T}.ui.dlg.t = 0`); btn.click(); eq(a.run(`${T}.run.floor`), 5, 'starts on floor 5'); eq(a.run(`JSON.stringify(${T}.run.blessings)`), a.run(`JSON.stringify(window.__bl)`), 'blessings kept');
+    a.run(`${T}.ui.dlg.t = 0`); btn.click(); eq(a.run(`${T}.run.floor`), 5, 'starts on floor 5'); eq(a.run(`JSON.stringify(${T}.run.blessings)`), a.run(`JSON.stringify(window.__bl)`), 'blessings kept'); eq(a.run(`${T}.run.p.tonics`), 5, 'extra Tonics kept');
     eq(a.run(`${T}.save.best`), best); eq(a.run(`JSON.stringify(${T}.save.checkpoints)`), cps);
     a.run(`${T}.leave(); ${T}.startRun(40)`); eq(a.run(`${T}.run.floor`), 1, 'an unreached floor is refused');
     a.run(`${T}.leave(); ${T}.startRun(1); ${T}.endRun('left')`); ok(!a.w.document.querySelector('[data-k="retry"]'), 'no retry after leaving');
