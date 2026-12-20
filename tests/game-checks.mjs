@@ -425,6 +425,15 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`var r = ${T}.run; r.stop = 0; r.t = 50; ${T}.save.settings.calm = true; var m = ${T}.spawnEnemy('mud', 100, 100, 'swift'); m.spawnT = 0; ${T}.hitEnemy(m, 99999, {})`);
     ok(a.run(`!${T}.run.stop`), 'no pause in calm mode'); a.close();
   });
+  await check('game: a guardian falling to a stone while other shots fly doesn’t break the game', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(42); ${T}.startHero('Tess', 'sling'); ${T}.startRun(1); ${T}.enterFloor(5); var r = ${T}.run, b = r.boss; b.spawnT = 0; b.hp = 1;
+      for (var i = 0; i < 6; i++) r.shots.push({ own: 'e', kind: 'dart', x: 10, y: 10 + i, vx: 0, vy: 0, r: 5, dmg: 1, life: 3 });
+      r.shots.push({ own: 'p', kind: 'shot', x: b.x, y: b.y, vx: 0, vy: 0, r: 6, dmg: 50, life: 1, pierce: 0, hits: [], bounce: 0 });
+      for (var j = 0; j < 4; j++) r.shots.push({ own: 'e', kind: 'dart', x: 20, y: 10 + j, vx: 0, vy: 0, r: 5, dmg: 1, life: 3 });
+      ${T}.step(3)`);
+    ok(a.run(`!${T}.run.boss`), 'guardian down'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');

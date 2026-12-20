@@ -971,7 +971,8 @@ function separate() {
 function stepShots(dt) {
   var p = R.p;
   for (var i = R.shots.length - 1; i >= 0; i--) {
-    var s = R.shots[i]; s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
+    var s = R.shots[i]; if (!s) continue;   // a guardian falling can clear the list mid-loop
+    s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
     var gone = s.life <= 0 || s.x < 0 || s.y < 0 || s.x > R.world.w || s.y > R.world.h || R.world.pillars.some(function (q) { return dist2(s.x, s.y, q.x, q.y) < q.r * q.r; });
     if (s.own === 'e') {
       if (!gone && dist2(s.x, s.y, p.x, p.y) < Math.pow(s.r + p.r, 2) && p.iT <= 0) { if (!s.fan || !R.fans[s.fan]) { hurtPlayer(s.dmg, s.x, s.y); if (s.fan) R.fans[s.fan] = 1; } gone = true; }
@@ -987,7 +988,7 @@ function stepShots(dt) {
         gone = true; break;
       }
     }
-    if (gone) { if (s.kind === 'orb' && s.life > -1 && !s.done) explode(s); if (s.oil && !s.done) { s.done = true; burnPatch(s.x, s.y, 40, s.dmg * 0.25); } R.shots.splice(i, 1); }
+    if (gone) { if (s.kind === 'orb' && s.life > -1 && !s.done) explode(s); if (s.oil && !s.done) { s.done = true; burnPatch(s.x, s.y, 40, s.dmg * 0.25); } var si = R.shots.indexOf(s); if (si >= 0) R.shots.splice(si, 1); }
   }
 }
 function nearestOther(from, skip, maxD) { var best = null, bd = maxD * maxD; R.en.forEach(function (e) { if (e.dead || e.dived || e === from || skip.indexOf(e) >= 0) return; var d = dist2(from.x, from.y, e.x, e.y); if (d < bd) { bd = d; best = e; } }); return best; }
@@ -999,32 +1000,33 @@ function explode(s) {
   puff(s.x, s.y, '#ff9a3c', 10); sfx('boom'); shake(2);
 }
 function burnPatch(x, y, r, dmg) { R.zones.push({ own: 'p', kind: 'oil', x: x, y: y, r: r, t: 0, dur: 2.8, tick: 0, dmg: dmg }); }
+function dropZone(z) { var zi = R.zones.indexOf(z); if (zi >= 0) R.zones.splice(zi, 1); }
 function stepZones(dt) {
   var p = R.p;
   for (var i = R.zones.length - 1; i >= 0; i--) {
-    var z = R.zones[i]; z.t += dt;
+    var z = R.zones[i]; if (!z) continue; z.t += dt;
     if (z.kind === 'shock') {   // a rolling ring from the bell; it hits once, and a dash passes through it
       z.r += z.speed * dt;
       var dd = Math.sqrt(dist2(p.x, p.y, z.x, z.y));
       if (!z.hitP && Math.abs(dd - z.r) < z.band + p.r * 0.6 && p.iT <= 0) { z.hitP = true; hurtPlayer(z.dmg, z.x, z.y); }
-      if (z.r >= z.maxR) R.zones.splice(i, 1);
+      if (z.r >= z.maxR) dropZone(z);
       continue;
     }
     if (z.kind === 'ring') {
       z.r = z.maxR * Math.min(1, z.t / z.dur);
       R.en.forEach(function (e) { if (!e.dead && z.hit.indexOf(e) < 0 && Math.abs(Math.sqrt(dist2(e.x, e.y, z.x, z.y)) - z.r) < e.r + 18) { z.hit.push(e); var o = z.opts; o.crit = z.crit; hitEnemy(e, z.dmg, o); } });
-      if (z.t >= z.dur) { if (z.after) burnPatch(z.x, z.y, z.maxR * 0.45, z.dmg * 0.25); R.zones.splice(i, 1); }
+      if (z.t >= z.dur) { if (z.after) burnPatch(z.x, z.y, z.maxR * 0.45, z.dmg * 0.25); dropZone(z); }
       continue;
     }
     if (z.delay != null) {   // warning, then one hit
       if (z.t >= z.delay) {
         if (z.own === 'e' && dist2(p.x, p.y, z.x, z.y) < Math.pow(z.r + p.r * 0.5, 2)) hurtPlayer(z.dmg, z.x, z.y);
         puff(z.x, z.y, z.kind === 'spore' ? '#d59ad0' : '#a7b86a', 12); if (z.kind === 'slam') shake(8); sfx('splat');
-        R.zones.splice(i, 1);
+        dropZone(z);
       }
       continue;
     }
-    if (z.dur != null && z.t >= z.dur) { R.zones.splice(i, 1); continue; }
+    if (z.dur != null && z.t >= z.dur) { dropZone(z); continue; }
     if (z.kind === 'mudpool') { if (p.dashing <= 0 && dist2(p.x, p.y, z.x, z.y) < Math.pow(z.r, 2)) p.mudT = 0.15; continue; }
     if (z.kind === 'oil' || z.kind === 'fire') {
       z.tick -= dt; if (z.tick > 0) continue; z.tick = 0.3;
