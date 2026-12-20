@@ -58,7 +58,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     ok(!/localStorage\.clear|sessionStorage|indexedDB/.test(gameSrc), 'clears or uses other storage');
     const calls = gameSrc.match(/localStorage\.\w+\([^)]*\)/g) || [];
     ok(calls.length >= 3, 'found the storage calls');
-    calls.forEach(c => ok(/localStorage\.(getItem|setItem|removeItem)\((KEY|KEY_DAMAGED|KEY_BACKUP|KEY_V1)\b/.test(c), 'unexpected storage use: ' + c));
+    calls.forEach(c => ok(/localStorage\.(getItem|setItem|removeItem)\((KEY|KEY_DAMAGED|KEY_BACKUP|KEY_V1|KEY_FEATS)\b/.test(c), 'unexpected storage use: ' + c));
     ok(/var KEY = 'lanternfall_save_v1'/.test(gameSrc) && /var KEY_DAMAGED = 'lanternfall_save_v1_damaged'/.test(gameSrc) && /var KEY_BACKUP = 'lanternfall_save_v1_before_load'/.test(gameSrc) && /var KEY_V1 = 'lanternfall_save_v1_before_2'/.test(gameSrc), 'keys start with lanternfall_');
   });
   await check('game: playing, equipping and deleting the game save leave every companion key untouched', async () => {
@@ -507,7 +507,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     const a = await withGame({ storage: onboarded });
     a.run(`${T}.setSeed(66); ${T}.startHero('Tess', 'rod'); ${T}.startRun(null, true)`); playFloorDaily(a); playFloorDaily(a);
     a.run(`var r = ${T}.run; for (var i = 0; i < 5; i++) r.loot.push({ x: 80, y: 80, item: ${T}.makeGear('coat', 1, 3), t: 1 })`);
-    const bag0 = a.run(`${T}.save.bag.length`); playFloorDaily(a); a.run(`${T}.step(200)`);
+    const bag0 = a.run(`${T}.save.bag.length`); playFloorDaily(a); a.run(`${T}.step(700)`);
     ok(a.run(`${T}.run.over && ${T}.run.over.why === 'daily'`), 'ended'); ok(a.run(`${T}.save.bag.length`) >= bag0 + 5, 'far loot collected');
     a.run(`${T}.leave(); ${T}.save.daily.paid = 1; ${T}.save.daily.bonus = 0; ${T}.startRun(null, true); ${T}.run.daily.twist = 'treasure'`); playFloorDaily(a);
     ok(a.run(`!${T}.run.chest`), 'no chest for a floor already paid');
@@ -674,6 +674,8 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     ok(/Feats done/.test(a.$('gameMount').textContent), 'camp says so');
     a.run(`${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/Feats \(6 of 16\)/.test(a.$('gameMount').textContent), 'Journal lists them'); ok(/Done · Ten down/.test(a.$('gameMount').textContent), 'Done in words');
     const before = companionKeys(a); a.run(`${T}.grantFeats(['lv25'])`); sameKeys(before, companionKeys(a), 'a Feat');
+    a.run(`var raw = JSON.parse(localStorage.getItem('lanternfall_save_v1')); delete raw.feats; localStorage.setItem('lanternfall_save_v1', JSON.stringify(raw)); ${T}.loadSave(); window.__g3 = ${T}.save.glints; ${T}.renderCamp()`);
+    eq(a.run(`${T}.save.glints - window.__g3`), 0, 'a save that lost its Feats (an older version wrote it) is not paid again'); ok(a.run(`!!${T}.save.feats.lv25`), 'Feats restored from their own copy');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: Untouched needs a floor of 3 or deeper with no hit, and a dodge doesn’t count as a hit', async () => {

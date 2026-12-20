@@ -10,6 +10,7 @@ var KEY = 'lanternfall_save_v1';
 var KEY_DAMAGED = 'lanternfall_save_v1_damaged';
 var KEY_BACKUP = 'lanternfall_save_v1_before_load';   // kept when you load a save code, for Undo
 var KEY_V1 = 'lanternfall_save_v1_before_2';          // a one-time copy of a 1.x save, in case of going back
+var KEY_FEATS = 'lanternfall_feats_v1';                // a copy of which Feats are done, so going back a version and forward again never pays twice
 var TAU = Math.PI * 2;
 
 /* ---------- small helpers ---------- */
@@ -155,7 +156,7 @@ var save = null, saveNote = '', saveTimer = 0, saveFailed = false;
 function defaultSettings() { return { sound: true, music: true, shake: true, calm: false, hc: false, nums: true, auto: true, lefty: false, diff: 'normal', vol: 0.6, touch: 'auto', tips: true, bagSort: 'new' }; }
 /* ---------- Feats: short goals that each pay Glints once ---------- */
 var FEATS = [
-  { id: 'lit1', name: 'First light', how: 'Relight your first hall.', g: 5 },
+  { id: 'lit1', name: 'First light', how: 'Clear a floor in a normal run.', g: 5 },
   { id: 'g_mire', name: 'Mud in the eye', how: 'Beat Mother Mire.', g: 10 },
   { id: 'g_warden', name: 'Wick trimmed', how: 'Beat the Wick Warden.', g: 15 },
   { id: 'g_bell', name: 'Quiet bell', how: 'Beat the Bellwright.', g: 15 },
@@ -166,7 +167,7 @@ var FEATS = [
   { id: 'deep40', name: 'Deep lantern', how: 'Reach floor 40.', g: 30 },
   { id: 'lv10', name: 'Getting sturdy', how: 'Reach level 10.', g: 10 },
   { id: 'lv25', name: 'Seasoned', how: 'Reach level 25.', g: 20 },
-  { id: 'radiant', name: 'Bright idea', how: 'Find or make a Radiant item.', g: 10 },
+  { id: 'radiant', name: 'Bright idea', how: 'Find or make a Radiant (or better) item.', g: 10 },
   { id: 'fabled', name: 'Storied', how: 'Find a Fabled item.', g: 25 },
   { id: 'daily3', name: 'Daily done', how: 'Light all three floors of a daily lantern.', g: 15 },
   { id: 'fourlit', name: 'Every corner', how: 'Light all four braziers in one fight with the Dimkeeper.', g: 15 },
@@ -181,10 +182,10 @@ function grantFeats(ids) {   // pays each new Feat once, saves at once, then tel
   save.glints = Math.min(999999, save.glints + g); writeSave();
   var names = got.map(function (id) { return FEAT_BY[id].name; });
   var line = (got.length === 1 ? 'Feat done: ' + names[0] : got.length + ' Feats done: ' + names.join(', ')) + '. +' + g + ' Glints.';
-  if (R && !R.over) { R.featsRun = (R.featsRun || []).concat(names); R.featG = (R.featG || 0) + g; R.featQ = R.featQ || [];
-    if (got.length > 2) R.featQ.push({ a: got.length + ' Feats done', b: '+' + g + ' Glints' }); else got.forEach(function (id) { R.featQ.push({ a: 'Feat: ' + FEAT_BY[id].name, b: '+' + FEAT_BY[id].g + ' Glints' }); }); }
-  else ui.featNote = line;
-  say(line); sfx('level');
+  if (R && !R.over) { R.featsRun = (R.featsRun || []).concat(names); R.featG = (R.featG || 0) + g; R.featQ = R.featQ || [];   // shown and spoken one at a time, when no other banner is up
+    if (got.length > 1) R.featQ.push({ a: got.length + ' Feats done', b: '+' + g + ' Glints', say: line }); else R.featQ.push({ a: 'Feat: ' + names[0], b: '+' + g + ' Glints', say: line }); }
+  else ui.featNote = ui.featNote ? ui.featNote + ' ' + line : line;   // the camp note is read out as it appears
+  sfx('level');
   return g;
 }
 function sweepFeats() {   // Feats that the save itself shows (so earlier progress counts too)
@@ -269,6 +270,7 @@ function loadSave() {
   if (!raw) { save = newSave(); return save; }
   var parsed = null; try { parsed = JSON.parse(raw); } catch (e) {}
   save = cleanSave(parsed);
+  if (save) { try { var fk = JSON.parse(localStorage.getItem(KEY_FEATS) || 'null'); if (isObj(fk)) FEATS.forEach(function (f) { if (fk[f.id]) save.feats[f.id] = 1; }); } catch (e) {} }   // flags only, never Glints
   if (save && isObj(parsed) && !('glints' in parsed)) { try { if (!localStorage.getItem(KEY_V1)) localStorage.setItem(KEY_V1, raw); } catch (e) {} }   // a copy of the 1.x save, once
   if (!save) {   // keep the broken copy aside, never throw it away
     try { localStorage.setItem(KEY_DAMAGED, raw); } catch (e) {}
@@ -279,11 +281,11 @@ function loadSave() {
 function writeSave() {
   clearTimeout(saveTimer); saveTimer = 0;
   if (!save) return false;
-  try { localStorage.setItem(KEY, JSON.stringify(save)); saveFailed = false; return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(save)); if (save.feats && Object.keys(save.feats).length) localStorage.setItem(KEY_FEATS, JSON.stringify(save.feats)); saveFailed = false; return true; }
   catch (e) { saveFailed = true; saveNote = 'The game couldn’t save (the browser’s storage may be full). Your leveling progress is not affected.'; if (ui.refresh) ui.refresh(); return false; }
 }
 function saveSoon() { if (!saveTimer) saveTimer = setTimeout(writeSave, 600); }
-function deleteSave() { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_DAMAGED); localStorage.removeItem(KEY_BACKUP); localStorage.removeItem(KEY_V1); } catch (e) {} save = newSave(); saveNote = ''; ui.codeUndo = false; }
+function deleteSave() { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_DAMAGED); localStorage.removeItem(KEY_BACKUP); localStorage.removeItem(KEY_V1); localStorage.removeItem(KEY_FEATS); } catch (e) {} save = newSave(); saveNote = ''; ui.codeUndo = false; }
 
 /* ---------- items ---------- */
 function newId() { return save.nextId++; }
@@ -805,7 +807,7 @@ function gainXp(x) {
   while (save.level < MAX_LEVEL && save.xp >= xpToNext(save.level)) {
     save.xp -= xpToNext(save.level); save.level++;
     var oldLife = ST.life; refreshStats(); R.p.hp = ST.life; R.p.fo = ST.focus;
-    banner('Level ' + save.level + '!', 'Talent point ready at camp'); if (save.level === 10 || save.level === 25) sweepFeats(); say('Level ' + save.level + '. You have a talent point to spend at camp.'); sfx('level');
+    banner('Level ' + save.level + '!', 'Talent point ready at camp', true); if (save.level === 10 || save.level === 25) sweepFeats(); say('Level ' + save.level + '. You have a talent point to spend at camp.'); sfx('level');
     for (var i = 0; i < 24; i++) puff(R.p.x, R.p.y, '#ffe08a', 1);
     if (ST.life < oldLife) R.p.hp = ST.life;
   }
@@ -960,8 +962,8 @@ function step(dt, inp) {
   R.t += dt; save.stats.time += dt;
   var p = R.p, i, e;
   if (R.banner) { R.banner.t += dt; if (R.banner.t > 3) R.banner = null; }
-  if (!R.banner && R.featQ && R.featQ.length) { var fq = R.featQ.shift(); R.banner = { a: fq.a, b: fq.b, t: 0, feat: true }; }
-  if (R.tip) { R.tip.t += dt; if (R.tip.t > 7) R.tip = null; }
+  if (!R.banner && R.featQ && R.featQ.length) { var fq = R.featQ.shift(); R.banner = { a: fq.a, b: fq.b, t: 0, feat: true, keep: true, say: fq.say }; if (fq.say) say(fq.say); }
+  if (R.tip && !R.banner) { R.tip.t += dt; if (R.tip.t > 7) R.tip = null; }   // a tip waits while a banner covers it
   for (var ci = R.corpses.length - 1; ci >= 0; ci--) { R.corpses[ci].t += dt; if (R.corpses[ci].t > 0.45) R.corpses.splice(ci, 1); }
   if (R.t > 1.5 && R.floor === R.startFloor && !R.tip) tip('move', ctl('Drag on the left side to move. You attack the nearest monster on your own.', 'Move with WASD or the arrow keys. You attack the nearest monster on your own.', 'Move with the left stick. You attack the nearest monster on your own.'));
   if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null; })) tip('warn', 'Dashed circles show where an attack will land. Step out before they fill.');
@@ -1049,7 +1051,7 @@ function floorCleared() {
     }
     save.daily.best = save.daily.day === D.day ? Math.max(save.daily.best, i + 1) : save.daily.best;
     if (twist('treasure') && firstPay) openChest(); else if (rnd() < 0.3) openChest();
-    if (i >= 2) { grantFeats(['daily3']); R.stairs = null; R.braziers.forEach(function (b) { b.lit = true; b.t = 0; }); banner('Daily lantern lit', D.glints ? '+' + D.glints + ' Glints' : 'All three floors'); say('Daily lantern complete.' + (D.glints ? ' ' + D.glints + ' Glints earned.' : '')); sfx('clear'); R.finishT = 2.2; writeSave(); return; }
+    if (i >= 2) { grantFeats(['daily3']); R.stairs = null; R.braziers.forEach(function (b) { b.lit = true; b.t = 0; }); banner('Daily lantern lit', D.glints ? '+' + D.glints + ' Glints' : 'All three floors'); say('Daily lantern complete.' + (D.glints ? ' ' + D.glints + ' Glints earned.' : '')); sfx('clear'); R.finishT = Math.min(9, 2.2 + 3 * (R.featQ || []).filter(function (q) { return q.say; }).length); writeSave(); return; }
   } else if (isBossFloor(R.floor) || rnd() < 0.3) openChest();
   if (!isBossFloor(R.floor)) { banner('The hall is lit', 'A blessing, then the glowing stairs'); R.blessT = 1.3; R.tipLater = 'clear'; }
   else say('Floor ' + R.floor + ' is clear. The stairs down are glowing.');
@@ -1286,7 +1288,7 @@ function tip(k, text) {   // first-time hints, once each
 }
 function ctl(touch, key, pad) { return input.kind === 'pad' ? pad : input.kind === 'key' ? key : touch; }
 function hitStop(n) { if (calm() || R.t - (R.lastStop || -9) < 0.25) return; R.stop = Math.max(R.stop || 0, n); R.lastStop = R.t; }   // a tiny pause that makes big hits land
-function banner(a, b) { if (R.banner && R.banner.feat && R.banner.t < 2.4) { R.featQ = R.featQ || []; R.featQ.unshift({ a: R.banner.a, b: R.banner.b }); } R.banner = { a: a, b: b || '', t: 0 }; }   // a Feat that gets pushed aside waits its turn
+function banner(a, b, keep) { if (R.banner && R.banner.keep && R.banner.t < 2.4) { R.featQ = R.featQ || []; R.featQ.unshift({ a: R.banner.a, b: R.banner.b }); } R.banner = { a: a, b: b || '', t: 0, keep: !!keep }; }   // a Feat or level-up that gets pushed aside waits its turn
 function shake(n) { if (save.settings.shake && !calm()) R.shake = Math.max(R.shake, n); }
 function stepFx(dt) {
   for (var i = R.fx.length - 1; i >= 0; i--) { var f = R.fx[i]; f.life -= dt;
@@ -2539,6 +2541,7 @@ function menuPadTick() {
     } else {
       var list = focusables(scope);
       var i = list.indexOf(ae), n = list[i < 0 ? 0 : clamp(i + dir, 0, list.length - 1)];
+      if (i >= 0 && n === ae) { var sc = ui.dlg ? ui.dlg.el : window; if (sc.scrollBy) sc.scrollBy(0, dir * 240); }   // past the first or last button: scroll the page so text below can be read
       if (n) { n.focus(); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); }
     }
   } else if (!dir) menuPad.rep = 0;
