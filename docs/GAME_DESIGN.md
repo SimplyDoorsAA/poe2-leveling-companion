@@ -328,6 +328,12 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 - One weave hurts at most once. Old Mother Mire times on its floors are cleared once.
 - Robot players at mid gear won 22 of 24 fights on floor 55. Testers then asked for a rename (the first name was too close to another game's boss) and fairer walls: the gap in a row is now always one row from yours, called Ashdiggers come from the middle of the hall, and the warning lines are thicker.
 
+## Lanternfall 3.4 (December 20): the Starless Vaults and Twinwicks
+- **A new region from floor 61, the Starless Vaults**, with violet-blue floors.
+- **Twinwicks:** pairs of sparks circling each other, joined by a crackling line that hurts to walk through (a dash is safe). Beat either spark to break the line.
+- Testers found nothing serious. Small fixes from them: clearer wording ("keep out of the line"), a dark edge on the arriving line, the line hurts exactly where it is drawn, slowing either spark slows the pair, and pairs never start squashed against a wall.
+- Daily runs are unchanged (checked against the old version's fingerprint).
+
 ## Ideas for later
 - More guardians for the Ember Deeps.
 - Keep edge pointers of different kinds (monsters, lamp, braziers) from overlapping each other.

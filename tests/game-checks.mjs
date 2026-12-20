@@ -991,6 +991,33 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.leave(); ${T}.ui.section = 'journal'; ${T}.renderCamp()`); ok(/The Threadwright/.test(a.$('gameMount').textContent), 'in the Journal');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
+  // ----- 3.4: the Starless Vaults and Twinwicks -----
+  await check('game: floor 61 starts the Starless Vaults, where Twinwicks come in pairs joined by a line that hurts at most every 0.8 s and breaks when one falls', async () => {
+    const a = await withGame({ storage: onboarded });
+    eq(a.run(`${T}.regionName(60) + '|' + ${T}.regionName(61)`), 'The Ember Deeps|The Starless Vaults');
+    ok(!a.run(`${T}.floorPool(60).indexOf('twin') >= 0`), 'not on floor 60'); ok(a.run(`${T}.floorPool(61).indexOf('twin') >= 0`), 'on floor 61');
+    a.run(`${T}.setSeed(170); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 80`);
+    for (let k = 0; k < 6; k++) { a.run(`${T}.startRun(1); ${T}.enterFloor(${61 + k * 2}); ${T}.run.en = []; ${T}.nextWave()`);
+      const tw = JSON.parse(a.run(`JSON.stringify(${T}.run.en.filter(function (e) { return e.type === 'twin'; }).map(function (e) { return e.lead ? 1 : 0; }))`));
+      ok(tw.length % 2 === 0 && tw.length <= 4 && tw.filter(x => x).length === tw.length / 2, 'pairs, two at most: ' + tw); a.run(`${T}.leave()`); }
+    a.run(`${T}.startRun(1); ${T}.enterFloor(61); var r = ${T}.run; r.en = []; r.wave = r.waves; r.world.pillars = []; r.zones = []; ${T}.stats.life = 1e6; r.p.hp = 1e6; r.p.x = 600; r.p.y = 500; window.__hp = r.p.hp;
+      var L = ${T}.spawnTwins(600, 300, null); L.spawnT = 0; L.mate.spawnT = 0; window.__L = L`);
+    // stand still on the line's path for 3 s: hurt now and then, never more than once per 0.8 s
+    let hits = 0, last = a.run(`${T}.run.p.hp`);
+    for (let i = 0; i < 180; i++) { a.run(`var L = window.__L, p = ${T}.run.p; p.x = (L.x + L.mate.x) / 2; p.y = (L.y + L.mate.y) / 2; p.iT = 0; ${T}.step(1)`); const hp = a.run(`${T}.run.p.hp`); if (hp < last - 1) hits++; last = hp; }
+    ok(hits >= 2 && hits <= 4, 'the line hurts at most every 0.8 s: ' + hits);
+    ok(a.run(`Math.abs(Math.hypot(window.__L.x - window.__L.mate.x, window.__L.y - window.__L.mate.y) - 120) < 2`), 'they keep 120 apart');
+    // a dash through the line is safe
+    a.run(`window.__hp = ${T}.run.p.hp; var L = window.__L; L.zapT = 0; for (var i = 0; i < 6; i++) { var p = ${T}.run.p; p.x = (L.x + L.mate.x) / 2; p.y = (L.y + L.mate.y) / 2; p.iT = 0.3; ${T}.step(1); }`);
+    ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'untouchable while dashing');
+    // beating one breaks the line; the other walks on alone
+    a.run(`${T}.hitEnemy(window.__L.mate, 1e9); ${T}.step(1); window.__hp = ${T}.run.p.hp; window.__L.zapT = 0`);
+    a.run(`for (var i = 0; i < 30; i++) { var p = ${T}.run.p; p.x = window.__L.x + 40; p.y = window.__L.y + 40; p.iT = 0; ${T}.step(1); }`);
+    ok(!a.run(`window.__L.dead`), 'the other spark lives on');
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
+    ok(a.run(`${T}.save.journal.seen.twin`) >= 1, 'in the Journal');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
   await check('game: no Path of Exile names in the game', async () => {
     const banned = ['Weaver', 'Path of Exile', 'Exile', 'Wraeclast', 'Ascendan', 'Spirit', 'Uncut', 'Support gem', 'Skill gem', 'Waystone', 'Atlas', 'Chaos Orb', 'Exalted', 'Divine Orb', 'Mirror of', 'Sekhema', 'Kalguur', 'Oriath', 'Hideout', 'Keystone', 'Notable', 'Flask', 'Energy Shield', 'Ward', 'Magic', 'Unique', 'Rare ', 'Rune', 'Jewel', 'Witch', 'Warrior', 'Ranger', 'Monk', 'Mercenary', 'Sorceress', 'Huntress', 'Druid', 'Duelist', 'Templar', 'Shadow', 'Marauder', 'Scion', 'Thick Skin', 'Devourer', 'Cutlass', 'Snuffer', 'Snuffing', 'Delve', 'Sulphite'];
     const text = gameSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
