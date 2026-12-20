@@ -182,6 +182,31 @@ Adem played 2.0 on the live site and said: "Keep iterating... keep just going." 
   - No streaks.
   - "Exposed" is avoided as a word.
 
+**Testers and bot (2.1)**
+- **Gameplay tester (7 findings, all fixed):**
+  - Loot left on the floor was lost when the daily ended; it now goes into the bag.
+  - Treasure chests could be farmed by restarting; now there's one chest per paid floor.
+  - The no-Glints message was wrong after an early fall.
+  - Later waves differed depending on where you stood; monsters are now placed with a fixed number of draws.
+  - A clock set far ahead could lock the daily; a saved date more than 2 days ahead now resets.
+  - Worn items came back marked "New".
+  - You could fall during the finish.
+- **Accessibility tester (10 findings, all fixed):**
+  - Fire and oil now have dashed edges on every floor.
+  - The Sunken Halls floor is quieter, so blue-green guardians stand out.
+  - Dim halls says plainly that high contrast is unchanged.
+  - A daily fall says so.
+  - Daily Glints are announced.
+  - The daily HUD shows the enemy count.
+  - The "New" mark is a clear badge.
+  - The region is announced, and the guardians' rules are explained in the Journal.
+- **Originality:** clear. "Glass lantern" is reworded to "Your hits are half again as strong, but you have a third less Life."
+- **Bot balance:**
+  - A second wall showed up at floor 30: Blade lost 7 of 8 fights to the Wick Warden, because all its spokes met at its centre.
+  - The fix: the spokes now start a step away from the Warden, so standing right beside it is safe, and crossing spokes hit one at a time.
+  - Result: with level-appropriate Bright gear, every weapon wins 8 of 8 at floors 25, 30, 35 and 40.
+- **Automated checks:** 104.
+
 ## Ideas for later
 - A daily challenge floor with its own seed (kept apart from the game's dice).
 - Bag sorting and a "new" badge on items found since you last looked.

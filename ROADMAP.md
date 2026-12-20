@@ -7,7 +7,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (102 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (104 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,7 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
-| **4.18** (Dec 20) | **Lanternfall 2.1**: a Daily lantern (three floors, the same halls for everyone that day, a daily twist, up to 45 Glints a day), bag sorting with "New" marks, new floor colours in the Sunken Halls (floor 21+) and the Ember Deeps (41+), and a fairer Bellwright (each Toll hurts once). |
+| **4.18** (Dec 20) | **Lanternfall 2.1**: a Daily lantern (three floors, the same halls for everyone that day, a daily twist, up to 45 Glints a day), bag sorting with "New" marks, new floor colours in the Sunken Halls (floor 21+) and the Ember Deeps (41+), a fairer Bellwright (each Toll hurts once) and Wick Warden (a safe spot beside it). |
 | **4.17** (Dec 20) | **Lanternfall**, an original small action game in a new Game tab, built start to finish by Claude as an experiment: three weapons, six Arts with Lenses, a talent tree, four loot tiers, Lantern Blessings, touch, controller and keyboard. Lanternfall 2.0 adds the Kiln (Glints, Brighten, Re-roll, Stoke, Art ranks), gear swaps mid-run, save codes, a fourth guardian, two new monsters, chests, four Fabled items, a journal, game feel, music and first-time tips. Own save, loaded only when the tab opens. Design notes in docs/GAME_DESIGN.md. |
 | 4.16 (Dec 19) | **Your week:** a recap of your last 7 days (sessions, play time, levels, steps, rewards, gems, what's next) on the Run tab, with **Read my full week**. Couch mode has a **My week** button and the voice commands "my week" and "stop". Long read-alouds now play in short parts, so they no longer get cut off. |
 | 4.15 (Dec 19) | Previous/next act buttons under the steps. Couch mode shows the steps done this session. |

@@ -499,9 +499,27 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     eq(a.run(`${T}.save.glints`) - g0, 45, '45 Glints the first time');
     eq(a.run(`${T}.save.best`), 17, 'deepest floor unchanged'); eq(a.run(`JSON.stringify(${T}.save.checkpoints)`), '[1,6,11,16]', 'checkpoints unchanged');
     a.run(`${T}.leave(); ${T}.startRun(null, true)`); const g1 = a.run(`${T}.save.glints`); playFloorDaily(a); eq(a.run(`${T}.save.glints`), g1, 'no Glints on a replay');
-    a.run(`${T}.leave(); ${T}.save.daily.day = '2999-01-01'; ${T}.startRun(null, true)`); const g2 = a.run(`${T}.save.glints`); playFloorDaily(a); eq(a.run(`${T}.save.glints`), g2, 'a clock moved back pays nothing');
+    a.run(`${T}.leave(); ${T}.save.daily.day = ${T}.dayStr(new Date(Date.now() + 864e5)); ${T}.startRun(null, true)`); const g2 = a.run(`${T}.save.glints`); playFloorDaily(a); eq(a.run(`${T}.save.glints`), g2, 'a clock moved back pays nothing');
     a.run(`${T}.leave(); ${T}.ui.section = 'hero'; ${T}.renderCamp()`); ok(/Daily lantern/.test(a.$('gameMount').textContent), 'card shows');
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: the daily keeps loot left on the floor, gives Treasure chests once, and lines up the same waves wherever you stand', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(66); ${T}.startHero('Tess', 'rod'); ${T}.startRun(null, true)`); playFloorDaily(a); playFloorDaily(a);
+    a.run(`var r = ${T}.run; for (var i = 0; i < 5; i++) r.loot.push({ x: 80, y: 80, item: ${T}.makeGear('coat', 1, 3), t: 1 })`);
+    const bag0 = a.run(`${T}.save.bag.length`); playFloorDaily(a); a.run(`${T}.step(200)`);
+    ok(a.run(`${T}.run.over && ${T}.run.over.why === 'daily'`), 'ended'); ok(a.run(`${T}.save.bag.length`) >= bag0 + 5, 'far loot collected');
+    a.run(`${T}.leave(); ${T}.save.daily.paid = 1; ${T}.save.daily.bonus = 0; ${T}.startRun(null, true); ${T}.run.daily.twist = 'treasure'`); playFloorDaily(a);
+    ok(a.run(`!${T}.run.chest`), 'no chest for a floor already paid');
+    const line = (x, y) => { a.run(`${T}.leave(); ${T}.startRun(null, true); var r = ${T}.run; r.p.x = ${x}; r.p.y = ${y}; r.en = []; ${T}.nextWave()`); return a.run(`JSON.stringify(${T}.run.en.map(function (e) { return e.type + (e.trait || ''); }))`); };
+    eq(line(100, 100), line(1200, 900), 'same wave 2 lineup'); a.close();
+  });
+  await check('game: the Wick Warden’s spokes leave a safe spot right beside it and hit one at a time', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(67); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 30; ${T}.startRun(1); ${T}.enterFloor(30); var b = ${T}.run.boss; b.spawnT = 0; b.state = 'spokes'; b.st = 0; b.cd = 99; b.spd = 0; ${T}.step(1)`);
+    a.run(`var r = ${T}.run, b = r.boss; r.p.x = b.x + b.r + 16; r.p.y = b.y; r.p.iT = 0`);
+    const hp0 = a.run(`${T}.run.p.hp`); for (let i = 0; i < 200; i++) a.run(`var r = ${T}.run, b = r.boss; r.p.x = b.x + b.r + 16; r.p.y = b.y; ${T}.step(1)`);
+    eq(a.run(`${T}.run.p.hp`) >= hp0 - 1, true, 'no spoke damage right beside the Warden'); a.close();
   });
   await check('game: a reload partway through the daily keeps the Glints already earned and pays the rest later the same day', async () => {
     const a = await withGame({ storage: onboarded });
@@ -527,7 +545,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     a.run(`${T}.setSeed(64); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); var r = ${T}.run; [${T}.makeGear('coat', 0, 2), ${T}.makeGear('coat', 2, 2)].forEach(function (it) { r.loot.push({ x: r.p.x, y: r.p.y, item: it, t: 1 }); }); ${T}.step(1); ${T}.writeSave(); ${T}.leave()`);
     const order = a.run(`JSON.stringify(${T}.save.bag.map(function (i) { return i.id; }))`);
     a.run(`${T}.loadSave(); ${T}.ui.section = 'bag'; ${T}.save.settings.bagSort = 'best'; ${T}.renderCamp()`);
-    ok(/New · Coat/.test(a.$('gameMount').textContent), 'new mark shows after reload');
+    ok(a.w.document.querySelector('.lf-new'), 'new mark shows after reload');
     const first = a.w.document.querySelector('.lf-items .lf-tag').textContent; ok(/Radiant/.test(first), 'best first: ' + first);
     eq(a.run(`JSON.stringify(${T}.save.bag.map(function (i) { return i.id; }))`), order, 'bag order itself unchanged');
     a.w.document.querySelector('[data-k="sec-hero"]').click(); ok(a.run(`${T}.save.bag.every(function (i) { return !i.nw; })`), 'marks cleared on leaving the Bag');
