@@ -938,9 +938,10 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     eq(a.run(`window.__e.state`), 'dazed', 'still dazed'); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'no touch damage while dazed');
     a.run(`for (var i = 0; i < 120 && window.__e.state === 'dazed'; i++) ${T}.step(1)`); eq(a.run(`window.__e.state`), 'walk', 'walks again');
     // stepping out of the circle avoids the burst
+    a.run(`${T}.save.settings.tips = true; ${T}.save.tips.warn = 1; delete ${T}.save.tips.dig; ${T}.run.tip = null`);
     a.run(`var r = ${T}.run, e = window.__e; e.x = 600; e.y = 250; e.cd = 0; r.zones = []; r.p.x = 600; r.p.y = 500; window.__hp = r.p.hp; ${T}.step(1)`);
     a.run(`for (var i = 0; i < 300 && window.__e.state !== 'dazed'; i++) { var p = ${T}.run.p; if (window.__e.dived) { p.x = 800; p.y = 500; } p.iT = 0; ${T}.step(1); }`);
-    eq(a.run(`window.__e.state`), 'dazed', 'burst again'); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'out of the circle, no hit');
+    eq(a.run(`window.__e.state`), 'dazed', 'burst again'); ok(a.run(`${T}.save.tips.dig`) === 1, 'a first-time tip explains it'); ok(a.run(`window.__hp - ${T}.run.p.hp`) < 1, 'out of the circle, no hit');
     a.run(`window.__e.state = 'sink'; window.__e.st = 0.2; window.__e.goX = 900; window.__e.goY = 600; ${T}.step(20); ${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
     ok(a.run(`${T}.save.journal.seen.dig`) >= 1, 'in the Journal');
     a.run(`${T}.leave(); ${T}.ui.section = 'help'; ${T}.renderCamp()`);

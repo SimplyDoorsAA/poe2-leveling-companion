@@ -318,6 +318,7 @@ Adem played sideways on his iPhone and sent two screenshots. This round fixes wh
 ## Lanternfall 3.2 (December 20): notched phones and the Ashdigger
 - **Notch-safe pointers:** the edge pointers (last monsters, wayside lamp, unlit braziers) read the phone's real safe-area insets and stay clear of the notch, the rounded corners and the home bar. The lamp and brazier labels are kept on screen too.
 - **The Ashdigger (floor 47 and below):** walks in, sinks into the floor, and a dashed circle appears where you stood. It tunnels there under the floor (dusty ripples, can't be hit), bursts out in the middle of the circle after 1.1 seconds (one hit if you are still inside), then sits dazed for a second: the time to hit it. Two a wave at most. It doesn't touch-hurt while under or dazed.
+- Testers found nothing serious. Small fixes from them: edge pointers also stay below the Life bars and the Pause button; a Blade swing, a lunge or a chime ring no longer counts a buried Ashdigger as hit; the "dazed" and "resting" labels sit above an elite's name; a first-time tip explains the Ashdigger.
 - Daily runs are unchanged (checked against the old version's fingerprint).
 
 

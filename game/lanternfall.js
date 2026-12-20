@@ -148,7 +148,7 @@ var TALENT_BY = {}; TALENTS.forEach(function (t) { TALENT_BY[t.id] = t; });
 var MAX_LEVEL = 40;
 function xpToNext(L) { return Math.round(24 + 14 * Math.pow(L, 1.65)); }
 var BAG_MAX = 30;
-var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art'];
+var TIP_KEYS = ['move', 'warn', 'hurt', 'tonic', 'loot', 'clear', 'art', 'dig'];
 var ENEMY_KEYS = ['mud', 'moth', 'archer', 'puff', 'shell', 'chanter', 'tick', 'soot', 'dig', 'mire', 'warden', 'bell', 'eel', 'snuffer', 'bellows'];
 
 /* ---------- save (only keys that start with "lanternfall_") ---------- */
@@ -686,7 +686,7 @@ function basicAttack(inp) {
     R.swings.push({ x: p.x, y: p.y, a: a, t: 0, max: 0.18, r: W.range });
     var any = false;
     R.en.forEach(function (e) {
-      if (e.spawnT > 0) return;
+      if (e.spawnT > 0 || e.dived) return;
       var d = Math.sqrt(dist2(p.x, p.y, e.x, e.y));
       if (d > W.range + e.r) return;
       if (Math.abs(angDiff(Math.atan2(e.y - p.y, e.x - p.x), a)) > W.arc / 2 && d > e.r + p.r + 4) return;
@@ -1051,6 +1051,7 @@ function step(dt, inp) {
   if (R.tip && !R.banner) { R.tip.t += dt; if (R.tip.t > 7) R.tip = null; }   // a tip waits while a banner covers it
   for (var ci = R.corpses.length - 1; ci >= 0; ci--) { R.corpses[ci].t += dt; if (R.corpses[ci].t > 0.45) R.corpses.splice(ci, 1); }
   if (R.t > 1.5 && R.floor === R.startFloor && !R.tip) tip('move', ctl('Drag on the left side to move. You attack the nearest monster on your own.', 'Move with WASD or the arrow keys. You attack the nearest monster on your own.', 'Move with the left stick. You attack the nearest monster on your own.'));
+  if (!R.tip && save.tips.warn && R.zones.some(function (z) { return z.kind === 'dig'; })) tip('dig', 'An Ashdigger went under the floor. It bursts out in the dashed circle: step out, then hit it while it is dazed.');
   if (!R.tip && R.zones.some(function (z) { return z.own === 'e' && z.delay != null; })) tip('warn', 'Dashed shapes show where an attack will land. Step out before they fill.');
   if (!R.tip && R.p.hp < ST.life * 0.45 && R.p.tonics > 0) tip('tonic', ctl('Life is low: tap Tonic to drink one. Monsters sometimes drop more.', 'Life is low: press Q to drink a Tonic. Monsters sometimes drop more.', 'Life is low: press RB to drink a Tonic. Monsters sometimes drop more.'));
   if (!R.tip && R.loot.some(function (l) { return l.item; })) tip('loot', 'Walk near items to pick them up. Brighter colours are better finds.');
@@ -1066,7 +1067,7 @@ function step(dt, inp) {
   if (p.lunge) {
     var L = p.lunge; L.t -= dt; var lsp = 880;
     p.x += Math.cos(L.a) * lsp * dt; p.y += Math.sin(L.a) * lsp * dt; p.face = L.a;
-    R.en.forEach(function (o) { if (L.hit.indexOf(o) < 0 && !o.dead && dist2(o.x, o.y, p.x, p.y) < Math.pow(o.r + 34, 2)) { L.hit.push(o); var oo = L.opts; oo.crit = L.crit; oo.fx = p.x; oo.fy = p.y; hitEnemy(o, L.dmg, oo); } });
+    R.en.forEach(function (o) { if (L.hit.indexOf(o) < 0 && !o.dead && !o.dived && dist2(o.x, o.y, p.x, p.y) < Math.pow(o.r + 34, 2)) { L.hit.push(o); var oo = L.opts; oo.crit = L.crit; oo.fx = p.x; oo.fy = p.y; hitEnemy(o, L.dmg, oo); } });
     if (rnd() < 0.7) puff(p.x, p.y, '#9fd8ff', 1);
     if (L.t <= 0) p.lunge = null;
   } else if (p.pull) {
@@ -1312,7 +1313,7 @@ function stepZones(dt) {
     }
     if (z.kind === 'ring') {
       z.r = z.maxR * Math.min(1, z.t / z.dur);
-      R.en.forEach(function (e) { if (!e.dead && z.hit.indexOf(e) < 0 && Math.abs(Math.sqrt(dist2(e.x, e.y, z.x, z.y)) - z.r) < e.r + 18) { z.hit.push(e); var o = z.opts; o.crit = z.crit; hitEnemy(e, z.dmg, o); } });
+      R.en.forEach(function (e) { if (!e.dead && !e.dived && z.hit.indexOf(e) < 0 && Math.abs(Math.sqrt(dist2(e.x, e.y, z.x, z.y)) - z.r) < e.r + 18) { z.hit.push(e); var o = z.opts; o.crit = z.crit; hitEnemy(e, z.dmg, o); } });
       if (z.t >= z.dur) { if (z.after) burnPatch(z.x, z.y, z.maxR * 0.45, z.dmg * 0.25); dropZone(z); }
       continue;
     }
@@ -1478,8 +1479,10 @@ function readSafe() {   // the notch and rounded corners, in CSS pixels (0 where
   return { t: n('paddingTop'), r: n('paddingRight'), b: n('paddingBottom'), l: n('paddingLeft') };
 }
 function edgeBox(ox, oy, vw, vh) {   // where edge pointers may sit: clear of the screen edge, the notch and the thumb controls
-  var S = view.safe || { t: 0, r: 0, b: 0, l: 0 }, z = view.z || 1;
-  return { x0: -ox + 34 + S.l / z, y0: -oy + 34 + S.t / z, x1: -ox + vw - 34 - S.r / z, y1: -oy + vh - Math.max(edgeBottom(), 34 + S.b / z) };
+  var S = view.safe || { t: 0, r: 0, b: 0, l: 0 }, z = view.z || 1, y0 = -oy + 34 + S.t / z;
+  var he = ui.run && ui.run.el && ui.run.el.querySelector('.lf-hud'), hr = he && he.getBoundingClientRect(), cr = cv && cv.getBoundingClientRect();
+  if (hr && cr && hr.height > 0) y0 = Math.max(y0, (hr.bottom - cr.top) / z - oy + 22 / z);   // below the Life bars and the Pause button, with room for the arrow
+  return { x0: -ox + 34 + S.l / z, y0: y0, x1: -ox + vw - 34 - S.r / z, y1: -oy + vh - Math.max(edgeBottom(), 34 + S.b / z) };
 }
 function calm() { return !!(save && save.settings.calm) || !!(reduceMotionMq && reduceMotionMq.matches); }
 function hc() { return !!(save && save.settings.hc); }
@@ -1630,8 +1633,8 @@ function draw() {
       g.setLineDash([10, 7]); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(ex2, ey2); g.stroke();
       g.strokeStyle = hc() ? '#fff' : 'rgba(255,200,120,.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(ex2, ey2); g.stroke(); g.setLineDash([]);
       g.save(); g.translate(ex2, ey2); g.rotate(e.face); g.fillStyle = hc() ? '#fff' : 'rgba(255,200,120,.95)'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(10, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.stroke(); g.fill(); g.restore(); }
-    if (e.type === 'dig' && e.state === 'dazed') { var df = Math.max(14, 14 / view.z); g.font = '700 ' + df.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('dazed', e.x, e.y - e.r - 8); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('dazed', e.x, e.y - e.r - 8); }
-    if (e.type === 'soot' && e.state === 'rest') { var rf = Math.max(14, 14 / view.z); g.font = '700 ' + rf.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('resting', e.x, e.y - e.r - 8); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('resting', e.x, e.y - e.r - 8); }
+    if (e.type === 'dig' && e.state === 'dazed') { var df = Math.max(14, 14 / view.z); g.font = '700 ' + df.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('dazed', e.x, e.y - e.r - (e.trait ? 34 : 18)); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('dazed', e.x, e.y - e.r - (e.trait ? 34 : 18)); }
+    if (e.type === 'soot' && e.state === 'rest') { var rf = Math.max(14, 14 / view.z); g.font = '700 ' + rf.toFixed(1) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('resting', e.x, e.y - e.r - (e.trait ? 34 : 18)); g.fillStyle = hc() ? '#fff' : '#ffe08a'; g.fillText('resting', e.x, e.y - e.r - (e.trait ? 34 : 18)); }
     if (e.type === 'archer' && e.aimT > 0) { g.strokeStyle = 'rgba(255,140,90,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(p.x, p.y); g.stroke(); g.setLineDash([]); } });
   R.en.forEach(function (e) { drawEnemyBar(g, e); });
   R.loot.forEach(function (L) { drawLootLabel(g, L); });
@@ -2559,7 +2562,7 @@ function helpSection() {
     h('h3', { text: 'Glints and the Kiln' }),
     h('p', { text: 'Break down items you don’t need (in the Bag) to get Glints. When you have some, a button in the Bag (“Break down … weaker than what you wear”) breaks down every piece of gear that is worse than what you wear and better at nothing. Fabled items are never included. At the Kiln you can spend them to brighten an item (adds a bonus), re-roll one bonus, stoke an item up to your deepest floor, or rank up an Art (stronger and cheaper). When your bag is nearly full, plain items you walk over turn into a Glint instead.' }),
     h('h3', { text: 'During a run' }),
-    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed shapes always show where an attack will land. Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame. When only a few monsters are left, arrows at the screen edge point to them.' }),
+    h('p', { text: 'Once a floor is lit, the pause menu lets you swap gear, with each choice compared to what you wear. Some lit floors open a chest, and every guardian floor does. Dashed shapes always show where an attack will land (deep down, an Ashdigger’s circle shows where it will burst out of the floor). Some floors have a wayside lamp: walk onto it for a 20-second boon, written under its flame. When only a few monsters are left, arrows at the screen edge point to them.' }),
     h('h3', { text: 'Journal and save codes' }),
     h('p', { text: 'The Journal keeps every monster, guardian and Fabled item you’ve met, and your best time against each guardian on each floor and difficulty. To move your game to another device, use “Move your game to another device” in Settings. It only moves the game, never your leveling progress.' }),
     h('h3', { text: 'Screen readers' }),
