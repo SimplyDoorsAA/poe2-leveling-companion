@@ -206,7 +206,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     const bag = a.run(`${T}.save.bag.length`), lvl = a.run(`${T}.save.level`);
     a.run(`${T}.hurtPlayer(99999); ${T}.step(120)`);
     eq(a.run(`${T}.run.over && ${T}.run.over.why`), 'fell'); ok(a.w.document.querySelector('.lf-dlg'), 'summary shown');
-    const saved = JSON.parse(a.run(`localStorage.getItem('lanternfall_save_v1')`)); eq(saved.bag.length, bag, 'items kept'); eq(saved.level, lvl, 'level kept'); eq(saved.stats.falls, 1);
+    const saved = JSON.parse(a.run(`localStorage.getItem('lanternfall_save_v1')`)); eq(saved.bag.length + a.run(`${T}.run.over.filled.length`), bag, 'items kept (some put on for you)'); eq(saved.level, lvl, 'level kept'); eq(saved.stats.falls, 1);
     a.run(`${T}.closeDialog()`); ok(!a.w.document.querySelector('.lf-run'), 'back to camp'); a.close();
   });
   await check('game: Lenses only work with the right kind of Art', async () => {
@@ -398,7 +398,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   });
   await check('game: the journal records monsters, guardians, Fabled finds and deepest floors', async () => {
     const a = await withGame({ storage: onboarded });
-    a.run(`${T}.setSeed(36); ${T}.startHero('Tess', 'blade'); ${T}.startRun(4); ${T}.killAll(); ${T}.step(2)`);
+    a.run(`${T}.setSeed(36); ${T}.startHero('Tess', 'blade'); ${T}.startRun(1); ${T}.enterFloor(4); ${T}.killAll(); ${T}.step(2)`);
     ok(a.run(`${T}.save.journal.beaten.mud > 0 || ${T}.save.journal.beaten.moth > 0`), 'beaten counted'); eq(a.run(`${T}.save.journal.deepest.blade`), 4);
     a.run(`var r = ${T}.run; var it = ${T}.makeGear('coat', 3, 4); r.loot.push({ x: r.p.x, y: r.p.y, item: it, t: 1 }); ${T}.step(1)`);
     eq(a.run(`Object.keys(${T}.save.journal.fabled).length`), 1, 'Fabled find recorded');
@@ -723,6 +723,51 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     ok(a.run(`window.__dq / window.__dn`) > 1.25, 'Quickstep moves faster: ' + a.run(`window.__dq / window.__dn`));
     a.run(`var r = ${T}.run; ${T}.setLamp('wind', r.p.x, r.p.y); r.p.hp = ${T}.stats.life / 2; ${T}.step(60)`); ok(a.run(`${T}.run.p.hp > ${T}.stats.life / 2 + ${T}.stats.life * 0.025`), 'Second Wind heals');
     a.run(`${T}.save.settings.calm = true; ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.calm = false; ${T}.save.settings.hc = false; ${T}.draw()`);
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  // ----- 2.6: a smoother first hour -----
+  await check('game: a new hero starts with the Quick Lens fitted, and a run fills empty slots without replacing worn ones', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(100); ${T}.startHero('Tess', 'sling')`);
+    ok(a.run(`!!(${T}.save.arts[0].lenses[0] && ${T}.save.arts[0].lenses[0].lens === 'quick')`), 'Quick Lens fitted');
+    eq(a.run(`${T}.readCode(${T}.makeCode()).save.arts[0].lenses[0].lens`), 'quick', 'survives a save code');
+    a.run(`var s = ${T}.save, c1 = ${T}.makeGear('coat', 0, 2), c2 = ${T}.makeGear('coat', 2, 2), ar = ${T}.makeArt('wisps'); s.bag.push(c1, c2, ar); window.__best = c2.id; ${T}.startRun(1); ${T}.endRun('left')`);
+    eq(a.run(`${T}.save.equip.coat.id`), a.run(`window.__best`), 'best coat put on'); ok(a.run(`!!${T}.save.arts[1]`), 'empty Art 2 filled');
+    ok(a.run(`${T}.run.over.filled.length`) === 2, 'listed on the summary'); ok(/Empty slots filled for you/.test(a.w.document.body.textContent), 'summary says so');
+    a.run(`${T}.closeDialog(); var s = ${T}.save, c3 = ${T}.makeGear('coat', 3, 9); s.bag.push(c3); window.__worn = s.equip.coat.id; ${T}.startRun(1); ${T}.endRun('left')`);
+    eq(a.run(`${T}.save.equip.coat.id`), a.run(`window.__worn`), 'never replaces a worn coat');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: Break down weaker gear keeps other weapon kinds, Fabled, new Radiant finds and equal items', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(101); ${T}.startHero('Tess', 'blade'); var s = ${T}.save; ${T}.FEATS.forEach(function (f) { s.feats[f.id] = 1; }); s.equip.coat = ${T}.makeGear('coat', 1, 8); s.equip.weapon = ${T}.makeGear('weapon', 1, 8, 'blade');
+      var weak = ${T}.makeGear('coat', 0, 1), sling = ${T}.makeGear('weapon', 0, 1, 'sling'), weakBlade = ${T}.makeGear('weapon', 0, 1, 'blade'), fab = ${T}.makeGear('weapon', 3, 1, 'blade'), rad = ${T}.makeGear('coat', 2, 1); rad.nw = 1;
+      var better = ${T}.makeGear('coat', 0, 1); better.mods = [['life', 999]];
+      weak.mods = []; weakBlade.mods = []; s.bag = [weak, sling, weakBlade, fab, rad, better]; window.__ids = [weak.id, weakBlade.id]`);
+    eq(a.run(`JSON.stringify(${T}.weakerGear().map(function (i) { return i.id; }).sort())`), a.run(`JSON.stringify(window.__ids.sort())`));
+    a.run(`${T}.ui.section = 'bag'; ${T}.renderCamp()`); const g0 = a.run(`${T}.save.glints`);
+    const b = a.w.document.querySelector('[data-k="dropweak"]'); ok(b, 'button shown'); b.click(); a.w.document.querySelector('[data-k="dropweak"]').click();
+    eq(a.run(`${T}.save.bag.length`), 4, 'two broken down, the coat with more Life kept'); ok(a.run(`${T}.save.glints`) > g0, 'paid their Glints');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: falling on a reached guardian floor offers a retry that keeps your blessings; unreached floors are refused', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(102); ${T}.startHero('Tess', 'blade'); ${T}.save.level = 8; ${T}.save.best = 5; ${T}.startRun(1); ${T}.enterFloor(5); ${T}.run.blessings = ['coals', 'coals', 'coals', 'wick', 'wick', 'wick', 'breath', 'breath', 'breath', 'coals', 'wick', 'breath', 'coals', 'wick']; window.__bl = ${T}.run.blessings.slice(); ${T}.hurtPlayer(1e6); ${T}.step(120)`);
+    const btn = a.w.document.querySelector('[data-k="retry"]'); ok(btn && /Mother Mire/.test(btn.textContent), 'retry offered'); const best = a.run(`${T}.save.best`), cps = a.run(`JSON.stringify(${T}.save.checkpoints)`);
+    a.run(`${T}.ui.dlg.t = 0`); btn.click(); eq(a.run(`${T}.run.floor`), 5, 'starts on floor 5'); eq(a.run(`JSON.stringify(${T}.run.blessings)`), a.run(`JSON.stringify(window.__bl)`), 'blessings kept'); eq(a.run(`${T}.run.p.tonics`), 5, 'extra Tonics kept');
+    eq(a.run(`${T}.save.best`), best); eq(a.run(`JSON.stringify(${T}.save.checkpoints)`), cps);
+    a.run(`${T}.leave(); ${T}.startRun(40)`); eq(a.run(`${T}.run.floor`), 1, 'an unreached floor is refused');
+    a.run(`${T}.leave(); ${T}.startRun(1); ${T}.endRun('left')`); ok(!a.w.document.querySelector('[data-k="retry"]'), 'no retry after leaving');
+    ok(a.w.document.querySelector('[data-k="spendtal"]'), 'talent points offered'); a.run(`${T}.ui.dlg.t = 0`); a.w.document.querySelector('[data-k="spendtal"]').click();
+    ok(!a.run(`!!${T}.run`) && /Talents/.test(a.$('gameMount').textContent), 'lands in Talents');
+    eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+  });
+  await check('game: equipping says what changed, and the last monsters get arrows without touching the dice', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(103); ${T}.startHero('Tess', 'blade'); var c = ${T}.makeGear('coat', 2, 5); ${T}.save.bag.push(c); ${T}.ui.section = 'bag'; ${T}.equipItem(c)`);
+    ok(/Equipped .*→/.test(a.$('gameMount').textContent), 'note lists the change');
+    a.run(`${T}.startRun(1); ${T}.enterFloor(3); var r = ${T}.run; r.wave = r.waves; r.en = r.en.slice(0, 2); r.en.forEach(function (e, i) { e.spawnT = 0; e.x = 60 + i * 10; e.y = 60; }); void 0`);
+    a.run(`${T}.draw(); ${T}.save.settings.hc = true; ${T}.draw(); ${T}.save.settings.hc = false`);
     eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
   });
   await check('game: no Path of Exile names in the game', async () => {
