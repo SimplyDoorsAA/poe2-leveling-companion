@@ -175,6 +175,7 @@ function cleanSave(s) {
   out.arts = [0, 1].map(function (i) { var a = Array.isArray(s.arts) ? s.arts[i] : null; if (!validItem(a) || a.kind !== 'art' || !ARTS[a.art]) return null;
     a.lenses = [0, 1].map(function (j) { var L = Array.isArray(a.lenses) ? a.lenses[j] : null; return validItem(L) && L.kind === 'lens' && LENSES[L.lens] ? L : null; }); return a; });
   out.bag = Array.isArray(s.bag) ? s.bag.filter(validItem).slice(0, BAG_MAX) : [];
+  out.bag.forEach(function (it) { if (it.kind === 'art') it.lenses = [0, 1].map(function (j) { var L = Array.isArray(it.lenses) ? it.lenses[j] : null; return validItem(L) && L.kind === 'lens' ? L : null; }); });
   out.checkpoints = Array.isArray(s.checkpoints) ? s.checkpoints.filter(function (c) { return c === 1 || (c > 1 && (c - 1) % 5 === 0); }).slice(0, 40) : [1];
   if (out.checkpoints.indexOf(1) < 0) out.checkpoints.unshift(1);
   out.best = Math.max(0, Math.floor(Number(s.best)) || 0);
@@ -408,7 +409,7 @@ function spawnEnemy(type, x, y, trait) {
   var hpM = Math.pow(1.12, f - 1) * d.hp * (E.boss ? 1 + Math.min(10, Math.max(0, f - 10)) * 0.05 : 1), dmM = Math.pow(1.08, f - 1);
   var e = { type: type, x: x, y: y, r: E.r, hp: E.hp * hpM, maxHp: E.hp * hpM, spd: E.spd, dmg: E.dmg * dmM, xp: E.xp * (1 + 0.1 * (f - 1)), trait: trait, boss: !!E.boss,
     face: 0, hitT: 0, cd: rr(0.6, 1.8), aimT: 0, slowT: 0, burnT: 0, burnDps: 0, flash: 0, spawnT: 0.6, state: 'walk', st: 0, wob: rnd() * TAU, kx: 0, ky: 0, trailT: 0, phase: 0, split: 0 };
-  if (trait) { e.hp *= 2; e.maxHp *= 2; e.dmg *= 1.25; e.xp *= 3; if (trait === 'swift') e.spd *= 1.5; if (trait === 'stout') { e.hp *= 2; e.maxHp *= 2; e.r *= 1.25; e.spd *= 0.85; } }
+  if (trait) { e.hp *= 2; e.maxHp *= 2; e.dmg *= 1.25; e.xp *= 3; if (trait === 'swift') e.spd *= 1.5; if (trait === 'stout') { e.hp *= 1.4; e.maxHp *= 1.4; e.r *= 1.25; e.spd *= 0.85; } }
   R.en.push(e); return e;
 }
 
@@ -495,7 +496,8 @@ function dash(inp) {
   var p = R.p; if (p.dashT > 0 || p.dashing > 0 || p.lunge) return;
   var a = (inp.mx || inp.my) ? Math.atan2(inp.my, inp.mx) : p.face;
   p.dashing = 0.17; p.dvx = Math.cos(a) * 780; p.dvy = Math.sin(a) * 780; p.iT = Math.max(p.iT, 0.26);
-  p.dashT = 1.1 * (1 - ST.dashcd / 100) * (ST.fx.mothsilk ? 0.5 : 1);
+  p.dashT = Math.max(0.45, 1.1 * (1 - ST.dashcd / 100) * (ST.fx.mothsilk ? 0.5 : 1));   // never shorter than the dash's own safe moment
+  p.pull = null;   // a dash breaks the Bellwright's chain
   if (ST.gale) p.gale = true;
   sfx('dash'); puff(p.x, p.y, '#9fd8ff', 8);
 }
@@ -615,6 +617,7 @@ function bossDown(e) {
   R.boss = null; save.stats.bosses++;
   var cp = R.floor + 1; if (save.checkpoints.indexOf(cp) < 0) { save.checkpoints.push(cp); save.checkpoints.sort(function (a, b) { return a - b; }); }
   R.en.forEach(function (o) { if (!o.dead && o !== e) { o.dead = true; puff(o.x, o.y, '#888', 6); } });
+  R.zones = R.zones.filter(function (z) { return z.own !== 'e'; }); R.beams = []; R.shots = R.shots.filter(function (sh) { return sh.own !== 'e'; }); R.p.pull = null;
   banner(ENEMY[e.type].name + ' is gone', 'You can now start runs on floor ' + cp); say(ENEMY[e.type].name + ' is defeated. You can now start runs on floor ' + cp + '.');
   writeSave();
 }
@@ -653,8 +656,8 @@ function bossAI(e, dt) {
   } else if (e.state === 'toll') {   // the bell swings, then rings roll out: dash through one or stand beyond it
     var n2 = f >= 30 ? 3 : 2;
     if (e.st < dt * 1.5) { e.ring = 0; floatText(e.x, e.y - e.r - 12, 'Toll!', '#cfe9ee'); }
-    if (e.st > 0.75 + e.ring * 0.9 && e.ring < n2) { R.zones.push({ own: 'e', kind: 'shock', x: e.x, y: e.y, r: 10, maxR: 380, speed: 230, band: 18, t: 0, dmg: dm * 0.8, hitP: false }); e.ring++; sfx('ring'); shake(3); }
-    if (e.st > 0.9 + n2 * 0.9) { e.state = 'walk'; e.cd = rr(1, 1.6); }
+    if (e.st > 0.75 + e.ring * 1.5 && e.ring < n2) { R.zones.push({ own: 'e', kind: 'shock', x: e.x, y: e.y, r: 10, maxR: 380, speed: 230, band: 18, t: 0, dmg: dm * 0.8, hitP: false }); e.ring++; sfx('ring'); shake(3); }
+    if (e.st > 0.9 + n2 * 1.5) { e.state = 'walk'; e.cd = rr(1, 1.6); }
   } else if (e.state === 'chain') {   // a line shows where the chain will fly; if it catches you it pulls you in
     if (e.st < dt * 1.5) { e.chA = Math.atan2(dy, dx); R.beams.push({ chain: true, a: e.chA, warn: 0.8, life: 0.35, len: 360, w: 16, hitDone: false }); sfx('lob'); }
     if (e.st > 1.4) { e.state = 'walk'; e.cd = 0.8; }
@@ -725,7 +728,7 @@ function step(dt, inp) {
     else floorCleared();
   }
   if (R.blessT > 0) { R.blessT -= dt; if (R.blessT <= 0) { R.blessT = 0; var offer = blessOffer(); if (offer.length && ui.offerBlessing) ui.offerBlessing(offer); } }
-  if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); enterFloor(R.floor + 1); } }
+  if (R.stairs) { R.stairs.t += dt; if (R.stairs.t > 0.8 && R.blessT <= 0 && !ui.dlg && dist2(p.x, p.y, R.stairs.x, R.stairs.y) < 38 * 38) { sfx('stairs'); enterFloor(R.floor + 1); } }
   R.braziers.forEach(function (b) { if (b.lit) b.t += dt; });
   // camera follows
   R.cam.x = lerp(R.cam.x, p.x, Math.min(1, dt * 8)); R.cam.y = lerp(R.cam.y, p.y, Math.min(1, dt * 8));
@@ -1180,8 +1183,14 @@ function onKey(e) {
   var act = KEYMAP[e.code] || (e.key === 'Escape' ? 'pause' : null);
   // While a run is on screen, the companion's own shortcuts must not fire (D would tick a step, S opens Scan, and so on).
   e.stopPropagation();
+  if (ui.dialogOpen()) {   // keys held from the fight (Space, Enter) mustn't press a menu button when let go
+    var D = ui.dlg, fresh = Date.now() - D.t < 400;
+    if (e.type === 'keydown') { if (fresh || e.repeat) { if (e.code !== 'Tab') e.preventDefault(); return; } D.downs[e.code] = true; }
+    else if (!D.downs[e.code]) { e.preventDefault(); return; }
+    if (act === 'pause' && e.type === 'keydown') { e.preventDefault(); ui.closeDialog(); }
+    return;
+  }
   if (!act) return;
-  if (ui.dialogOpen()) { if (act === 'pause' && e.type === 'keydown' && !e.repeat) { e.preventDefault(); ui.closeDialog(); } return; }
   e.preventDefault();
   if (e.type === 'keydown') { if (!e.repeat) input.edge[act] = true; input.keys[act] = true; input.kind = 'key'; if (act === 'pause' && !e.repeat) pauseRun('menu'); }
   else input.keys[act] = false;
@@ -1314,9 +1323,10 @@ var loop = { on: false, raf: 0, last: 0, acc: 0, hudT: 0 };
 var wake = null;
 function say(text) {   // polite updates for screen readers, never more than one every 1.5 s
   var el = ui.run ? ui.run.live : ui.live; if (!el) return;
-  var now = Date.now(); if (now - ui.liveLast < 1500) { ui.liveQueue = text; return; }
-  ui.liveLast = now; el.textContent = text;
-  clearTimeout(ui.liveT); ui.liveT = setTimeout(function () { if (ui.liveQueue) { var q = ui.liveQueue; ui.liveQueue = null; ui.liveLast = 0; say(q); } }, 1600);
+  var now = Date.now(); ui.liveQ = ui.liveQ || [];
+  if (now - ui.liveLast < 1500) { if (ui.liveQ.length < 3) ui.liveQ.push(text); }
+  else { ui.liveLast = now; el.textContent = text; }
+  clearTimeout(ui.liveT); ui.liveT = setTimeout(function () { if (ui.liveQ.length) { var q = ui.liveQ.shift(); ui.liveLast = 0; say(q); } }, 1600);
 }
 function runShown() { return !!(ui.run && ui.run.el.parentNode); }
 ui.dialogOpen = function () { return !!ui.dlg; };
@@ -1393,7 +1403,7 @@ var CSS = [
 '.lf-banner b{display:block;font-size:clamp(1.6rem,6vw,2.6rem);color:#ffcf6b;letter-spacing:1px}',
 '.lf-banner span{font-size:1rem;color:#dfe9f2}',
 '.lf-ctl{position:absolute;inset:0;pointer-events:none}',
-'.lf-stick{position:absolute;left:0;bottom:0;width:55%;height:62%;pointer-events:auto}',
+'.lf-stick{position:absolute;left:env(safe-area-inset-left);bottom:env(safe-area-inset-bottom);width:min(55%,calc(100% - 262px - env(safe-area-inset-right)));height:62%;pointer-events:auto}',
 '.lf-knob{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);display:none}',
 '.lf-knob i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,207,107,.5);border:2px solid rgba(255,230,180,.8)}',
 '.lf-hint{position:absolute;left:calc(28px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));font-size:.8125rem;color:rgba(255,255,255,.65);pointer-events:none}',
@@ -1401,7 +1411,7 @@ var CSS = [
 '.lf-btns .lf-cb{position:absolute;pointer-events:auto}',
 '.lf-btns .b-atk{right:0;bottom:0}.lf-btns .b-a1{right:100px;bottom:8px}.lf-btns .b-a2{right:8px;bottom:100px}.lf-btns .b-dash{right:92px;bottom:92px}.lf-btns .b-ton{right:14px;bottom:182px}',
 '.lf-run.lf-lefty .lf-btns .b-atk{right:auto;left:0}.lf-run.lf-lefty .lf-btns .b-a1{right:auto;left:100px}.lf-run.lf-lefty .lf-btns .b-a2{right:auto;left:8px}.lf-run.lf-lefty .lf-btns .b-dash{right:auto;left:92px}.lf-run.lf-lefty .lf-btns .b-ton{right:auto;left:14px}',
-'.lf-run.lf-lefty .lf-btns{right:auto;left:calc(14px + env(safe-area-inset-left))}.lf-run.lf-lefty .lf-stick{left:auto;right:0}.lf-run.lf-lefty .lf-hint{left:auto;right:calc(28px + env(safe-area-inset-right))}',
+'.lf-run.lf-lefty .lf-btns{right:auto;left:calc(14px + env(safe-area-inset-left))}.lf-run.lf-lefty .lf-stick{left:auto;right:env(safe-area-inset-right);width:min(55%,calc(100% - 262px - env(safe-area-inset-left)))}.lf-run.lf-lefty .lf-hint{left:auto;right:calc(28px + env(safe-area-inset-right))}',
 '.lf-cb{position:relative;border-radius:50%!important;padding:0!important;display:grid;place-items:center;text-align:center;font-weight:800;font-size:12px;line-height:1.05;background:rgba(10,16,26,.72)!important;border:2px solid rgba(255,255,255,.4)!important;overflow:hidden;touch-action:none}',
 '.lf-cb.lf-big{width:88px;height:88px;font-size:15px;border-color:#ffcf6b!important}',
 '.lf-cb.lf-mid{width:68px;height:68px}',
@@ -1421,7 +1431,7 @@ var CSS = [
 '.lf-dlg .lf-go{background:linear-gradient(180deg,#ffbf5c,#d98a1f);color:#241300;border-color:#ffd58f}',
 '.lf-dlg ul{padding-left:18px;margin:6px 0}',
 '@media (max-height:500px){.lf-dlg .lf-col{grid-template-columns:1fr 1fr}}',
-'@media (max-width:480px){.lf-bars{flex-basis:46%}}',
+'@media (max-width:480px){.lf-bars{flex-basis:46%}.lf-boss{top:calc(76px + env(safe-area-inset-top))}}',
 '@media (max-width:420px){.lf-hint{display:none}}',
 '.lf-run:focus{outline:none}',
 '.lf-padnav .lf :focus,.lf-padnav .lf-run :focus{outline:3px solid #ffb547!important;outline-offset:2px}',
@@ -1652,9 +1662,9 @@ function settingsSection() {
   wrap.appendChild(toggle('auto', 'Auto-attack', 'hit the nearest monster when it’s in reach'));
   wrap.appendChild(toggle('lefty', 'Left-handed touch controls', 'buttons on the left, stick on the right'));
   wrap.appendChild(toggle('nums', 'Damage numbers'));
-  wrap.appendChild(h('div', null, [h('b', { text: 'On-screen buttons' }), h('div', { role: 'radiogroup', 'aria-label': 'On-screen buttons', class: 'lf-row' }, [['auto', 'Automatic'], ['on', 'Always show'], ['off', 'Never show']].map(function (o) {
+  wrap.appendChild(h('div', null, [h('b', { text: 'On-screen buttons' }), h('div', { role: 'radiogroup', 'aria-label': 'On-screen buttons', 'aria-describedby': 'lfTouchNote', class: 'lf-row' }, [['auto', 'Automatic'], ['on', 'Always show'], ['off', 'Never show']].map(function (o) {
     return h('label', { class: 'lf-tg' }, [h('input', { type: 'radio', name: 'lftouch', value: o[0], 'data-k': 'touch-' + o[0], checked: save.settings.touch === o[0] ? true : null, onchange: function () { save.settings.touch = o[0]; writeSave(); } }), o[1]]);
-  })), h('p', { class: 'lf-dim', text: 'Automatic shows the stick and buttons on a touch screen and hides them while you use a controller or keyboard.' })]));
+  })), h('p', { class: 'lf-dim', id: 'lfTouchNote', text: 'Automatic shows the stick and buttons on a touch screen and hides them while you use a controller or keyboard; touching the screen brings them back. Choose Never show only if you play with a controller or keyboard.' })]));
   var diff = h('div', { role: 'radiogroup', 'aria-label': 'Difficulty', class: 'lf-row' }, ['gentle', 'normal', 'hard'].map(function (d) {
     return h('label', { class: 'lf-tg' }, [h('input', { type: 'radio', name: 'lfdiff', value: d, 'data-k': 'diff-' + d, checked: save.settings.diff === d ? true : null, onchange: function () { save.settings.diff = d; writeSave(); } }), DIFF[d].label]);
   }));
@@ -1665,9 +1675,7 @@ function settingsSection() {
   wrap.appendChild(toggle('hc', 'High contrast', 'lighter dark and white outlines'));
   wrap.appendChild(h('h3', { text: 'Game save' }));
   wrap.appendChild(h('p', { class: 'lf-dim', text: 'Lanternfall keeps its own save in this browser. It isn’t part of your leveling backups or sync codes, and deleting it never touches your leveling progress.' }));
-  var armed = false, del = h('button', { class: 'lf-sm', 'data-k': 'delsave', style: 'border-color:#e0685a;color:#ffb4a8', text: 'Delete game save', onclick: function () {
-    if (!armed) { armed = true; del.textContent = 'Press again to delete your hero and items'; return; }
-    deleteSave(); ui.section = 'hero'; renderCamp(); say('Game save deleted.'); } });
+  var del = armBtn({ class: 'lf-sm', 'data-k': 'delsave', style: 'border-color:#e0685a;color:#ffb4a8' }, 'Delete game save', 'Press again to delete your hero and items', function () { deleteSave(); ui.section = 'hero'; renderCamp(); say('Game save deleted.'); });
   wrap.appendChild(del);
   return wrap;
 }
@@ -1716,6 +1724,7 @@ function buildRunScreen() {
   var live = h('div', { class: 'lf-sr', role: 'status', 'aria-live': 'polite' }); el.appendChild(live);
   // stick handling
   stick.addEventListener('pointerdown', function (e) {
+    if (input.stick && input.stick.on) return;   // a second finger can't steal the stick
     e.preventDefault(); audioUnlock(); input.kind = 'touch'; setKind();
     var r = stick.getBoundingClientRect(); try { stick.setPointerCapture(e.pointerId); } catch (x) {}
     input.stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0, on: true };
@@ -1735,6 +1744,7 @@ function buildRunScreen() {
   cv.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; audioUnlock(); input.kind = 'key'; setKind(); var r = cv.getBoundingClientRect(), w = screenToWorld(e.clientX - r.left, e.clientY - r.top); input.mouse = { x: w.x, y: w.y, down: e.button === 0 }; if (e.button === 2) input.edge.art1 = true; });
   cv.addEventListener('pointerup', function (e) { if (input.mouse) input.mouse.down = false; });
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && save.settings.touch !== 'off' && input.kind !== 'touch') { input.kind = 'touch'; setKind(); } }, true);
   ui.run = { el: el, life: life, fo: fo, xp: xp, mid: mid, boss: boss, bossName: bossName, bossBar: bossBar, ban: ban, live: live, bAtk: bAtk, bA1: bA1, bA2: bA2, bDash: bDash, bTon: bTon, last: {} };
   return el;
 }
@@ -1764,7 +1774,6 @@ function updateHud() {
   });
   U.bDash.firstChild.style.height = clamp(p.dashT / 1.1, 0, 1) * 100 + '%';
   setText(U.bTon.lastChild, 'tn', 'Tonic ' + p.tonics);
-  if (ui.liveQueue && Date.now() - ui.liveLast >= 1500) { var q = ui.liveQueue; ui.liveQueue = null; say(q); }
 }
 
 /* ----- run control ----- */
@@ -1777,14 +1786,14 @@ function startRun(floor) {
   ui.inerted = Array.prototype.filter.call(document.body.children, function (n) { return n !== el && n.tagName !== 'SCRIPT' && !n.inert; });
   ui.inerted.forEach(function (n) { n.inert = true; n.setAttribute('aria-hidden', 'true'); });
   el.classList.toggle('lf-lefty', !!save.settings.lefty);
-  if (padState()) input.kind = 'pad'; else if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) input.kind = 'key';
+  if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) input.kind = 'key'; else input.kind = 'touch';
   setKind();
   document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
   sizeCanvas(); clearInput(); el.focus();
   musicOn(); takeWake();
   resumeLoop();
 }
-function resumeLoop() { if (loop.on || !R || R.over) return; loop.on = true; loop.last = 0; loop.acc = 0; loop.raf = requestAnimationFrame(frame); }
+function resumeLoop() { if (loop.on || !R || R.over) return; var gp = padState(); input.padPrev = gp ? padButtons(gp) : []; input.edge = {}; loop.on = true; loop.last = 0; loop.acc = 0; loop.raf = requestAnimationFrame(frame); }
 function stopLoop() { loop.on = false; if (loop.raf) cancelAnimationFrame(loop.raf); loop.raf = 0; }
 function frame(ts) {
   if (!loop.on) return;
@@ -1824,7 +1833,9 @@ function openDialog(kind, title, kids) {
   var box = h('div', { class: 'lf-box' }, [h('h2', { id: 'lfDlgT', text: title })].concat(kids));
   var el = h('div', { class: 'lf-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'lfDlgT' }, [box]);
   el.addEventListener('keydown', function (e) { if (e.key !== 'Tab') return; var f = el.querySelectorAll('button'); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
-  ui.run.el.appendChild(el); ui.dlg = { el: el, kind: kind };
+  el.addEventListener('click', function (e) { if (ui.dlg && Date.now() - ui.dlg.t < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+  ui.run.el.appendChild(el); ui.dlg = { el: el, kind: kind, t: Date.now(), downs: {} }; menuPad.rep = Date.now() + 500;
+  var desc = el.querySelector('.lf-desc'); if (desc) { desc.id = 'lfDlgD'; el.setAttribute('aria-describedby', 'lfDlgD'); }
   var first = el.querySelector('button'); if (first) first.focus();
 }
 function closeDialog(noResume) {
@@ -1838,7 +1849,7 @@ ui.offerBlessing = function (ids) {
   stopLoop(); clearInput();
   var pick2 = function (id) { takeBlessing(id); say(BLESS_BY[id].name + ': ' + BLESS_BY[id].text + '. The stairs are glowing.'); closeDialog(); };
   openDialog('bless', 'Choose a blessing', [
-    h('p', { class: 'lf-dim', text: 'Floor ' + R.floor + ' is lit. Pick one boon for the rest of this run.' }),
+    h('p', { class: 'lf-dim lf-desc', text: 'Floor ' + R.floor + ' is lit. Pick one boon for the rest of this run, or skip it.' }),
     h('div', { class: 'lf-col' }, ids.map(function (id) { var B = BLESS_BY[id], n = blessCount(id);
       return h('button', { 'aria-label': B.name + ': ' + B.text + (n ? ', you have ' + n : ''), onclick: function () { pick2(id); } }, [h('b', { text: B.name }), ' · ' + B.text + (n ? ' (have ' + n + ')' : '')]); })
       .concat([h('button', { text: 'Skip', onclick: function () { ui.closeDialog(); } })]))
@@ -1882,7 +1893,7 @@ function menuPadTick() {
   var gp = padState();
   if (!gp || !ui.root) { menuPad.on = false; return; }
   requestAnimationFrame(menuPadTick);
-  if (loop.on) { menuPad.prev = padButtons(gp); return; }   // the run reads the controller itself
+  if (loop.on || (ui.dlg && Date.now() - ui.dlg.t < 450)) { menuPad.prev = padButtons(gp); return; }   // the run reads the controller itself; a new menu waits a moment
   var scope = ui.dlg ? ui.dlg.el : (ui.root.offsetParent || ui.root.getClientRects().length ? ui.root : null);
   var b = padButtons(gp), prev = menuPad.prev; menuPad.prev = b;
   if (!scope) return;

@@ -24,7 +24,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   }
   function playFloor(a) {   // clear the floor and walk onto the stairs
     for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) { a.run(`${T}.killAll(); ${T}.step(2)`); }
-    a.run(`var r = ${T}.run; r.stairs.t = 2; r.p.x = r.stairs.x; r.p.y = r.stairs.y; ${T}.step(1)`);
+    a.run(`var r = ${T}.run; r.stairs.t = 2; r.blessT = 0; r.p.x = r.stairs.x; r.p.y = r.stairs.y; ${T}.step(1)`);
   }
 
   await check('game: six tabs, and the phone tab bar has room for all six', async () => {
@@ -176,8 +176,24 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
     for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) a.run(`${T}.killAll(); ${T}.step(2)`);
     a.run(`${T}.step(100)`);
     const dlg = a.w.document.querySelector('.lf-dlg'); ok(dlg && /Choose a blessing/.test(dlg.textContent), 'blessing menu'); ok(!a.run(`${T}.loopOn()`), 'game waits');
-    const btns = Array.from(dlg.querySelectorAll('button')); eq(btns.length, 4, '3 blessings + Skip'); btns[0].click();
+    const btns = Array.from(dlg.querySelectorAll('button')); eq(btns.length, 4, '3 blessings + Skip');
+    btns[0].click(); eq(a.run(`${T}.run.blessings.length`), 0, 'a press in the first moment is ignored');
+    await new Promise(r => setTimeout(r, 450)); btns[0].click();
     eq(a.run(`${T}.run.blessings.length`), 1); ok(a.run(`${T}.loopOn()`), 'game carries on'); ok(!a.w.document.querySelector('.lf-dlg'), 'menu closed'); a.close();
+  });
+  await check('game: stepping on the stairs early still offers the blessing first', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.setSeed(8); ${T}.startHero('Tess', 'sling'); ${T}.startRun(1)`);
+    for (let g = 0; g < 12 && a.run(`${T}.run.phase`) === 'fight'; g++) a.run(`${T}.killAll(); ${T}.step(2)`);
+    a.run(`var r = ${T}.run; r.p.x = r.stairs.x; r.p.y = r.stairs.y; ${T}.step(100)`);
+    eq(a.run(`${T}.run.floor`), 1, 'still on floor 1'); ok(a.w.document.querySelector('.lf-dlg'), 'blessing menu shown'); a.close();
+  });
+  await check('game: a dash breaks the Bellwright’s chain, and dashing can’t be chained forever', async () => {
+    const a = await withGame({ storage: onboarded });
+    a.run(`${T}.startHero('Tess', 'blade'); ${T}.startRun(1); ${T}.run.p.pull = { x: 0, y: 0, stop: 50, t: 1 }; ${T}.step(1, { dash: true, mx: 1 })`);
+    ok(!a.run(`${T}.run.p.pull`), 'chain broken');
+    for (let i = 0; i < 3; i++) a.run(`${T}.takeBlessing('wick')`);
+    a.run(`${T}.run.p.dashT = 0; ${T}.run.p.dashing = 0; ${T}.step(1, { dash: true, mx: 1 })`); ok(a.run(`${T}.run.p.dashT`) >= 0.44, 'dash cooldown floor'); a.close();
   });
   await check('game: falling ends the run but keeps your items and levels', async () => {
     const a = await withGame({ storage: onboarded });

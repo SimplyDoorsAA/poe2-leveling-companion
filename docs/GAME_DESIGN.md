@@ -74,7 +74,10 @@ Guardians: **Mother Mire** (floor 5; lobs globs with warning circles, slams, spl
 - **Originality check:** game code "original enough"; renamed Harvest, Second Wind, Oak Heart, Bonfire and Ferryman's Pebble; reworded the Lens system away from tags and sockets. The name "Lanternfall" is also used by two small hobby games online; fine for a private tab.
 
 - **Extras plan check (Fable):** Blessings were first planned as walk-in shrines; Fable showed that this was unfair on touch and for screen readers, so it became a menu with Skip. It also caught that a level-up would wipe blessings, that stacking could make dashing free or Arts cost less than nothing (caps added), that the new guardian would have used the Warden's moves and been invisible, and that "altar" and a bell's shockwave skill echo Path of Exile (the move is called Toll and there are no altars).
+- **Second round (gameplay and accessibility testers):** confirmed every earlier fix, then found 16 smaller things, all fixed: stepping on the stairs early skipped the blessing; the Bellwright's second ring couldn't be dashed (rings now 1.5 s apart); dash spam made you untouchable (dash now never recovers faster than 0.45 s); a dash now breaks the chain; a beaten guardian's last attacks vanish; Stout monsters had four times the Life (now under three); touch buttons could disappear on an iPad with a paired controller (a touch now always brings them back); controller and keyboard presses from the fight no longer press menu buttons when a menu opens; the move stick no longer reaches under the buttons or the home bar.
+- **A bot played floors 1 to 25** with every weapon: first runs end around floors 7–10, and each weapon reaches floor 25 in 4–5 runs.
 
 ## Ideas for later
+- Equip a found item from the pause menu (deep floors are slow until you go back to camp and equip).
 - A "send my best item to camp" pause-menu option.
 - A shareable save code for the game, like the companion's sync code.
