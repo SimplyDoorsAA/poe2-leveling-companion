@@ -1,13 +1,14 @@
 {
- "checked": "2026-12-16",
- "gemCount": 1224,
- "gemsHash": "b1d7febf130e",
- "gemsUpdated": "2026-12-16",
- "idsHash": "3316fb35dfa3",
- "pobCommit": "bad4982d1ea6",
+ "checked": "2026-12-21",
+ "gemCount": 1225,
+ "gemsHash": "5ae8f7e9b3a9",
+ "gemsUpdated": "2026-12-21",
+ "idsHash": "9848aaf4e906",
+ "pobCommit": "4ca8cb203a52",
  "source": "Path of Building Community (PoE 2)",
  "treeBuiltHash": "95be1a7d4014",
  "treeBuiltVersion": "1_0",
- "treeChanged": false,
+ "treeChanged": true,
+ "treeChangedSince": "2026-12-21",
  "treeVersion": "1_0"
 }
