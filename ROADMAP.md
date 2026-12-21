@@ -57,7 +57,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 - **Lanternfall ideas:** more monster kinds and guardians deeper down.
 
-1. **Watch the first real weekly data job.** It runs on Mondays and has never run with real new data since 4.14. Check that the app still opens and the gem list looks right afterwards.
+1. **Get the weekly data job running by itself.** On Monday, Dec 21, GitHub never started it, and it has never run on schedule. The times were saved again, and a backup Thursday run was added. After the next scheduled run, check that the app still opens and the gem list looks right.
 2. **Week compared with last week for heavy weeks.** The comparison only shows when the last 20 kept sessions reach back two weeks. A small daily play-time history would make it show every week, but that changes what's saved, so it needs an OK first.
 3. **New README screenshot.** The current one is from an older version.
 

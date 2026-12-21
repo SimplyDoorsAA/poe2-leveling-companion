@@ -2,8 +2,12 @@
 # passive tree changed. Commits only when something changed. Free on public repos.
 name: Refresh game data
 on:
+  # Two runs a week: if GitHub skips one scheduled run (it gives no warning when it does), the other one catches up.
+  # It only publishes when the data actually changed, so a second run with nothing new does nothing.
+  # Dec 21 2026: the Monday schedule never fired once, so the times were re-saved here to make GitHub register them again.
   schedule:
-    - cron: '17 9 * * 1'   # Mondays 09:17 UTC
+    - cron: '23 8 * * 1'   # Mondays 08:23 UTC
+    - cron: '23 8 * * 4'   # Thursdays 08:23 UTC (backup)
   workflow_dispatch: {}
 permissions:
   contents: write
