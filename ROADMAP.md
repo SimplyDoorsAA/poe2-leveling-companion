@@ -3,11 +3,11 @@
 One page for what's done, what's next and what was skipped, so the plan lives with the code instead of in old chats.
 
 **Live app:** https://simplydoorsaa.github.io/poe2-leveling-companion/
-**Last updated:** December 20, 2026 (version 4.36.0)
+**Last updated:** December 22, 2026 (version 4.37.0)
 
 ## How releases work now
 
-- Every change goes through a pull request, and the *App checks* (145 automated tests) must pass before it's merged.
+- Every change goes through a pull request, and the *App checks* (153 automated tests) must pass before it's merged.
 - Each change gets a plan check, then separate testers for features, looks/layout and accessibility, plus a fact-check for anything about the game.
 - Nothing goes live without the owner's OK. The version before each release stays in the git history, so it can be put back.
 
@@ -15,6 +15,7 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 | Version | What it added |
 |---|---|
+| **4.37** (Dec 22) | **The passive map keeps itself up to date.** The weekly data job now rebuilds the map too, and keeps the old one if a rebuild looks wrong. The Dec 21 game data changed 14 descriptions and one Blood Mage passive was missing before. One Lanternfall check depended on the date and could have held back the weekly job on some days; the checks now always use the same day. **Search words that work:** three words in the Explosive Bleed guide found nothing useful in the game's search box and are fixed; for imported guides, the list says when a word finds nothing or when your class sees another name. Data files also open offline when a newer weekly version exists. |
 | **4.36** (Dec 20) | **Lanternfall 3.8**: a new guardian from floor 75, the Gloam Tide: cross the line into the light before the dark side is hit, and walk through the gaps in its rings. |
 | **4.35** (Dec 20) | **Lanternfall 3.7**: a new guardian from floor 65, the Glass Pilgrim: glass shards, a pane that bursts, and look-alikes where only the real one has a flame inside. |
 | **4.34** (Dec 20) | **Lanternfall 3.6**: fairer deep floors (monster damage grows more slowly past floor 50) and edge pointers that never overlap. |
@@ -57,9 +58,8 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 
 - **Lanternfall ideas:** more monster kinds and guardians deeper down.
 
-1. **Get the weekly data job running by itself.** On Monday, Dec 21, GitHub never started it, and it has never run on schedule. The times were saved again, and a backup Thursday run was added. After the next scheduled run, check that the app still opens and the gem list looks right.
-2. **Week compared with last week for heavy weeks.** The comparison only shows when the last 20 kept sessions reach back two weeks. A small daily play-time history would make it show every week, but that changes what's saved, so it needs an OK first.
-3. **New README screenshot.** The current one is from an older version.
+1. **Week compared with last week for heavy weeks.** The comparison only shows when the last 20 kept sessions reach back two weeks. A small daily play-time history would make it show every week, but that changes what's saved, so it needs an OK first.
+2. **New README screenshot.** The current one is from an older version.
 
 ## Skipped, and why
 
@@ -71,4 +71,4 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 ## Waiting on real-world use
 
 - **The Welcome back card** after a real break of 4 hours or more. It's covered by tests, but hasn't been seen in real play.
-- **The first Monday data job** (see *Next*, item 1).
+- **The weekly data job rebuilding the passive map by itself.** The first automatic run (Monday, Dec 21) worked, over nine hours late. The next one is the first that also covers the map. GitHub can start scheduled runs late or skip them, so a backup run on Thursdays catches a missed Monday. It only publishes when the data changed.

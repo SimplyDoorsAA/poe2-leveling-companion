@@ -7,7 +7,7 @@ export async function gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded
   const T = 'Lanternfall._t';
   // jsdom doesn't run the injected script tag, so the checks put the file in the page themselves after the tab asks for it.
   async function withGame(opts = {}) {
-    const a = await boot(opts);
+    const a = await boot({ day: process.env.TEST_DAY || '2026-12-20', ...opts });   // the daily and weekly lanterns change with the date; on a Treasure day chests pay extra Glints
     a.run(`showTab('game')`);
     a.w.eval(gameSrc); a.run('mountGame()');
     return a;

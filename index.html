@@ -115,6 +115,8 @@ td .cbwrap{display:inline-flex;min-width:48px;min-height:48px;align-items:center
 .prow .term{font-weight:700}
 .prow.done .pt{color:#9a8f7c;text-decoration:line-through}
 .prow.done .pt .dim{color:#9a8f7c}
+.prow .termhint{color:#e9c98a;margin-top:3px}
+.prow.done .termhint{display:none}
 ul.plain{margin:6px 0;padding-left:18px}
 ul.plain li{margin:4px 0}
 
@@ -1690,17 +1692,17 @@ var DEFAULT_GUIDE = {
   ],
   skipGems: ["Haemorrhage", "Rain of Steel", "Shock and Awe", "Sand Blast", "Gladiator's Prowess"],
   passives: [
-    { id: "p-01", term: "Two-Handed", note: "First damage nodes." },
+    { id: "p-01", term: "Two Handed Damage", note: "First damage nodes, on the way to Singular Purpose." },
     { id: "p-02", term: "Singular Purpose", note: "" },
     { id: "p-03", term: "Rage on Melee Hit", note: "Once taken, swap Rage I off Bloodied Blade." },
     { id: "p-04", term: "Bloodthirsty", note: "" },
-    { id: "p-05", term: "Blood Tearing", note: "" },
+    { id: "p-05", term: "Bleeding Damage", note: "Many light up. Take the small ones next to Bloodletting. (Older guides say Blood Tearing, which is gone in 1.0.)" },
     { id: "p-06", term: "Bloodletting", note: "" },
     { id: "p-07", term: "Bleeding Out", note: "" },
     { id: "p-08", term: "Aggravation", note: "" },
     { id: "p-09", term: "Maximum Rage", note: "" },
     { id: "p-10", term: "Magnitude of Bleeding", note: "" },
-    { id: "p-11", term: "Battle-hardened", note: "" }
+    { id: "p-11", term: "Untouchable", note: "Armour and block chance. A Mercenary sees this same point as Battle-hardened." }
   ],
   passiveWarning: "Staggering Wounds (50% Knockback on Bleeding enemies): refund or skip it before the Act 6 final boss, or The Beast gets knocked off its platform out of melee reach.",
   ascendancy: [
@@ -1724,7 +1726,7 @@ var STORE_KEY = 'poe2_companion_state_v1';
 var VISION_KEY = 'poe2_companion_vision_cfg';   // never exported
 var UI_KEY = 'poe2_companion_ui';
 var DEFAULT_MODEL = 'gemini-3.8-flash';   // gemini-2.5-flash was retired on 1 Dec 2026
-var APP_VERSION = '4.36.0';
+var APP_VERSION = '4.37.0';
 var PROFILES_KEY = 'poe2_companion_profiles';
 var SCANLOG_KEY = 'poe2_companion_scan_log';    // never exported
 var MODELS_CACHE_KEY = 'poe2_companion_models_cache';
@@ -2011,7 +2013,7 @@ var BUILTIN_GUIDES = [
 var BUILTIN_STABLE = Object.create(null);
 BUILTIN_GUIDES.forEach(function (b) { BUILTIN_STABLE[b.id] = stableStringify(b.guide); });
 /* Guides saved by earlier versions of this app (the old built-in bleed guide). They upgrade to today's built-in. */
-var LEGACY_GUIDE_HASHES = { '773f8n.22184': 'bleed-maa', '1nh8ft7.24644': 'la-deadeye', '16cxda0.23062': 'storm-sorc', 'uw6u4m.15147': 'bleed-maa', 'mu5170.14664': 'bleed-maa', 'bdewye.18872': 'bleed-maa', 'r87gou.21280': 'la-deadeye', '1ws8dub.19143': 'bleed-maa', '1foxusb.21551': 'la-deadeye', '1x5fulp.20097': 'storm-sorc', '1s1y5c7.22184': 'bleed-maa', 'shndl7.24644': 'la-deadeye', 'r19j94.23062': 'storm-sorc', '1cugli1.22221': 'bleed-maa' };   // 4.13.x copies; 4.14-4.30.1 bleed guide (before the Formative Years wording)
+var LEGACY_GUIDE_HASHES = { '773f8n.22184': 'bleed-maa', '1nh8ft7.24644': 'la-deadeye', '16cxda0.23062': 'storm-sorc', 'uw6u4m.15147': 'bleed-maa', 'mu5170.14664': 'bleed-maa', 'bdewye.18872': 'bleed-maa', 'r87gou.21280': 'la-deadeye', '1ws8dub.19143': 'bleed-maa', '1foxusb.21551': 'la-deadeye', '1x5fulp.20097': 'storm-sorc', '1s1y5c7.22184': 'bleed-maa', 'shndl7.24644': 'la-deadeye', 'r19j94.23062': 'storm-sorc', '1cugli1.22221': 'bleed-maa', '1hay431.22367': 'bleed-maa' };   // 4.13.x copies; 4.30.2-4.36 bleed guide; 4.14-4.30.1 bleed guide (before the Formative Years wording)
 function strHash(str) { var x = 5381, i; for (i = 0; i < str.length; i++) x = ((x << 5) + x + str.charCodeAt(i)) | 0; return (x >>> 0).toString(36) + '.' + str.length; }
 function builtinById(id) { return BUILTIN_GUIDES.filter(function (b) { return b.id === id; })[0] || null; }
 function builtinIdOf(g) { var s = stableStringify(g), k; for (k in BUILTIN_STABLE) if (BUILTIN_STABLE[k] === s) return k; return null; }
@@ -2981,12 +2983,12 @@ function updateSkillBadge() {
 }
 /* ---------- Gem database (from Path of Building's PoE 2 data, loaded on first use) ---------- */
 var GEMS_URL = 'data/gems-1.0.json?v=4.3.0';   // fallback when the weekly status file can't be read
-/* data/status.json is rewritten by a weekly GitHub job that rebuilds the gem list from Path of Building and notices passive tree changes. */
+/* data/status.json is rewritten by a weekly GitHub job that rebuilds the gem list from Path of Building and the passive map from Path of Building. treeChanged means a tree change it couldn't publish by itself (such as a new game version). */
 var DATA_STATUS_KEY = 'poe2_companion_datastatus', dataStatus = null, dataStatusP = null;
 function isoDay(s) { if (!isStr(s) || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return ''; var d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ''; }
 function cleanStatus(d) {
   if (!isObj(d)) return null;
-  return { gemsHash: isStr(d.gemsHash) && /^[0-9a-f]{6,16}$/.test(d.gemsHash) ? d.gemsHash : '', idsHash: isStr(d.idsHash) && /^[0-9a-f]{6,16}$/.test(d.idsHash) ? d.idsHash : '', gemsUpdated: isoDay(d.gemsUpdated), checked: isoDay(d.checked),
+  return { gemsHash: isStr(d.gemsHash) && /^[0-9a-f]{6,16}$/.test(d.gemsHash) ? d.gemsHash : '', idsHash: isStr(d.idsHash) && /^[0-9a-f]{6,16}$/.test(d.idsHash) ? d.idsHash : '', treeHash: isStr(d.treeHash) && /^[0-9a-f]{6,16}$/.test(d.treeHash) ? d.treeHash : '', treeUpdated: isoDay(d.treeUpdated), gemsUpdated: isoDay(d.gemsUpdated), checked: isoDay(d.checked),
     treeChanged: d.treeChanged === true, treeChangedSince: isoDay(d.treeChangedSince), treeVersion: isStr(d.treeVersion) ? d.treeVersion.replace(/[^0-9_]/g, '').slice(0, 8) : '' };
 }
 function loadDataStatus() {
@@ -3038,7 +3040,7 @@ function loadGems() {
     sups.sort(function (a, b) { return b.key.length - a.key.length; });
     gemDb = { list: list, byKey: byKey, sups: sups };
     if (state && Array.isArray(state.mygems) && state.mygems.length) { var ch = false; state.mygems.forEach(function (m) { var c = canonName(m.n); if (c !== m.n) { m.n = c; ch = true; } m.s = m.s.map(function (x) { var c2 = canonName(x); if (c2 !== x) ch = true; return c2; }); }); if (ch) save(); }
-    try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(gUrl); }).catch(function () {}); } catch (e) {}
+    try { if (window.caches && !(navigator.serviceWorker && navigator.serviceWorker.controller)) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(gUrl); }).catch(function () {}); } catch (e) {}
     return gemDb;
   });
   gemLoading.then(function () { gemFailed = false; if ($('tab-skills').classList.contains('hidden')) renderSkills(); updateSkillBadge(); }, function () { gemLoading = null; gemFailed = true; });
@@ -3659,26 +3661,64 @@ function fillNextPoints(box, g) {
   }
   box.appendChild(el('p', { class: 'dim sm', text: 'Levels count one point per level. Weapon set points from quests can put you ahead.' }));
 }
+/* Will the game's own search box find this word? It looks at passive names and effects, and shows a class's own version of a passive
+   (a Duelist sees Untouchable where a Mercenary sees Battle-hardened). null = yes, or can't tell; { use } = search this name instead; { none } = nothing matches. */
+var termRows = [], termHay = null, TREE_ROW = 'Passive tree from the build';   // the import's own row for an exact tree, not a search word
+function termPlain(t) { return String(t || '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim(); }   // the game writes plain apostrophes
+function termCheck(term, cls) {
+  var q = termPlain(term).toLowerCase().replace(/^"(.*)"$/, '$1'), c = String(cls || '').trim(), own = Object.prototype.hasOwnProperty;
+  if (!treeData || q.length < 3 || /[|*+?^$\\\[\]()]/.test(q)) return null;   // a search pattern, not a name
+  c = c.charAt(0).toUpperCase() + c.slice(1).toLowerCase(); if (!own.call(treeData.starts, c)) c = '';
+  function shown(n) { return c && n.opts && own.call(n.opts, c) && n.opts[c] || n; }
+  if (!termHay || termHay.cls !== c || termHay.d !== treeData) {
+    var hay = [];
+    function add(name, stats) { hay.push((name + '\n' + stats.join('\n')).toLowerCase()); }
+    Object.keys(treeData.nodes).forEach(function (id) {
+      var n = treeData.nodes[id], o = shown(n); add(o.name, o.stats);
+      if (!c && n.opts) Object.keys(n.opts).forEach(function (k) { add(n.opts[k].name, n.opts[k].stats); });
+    });
+    Object.keys(treeData.asc || {}).forEach(function (a) { var A = treeData.asc[a]; Object.keys(A.nodes).forEach(function (id) { var n = A.nodes[id]; add(n.name, n.stats); n.choices.forEach(function (x) { add(x.name, x.stats); }); }); });
+    termHay = { cls: c, d: treeData, hay: hay };
+  }
+  if (termHay.hay.some(function (h) { return h.indexOf(q) >= 0; })) return null;
+  var ids = treeData.byName[q];
+  return ids && c ? { use: shown(treeData.nodes[ids[0]]).name, cls: c } : { none: true };
+}
+function fillTermHints() {
+  if (!treeData) return;   // filled in when the tree arrives
+  var g = state.guide, cls = g.tree && g.tree.cls || g.meta.className, oldMap = !!(dataStatus && dataStatus.treeChanged);   // an out-of-date map can't say a word is gone
+  termRows.forEach(function (r) {
+    var t = r.term === TREE_ROW || oldMap ? null : termCheck(r.term, cls);
+    r.use = t && t.use || termPlain(r.term);
+    r.hint.textContent = !t ? '' : t.use ? 'A ' + t.cls + ' sees this passive as ' + t.use + ', so Copy gives you that name.' : 'The game\u2019s search box won\u2019t find these exact words. Try a shorter version, or skip it if the passive is gone.';
+    r.hint.classList.toggle('hidden', !t);
+    r.ctl.forEach(function (x) { if (t) x.setAttribute('aria-describedby', r.hint.id); else x.removeAttribute('aria-describedby'); });
+  });
+}
 function renderPassives() {
   var g = state.guide, sec = clear($('tab-passives'));
   if (isCustom()) sec.appendChild(el('div', { class: 'card impcta' }, el('p', { class: 'sm', text: 'This is your own build. Change the tree, gems or ascendancy any time.' }), el('button', { class: 'small gold', 'data-ic': 'sliders', text: 'Edit my tree', onclick: function () { openCreator({ edit: true, step: 2 }); } })));
   if (g.tree && g.tree.ordered) { var np = el('div', { class: 'card nextpts', id: 'nextPts' }); sec.appendChild(np); fillNextPoints(np, g); }
-  if (dataStatus && dataStatus.treeChanged) sec.appendChild(el('div', { class: 'callout warn', role: 'note' }, el('b', { text: 'The game\u2019s passive tree changed' + (dataStatus.treeChangedSince ? ' around ' + niceDay(dataStatus.treeChangedSince) : '') + '. ' }), 'The map below may be slightly out of date until it\u2019s rebuilt. Node names in the search order still work in the game\u2019s search box; trust the in-game tree if they differ.'));
+  if (dataStatus && dataStatus.treeChanged) sec.appendChild(el('div', { class: 'callout warn', role: 'note' }, el('b', { text: 'The game\u2019s passive tree changed' + (dataStatus.treeChangedSince ? ' around ' + niceDay(dataStatus.treeChangedSince) : '') + '. ' }), 'The map below may be slightly out of date until it\u2019s rebuilt. Trust the in-game tree if they differ.'));
   if (cr || ($('tab-passives').classList.contains('hidden') && !treeCardEl)) sec.appendChild(el('div', { id: 'treeSlot' }));
   else sec.appendChild(treeCardFor(g));
   if (treeView && treeView.onLvl && !treeView.userMoved && $('treeLvl') && Number($('treeLvl').value) !== (state.level || 1)) { $('treeLvl').value = String(state.level || 1); treeView.onLvl(); }
   var pc = el('div', { class: 'card' }, el('h2', { 'data-ic': 'tree', text: 'Passive Search Order' }), el('p', { class: 'dim sm', text: 'Tap Copy, then paste into the passive tree search box. Work top to bottom.' }));
+  termRows = [];
   g.passives.forEach(function (p, i) {
-    var on = !!state.checkedPassives[p.id];
+    var on = !!state.checkedPassives[p.id], hint = el('div', { class: 'sm termhint hidden', id: 'termhint' + i }), row = { term: p.term, use: p.term, hint: hint, ctl: [] };
+    termRows.push(row);
     var cb = el('input', { type: 'checkbox', 'data-cid': 'p:' + p.id, checked: on, 'aria-label': 'Allocated ' + p.term, onchange: function () { setChecked('passive', p.id, cb.checked, p.term); } });
     var btn = el('button', { class: 'small', 'data-ic': 'copy', text: 'Copy', onclick: function (e) {
       e.preventDefault(); e.stopPropagation();
-      copyText(p.term).then(function (ok) { btn.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { btn.textContent = 'Copy'; }, 1200); });
+      copyText(row.use).then(function (ok) { btn.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { btn.textContent = 'Copy'; }, 1200); });
     } });
+    row.ctl = [cb, btn];
     pc.appendChild(el('label', { class: 'prow' + (on ? ' done' : '') }, cb,
-      el('div', { class: 'pt' }, el('div', { class: 'term' }, el('span', { class: 'pnum', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'sr', text: (i + 1) + '. ' }), p.term), p.note ? el('div', { class: 'dim sm', text: pretty(p.note) }) : null), btn));
+      el('div', { class: 'pt' }, el('div', { class: 'term' }, el('span', { class: 'pnum', 'aria-hidden': 'true', text: String(i + 1) }), el('span', { class: 'sr', text: (i + 1) + '. ' }), p.term), p.note ? el('div', { class: 'dim sm', text: pretty(p.note) }) : null, hint), btn));
   });
-  if (g.passiveWarning) pc.appendChild(el('div', { class: 'callout warn' }, el('b', { text: 'Act 6 warning: ' }), g.passiveWarning));
+  fillTermHints();
+  if (g.passiveWarning) pc.appendChild(el('div', { class: 'callout warn' }, el('b', { text: /\bact 6\b/i.test(g.passiveWarning) ? 'Act 6 warning: ' : 'Good to know: ' }), g.passiveWarning));
   var ac = el('div', { class: 'card' }, el('h2', { 'data-ic': 'crown', text: 'Ascendancy Order' }));
   g.ascendancy.forEach(function (a, i) {
     var on = !!state.checkedPassives[a.id];
@@ -6106,17 +6146,23 @@ function openImport() {
 }
 
 /* ============================ PASSIVE TREE VIEWER ============================ */
-/* Real PoE 2 1.0 tree (from Path of Building's tree data), loaded on demand from data/tree-1.0.json.
+/* Real PoE 2 1.0 tree (from Path of Building's tree data, rebuilt weekly by tools/build_tree.py), loaded on demand from data/tree-1.0.json.
    Imported Path of Building builds show their exact nodes; other guides get an estimated path
    through the notables in their passive list. */
-var TREE_URL = 'data/tree-1.0.json?v=4.1.0';  // bump when the tree data changes so old caches are skipped
+var TREE_URL = 'data/tree-1.0.json?v=4.37.0';  // fallback when the weekly status file can't be read
+function treeUrl() { return dataStatus && dataStatus.treeHash ? 'data/tree-1.0.json?v=' + dataStatus.treeHash : TREE_URL; }
 var treeData = null, treeLoading = null;
 var TREE_R = [18, 34, 50, 30, 16, 64];   // node radius in tree units by type: small, notable, keystone, jewel, attribute, class start
 var TREE_CLASS_START = { Witch: 'Witch', Sorceress: 'Witch', Ranger: 'Ranger', Huntress: 'Ranger', Duelist: 'Duelist', Mercenary: 'Duelist', Shadow: 'Shadow', Monk: 'Shadow', Warrior: 'Marauder', Marauder: 'Marauder', Templar: 'Templar', Druid: 'Templar' };
 function loadTree() {
   if (treeData) return Promise.resolve(treeData);
   if (treeLoading) return treeLoading;
-  treeLoading = fetch(TREE_URL).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }).then(function (d) {
+  var tUrl = TREE_URL;
+  function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); }); }
+  treeLoading = loadDataStatus().then(function () {
+    tUrl = treeUrl();
+    return get(tUrl).catch(function (e) { if (tUrl === TREE_URL) throw e; tUrl = TREE_URL; return get(tUrl); });
+  }).then(function (d) {
     var nodes = Object.create(null), adj = Object.create(null), byName = Object.create(null);
     Object.keys(d.nodes || {}).forEach(function (k) {
       var v = d.nodes[k], id = Number(k);
@@ -6132,10 +6178,11 @@ function loadTree() {
     });
     var edges = (d.edges || []).filter(function (e) { return Array.isArray(e) && nodes[e[0]] && nodes[e[1]]; });
     edges.forEach(function (e) { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
-    try { if (window.caches) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(TREE_URL); }).catch(function () {}); } catch (e) {}
+    try { if (window.caches && !(navigator.serviceWorker && navigator.serviceWorker.controller)) caches.open('poe2-companion-v' + APP_VERSION).then(function (c) { return c.add(tUrl); }).catch(function () {}); } catch (e) {}
     treeData = { nodes: nodes, edges: edges, adj: adj, byName: byName, starts: isObj(d.starts) ? d.starts : {}, startSet: Object.create(null) };
     treeData.asc = loadAscData(d.asc);
     Object.keys(treeData.starts).forEach(function (c) { treeData.startSet[treeData.starts[c]] = true; });
+    fillTermHints();
     return treeData;
   });
   treeLoading.catch(function () { treeLoading = null; });
@@ -6454,6 +6501,7 @@ function buildTreeUI(body, g) {
   findIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doFind(); } });
   findIn.addEventListener('input', function () { treeView.fq = null; });
   var ascBox = el('div', { class: 'ascbox' }); body.appendChild(ascBox);
+  if (dataStatus && dataStatus.treeUpdated && !dataStatus.treeChanged) body.appendChild(el('p', { class: 'dim sm', text: 'Passive map from Path of Building Community, last changed ' + niceDay(dataStatus.treeUpdated) + (dataStatus.checked ? ', last checked ' + niceDay(dataStatus.checked) : '') + '.' }));
   try { renderAscSection(ascBox, g); } catch (e) { clear(ascBox); }
   wireTreeCanvas(canvas);
   treeView.onLvl = onLvl; treeView.needsInit = true;
