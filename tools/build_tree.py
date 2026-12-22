@@ -262,6 +262,24 @@ def problems(new, old=None):
     return out
 
 
+def keep_lost_text(new, old):
+    """Path of Building sometimes loses the text of a single effect. Where the same passive or choice had text before, keep it."""
+    kept = 0
+    for old_nodes, new_nodes in [(old['nodes'], new['nodes'])] + [(A['nodes'], new['asc'][a]['nodes']) for a, A in old['asc'].items() if a in new['asc']]:
+        for i, o in old_nodes.items():
+            n = new_nodes.get(int(i))
+            if not n:
+                continue
+            if n[3] == o[3] and o[4] and not n[4]:
+                n[4], kept = o[4], kept + 1
+            if len(n) > 5 and len(o) > 5 and isinstance(n[5], list) and isinstance(o[5], list):
+                before = {c[0]: c[1] for c in o[5]}
+                for c in n[5]:
+                    if not c[1] and before.get(c[0]):
+                        c[1], kept = before[c[0]], kept + 1
+    return kept
+
+
 def dumps(tree):
     return json.dumps(tree, separators=(',', ':'), ensure_ascii=False)
 

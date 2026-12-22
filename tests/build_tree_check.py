@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
-from build_tree import build_tree, problems
+from build_tree import build_tree, keep_lost_text, problems
 
 LUA = r'''return {
   classes={[1]={name="Duelist",ascendancies={[1]={name="Knight"}}}},
@@ -42,4 +42,8 @@ for what, spoil in {'effect text': lambda n: n.__setitem__(4, []), 'notables': l
     for n in broken['nodes'].values():
         spoil(n)
     assert any(what in p for p in problems(broken, real)), (what, problems(broken, real))
+blank = as_new(real)
+key = next(i for i, n in blank['nodes'].items() if n[4])
+blank['nodes'][key][4] = []
+assert keep_lost_text(blank, real) == 1 and blank['nodes'][key][4] == real['nodes'][str(key)][4]
 print('fine')

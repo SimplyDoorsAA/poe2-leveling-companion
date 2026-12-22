@@ -3,8 +3,10 @@
 import { boot, ROOT } from './harness.mjs';
 import fs from 'fs'; import path from 'path';
 
-const results = []; let failed = 0;
+const results = []; let failed = 0, nth = 0;
+const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);   // PART=0/3, 1/3 and 2/3 split the checks over three runs
 async function check(name, fn, opts) {
+  if (nth++ % parts !== part) return;
   if (process.env.ONLY && name.indexOf(process.env.ONLY) < 0) return;
   if (opts && opts.notWeekly && process.env.GITHUB_WORKFLOW === 'Refresh game data') return;   // a renamed passive shouldn't hold back the weekly data; the app points it out by itself
   try { await fn(); results.push('PASS  ' + name); }
@@ -480,6 +482,7 @@ await check('Passive Search Order warns about dead words in an imported guide, a
   a.run(`var g = clone(state.guide); g.passives = [{ id: 'x1', term: 'Passive tree from the build', note: '' }, { id: 'x2', term: 'Giant\u2019s  Blood', note: '' }]; state.guide = g; renderPassives();`);
   eq([...a.w.document.querySelectorAll('.termhint')].map(x => x.textContent).join(''), '', 'the import row and curly apostrophes are fine'); eq(a.run('termRows[1].use'), "Giant's Blood");
   a.run(`state.guide.passives[0].term = 'Blood Tearing'; dataStatus.treeChanged = true; renderPassives();`); eq(a.w.document.querySelector('.termhint').textContent, '', 'quiet while the map is known to be out of date');
+  await new Promise(r => setTimeout(r, 100));   // let the redrawn map finish before the page closes
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
 }, { notWeekly: true });
 

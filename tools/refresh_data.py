@@ -13,7 +13,7 @@ Only writes files when something actually changed, so a quiet week makes no comm
 import re, json, sys, glob, os, hashlib, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_tree import build_tree, problems, dumps
+from build_tree import build_tree, problems, keep_lost_text, dumps
 
 POB = sys.argv[1]
 COMMIT = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -185,6 +185,8 @@ if t:
         if bad:
             print('Passive map not rebuilt: ' + '; '.join(bad))
         else:
+            if old_tree:
+                keep_lost_text(tree, json.loads(old_tree))
             new_tree = dumps(tree)
             if new_tree != old_tree:
                 open(TREE_OUT, 'w', encoding='utf-8').write(new_tree)
