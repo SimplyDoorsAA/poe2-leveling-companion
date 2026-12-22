@@ -2,8 +2,9 @@
 
 Reads a Path of Building (PoE 2) checkout and:
   1. rebuilds data/gems-1.0.json from src/Data/Gems.lua + src/Data/Skills/*.lua
-  2. checks whether the passive tree (src/TreeData/<newest>/tree.lua) changed since the
-     tree in data/tree-1.0.json was built, and records that in data/status.json.
+  2. rebuilds data/tree-1.0.json (the passive map) when the same tree version's tree.lua changed.
+     A rebuild that looks wrong, or a tree for a new game version, isn't published: the old map
+     stays and data/status.json says so, which makes the app show a note above the map.
   3. rebuilds data/gameids-1.0.json: the game's own ids for passives and ascendancies,
      which the in-game Build Planner (.build files) needs.
 Usage: python tools/refresh_data.py <path-to-PathOfBuilding-PoE2> [pob-commit]
@@ -11,10 +12,14 @@ Only writes files when something actually changed, so a quiet week makes no comm
 """
 import re, json, sys, glob, os, hashlib, datetime
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_tree import build_tree, problems, keep_lost_text, dumps
+
 POB = sys.argv[1]
 COMMIT = sys.argv[2] if len(sys.argv) > 2 else ''
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEMS_OUT = os.path.join(ROOT, 'data', 'gems-1.0.json')
+TREE_OUT = os.path.join(ROOT, 'data', 'tree-1.0.json')
 STATUS = os.path.join(ROOT, 'data', 'status.json')
 base = os.path.join(POB, 'src', 'Data')
 
@@ -168,6 +173,27 @@ if t:
     if 'treeBuiltHash' not in status:
         status['treeBuiltHash'] = th          # first run: the current tree is the one the app was built from
         status['treeBuiltVersion'] = t[1]
+    built_path = os.path.join(POB, 'src', 'TreeData', status['treeBuiltVersion'], 'tree.lua')   # the version the app's map shows, even when a newer one exists
+    if os.path.exists(built_path):
+        lua = open(built_path, 'rb').read()
+        old_tree = open(TREE_OUT, encoding='utf-8').read() if os.path.exists(TREE_OUT) else ''
+        try:
+            tree = build_tree(lua.decode('utf-8'))
+            bad = problems(tree, json.loads(old_tree) if old_tree else None)
+        except Exception as e:   # the file's layout changed: keep the old map and say so
+            tree, bad = None, ['could not read tree.lua (%s: %s)' % (type(e).__name__, e)]
+        if bad:
+            print('Passive map not rebuilt: ' + '; '.join(bad))
+        else:
+            if old_tree:
+                keep_lost_text(tree, json.loads(old_tree))
+            new_tree = dumps(tree)
+            if new_tree != old_tree:
+                open(TREE_OUT, 'w', encoding='utf-8').write(new_tree)
+                status['treeUpdated'] = today
+                changed.append('passive map (%d passives)' % len(tree['nodes']))
+            status['treeHash'] = sha(new_tree.encode('utf-8'))
+            status['treeBuiltHash'] = sha(lua)
     stale = th != status['treeBuiltHash'] or t[1] != status.get('treeBuiltVersion')
     if stale and not status.get('treeChanged'):
         status['treeChangedSince'] = today

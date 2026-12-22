@@ -23,7 +23,7 @@ A phone-first campaign companion for **Path of Exile 2 (1.0)**. It's built for p
 - **Several characters.** Each one keeps its own progress, timer, sessions and guide.
 - **Scan Screen (optional AI).** Photograph or paste a screenshot, and AI reads your zone, level, gems or an item. It runs on either a free Google Gemini API key or the AI on your own Mac (Ollama, reached over Tailscale). Nothing changes until you confirm.
 - **PC ↔ phone sync** with a QR code, link, sync code or JSON backup.
-- **Weekly game data refresh** from Path of Building, done by a GitHub job.
+- **Weekly game data refresh** (gems, passive map and game ids) from Path of Building, done by a GitHub job.
 - **Installable and offline.** Add it to your home screen and it works without a connection.
 - **Accessibility:** keyboard shortcuts, text size setting, screen-reader labels, 48px touch targets, reduced-motion support and a high-contrast mode.
 
@@ -49,7 +49,7 @@ The app is plain static files with no build step:
 | `data/` | Gem list, passive tree, game ids and the weekly data status |
 | `manifest.webmanifest`, `icons/` | Install-to-home-screen support |
 | `sw.js` | Offline cache (only the app's own files). Its cache name must match `APP_VERSION` in `index.html`. |
-| `tools/refresh_data.py`, `.github/workflows/refresh-data.yml` | The weekly data refresh. It refuses to publish if the data shrinks or the checks fail. |
+| `tools/refresh_data.py`, `tools/build_tree.py`, `.github/workflows/refresh-data.yml` | The weekly data refresh. It refuses to publish if the data shrinks or the checks fail. |
 | `tests/` | Automated checks (see below) |
 
 ## Automated checks
