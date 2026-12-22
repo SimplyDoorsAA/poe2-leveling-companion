@@ -4,8 +4,9 @@ import { boot, ROOT } from './harness.mjs';
 import fs from 'fs'; import path from 'path';
 
 const results = []; let failed = 0;
-async function check(name, fn) {
+async function check(name, fn, opts) {
   if (process.env.ONLY && name.indexOf(process.env.ONLY) < 0) return;
+  if (opts && opts.notWeekly && process.env.GITHUB_WORKFLOW === 'Refresh game data') return;   // a renamed passive shouldn't hold back the weekly data; the app points it out by itself
   try { await fn(); results.push('PASS  ' + name); }
   catch (e) { failed++; results.push('FAIL  ' + name + '\n      ' + (e && e.message || e)); }
 }
@@ -14,6 +15,7 @@ function eq(a, b, msg) { if (a !== b) throw new Error((msg ? msg + ': ' : '') + 
 const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/storage-4.13.1.json'), 'utf8'));
 const onboarded = { poe2_companion_ui: JSON.stringify({ onboarded: true, toured: true, tourOffered: true }) };
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const OLD_WORDS = `{ 'p-01': ['Two-Handed', 'First damage nodes.'], 'p-05': ['Blood Tearing', ''], 'p-11': ['Battle-hardened', ''] }`;   // the bleed guide's search words up to 4.36
 
 await check('app starts with no script errors', async () => {
   const a = await boot(); eq(a.errors.length, 0, a.errors.join(' / ')); ok(a.run('state.guide.acts.length') === 6, 'six acts'); a.close();
@@ -421,6 +423,7 @@ await check('a saved copy of the 4.14-4.30.1 bleed guide upgrades to the Formati
   const h = a.run(`(function () { var g = clone(builtinById('bleed-maa').guide), s = g.acts[1].steps.filter(function (x) { return x.id === 'a2-03'; })[0];
     s.title = 'Ascend Master-at-Arms: take Blood of the Arena'; s.detail = '20% of physical hit damage becomes Blood Loss, plus leech when Blood Loss is consumed or the enemy dies.';
     g.ascendancy.filter(function (x) { return x.id === 'as-01'; })[0].note = '20% of physical hit damage as Blood Loss, plus leech.';
+    var old = ${OLD_WORDS}; g.passives.forEach(function (p) { if (old[p.id]) { p.term = old[p.id][0]; p.note = old[p.id][1]; } });
     window.__oldG = g; return strHash(stableStringify(g)); })()`);
   eq(h, '1cugli1.22221', 'rebuilt the old guide exactly');
   eq(a.run(`builtinIdOf(upgradeGuide(__oldG))`), 'bleed-maa', 'upgrades');
@@ -429,6 +432,78 @@ await check('a saved copy of the 4.14-4.30.1 bleed guide upgrades to the Formati
   const b = await boot({ storage: saved });
   eq(b.run(`builtinIdOf(state.guide)`), 'bleed-maa', 'saved guide is today\u2019s built-in after reload'); ok(b.run(`!!state.checkedSteps['a2-03']`), 'tick kept');
   eq(b.errors.length, 0, b.errors.join(' / ')); b.close();
+});
+
+await check('data/status.json describes the passive map that is in the repo, and every point can be reached', async () => {
+  const st = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/status.json'), 'utf8')), raw = fs.readFileSync(path.join(ROOT, 'data/tree-1.0.json'));
+  const { createHash } = await import('crypto');
+  eq(st.treeHash, createHash('sha256').update(raw).digest('hex').slice(0, 12), 'treeHash');
+  const a = await boot(); await a.run('loadTree()');
+  const r = JSON.parse(a.run(`(function () { var seen = {}, q = [treeData.starts.Duelist]; while (q.length) { var i = q.pop(); if (seen[i]) continue; seen[i] = 1; q = q.concat(treeData.adj[i]); }
+    var all = Object.keys(treeData.nodes); return JSON.stringify({ all: all.length, cut: all.filter(function (i) { return !seen[i]; }).length, asc: Object.keys(treeData.asc).length }); })()`));
+  ok(r.all > 4000, 'passives: ' + r.all); ok(r.cut < r.all * 0.02, 'cut off: ' + r.cut); ok(r.asc >= 26, 'ascendancies: ' + r.asc); a.close();
+});
+
+await check('the passive map loads by its weekly version, and falls back when that copy is missing', async () => {
+  const a = await boot(); const st = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/status.json'), 'utf8'));
+  a.w.__urls = []; a.run(`(function () { var f = window.fetch; window.fetch = function (u) { __urls.push(String(u)); return f.apply(this, arguments); }; })()`);
+  await a.run('loadTree()'); ok(a.w.__urls.some(u => u.endsWith('tree-1.0.json?v=' + st.treeHash)), 'asked for ' + a.w.__urls.join(', ')); a.close();
+  const b = await boot(); b.run(`(function () { var f = window.fetch; window.fetch = function (u) { return /tree-1/.test(u) && String(u).indexOf(TREE_URL) < 0 ? Promise.reject(new Error('gone')) : f.apply(this, arguments); }; })()`);
+  await b.run('loadTree()'); ok(b.run('!!treeData'), 'loaded from the fallback address'); b.close();
+});
+
+await check('ascendancy picks from an imported tree use the right name (Master at Arms Warbands, Pathfinder paths)', async () => {
+  const a = await boot(); await a.run('loadTree()');
+  const pick = (asc, ids) => JSON.parse(a.run(`JSON.stringify(ascPlan({ tree: { asc: ${JSON.stringify(asc)}, nodes: ${JSON.stringify(ids)} }, ascendancy: [] }, ${JSON.stringify(asc)}).picks)`));
+  const m = pick('Master at Arms', [62386, 42459, 635, 29066, 52449, 26959, 62321]);
+  eq(m[9029], 'From the Ashes'); eq(m[2349], 'Forged in Pain'); eq(m[2714], 'Avalanche'); eq(m[15234], "Tsoatha's Blessing");
+  eq(pick('Pathfinder', [1583, 12183, 16433, 12795])[16433], 'Path of the Sorceress'); a.close();
+}, { notWeekly: true });
+
+await check('every search word in the built-in guides finds something in the game for that class', async () => {
+  const a = await boot(); await a.run('loadTree()');
+  eq(a.run(`BUILTIN_GUIDES.map(function (b) { return b.guide.passives.filter(function (p) { return termCheck(p.term, b.guide.meta.className); }).map(function (p) { return b.id + ': ' + p.term; }).join(', '); }).filter(Boolean).join('; ')`), '');
+  const t = (q, c) => JSON.parse(a.run(`JSON.stringify(termCheck(${JSON.stringify(q)}, ${JSON.stringify(c)}))`));
+  eq(t('Battle-hardened', 'Duelist').use, 'Untouchable'); eq(t('Battle-hardened', 'Mercenary'), null); eq(t('Battle-hardened', ''), null, 'no class known: any version counts');
+  ok(t('Blood Tearing', 'Duelist').none, 'left the game in 1.0'); eq(t('magnitude of bleeding', 'duelist'), null, 'effect text counts'); eq(t('bleed.*speed|rage', 'Duelist'), null, 'patterns are left alone'); a.close();
+}, { notWeekly: true });
+
+await check('Passive Search Order warns about dead words in an imported guide, and Copy gives the name this class sees', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } });
+  a.run(`var g = clone(state.guide); g.meta.buildId = 'imported'; g.passives = [{ id: 'x1', term: 'Battle-hardened', note: '' }, { id: 'x2', term: 'Blood Tearing', note: '' }, { id: 'x3', term: 'Bloodletting', note: '' }]; state.guide = g; renderPassives();`);
+  a.w.__copied = []; a.run(`copyText = function (t) { __copied.push(t); return Promise.resolve(true); }`);
+  a.run(`showTab('passives')`); await a.run('loadTree()'); await new Promise(r => setTimeout(r, 50));
+  const h = [...a.w.document.querySelectorAll('.termhint')]; eq(h.length, 3);
+  ok(/Duelist sees this passive as Untouchable/.test(h[0].textContent), h[0].textContent); ok(/come up empty/.test(h[1].textContent)); ok(h[2].classList.contains('hidden') && !h[2].textContent, 'good words stay quiet');
+  [...a.w.document.querySelectorAll('#tab-passives .prow button')].slice(0, 3).forEach(b => b.click());
+  eq(a.w.__copied.join('|'), 'Untouchable|Blood Tearing|Bloodletting'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+});
+
+await check('a saved copy of the 4.30.2-4.36 bleed guide upgrades to the new search words and keeps ticks', async () => {
+  const a = await boot({ storage: { ...fixture, ...onboarded } });
+  const h = a.run(`(function () { var g = clone(builtinById('bleed-maa').guide), old = ${OLD_WORDS};
+    g.passives.forEach(function (p) { if (old[p.id]) { p.term = old[p.id][0]; p.note = old[p.id][1]; } }); window.__oldG = g; return strHash(stableStringify(g)); })()`);
+  eq(h, '1hay431.22367', 'rebuilt the old guide exactly');
+  a.run(`var s = clone(state); s.guide = __oldG; s.checkedPassives['p-05'] = 1; s.checkedPassives['p-11'] = 1; localStorage.setItem(storeKey(profiles.active), JSON.stringify(s));`);
+  const saved = {}; for (let i = 0; i < a.w.localStorage.length; i++) { const k = a.w.localStorage.key(i); saved[k] = a.w.localStorage.getItem(k); } a.close();
+  const b = await boot({ storage: saved });
+  eq(b.run('builtinIdOf(state.guide)'), 'bleed-maa'); eq(b.run(`state.guide.passives[10].term`), 'Untouchable'); ok(b.run(`!!state.checkedPassives['p-05'] && !!state.checkedPassives['p-11']`), 'ticks kept'); eq(b.run('Object.keys(state.checkedSteps).length'), 6, 'steps kept');
+  eq(b.errors.length, 0, b.errors.join(' / ')); b.close();
+});
+
+await check('offline, the saved copy of a data file opens even when the weekly version changed', async () => {
+  const vm = await import('vm'), on = {}, store = new Map([['https://x.test/app/data/tree-1.0.json?v=old', 'old copy']]);
+  const caches = { open: async () => ({ put: async () => {}, keys: async () => [], delete: async () => {} }), keys: async () => [], match: async (r, o) => { const u = r.url || String(r); for (const [k, v] of store) if (k === u || (o && o.ignoreSearch && k.split('?')[0] === u.split('?')[0])) return v; } };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), { self: { addEventListener: (n, f) => { on[n] = f; }, location: { origin: 'https://x.test' } }, caches, fetch: async () => { throw new Error('offline'); }, URL, Promise, setTimeout, Response, Request });
+  const get = u => { let p; on.fetch({ request: { method: 'GET', url: u, mode: 'cors' }, respondWith: x => { p = x; }, waitUntil() {} }); return p; };
+  eq(await get('https://x.test/app/data/tree-1.0.json?v=new'), 'old copy');
+  let failedOk = false; try { await get('https://x.test/app/icons/none.png'); } catch (e) { failedOk = true; } ok(failedOk, 'other files still report being offline');
+});
+
+await check('the passive map builder reads a tree file, joins wrapped lines and refuses a broken map', async () => {
+  const { spawnSync } = await import('child_process');
+  const r = spawnSync('python3', ['tests/build_tree_check.py'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+  eq((r.stdout || '').trim(), 'fine', (r.stderr || String(r.error || '')).slice(-600));
 });
 
 await (await import('./game-checks.mjs')).gameChecks({ check, ok, eq, boot, ROOT, fixture, onboarded });
