@@ -416,7 +416,7 @@ await check('Build Creator keeps an ascendancy pick named by the skill it grants
   const fromGuide = JSON.parse(a.run(`JSON.stringify(buildFileFor(${g}).sum)`)); eq(n.asc, fromGuide.asc, 'draft file has the same ascendancy points as the guide');
   ok(/Formative Years and pick Pit Fighter/.test(a.run(`${g}.acts[1].steps.map(function (s) { return s.title; }).join(' | ')`)), 'guide step names the notable and the pick');
   eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
-});
+}, { notWeekly: true });
 
 await check('a saved copy of the 4.14-4.30.1 bleed guide upgrades to the Formative Years wording and keeps ticks', async () => {
   const a = await boot({ storage: { ...fixture, ...onboarded } });
@@ -474,10 +474,14 @@ await check('Passive Search Order warns about dead words in an imported guide, a
   a.w.__copied = []; a.run(`copyText = function (t) { __copied.push(t); return Promise.resolve(true); }`);
   a.run(`showTab('passives')`); await a.run('loadTree()'); await new Promise(r => setTimeout(r, 50));
   const h = [...a.w.document.querySelectorAll('.termhint')]; eq(h.length, 3);
-  ok(/Duelist sees this passive as Untouchable/.test(h[0].textContent), h[0].textContent); ok(/come up empty/.test(h[1].textContent)); ok(h[2].classList.contains('hidden') && !h[2].textContent, 'good words stay quiet');
+  ok(/Duelist sees this passive as Untouchable/.test(h[0].textContent), h[0].textContent); ok(/won\u2019t find these exact words/.test(h[1].textContent), h[1].textContent); eq(h[1].id, a.w.document.querySelectorAll('#tab-passives .prow button')[1].getAttribute('aria-describedby'), 'Copy says why'); ok(!a.w.document.querySelectorAll('#tab-passives .prow input')[2].hasAttribute('aria-describedby')); ok(h[2].classList.contains('hidden') && !h[2].textContent, 'good words stay quiet');
   [...a.w.document.querySelectorAll('#tab-passives .prow button')].slice(0, 3).forEach(b => b.click());
-  eq(a.w.__copied.join('|'), 'Untouchable|Blood Tearing|Bloodletting'); eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
-});
+  eq(a.w.__copied.join('|'), 'Untouchable|Blood Tearing|Bloodletting');
+  a.run(`var g = clone(state.guide); g.passives = [{ id: 'x1', term: 'Passive tree from the build', note: '' }, { id: 'x2', term: 'Giant\u2019s  Blood', note: '' }]; state.guide = g; renderPassives();`);
+  eq([...a.w.document.querySelectorAll('.termhint')].map(x => x.textContent).join(''), '', 'the import row and curly apostrophes are fine'); eq(a.run('termRows[1].use'), "Giant's Blood");
+  a.run(`state.guide.passives[0].term = 'Blood Tearing'; dataStatus.treeChanged = true; renderPassives();`); eq(a.w.document.querySelector('.termhint').textContent, '', 'quiet while the map is known to be out of date');
+  eq(a.errors.length, 0, a.errors.join(' / ')); a.close();
+}, { notWeekly: true });
 
 await check('a saved copy of the 4.30.2-4.36 bleed guide upgrades to the new search words and keeps ticks', async () => {
   const a = await boot({ storage: { ...fixture, ...onboarded } });
@@ -498,6 +502,7 @@ await check('offline, the saved copy of a data file opens even when the weekly v
   const get = u => { let p; on.fetch({ request: { method: 'GET', url: u, mode: 'cors' }, respondWith: x => { p = x; }, waitUntil() {} }); return p; };
   eq(await get('https://x.test/app/data/tree-1.0.json?v=new'), 'old copy');
   let failedOk = false; try { await get('https://x.test/app/icons/none.png'); } catch (e) { failedOk = true; } ok(failedOk, 'other files still report being offline');
+  eq((html.match(/\.controller\)\) caches\.open\('poe2-companion-v'/g) || []).length, 2, 'the page leaves saving data files to the offline worker once it runs, so an old copy is never saved under a new address');
 });
 
 await check('the passive map builder reads a tree file, joins wrapped lines and refuses a broken map', async () => {

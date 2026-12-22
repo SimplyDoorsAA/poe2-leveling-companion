@@ -74,7 +74,7 @@ def stat_lines(stats):
             line = re.sub(r'^n(?=[A-Z][a-z]+ )', '', line)                        # a stray "n" left from a line break in the source data
             line = re.sub(r'^-(\d+(?:\.\d+)?%) increased\b', r'\1 reduced', line)   # the game says "20% reduced", never "-20% increased"
             line = re.sub(r'(?<=Grants )(\d+) Passive Skill Point$', lambda m: m.group(0) if m.group(1) == '1' else m.group(0) + 's', line)
-            if out and (re.match(r'[a-z]', line) or re.search(r'(?:,|\b(?:a|and|by|for|in|of|on|or|per|than|that|the|to|with))$', out[-1])):
+            if out and (re.match(r'[a-z]', line) or re.search(r'(?:,|\b(?:a|additional|and|by|each|for|from|in|increased|is|less|more|of|on|or|per|reduced|than|that|the|to|with|your))$', out[-1])):
                 out[-1] += ' ' + line
             else:
                 out.append(line)
@@ -207,6 +207,23 @@ def build_tree(text):
     return {'v': '1.0', 'nodes': nodes, 'edges': [list(e) for e in sorted(edges)], 'starts': dict(sorted(starts.items())), 'asc': dict(sorted(asc.items()))}
 
 
+def every(t):
+    return list(t['nodes'].values()) + [n for A in t['asc'].values() for n in A['nodes'].values()]
+
+
+# What a good rebuild still has: (what, how to count it, the share of the old map's count it must reach)
+CONTENT = (
+    ('notables', lambda t: sum(1 for n in every(t) if n[2] == 1), 0.95),
+    ('keystones', lambda t: sum(1 for n in every(t) if n[2] == 2), 0.9),
+    ('jewel sockets', lambda t: sum(1 for n in every(t) if n[2] == 3), 0.8),
+    ('attribute passives', lambda t: sum(1 for n in every(t) if n[2] == 4), 0.8),
+    ('passives with effect text', lambda t: sum(1 for n in every(t) if n[4]), 0.97),
+    ('passives with class versions or choices', lambda t: sum(1 for n in every(t) if len(n) > 5 and n[5]), 0.8),
+    ('ascendancy passives', lambda t: sum(len(A['nodes']) for A in t['asc'].values()), 0.95),
+    ('links', lambda t: len(t['edges']) + sum(len(A['edges']) for A in t['asc'].values()), 0.97),
+)
+
+
 def problems(new, old=None):
     """Reasons not to publish a rebuilt map. Empty list = safe."""
     out = []
@@ -231,6 +248,12 @@ def problems(new, old=None):
     if lost > len(new['nodes']) * 0.02:
         out.append('%d passives are cut off from the rest' % lost)
     if old:
+        for label, a, b, share in ((label, count(old), count(new), share) for label, count, share in CONTENT):
+            if b < a * share:
+                out.append('%s fell from %d to %d' % (label, a, b))
+        moved = sum(1 for i, n in old['nodes'].items() if int(i) in new['nodes'] and abs(n[0] - new['nodes'][int(i)][0]) + abs(n[1] - new['nodes'][int(i)][1]) > 1000)
+        if moved > len(old['nodes']) * 0.2:
+            out.append('%d passives jumped to another place' % moved)
         gone = [i for i in old['nodes'] if int(i) not in new['nodes']]
         if len(gone) > len(old['nodes']) * 0.02:
             out.append('%d of %d passives would disappear' % (len(gone), len(old['nodes'])))
