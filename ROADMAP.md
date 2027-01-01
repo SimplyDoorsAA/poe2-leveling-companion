@@ -71,4 +71,4 @@ One page for what's done, what's next and what was skipped, so the plan lives wi
 ## Waiting on real-world use
 
 - **The Welcome back card** after a real break of 4 hours or more. It's covered by tests, but hasn't been seen in real play.
-- **The weekly data job rebuilding the passive map by itself.** The first automatic run (Monday, Dec 21) worked, over nine hours late. The next one is the first that also covers the map.
+- **The weekly data job rebuilding the passive map by itself.** The first automatic run (Monday, Dec 21) worked, over nine hours late. The next one is the first that also covers the map. GitHub can start scheduled runs late or skip them, so a backup run on Thursdays catches a missed Monday. It only publishes when the data changed.
